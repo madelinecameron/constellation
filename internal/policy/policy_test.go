@@ -175,3 +175,15 @@ func TestCompileRejectsInvalidManifest(t *testing.T) {
 		t.Fatal("compiled an invalid manifest")
 	}
 }
+
+func TestEvaluateRejectsDuplicateArgs(t *testing.T) {
+	p := compile(t, satYAML)
+	for _, args := range []string{
+		`{"label_id": "SENT", "label_id": "INBOX"}`,
+		`{"headers": {"reply_to": "a", "reply_to": null}}`,
+	} {
+		if d, err := p.Evaluate("gmail.list_messages", json.RawMessage(args)); err == nil {
+			t.Errorf("Evaluate(%s) = %+v, want error", args, d)
+		}
+	}
+}

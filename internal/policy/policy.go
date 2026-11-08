@@ -15,13 +15,13 @@ import (
 	"bytes"
 	"encoding/json"
 	"fmt"
-	"io"
 	"regexp"
 	"strings"
 
 	"github.com/cedar-policy/cedar-go"
 
 	"github.com/clawband/constellation/internal/manifest"
+	"github.com/clawband/constellation/internal/strictjson"
 )
 
 var (
@@ -140,14 +140,9 @@ func decodeArgs(raw json.RawMessage) (map[string]any, error) {
 	if len(bytes.TrimSpace(raw)) == 0 {
 		return map[string]any{}, nil
 	}
-	dec := json.NewDecoder(bytes.NewReader(raw))
-	dec.UseNumber()
 	var params map[string]any
-	if err := dec.Decode(&params); err != nil {
-		return nil, fmt.Errorf("arguments must be a JSON object: %w", err)
-	}
-	if _, err := dec.Token(); err != io.EOF {
-		return nil, fmt.Errorf("arguments must be a single JSON object")
+	if err := strictjson.Decode(raw, &params); err != nil {
+		return nil, fmt.Errorf("arguments must be a single JSON object without duplicate keys: %w", err)
 	}
 	if params == nil {
 		params = map[string]any{}
