@@ -2,13 +2,10 @@
 package manifest
 
 import (
-	"bytes"
-	"encoding/json"
 	"fmt"
-	"io"
 	"os"
 
-	"sigs.k8s.io/yaml"
+	"github.com/clawband/constellation/internal/strictjson"
 )
 
 // Manifest is the parsed form of a sat.yaml file.
@@ -101,30 +98,17 @@ func Load(path string) (*Manifest, error) {
 	return m, nil
 }
 
-// Parse decodes sat.yaml bytes without validating them. Unknown fields are
-// rejected and numbers in pins are kept as json.Number so large values keep
-// their precision.
+// Parse decodes sat.yaml bytes without validating them. Unknown, duplicate
+// and case-variant fields are rejected and numbers in pins are kept as
+// json.Number so large values keep their precision.
 func Parse(data []byte) (*Manifest, error) {
-	raw, err := yaml.YAMLToJSON(data)
+	raw, err := yamlToJSON(data)
 	if err != nil {
 		return nil, fmt.Errorf("parsing manifest: %w", err)
 	}
 	var m Manifest
-	if err := decodeStrict(raw, &m); err != nil {
+	if err := strictjson.Decode(raw, &m); err != nil {
 		return nil, fmt.Errorf("parsing manifest: %w", err)
 	}
 	return &m, nil
-}
-
-func decodeStrict(raw []byte, v any) error {
-	dec := json.NewDecoder(bytes.NewReader(raw))
-	dec.DisallowUnknownFields()
-	dec.UseNumber()
-	if err := dec.Decode(v); err != nil {
-		return err
-	}
-	if _, err := dec.Token(); err != io.EOF {
-		return fmt.Errorf("unexpected data after document")
-	}
-	return nil
 }

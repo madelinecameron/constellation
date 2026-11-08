@@ -8,6 +8,8 @@ import (
 	"regexp"
 	"slices"
 	"strings"
+
+	"github.com/clawband/constellation/internal/strictjson"
 )
 
 // LockfileVersion is the sat.lock format this package reads and writes.
@@ -57,7 +59,7 @@ func LoadLock(path string) (*Lock, error) {
 		return nil, err
 	}
 	var l Lock
-	if err := decodeStrict(data, &l); err != nil {
+	if err := strictjson.Decode(data, &l); err != nil {
 		return nil, fmt.Errorf("%s: parsing lock: %w", path, err)
 	}
 	if err := l.Validate(); err != nil {
