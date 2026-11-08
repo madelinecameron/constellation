@@ -1,0 +1,444 @@
+import json
+import pytest
+import grpc
+
+from clawband_connector.adapter import (
+    DESTRUCTIVE_PROBE,
+    NO_VERIFY_METHOD,
+    probe_verify,
+)
+from clawband_connector.errors import (
+    ExecutionError,
+    INVALID_TOKEN,
+)
+from clawband_connector.servicer import (
+    ConnectorServicer,
+    _to_proto_capabilities,
+    _DESTRUCTIVE_PREFIX,
+)
+from clawband_connector.generated.clawband.connector.v1 import connector_pb2
+
+
+SAMPLE_CAPABILITIES = [
+    {
+        "capability_id": "test.echo",
+        "provider": "test",
+        "description": "Echo parameters back",
+        "parameter_schema": {"type": "object"},
+        "required_scopes": ["read"],
+        "scope_options": [
+            {
+                "scope": "read",
+                "label": "Read access",
+                "capabilities": ["test.echo"],
+                "default": True,
+            },
+        ],
+    },
+]
+
+
+class FakeAdapter:
+    def execute(self, capability, params, credentials):
+        if capability == "test.echo":
+            return {"echo": params}
+        if capability == "test.fail":
+            raise ExecutionError(INVALID_TOKEN, "bad token")
+        if capability == "test.crash":
+            raise RuntimeError("unexpected")
+        return {}
+
+
+class FakeContext:
+    def __init__(self):
+        self._code = None
+        self._details = None
+
+    def abort(self, code, details):
+        self._code = code
+        self._details = details
+        raise grpc.RpcError()
+
+    def set_code(self, code):
+        self._code = code
+
+    def set_details(self, details):
+        self._details = details
+
+
+class TestToProtoCapabilities:
+    def test_converts_dicts_to_proto(self):
+        protos = _to_proto_capabilities(SAMPLE_CAPABILITIES)
+        assert len(protos) == 1
+        cap = protos[0]
+        assert cap.capability_id == "test.echo"
+        assert cap.provider == "test"
+        assert cap.description == "Echo parameters back"
+        assert "read" in cap.required_scopes
+        assert len(cap.scope_options) == 1
+        assert cap.scope_options[0].scope == "read"
+        assert cap.scope_options[0].default is True
+
+    def test_empty_capabilities(self):
+        protos = _to_proto_capabilities([])
+        assert protos == []
+
+    def test_minimal_capability(self):
+        protos = _to_proto_capabilities(
+            [
+                {
+                    "capability_id": "min.test",
+                    "provider": "min",
+                }
+            ]
+        )
+        assert len(protos) == 1
+        assert protos[0].capability_id == "min.test"
+
+
+class TestConnectorServicer:
+    def setup_method(self):
+        self.servicer = ConnectorServicer(FakeAdapter(), SAMPLE_CAPABILITIES)
+        self.ctx = FakeContext()
+
+    def test_get_capabilities(self):
+        resp = self.servicer.GetCapabilities(
+            connector_pb2.GetCapabilitiesRequest(), self.ctx
+        )
+        assert len(resp.capabilities) == 1
+        assert resp.capabilities[0].capability_id == "test.echo"
+
+    def test_execute_success(self):
+        req = connector_pb2.ExecuteRequest(
+            capability="test.echo",
+            parameters_json='{"key": "value"}',
+            token=connector_pb2.OAuthToken(access_token="tok", token_type="Bearer"),
+        )
+        resp = self.servicer.Execute(req, self.ctx)
+        result = json.loads(resp.result_json)
+        assert result["echo"] == {"key": "value"}
+        assert resp.error.code == ""
+
+    def test_execute_missing_token(self):
+        req = connector_pb2.ExecuteRequest(
+            capability="test.echo",
+            parameters_json="{}",
+        )
+        with pytest.raises(grpc.RpcError):
+            self.servicer.Execute(req, self.ctx)
+
+    def test_execute_invalid_json(self):
+        req = connector_pb2.ExecuteRequest(
+            capability="test.echo",
+            parameters_json="not json",
+            token=connector_pb2.OAuthToken(access_token="tok", token_type="Bearer"),
+        )
+        with pytest.raises(grpc.RpcError):
+            self.servicer.Execute(req, self.ctx)
+
+    def test_execute_adapter_error(self):
+        req = connector_pb2.ExecuteRequest(
+            capability="test.fail",
+            parameters_json="{}",
+            token=connector_pb2.OAuthToken(access_token="tok", token_type="Bearer"),
+        )
+        resp = self.servicer.Execute(req, self.ctx)
+        assert resp.error.code == INVALID_TOKEN
+        assert resp.error.message == "bad token"
+        assert resp.error.retryable is False
+
+    def test_execute_unexpected_error(self):
+        req = connector_pb2.ExecuteRequest(
+            capability="test.crash",
+            parameters_json="{}",
+            token=connector_pb2.OAuthToken(access_token="tok", token_type="Bearer"),
+        )
+        resp = self.servicer.Execute(req, self.ctx)
+        assert resp.error.code == "UPSTREAM_ERROR"
+        assert "unexpected" in resp.error.message
+
+
+ZERO_PARAM_CAPABILITIES = [
+    {
+        "capability_id": "test.ping",
+        "provider": "test",
+        "parameter_schema": {"type": "object"},
+    },
+]
+
+
+class _VerifyAdapter:
+    """Adapter without its own verify()."""
+
+    def __init__(self):
+        self.calls = []
+
+    def execute(self, capability, params, credentials):
+        self.calls.append((capability, params, credentials))
+        return {"ok": True}
+
+
+class TestServicerVerify:
+    def _servicer(self, adapter, capabilities):
+        return ConnectorServicer(adapter, capabilities), FakeContext()
+
+    def test_no_verify_method_without_adapter_verify(self):
+        adapter = _VerifyAdapter()
+        servicer, ctx = self._servicer(adapter, ZERO_PARAM_CAPABILITIES)
+        req = connector_pb2.VerifyRequest(
+            credentials={"access_token": "tok"}, provider_id="test"
+        )
+
+        resp = servicer.Verify(req, ctx)
+
+        assert resp.verified is False
+        assert resp.error_code == NO_VERIFY_METHOD
+        assert resp.verified_capability_id == ""
+        assert adapter.calls == []
+
+    def test_probe_runs_through_execute(self):
+        class ProbeAdapter(_VerifyAdapter):
+            def verify(self, credentials):
+                return probe_verify(self, "test.ping", credentials)
+
+        adapter = ProbeAdapter()
+        servicer, ctx = self._servicer(adapter, ZERO_PARAM_CAPABILITIES)
+        req = connector_pb2.VerifyRequest(
+            credentials={"access_token": "tok"}, provider_id="test"
+        )
+
+        resp = servicer.Verify(req, ctx)
+
+        assert resp.verified is True
+        assert resp.verified_capability_id == "test.ping"
+        assert adapter.calls == [("test.ping", {}, {"access_token": "tok"})]
+
+    def test_probe_invalid_token(self):
+        class BadTokenAdapter:
+            def execute(self, c, p, cr):
+                raise ExecutionError(INVALID_TOKEN, "401 from upstream")
+
+            def verify(self, credentials):
+                return probe_verify(self, "test.ping", credentials)
+
+        servicer, ctx = self._servicer(BadTokenAdapter(), ZERO_PARAM_CAPABILITIES)
+        req = connector_pb2.VerifyRequest(
+            credentials={"access_token": "bad"}, provider_id="test"
+        )
+
+        resp = servicer.Verify(req, ctx)
+
+        assert resp.verified is False
+        assert resp.error_code == INVALID_TOKEN
+        assert "401" in resp.upstream_error
+
+    def test_destructive_probe_is_refused(self):
+        class DestructiveProbe(_VerifyAdapter):
+            def verify(self, credentials):
+                return probe_verify(self, "test.delete_thing", credentials)
+
+        adapter = DestructiveProbe()
+        servicer, ctx = self._servicer(adapter, DESTRUCTIVE_CAPABILITIES)
+        req = connector_pb2.VerifyRequest(credentials={}, provider_id="test")
+
+        resp = servicer.Verify(req, ctx)
+
+        assert resp.verified is False
+        assert resp.error_code == DESTRUCTIVE_PROBE
+        assert adapter.calls == []
+
+    def test_verify_uses_adapter_custom_verify_when_present(self):
+        class CustomAdapter:
+            def execute(self, c, p, cr):
+                raise AssertionError("execute() should not be called")
+
+            def verify(self, credentials):
+                return {
+                    "verified": True,
+                    "upstream_error": "",
+                    "verified_capability_id": "custom.auth_test",
+                    "error_code": "",
+                }
+
+        servicer, ctx = self._servicer(CustomAdapter(), ZERO_PARAM_CAPABILITIES)
+        req = connector_pb2.VerifyRequest(
+            credentials={"token": "abc"}, provider_id="custom"
+        )
+
+        resp = servicer.Verify(req, ctx)
+
+        assert resp.verified is True
+        assert resp.verified_capability_id == "custom.auth_test"
+
+    def test_verify_handles_bad_custom_verify(self):
+        class BrokenAdapter:
+            def execute(self, c, p, cr):
+                pass
+
+            def verify(self, credentials):
+                raise RuntimeError("oops in verify")
+
+        servicer, ctx = self._servicer(BrokenAdapter(), ZERO_PARAM_CAPABILITIES)
+        req = connector_pb2.VerifyRequest(credentials={}, provider_id="broken")
+
+        resp = servicer.Verify(req, ctx)
+
+        assert resp.verified is False
+        assert resp.error_code == "UPSTREAM_ERROR"
+        assert "oops in verify" in resp.upstream_error
+
+
+DESTRUCTIVE_CAPABILITIES = [
+    {
+        "capability_id": "test.delete_thing",
+        "provider": "test",
+        "description": "Delete a thing",
+        "destructive": True,
+        "parameter_schema": {
+            "type": "object",
+            "properties": {"id": {"type": "string"}},
+            "required": ["id"],
+        },
+    },
+    {
+        "capability_id": "test.read_thing",
+        "provider": "test",
+        "description": "Read a thing (non-destructive)",
+        "parameter_schema": {"type": "object"},
+    },
+]
+
+
+class _DestructiveAdapter:
+    def __init__(self):
+        self.calls = []
+
+    def execute(self, capability, params, credentials):
+        self.calls.append((capability, params))
+        return {"ok": True}
+
+
+class TestDestructiveMarker:
+    """Destructive capabilities are NOT runtime-gated. The marker is purely
+    advisory: the destructive prefix gets prepended to the description so
+    the agent (reading via MCP) sees the confirm-with-user hint inline.
+    The servicer dispatches all calls regardless of any 'confirm' field —
+    confirmation is the agent's responsibility, not the platform's."""
+
+    def setup_method(self):
+        self.adapter = _DestructiveAdapter()
+        self.servicer = ConnectorServicer(self.adapter, DESTRUCTIVE_CAPABILITIES)
+        self.ctx = FakeContext()
+
+    def _req(self, capability, params):
+        return connector_pb2.ExecuteRequest(
+            capability=capability,
+            parameters_json=json.dumps(params),
+            token=connector_pb2.OAuthToken(access_token="tok", token_type="Bearer"),
+        )
+
+    def test_destructive_dispatches_without_confirm(self):
+        resp = self.servicer.Execute(
+            self._req("test.delete_thing", {"id": "x"}), self.ctx
+        )
+        assert resp.error.code == ""
+        assert json.loads(resp.result_json) == {"ok": True}
+        assert self.adapter.calls == [("test.delete_thing", {"id": "x"})]
+
+    def test_destructive_description_prefixed(self):
+        protos = {c.capability_id: c for c in self.servicer.capabilities}
+        assert protos["test.delete_thing"].description.startswith(_DESTRUCTIVE_PREFIX)
+        assert protos["test.delete_thing"].description.endswith("Delete a thing")
+
+    def test_non_destructive_description_unchanged(self):
+        protos = {c.capability_id: c for c in self.servicer.capabilities}
+        assert protos["test.read_thing"].description == "Read a thing (non-destructive)"
+        assert not protos["test.read_thing"].description.startswith(_DESTRUCTIVE_PREFIX)
+
+    def test_prefix_is_idempotent(self):
+        # If a connector author pre-pre-decorated their description (or this
+        # spec gets round-tripped), don't double-stamp.
+        already = [
+            {
+                "capability_id": "test.preprefixed",
+                "provider": "test",
+                "description": _DESTRUCTIVE_PREFIX + "Already prefixed",
+                "destructive": True,
+                "parameter_schema": {"type": "object"},
+            }
+        ]
+        servicer = ConnectorServicer(_DestructiveAdapter(), already)
+        assert servicer.capabilities[0].description == (
+            _DESTRUCTIVE_PREFIX + "Already prefixed"
+        )
+
+
+class TestEnumFromValidation:
+    def test_init_succeeds_when_x_enum_from_targets_sibling(self):
+        capabilities = [
+            {
+                "capability_id": "vendor.list_boxes",
+                "provider": "vendor",
+                "parameter_schema": {"type": "object"},
+            },
+            {
+                "capability_id": "vendor.get_box",
+                "provider": "vendor",
+                "parameter_schema": {
+                    "type": "object",
+                    "properties": {
+                        "box_id": {
+                            "type": "string",
+                            "x-enum-from": "vendor.list_boxes",
+                        },
+                    },
+                },
+            },
+        ]
+        # Must not raise.
+        ConnectorServicer(FakeAdapter(), capabilities)
+
+    def test_init_raises_for_dangling_x_enum_from(self):
+        capabilities = [
+            {
+                "capability_id": "vendor.get_box",
+                "provider": "vendor",
+                "parameter_schema": {
+                    "type": "object",
+                    "properties": {
+                        "box_id": {
+                            "type": "string",
+                            "x-enum-from": "vendor.list_boxez",  # typo
+                        },
+                    },
+                },
+            },
+        ]
+        with pytest.raises(ValueError) as exc_info:
+            ConnectorServicer(FakeAdapter(), capabilities)
+        assert "vendor.list_boxez" in str(exc_info.value)
+        assert "vendor.get_box" in str(exc_info.value)
+
+    def test_init_detects_dangling_reference_nested_in_array(self):
+        capabilities = [
+            {
+                "capability_id": "vendor.search",
+                "provider": "vendor",
+                "parameter_schema": {
+                    "type": "object",
+                    "properties": {
+                        "filters": {
+                            "type": "array",
+                            "items": {
+                                "type": "object",
+                                "properties": {
+                                    "tag": {"x-enum-from": "vendor.missing"},
+                                },
+                            },
+                        },
+                    },
+                },
+            },
+        ]
+        with pytest.raises(ValueError):
+            ConnectorServicer(FakeAdapter(), capabilities)

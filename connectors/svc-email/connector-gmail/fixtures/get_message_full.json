@@ -1,0 +1,35 @@
+{
+  "id": "1822c45ab12345fe",
+  "threadId": "1822c45ab12345fe",
+  "labelIds": ["INBOX", "UNREAD", "IMPORTANT"],
+  "snippet": "Hi Mads — wanted to circle back on the roadmap.",
+  "historyId": "999111",
+  "internalDate": "1745417520000",
+  "sizeEstimate": 4012,
+  "payload": {
+    "mimeType": "multipart/alternative",
+    "headers": [
+      {"name": "Subject", "value": "Q4 Roadmap Review"},
+      {"name": "From", "value": "Alice Roberts <alice@example.com>"},
+      {"name": "To", "value": "Mads <mads@example.com>"},
+      {"name": "Date", "value": "Wed, 23 Apr 2026 14:32:00 +0000"},
+      {"name": "Message-ID", "value": "<abc@example.com>"}
+    ],
+    "parts": [
+      {
+        "mimeType": "text/plain",
+        "body": {
+          "size": 64,
+          "data": "SGkgTWFkcyAtIHdhbnRlZCB0byBjaXJjbGUgYmFjayBvbiB0aGUgcm9hZG1hcC4K"
+        }
+      },
+      {
+        "mimeType": "text/html",
+        "body": {
+          "size": 100,
+          "data": "PGh0bWw-PGJvZHk-PHA-SGkgTWFkcyAtIHdhbnRlZCB0byBjaXJjbGUgYmFjayBvbiB0aGUgcm9hZG1hcC48L3A-PC9ib2R5PjwvaHRtbD4"
+        }
+      }
+    ]
+  }
+}

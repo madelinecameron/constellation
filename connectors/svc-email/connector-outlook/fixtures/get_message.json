@@ -1,0 +1,22 @@
+{
+  "@odata.context": "https://graph.microsoft.com/v1.0/$metadata#users('me')/messages/$entity",
+  "id": "AAMkADk1...0001",
+  "conversationId": "AAQkADk1...c1",
+  "internetMessageId": "<abc@example.com>",
+  "subject": "Q4 Roadmap Review",
+  "from": {"emailAddress": {"name": "Alice Roberts", "address": "alice@example.com"}},
+  "toRecipients": [{"emailAddress": {"name": "Mads", "address": "mads@example.com"}}],
+  "ccRecipients": [],
+  "bccRecipients": [],
+  "receivedDateTime": "2026-04-23T14:32:00Z",
+  "sentDateTime": "2026-04-23T14:31:55Z",
+  "isRead": false,
+  "hasAttachments": false,
+  "importance": "normal",
+  "bodyPreview": "Hi Mads — wanted to circle back on the roadmap...",
+  "parentFolderId": "AAMkADk1...inbox",
+  "body": {
+    "contentType": "html",
+    "content": "<html><body><p>Hi Mads — wanted to circle back on the roadmap.</p></body></html>"
+  }
+}

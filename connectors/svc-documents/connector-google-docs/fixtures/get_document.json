@@ -1,0 +1,37 @@
+{
+  "documentId": "1abcDOC",
+  "title": "Roadmap",
+  "revisionId": "ALm37BX...",
+  "body": {
+    "content": [
+      {"endIndex": 1, "sectionBreak": {"sectionStyle": {}}},
+      {
+        "startIndex": 1,
+        "endIndex": 14,
+        "paragraph": {
+          "elements": [
+            {
+              "startIndex": 1,
+              "endIndex": 14,
+              "textRun": {"content": "Q4 Roadmap\n\n", "textStyle": {}}
+            }
+          ],
+          "paragraphStyle": {"namedStyleType": "TITLE"}
+        }
+      },
+      {
+        "startIndex": 14,
+        "endIndex": 47,
+        "paragraph": {
+          "elements": [
+            {
+              "startIndex": 14,
+              "endIndex": 47,
+              "textRun": {"content": "Hire two engineers and ship X.\n", "textStyle": {}}
+            }
+          ]
+        }
+      }
+    ]
+  }
+}

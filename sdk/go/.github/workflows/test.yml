@@ -1,0 +1,30 @@
+name: test
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        # NOTE: `registration` is intentionally excluded. Its go.mod has a
+        # `replace github.com/clawband/proto => ../../../../gen/go` directive
+        # that points outside this repo and will not resolve in CI. Tracked
+        # alongside the broader proto-stub plumbing work.
+        module: [adapter, connectortest, httpclient, msgraph, oauth, printcaps, webhooks]
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-go@v5
+        with:
+          go-version: '1.24'
+          cache-dependency-path: src/${{ matrix.module }}/go.sum
+
+      - name: Test ${{ matrix.module }}
+        working-directory: src/${{ matrix.module }}
+        run: go test ./...

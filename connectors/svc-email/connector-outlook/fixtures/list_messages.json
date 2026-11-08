@@ -1,0 +1,38 @@
+{
+  "@odata.context": "https://graph.microsoft.com/v1.0/$metadata#users('me')/mailFolders('inbox')/messages",
+  "@odata.nextLink": "https://graph.microsoft.com/v1.0/me/mailFolders/inbox/messages?$skip=50",
+  "value": [
+    {
+      "id": "AAMkADk1...0001",
+      "conversationId": "AAQkADk1...c1",
+      "internetMessageId": "<abc@example.com>",
+      "subject": "Q4 Roadmap Review",
+      "from": {"emailAddress": {"name": "Alice Roberts", "address": "alice@example.com"}},
+      "toRecipients": [{"emailAddress": {"name": "Mads", "address": "mads@example.com"}}],
+      "ccRecipients": [],
+      "receivedDateTime": "2026-04-23T14:32:00Z",
+      "sentDateTime": "2026-04-23T14:31:55Z",
+      "isRead": false,
+      "hasAttachments": false,
+      "importance": "normal",
+      "bodyPreview": "Hi Mads — wanted to circle back on the roadmap...",
+      "parentFolderId": "AAMkADk1...inbox"
+    },
+    {
+      "id": "AAMkADk1...0002",
+      "conversationId": "AAQkADk1...c2",
+      "internetMessageId": "<def@example.com>",
+      "subject": "Re: Lunch tomorrow?",
+      "from": {"emailAddress": {"name": "Bob", "address": "bob@example.com"}},
+      "toRecipients": [{"emailAddress": {"name": "Mads", "address": "mads@example.com"}}],
+      "ccRecipients": [{"emailAddress": {"name": "Carol", "address": "carol@example.com"}}],
+      "receivedDateTime": "2026-04-23T13:10:00Z",
+      "sentDateTime": "2026-04-23T13:09:50Z",
+      "isRead": true,
+      "hasAttachments": true,
+      "importance": "high",
+      "bodyPreview": "Sure, the deli at noon works.",
+      "parentFolderId": "AAMkADk1...inbox"
+    }
+  ]
+}

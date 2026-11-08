@@ -1,0 +1,30 @@
+{
+  "retailers": [
+    {
+      "retailer_key": "publix",
+      "name": "Publix",
+      "retailer_logo_url": "https://www.instacart.com/assets/retailers/publix.png",
+      "distance": 1.4,
+      "address": {
+        "address_line_1": "200 Main St",
+        "city": "Atlanta",
+        "state": "GA",
+        "postal_code": "30303",
+        "country": "US"
+      }
+    },
+    {
+      "retailer_key": "kroger",
+      "name": "Kroger",
+      "retailer_logo_url": "https://www.instacart.com/assets/retailers/kroger.png",
+      "distance": 2.8,
+      "address": {
+        "address_line_1": "100 Peachtree St",
+        "city": "Atlanta",
+        "state": "GA",
+        "postal_code": "30303",
+        "country": "US"
+      }
+    }
+  ]
+}

@@ -1,0 +1,177 @@
+package policy
+
+import (
+	"encoding/json"
+	"path/filepath"
+	"strings"
+	"testing"
+
+	"github.com/clawband/constellation/internal/manifest"
+)
+
+const satYAML = `
+name: demo
+version: 1.0.0
+connector:
+  svc: svc-email
+  name: connector-gmail
+  provider: gmail
+  image: ghcr.io/clawband/connector-gmail:v1
+capabilities:
+  - name: gmail.list_messages
+    effect: read
+    pins:
+      max_results: {lte: 50}
+      label_id: {eq: INBOX}
+  - name: gmail.modify_labels
+    effect: write
+    pins:
+      remove_labels: {in: [INBOX]}
+      add_labels: {notIn: [TRASH, SPAM]}
+  - name: gmail.send
+    effect: write
+    requireApproval: true
+    pins:
+      to: {matches: '^[^@]+@example\.com$', notIn: [boss@example.com]}
+      subject: {maxLength: 10, minLength: 1}
+      body: {present: required}
+      headers:
+        reply_to: {present: forbidden}
+  - name: gmail.delete_message
+    effect: destructive
+    pins:
+      count: {eq: 1}
+      dry_run: {eq: true}
+`
+
+func compile(t *testing.T, yaml string) *Policy {
+	t.Helper()
+	m, err := manifest.Parse([]byte(yaml))
+	if err != nil {
+		t.Fatal(err)
+	}
+	p, err := Compile(m)
+	if err != nil {
+		t.Fatal(err)
+	}
+	return p
+}
+
+func TestEvaluate(t *testing.T) {
+	p := compile(t, satYAML)
+	tests := []struct {
+		name     string
+		tool     string
+		args     string
+		allowed  bool
+		approval bool
+		reason   string
+	}{
+		{"allow without args", "gmail.list_messages", ``, true, false, ""},
+		{"allow null args", "gmail.list_messages", `null`, true, false, ""},
+		{"allow within pins", "gmail.list_messages", `{"max_results": 50, "label_id": "INBOX"}`, true, false, ""},
+		{"deny undeclared tool", "gmail.trash_message", `{}`, false, false, `"gmail.trash_message" is not declared`},
+		{"deny eq pin violation", "gmail.list_messages", `{"label_id": "SENT"}`, false, false, "label_id must equal INBOX"},
+		{"deny eq pin with wrong type", "gmail.list_messages", `{"label_id": 5}`, false, false, "label_id must equal INBOX"},
+		{"deny lte pin", "gmail.list_messages", `{"max_results": 51}`, false, false, "max_results must be <= 50"},
+		{"lte accepts decimal strings", "gmail.list_messages", `{"max_results": "49.99"}`, true, false, ""},
+		{"allow scalar in list", "gmail.modify_labels", `{"remove_labels": "INBOX"}`, true, false, ""},
+		{"allow array within list", "gmail.modify_labels", `{"message_id": "m1", "remove_labels": ["INBOX"], "add_labels": ["Label_1"]}`, true, false, ""},
+		{"deny array outside list", "gmail.modify_labels", `{"remove_labels": ["INBOX", "IMPORTANT"]}`, false, false, "remove_labels value IMPORTANT is not in the allowed list"},
+		{"deny scalar outside list", "gmail.modify_labels", `{"remove_labels": "IMPORTANT"}`, false, false, "remove_labels value IMPORTANT is not in the allowed list"},
+		{"deny notIn scalar", "gmail.modify_labels", `{"add_labels": "TRASH"}`, false, false, "add_labels value TRASH is in the blocked list"},
+		{"deny notIn array", "gmail.modify_labels", `{"add_labels": ["Label_1", "SPAM"]}`, false, false, "add_labels value SPAM is in the blocked list"},
+		{"allow send with approval", "gmail.send", `{"to": "a@example.com", "subject": "hi", "body": "x"}`, true, true, ""},
+		{"deny length pin", "gmail.send", `{"to": "a@example.com", "subject": "far too long a subject", "body": "x"}`, false, false, "subject exceeds max length of 10"},
+		{"deny min length pin", "gmail.send", `{"to": "a@example.com", "subject": "", "body": "x"}`, false, false, "subject must be at least 1 characters"},
+		{"length counts characters", "gmail.send", `{"to": "a@example.com", "subject": "ééééééééé", "body": "x"}`, true, true, ""},
+		{"deny regex pin", "gmail.send", `{"to": "a@evil.com", "body": "x"}`, false, false, "to does not match pattern"},
+		{"deny notIn alongside regex", "gmail.send", `{"to": "boss@example.com", "body": "x"}`, false, false, "to value boss@example.com is in the blocked list"},
+		{"deny missing required", "gmail.send", `{"to": "a@example.com"}`, false, false, "body is required by policy"},
+		{"deny null required", "gmail.send", `{"to": "a@example.com", "body": null}`, false, false, "body must not be null"},
+		{"deny forbidden nested", "gmail.send", `{"body": "x", "headers": {"reply_to": "x@y.z"}}`, false, false, "headers.reply_to is forbidden by policy"},
+		{"deny non-object nested", "gmail.send", `{"body": "x", "headers": "reply_to"}`, false, false, "headers must be an object"},
+		{"allow integer eq", "gmail.delete_message", `{"count": 1.0, "dry_run": true}`, true, false, ""},
+		{"deny integer eq", "gmail.delete_message", `{"count": 2}`, false, false, "count must equal 1"},
+		{"deny fractional value Cedar cannot carry", "gmail.delete_message", `{"count": 1.5}`, false, false, "count must equal 1"},
+		{"deny boolean eq", "gmail.delete_message", `{"dry_run": false}`, false, false, "dry_run must equal true"},
+		{"deny eq on array value", "gmail.delete_message", `{"count": [1]}`, false, false, "count must equal 1"},
+	}
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			d, err := p.Evaluate(tt.tool, json.RawMessage(tt.args))
+			if err != nil {
+				t.Fatal(err)
+			}
+			if d.Allowed != tt.allowed || d.RequireApproval != tt.approval {
+				t.Fatalf("decision = %+v, want allowed=%v approval=%v", d, tt.allowed, tt.approval)
+			}
+			if tt.reason != "" && !strings.Contains(strings.Join(d.Reasons, "; "), tt.reason) {
+				t.Fatalf("reasons = %q, want %q", d.Reasons, tt.reason)
+			}
+		})
+	}
+}
+
+func TestEvaluateRejectsNonObjectArgs(t *testing.T) {
+	p := compile(t, satYAML)
+	for _, args := range []string{`[]`, `"x"`, `{`, `{} {}`} {
+		if _, err := p.Evaluate("gmail.list_messages", json.RawMessage(args)); err == nil {
+			t.Errorf("Evaluate(%s) succeeded", args)
+		}
+	}
+}
+
+func TestCedarText(t *testing.T) {
+	p := compile(t, satYAML)
+	text := p.Cedar()
+	for _, want := range []string{
+		"@id(\"gmail.modify_labels\")\n@effect(\"write\")\npermit (\n  principal,\n  action == Action::\"call_tool\",\n  resource == Tool::\"gmail.modify_labels\"\n)",
+		`(!(context has arg_add_labels) || !["TRASH", "SPAM"].contains(context.arg_add_labels))`,
+		`(!(context has arg_remove_labels) || ["INBOX"].contains(context.arg_remove_labels))`,
+		`(!(context has arg_label_id) || context.arg_label_id == "INBOX")`,
+		`(!(context has arg_count) || context.arg_count == 1)`,
+		`(!(context has arg_to) || !["boss@example.com"].contains(context.arg_to))`,
+		"@requireApproval(\"true\")",
+	} {
+		if !strings.Contains(text, want) {
+			t.Errorf("cedar text missing %s\n%s", want, text)
+		}
+	}
+	for _, unwanted := range []string{"max_results", "subject", "matches", "reply_to"} {
+		if strings.Contains(text, unwanted) {
+			t.Errorf("cedar text carries %s, which only Go checks:\n%s", unwanted, text)
+		}
+	}
+	if strings.Count(text, "permit (") != 4 || strings.Contains(text, "forbid") {
+		t.Errorf("want one permit per capability:\n%s", text)
+	}
+}
+
+func TestCompileExample(t *testing.T) {
+	m, err := manifest.Load(filepath.Join("..", "..", "examples", "gmail-triage", "sat.yaml"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	p, err := Compile(m)
+	if err != nil {
+		t.Fatal(err)
+	}
+	allow, _ := p.Evaluate("gmail.modify_labels", json.RawMessage(`{"message_id":"m1","remove_labels":["INBOX"],"add_labels":["Label_7"]}`))
+	deny, _ := p.Evaluate("gmail.modify_labels", json.RawMessage(`{"message_id":"m1","remove_labels":["UNREAD"]}`))
+	send, _ := p.Evaluate("gmail.send", json.RawMessage(`{"to":"a@example.com"}`))
+	if !allow.Allowed || deny.Allowed || send.Allowed {
+		t.Fatalf("allow=%+v deny=%+v send=%+v", allow, deny, send)
+	}
+}
+
+func TestCompileRejectsInvalidManifest(t *testing.T) {
+	m, err := manifest.Parse([]byte(satYAML))
+	if err != nil {
+		t.Fatal(err)
+	}
+	m.Capabilities[0].Effect = "admin"
+	if _, err := Compile(m); err == nil {
+		t.Fatal("compiled an invalid manifest")
+	}
+}

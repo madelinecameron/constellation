@@ -1,0 +1,46 @@
+{
+  "@odata.context": "https://graph.microsoft.com/v1.0/$metadata#teams('team1')/channels('channel1')/messages",
+  "value": [
+    {
+      "id": "1696000000000",
+      "replyToId": null,
+      "subject": null,
+      "body": {
+        "contentType": "html",
+        "content": "<p>Standup notes attached</p>"
+      },
+      "from": {
+        "user": {
+          "id": "u1",
+          "displayName": "Alice",
+          "userIdentityType": "aadUser"
+        }
+      },
+      "createdDateTime": "2026-04-23T14:00:00Z",
+      "lastModifiedDateTime": "2026-04-23T14:00:00Z",
+      "deletedDateTime": null,
+      "importance": "normal",
+      "messageType": "message",
+      "webUrl": "https://teams.microsoft.com/l/message/1696000000000"
+    },
+    {
+      "id": "1696000000100",
+      "replyToId": "1696000000000",
+      "subject": null,
+      "body": {"contentType": "text", "content": "+1"},
+      "from": {
+        "user": {
+          "id": "u2",
+          "displayName": "Bob",
+          "userIdentityType": "aadUser"
+        }
+      },
+      "createdDateTime": "2026-04-23T14:01:00Z",
+      "lastModifiedDateTime": "2026-04-23T14:01:00Z",
+      "deletedDateTime": null,
+      "importance": "normal",
+      "messageType": "message",
+      "webUrl": "https://teams.microsoft.com/l/message/1696000000100"
+    }
+  ]
+}

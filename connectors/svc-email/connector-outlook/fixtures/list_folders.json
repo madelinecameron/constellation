@@ -1,0 +1,23 @@
+{
+  "@odata.context": "https://graph.microsoft.com/v1.0/$metadata#users('me')/mailFolders",
+  "value": [
+    {
+      "id": "AAMkADk1...inbox",
+      "displayName": "Inbox",
+      "parentFolderId": "AAMkADk1...root",
+      "childFolderCount": 2,
+      "unreadItemCount": 5,
+      "totalItemCount": 142,
+      "isHidden": false
+    },
+    {
+      "id": "AAMkADk1...sent",
+      "displayName": "Sent Items",
+      "parentFolderId": "AAMkADk1...root",
+      "childFolderCount": 0,
+      "unreadItemCount": 0,
+      "totalItemCount": 89,
+      "isHidden": false
+    }
+  ]
+}

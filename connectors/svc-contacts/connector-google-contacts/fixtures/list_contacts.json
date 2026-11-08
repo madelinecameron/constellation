@@ -1,0 +1,47 @@
+{
+  "connections": [
+    {
+      "resourceName": "people/c123",
+      "etag": "%EgcBAj0DBAU=",
+      "names": [
+        {
+          "givenName": "Alice",
+          "familyName": "Roberts",
+          "displayName": "Alice Roberts",
+          "metadata": {"primary": true, "source": {"type": "CONTACT", "id": "123"}}
+        }
+      ],
+      "emailAddresses": [
+        {"value": "alice@example.com", "type": "home", "metadata": {"primary": true}}
+      ],
+      "phoneNumbers": [
+        {"value": "+1-555-0100", "type": "mobile"}
+      ],
+      "addresses": [
+        {
+          "type": "home",
+          "formattedValue": "1 Main St, Springfield",
+          "streetAddress": "1 Main St",
+          "city": "Springfield",
+          "region": "IL",
+          "postalCode": "62701",
+          "country": "USA"
+        }
+      ],
+      "organizations": [{"name": "Acme", "title": "Engineer"}],
+      "biographies": [{"value": "Hiking & coffee", "contentType": "TEXT_PLAIN"}],
+      "memberships": [
+        {"contactGroupMembership": {"contactGroupResourceName": "contactGroups/myContacts"}}
+      ],
+      "photos": [{"url": "https://lh3.googleusercontent.com/abc"}]
+    },
+    {
+      "resourceName": "people/c456",
+      "etag": "%EgcBAj0DBAY=",
+      "names": [{"givenName": "Bob", "displayName": "Bob"}],
+      "emailAddresses": [{"value": "bob@example.com"}]
+    }
+  ],
+  "totalPeople": 2,
+  "nextSyncToken": "ENCODED_SYNC_TOKEN"
+}

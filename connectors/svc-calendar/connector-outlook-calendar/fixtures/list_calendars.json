@@ -1,0 +1,21 @@
+{
+  "@odata.context": "https://graph.microsoft.com/v1.0/$metadata#users('me')/calendars",
+  "value": [
+    {
+      "id": "AAMkADk1...cal1",
+      "name": "Calendar",
+      "color": "auto",
+      "isDefaultCalendar": true,
+      "canEdit": true,
+      "owner": {"name": "Mads", "address": "mads@example.com"}
+    },
+    {
+      "id": "AAMkADk1...cal2",
+      "name": "Side projects",
+      "color": "lightBlue",
+      "isDefaultCalendar": false,
+      "canEdit": true,
+      "owner": {"name": "Mads", "address": "mads@example.com"}
+    }
+  ]
+}

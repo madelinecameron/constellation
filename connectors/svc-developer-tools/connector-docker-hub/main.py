@@ -1,0 +1,13 @@
+"""Docker Hub connector entry point."""
+
+from clawband_connector import serve
+
+from adapter import DockerHubAdapter
+from capabilities import CAPABILITIES
+
+serve(
+    adapter=DockerHubAdapter(),
+    capabilities=CAPABILITIES,
+    service_name="connector-docker-hub",
+    tags={"provider": "docker_hub", "version": "0.1.0", "protocol": "grpc"},
+)

@@ -1,0 +1,13 @@
+"""PyPI connector entry point."""
+
+from clawband_connector import serve
+
+from adapter import PyPIAdapter
+from capabilities import CAPABILITIES
+
+serve(
+    adapter=PyPIAdapter(),
+    capabilities=CAPABILITIES,
+    service_name="connector-pypi",
+    tags={"provider": "pypi", "version": "0.1.0", "protocol": "grpc"},
+)

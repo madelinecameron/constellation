@@ -1,0 +1,13 @@
+"""Outlook Calendar (Microsoft Graph) connector entry point."""
+
+from clawband_connector import serve
+
+from adapter import OutlookCalendarAdapter
+from capabilities import CAPABILITIES
+
+serve(
+    adapter=OutlookCalendarAdapter(),
+    capabilities=CAPABILITIES,
+    service_name="connector-outlook-calendar",
+    tags={"provider": "outlook_calendar", "version": "0.1.0", "protocol": "grpc"},
+)

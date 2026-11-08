@@ -1,0 +1,13 @@
+"""Zendesk connector entry point."""
+
+from clawband_connector import serve
+
+from adapter import ZendeskAdapter
+from capabilities import CAPABILITIES
+
+serve(
+    adapter=ZendeskAdapter(),
+    capabilities=CAPABILITIES,
+    service_name="connector-zendesk",
+    tags={"provider": "zendesk", "version": "0.1.0", "protocol": "grpc"},
+)

@@ -1,0 +1,85 @@
+syntax = "proto3";
+package clawband.connector.v1;
+option go_package = "github.com/clawband/constellation/gen/connector/v1;connectorv1";
+
+service ConnectorService {
+  // Returns all capabilities this connector supports.
+  rpc GetCapabilities(GetCapabilitiesRequest) returns (GetCapabilitiesResponse);
+
+  // Executes a specific capability with provided parameters and OAuth token.
+  rpc Execute(ExecuteRequest) returns (ExecuteResponse);
+
+  // Verifies the supplied credentials by performing a low-cost upstream call.
+  // Used both on initial connect and by the daily credential-sweep job.
+  rpc Verify(VerifyRequest) returns (VerifyResponse);
+}
+
+message GetCapabilitiesRequest {}
+
+message GetCapabilitiesResponse {
+  repeated CapabilityDeclaration capabilities = 1;
+}
+
+message CapabilityDeclaration {
+  string capability_id = 1;            // e.g. "gmail.read_subjects"
+  string provider = 2;                 // e.g. "gmail"
+  string description = 3;
+  string parameter_schema_json = 4;    // JSON Schema string
+  reserved 5;
+  reserved "redaction_rules_json";
+  int32 timeout_override_ms = 6;
+  repeated string required_scopes = 7; // OAuth scopes this capability requires
+  repeated ScopeOption scope_options = 8; // Scope-to-capability mapping for OAuth UI
+}
+
+message ScopeOption {
+  string scope = 1;                    // OAuth scope string
+  string label = 2;                    // Human-readable label for scope selection UI
+  repeated string capabilities = 3;    // Capability IDs this scope enables
+  bool default = 4;                    // Whether selected by default in OAuth flow
+}
+
+message ExecuteRequest {
+  string capability = 1;
+  string parameters_json = 2;
+  OAuthToken token = 3;
+  string request_id = 4;              // For tracing/correlation
+  // API-key flow credentials. Keys are provider-defined (e.g. api_token,
+  // api_key+secret_key). Mutually-non-exclusive with token: OAuth flows
+  // populate token; api_key / connect-server flows populate this map.
+  // SDK shells merge any token fields into this map before handing it to
+  // the adapter, so adapter code can always read credentials.<field>.
+  map<string, string> credentials = 5;
+}
+
+message OAuthToken {
+  string access_token = 1;
+  string token_type = 2;
+}
+
+message ExecuteResponse {
+  string result_json = 1;
+  ExecuteError error = 2;
+}
+
+message ExecuteError {
+  string code = 1;                    // UPSTREAM_ERROR, INVALID_TOKEN, RATE_LIMITED, etc.
+  string message = 2;
+  bool retryable = 3;
+}
+
+message VerifyRequest {
+  // Credential values keyed by field name (e.g. "api_key", "access_token",
+  // "secret_key"). For OAuth providers this is typically a single
+  // "access_token" entry; for API-key providers it mirrors the
+  // APIKeyFields the backend collects.
+  map<string, string> credentials = 1;
+  string provider_id = 2;
+}
+
+message VerifyResponse {
+  bool verified = 1;
+  string upstream_error = 2;              // empty when verified=true
+  string verified_capability_id = 3;      // which capability the default impl invoked, if any
+  string error_code = 4;                  // INVALID_TOKEN | UPSTREAM_ERROR | RATE_LIMITED | NETWORK_ERROR | NO_VERIFY_METHOD
+}

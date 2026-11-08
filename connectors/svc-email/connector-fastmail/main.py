@@ -1,0 +1,13 @@
+"""Fastmail (JMAP) connector entry point."""
+
+from clawband_connector import serve
+
+from adapter import FastmailAdapter
+from capabilities import CAPABILITIES
+
+serve(
+    adapter=FastmailAdapter(),
+    capabilities=CAPABILITIES,
+    service_name="connector-fastmail",
+    tags={"provider": "fastmail", "version": "0.1.0", "protocol": "grpc"},
+)

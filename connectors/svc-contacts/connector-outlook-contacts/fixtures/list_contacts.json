@@ -1,0 +1,37 @@
+{
+  "@odata.context": "https://graph.microsoft.com/v1.0/$metadata#users('me')/contacts",
+  "value": [
+    {
+      "id": "AAMkADk1...c1",
+      "displayName": "Alice Roberts",
+      "givenName": "Alice",
+      "surname": "Roberts",
+      "companyName": "Acme",
+      "jobTitle": "Engineer",
+      "emailAddresses": [
+        {"name": "Alice", "address": "alice@example.com"}
+      ],
+      "businessPhones": ["+1-555-0100"],
+      "mobilePhone": "+1-555-0101",
+      "homePhones": [],
+      "categories": ["work"],
+      "parentFolderId": "AAMkADk1...rootcontacts",
+      "createdDateTime": "2024-09-01T10:00:00Z",
+      "lastModifiedDateTime": "2026-04-12T08:30:00Z"
+    },
+    {
+      "id": "AAMkADk1...c2",
+      "displayName": "Bob",
+      "givenName": "Bob",
+      "surname": "",
+      "emailAddresses": [{"address": "bob@example.com"}],
+      "businessPhones": [],
+      "mobilePhone": null,
+      "homePhones": [],
+      "categories": [],
+      "parentFolderId": "AAMkADk1...rootcontacts",
+      "createdDateTime": "2025-01-15T11:00:00Z",
+      "lastModifiedDateTime": "2025-01-15T11:00:00Z"
+    }
+  ]
+}

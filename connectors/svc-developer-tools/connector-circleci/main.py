@@ -1,0 +1,12 @@
+"""CircleCI connector entry point."""
+
+from clawband_connector import serve
+from adapter import CircleCIAdapter
+from capabilities import CAPABILITIES
+
+serve(
+    adapter=CircleCIAdapter(),
+    capabilities=CAPABILITIES,
+    service_name="connector-circleci",
+    tags={"provider": "circleci", "version": "0.1.0", "protocol": "grpc"},
+)

@@ -1,0 +1,13 @@
+"""Vultr connector entry point."""
+
+from clawband_connector import serve
+
+from adapter import VultrAdapter
+from capabilities import CAPABILITIES
+
+serve(
+    adapter=VultrAdapter(),
+    capabilities=CAPABILITIES,
+    service_name="connector-vultr",
+    tags={"provider": "vultr", "version": "0.1.0", "protocol": "grpc"},
+)

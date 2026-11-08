@@ -1,0 +1,13 @@
+"""Trakt.tv connector entry point."""
+
+from clawband_connector import serve
+
+from adapter import TraktAdapter
+from capabilities import CAPABILITIES
+
+serve(
+    adapter=TraktAdapter(),
+    capabilities=CAPABILITIES,
+    service_name="connector-trakt",
+    tags={"provider": "trakt", "version": "0.1.0", "protocol": "grpc"},
+)

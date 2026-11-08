@@ -1,0 +1,63 @@
+# Constellation
+
+Constellation runs MCP connectors on their own, as **sats**, or together, as a
+**constellation**.
+
+> Status: pre-alpha. The manifest format, lock format and package APIs will
+> change.
+
+## What a sat is
+
+A sat is one OCI image that runs two processes:
+
+- the **sat runtime** (Go), which agents reach over MCP (streamable HTTP on
+  `:8080`), and
+- one unchanged **Python connector** from Clawband, which the runtime calls on
+  localhost over the connector gRPC contract in
+  [`proto/connector/v1`](proto/connector/v1/connector.proto).
+
+Each sat is described by a `sat.yaml` manifest: the connector it runs, the
+capabilities it exposes as tools (each marked `read`, `write` or
+`destructive`), argument pins, credentials and OAuth scopes, the hosts it may
+reach and its resource limits. A `sat.lock` pins the image digest, the
+manifest's SHA-256 and a hash of each capability's input schema.
+
+Tool calls are checked with [Cedar](https://www.cedarpolicy.com/) before they
+reach the connector. Any tool the manifest does not declare is denied.
+
+See [`examples/gmail-triage/sat.yaml`](examples/gmail-triage/sat.yaml).
+
+## Layout
+
+| Path | Contents |
+| --- | --- |
+| `connectors/svc-*` | Python connectors imported from Clawband, grouped by service |
+| `sdk/python`, `sdk/go`, `sdk/js` | Connector SDKs imported from Clawband |
+| `proto/connector/v1` | Connector gRPC contract (package `clawband.connector.v1`) |
+| `gen/` | Go code generated from `proto/` with `make generate` |
+| `internal/manifest` | `sat.yaml` and `sat.lock` types, loading, validation and hashing |
+| `internal/policy` | Compiles a manifest to Cedar and evaluates tool calls |
+| `internal/parampolicy` | Argument pin operators shared with Clawband |
+| `examples/` | Example sat manifests |
+
+## Development
+
+Go 1.26, [buf](https://buf.build/) for code generation, and optionally
+`golangci-lint` and `gitleaks`.
+
+```sh
+make build test lint
+make generate     # regenerate gen/ from proto/
+make secrets      # scan the tree with gitleaks
+```
+
+Connector images are built from their directory with the Python SDK as a named
+build context:
+
+```sh
+docker build --build-context sdk=sdk/python connectors/svc-email/connector-gmail
+```
+
+## License
+
+[Apache-2.0](LICENSE)

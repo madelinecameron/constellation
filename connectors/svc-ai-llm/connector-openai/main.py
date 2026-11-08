@@ -1,0 +1,12 @@
+"""OpenAI connector entry point."""
+
+from clawband_connector import serve
+from adapter import OpenAIAdapter
+from capabilities import CAPABILITIES
+
+serve(
+    adapter=OpenAIAdapter(),
+    capabilities=CAPABILITIES,
+    service_name="connector-openai",
+    tags={"provider": "openai", "version": "0.1.0", "protocol": "grpc"},
+)

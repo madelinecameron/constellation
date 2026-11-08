@@ -1,0 +1,2 @@
+requests==2.34.2
+graphql-core==3.2.6

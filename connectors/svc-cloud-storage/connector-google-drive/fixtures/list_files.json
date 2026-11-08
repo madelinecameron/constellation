@@ -1,0 +1,35 @@
+{
+  "kind": "drive#fileList",
+  "nextPageToken": "~!!~AI9FV7T...",
+  "files": [
+    {
+      "id": "1aBcDeFgH",
+      "name": "Quarterly Report.pdf",
+      "mimeType": "application/pdf",
+      "parents": ["root"],
+      "size": "248512",
+      "createdTime": "2026-04-22T09:00:00.000Z",
+      "modifiedTime": "2026-04-22T09:00:00.000Z",
+      "webViewLink": "https://drive.google.com/file/d/1aBcDeFgH/view",
+      "webContentLink": "https://drive.google.com/uc?id=1aBcDeFgH",
+      "owners": [{"emailAddress": "mads@example.com", "displayName": "Mads"}],
+      "shared": false,
+      "trashed": false,
+      "md5Checksum": "abc123",
+      "iconLink": "https://drive-thirdparty.googleusercontent.com/16/type/application/pdf",
+      "thumbnailLink": "https://lh3.googleusercontent.com/abc=s220"
+    },
+    {
+      "id": "2folderID",
+      "name": "Reports",
+      "mimeType": "application/vnd.google-apps.folder",
+      "parents": ["root"],
+      "createdTime": "2025-09-01T08:00:00.000Z",
+      "modifiedTime": "2026-04-20T11:30:00.000Z",
+      "webViewLink": "https://drive.google.com/drive/folders/2folderID",
+      "owners": [{"emailAddress": "mads@example.com", "displayName": "Mads"}],
+      "shared": true,
+      "trashed": false
+    }
+  ]
+}

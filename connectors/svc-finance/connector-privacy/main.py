@@ -1,0 +1,13 @@
+"""Privacy connector entry point."""
+
+from clawband_connector import serve
+
+from adapter import PrivacyAdapter
+from capabilities import CAPABILITIES
+
+serve(
+    adapter=PrivacyAdapter(),
+    capabilities=CAPABILITIES,
+    service_name="connector-privacy",
+    tags={"provider": "privacy", "version": "0.1.0", "protocol": "grpc"},
+)

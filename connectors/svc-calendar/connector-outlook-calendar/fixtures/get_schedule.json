@@ -1,0 +1,23 @@
+{
+  "@odata.context": "https://graph.microsoft.com/v1.0/$metadata#Collection(microsoft.graph.scheduleInformation)",
+  "value": [
+    {
+      "scheduleId": "alice@example.com",
+      "availabilityView": "002200",
+      "scheduleItems": [
+        {
+          "status": "busy",
+          "subject": "Customer call",
+          "start": {"dateTime": "2026-04-23T15:00:00.0000000", "timeZone": "UTC"},
+          "end": {"dateTime": "2026-04-23T16:00:00.0000000", "timeZone": "UTC"}
+        }
+      ],
+      "workingHours": {
+        "daysOfWeek": ["monday", "tuesday", "wednesday", "thursday", "friday"],
+        "startTime": "08:00:00.0000000",
+        "endTime": "17:00:00.0000000",
+        "timeZone": {"name": "UTC"}
+      }
+    }
+  ]
+}

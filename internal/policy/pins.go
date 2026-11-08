@@ -1,0 +1,182 @@
+package policy
+
+import (
+	"fmt"
+	"maps"
+	"math/big"
+	"reflect"
+	"regexp"
+	"slices"
+	"unicode/utf8"
+
+	"github.com/clawband/constellation/internal/parampolicy"
+)
+
+func (p *Policy) compileRegexps(pins map[string]any) error {
+	for name, raw := range pins {
+		node, _ := raw.(map[string]any)
+		if !parampolicy.IsLeaf(node) {
+			if err := p.compileRegexps(node); err != nil {
+				return err
+			}
+			continue
+		}
+		pattern, ok := node["matches"].(string)
+		if !ok {
+			continue
+		}
+		re, err := regexp.Compile(pattern)
+		if err != nil {
+			return fmt.Errorf("pin %s: %w", name, err)
+		}
+		p.regexp[pattern] = re
+	}
+	return nil
+}
+
+// check applies parampolicy-form pins to params and returns every violation.
+// A pin on an argument that was not supplied passes unless it says
+// present: required; nested pins on a missing object are still checked so
+// their present: required leaves fire.
+func (p *Policy) check(params map[string]any, pins map[string]any) []string {
+	return p.checkAt(params, pins, "")
+}
+
+func (p *Policy) checkAt(params map[string]any, pins map[string]any, prefix string) []string {
+	var errs []string
+	for _, name := range slices.Sorted(maps.Keys(pins)) {
+		node, ok := pins[name].(map[string]any)
+		if !ok {
+			continue
+		}
+		path := name
+		if prefix != "" {
+			path = prefix + "." + name
+		}
+		value, supplied := params[name]
+		leaf := parampolicy.IsLeaf(node)
+		switch {
+		case !supplied && leaf:
+			if node["present"] == "required" {
+				errs = append(errs, fmt.Sprintf("parameter %s is required by policy", path))
+			}
+		case !supplied:
+			errs = append(errs, p.checkAt(map[string]any{}, node, path)...)
+		case !leaf:
+			sub, ok := value.(map[string]any)
+			if !ok {
+				errs = append(errs, fmt.Sprintf("parameter %s must be an object", path))
+				continue
+			}
+			errs = append(errs, p.checkAt(sub, node, path)...)
+		default:
+			errs = append(errs, p.checkLeaf(path, value, node)...)
+		}
+	}
+	return errs
+}
+
+func (p *Policy) checkLeaf(path string, value any, ops map[string]any) []string {
+	var errs []string
+	fail := func(format string, args ...any) {
+		errs = append(errs, fmt.Sprintf("parameter %s "+format, append([]any{path}, args...)...))
+	}
+	for _, op := range slices.Sorted(maps.Keys(ops)) {
+		operand := ops[op]
+		switch op {
+		case "present":
+			switch operand {
+			case "required":
+				if value == nil {
+					fail("must not be null")
+				}
+			case "forbidden":
+				fail("is forbidden by policy")
+			}
+
+		case "in":
+			list, _ := operand.([]any)
+			for _, v := range elements(value) {
+				if !slices.ContainsFunc(list, func(allowed any) bool { return pinEqual(allowed, v) }) {
+					fail("value %v is not in the allowed list", v)
+				}
+			}
+
+		case "notIn":
+			list, _ := operand.([]any)
+			for _, v := range elements(value) {
+				if slices.ContainsFunc(list, func(blocked any) bool { return pinEqual(blocked, v) }) {
+					fail("value %v is in the blocked list", v)
+				}
+			}
+
+		case "eq":
+			if !pinEqual(value, operand) {
+				fail("must equal %v", operand)
+			}
+
+		case "lte", "gte":
+			n, ok := parampolicy.Number(value)
+			limit, ok2 := parampolicy.Number(operand)
+			switch {
+			case !ok || !ok2:
+				fail("must be a finite decimal number")
+			case op == "lte" && n.Cmp(limit) > 0:
+				fail("must be <= %v", operand)
+			case op == "gte" && n.Cmp(limit) < 0:
+				fail("must be >= %v", operand)
+			}
+
+		case "minLength", "maxLength":
+			s, ok := value.(string)
+			limit, ok2 := parampolicy.Number(operand)
+			if !ok || !ok2 {
+				fail("must be a string")
+				continue
+			}
+			length := big.NewRat(int64(utf8.RuneCountInString(s)), 1)
+			if op == "minLength" && length.Cmp(limit) < 0 {
+				fail("must be at least %v characters", operand)
+			}
+			if op == "maxLength" && length.Cmp(limit) > 0 {
+				fail("exceeds max length of %v", operand)
+			}
+
+		case "matches":
+			s, ok := value.(string)
+			pattern, _ := operand.(string)
+			re := p.regexp[pattern]
+			switch {
+			case !ok:
+				fail("must be a string")
+			case re == nil:
+				fail("has invalid regex pattern")
+			case !re.MatchString(s):
+				fail("does not match pattern %s", pattern)
+			}
+		}
+	}
+	return errs
+}
+
+// elements returns the items of an array argument, or the value itself, so
+// in and notIn pins apply to every item of a list argument.
+func elements(value any) []any {
+	if list, ok := value.([]any); ok {
+		return list
+	}
+	return []any{value}
+}
+
+func pinEqual(a, b any) bool {
+	_, aString := a.(string)
+	_, bString := b.(string)
+	if !aString && !bString {
+		an, aok := parampolicy.Number(a)
+		bn, bok := parampolicy.Number(b)
+		if aok && bok {
+			return an.Cmp(bn) == 0
+		}
+	}
+	return reflect.DeepEqual(a, b)
+}

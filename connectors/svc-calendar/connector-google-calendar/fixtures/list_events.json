@@ -1,0 +1,38 @@
+{
+  "kind": "calendar#events",
+  "summary": "mads@example.com",
+  "timeZone": "Europe/Copenhagen",
+  "nextPageToken": "ndtoken",
+  "items": [
+    {
+      "id": "evt1",
+      "iCalUID": "evt1@google.com",
+      "status": "confirmed",
+      "summary": "Team standup",
+      "description": "Daily 15-minute sync",
+      "location": "Conf Room 4",
+      "htmlLink": "https://calendar.google.com/?eid=evt1",
+      "hangoutLink": "https://meet.google.com/abc-defg-hij",
+      "start": {"dateTime": "2026-04-23T09:00:00+02:00", "timeZone": "Europe/Copenhagen"},
+      "end": {"dateTime": "2026-04-23T09:15:00+02:00", "timeZone": "Europe/Copenhagen"},
+      "creator": {"email": "alice@example.com", "self": false},
+      "organizer": {"email": "alice@example.com"},
+      "attendees": [
+        {"email": "alice@example.com", "responseStatus": "accepted", "organizer": true, "self": false},
+        {"email": "mads@example.com", "responseStatus": "needsAction", "self": true}
+      ],
+      "recurrence": ["RRULE:FREQ=WEEKLY;BYDAY=MO,TU,WE,TH,FR"],
+      "transparency": "opaque",
+      "visibility": "default",
+      "created": "2024-12-01T10:00:00.000Z",
+      "updated": "2026-04-22T12:00:00.000Z"
+    },
+    {
+      "id": "evt2",
+      "status": "confirmed",
+      "summary": "All-day off",
+      "start": {"date": "2026-04-25"},
+      "end": {"date": "2026-04-26"}
+    }
+  ]
+}

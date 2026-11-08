@@ -1,0 +1,18 @@
+{
+  "id": "1822c45ab12345fe",
+  "threadId": "1822c45ab12345fe",
+  "labelIds": ["INBOX", "UNREAD"],
+  "snippet": "Hi Mads — wanted to circle back...",
+  "historyId": "999111",
+  "internalDate": "1745417520000",
+  "sizeEstimate": 4012,
+  "payload": {
+    "mimeType": "multipart/alternative",
+    "headers": [
+      {"name": "Subject", "value": "Q4 Roadmap Review"},
+      {"name": "From", "value": "Alice Roberts <alice@example.com>"},
+      {"name": "To", "value": "mads@example.com"},
+      {"name": "Date", "value": "Wed, 23 Apr 2026 14:32:00 +0000"}
+    ]
+  }
+}

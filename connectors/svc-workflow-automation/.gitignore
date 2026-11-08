@@ -1,0 +1,6 @@
+.beads/
+.claude/
+.runtime/
+.venv/
+__pycache__/
+*.pyc

@@ -1,0 +1,32 @@
+{
+  "@odata.context": "https://graph.microsoft.com/v1.0/$metadata#users('me')/drive/items('root')/children",
+  "value": [
+    {
+      "id": "01ABCD...folder1",
+      "name": "Documents",
+      "size": 0,
+      "folder": {"childCount": 12},
+      "parentReference": {"driveId": "b!xxx", "id": "01ABCD...root", "path": "/drive/root:"},
+      "webUrl": "https://onedrive.live.com/?id=01ABCD%2Efolder1",
+      "createdDateTime": "2025-01-12T08:00:00Z",
+      "lastModifiedDateTime": "2026-04-20T11:30:00Z",
+      "createdBy": {"user": {"displayName": "Mads", "email": "mads@example.com", "id": "u1"}},
+      "lastModifiedBy": {"user": {"displayName": "Mads", "email": "mads@example.com", "id": "u1"}},
+      "eTag": "\"{ETAG-FOLDER1},2\""
+    },
+    {
+      "id": "01ABCD...file1",
+      "name": "report.pdf",
+      "size": 248512,
+      "file": {"mimeType": "application/pdf"},
+      "parentReference": {"driveId": "b!xxx", "id": "01ABCD...root", "path": "/drive/root:"},
+      "webUrl": "https://onedrive.live.com/?cid=...&resid=01ABCD%2Efile1",
+      "@microsoft.graph.downloadUrl": "https://public-cdn.example.com/abc123",
+      "createdDateTime": "2026-04-22T09:00:00Z",
+      "lastModifiedDateTime": "2026-04-22T09:00:00Z",
+      "createdBy": {"user": {"displayName": "Mads", "email": "mads@example.com", "id": "u1"}},
+      "lastModifiedBy": {"user": {"displayName": "Mads", "email": "mads@example.com", "id": "u1"}},
+      "eTag": "\"{ETAG-FILE1},1\""
+    }
+  ]
+}

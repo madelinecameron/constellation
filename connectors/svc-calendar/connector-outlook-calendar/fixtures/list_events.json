@@ -1,0 +1,50 @@
+{
+  "@odata.context": "https://graph.microsoft.com/v1.0/$metadata#users('me')/events",
+  "value": [
+    {
+      "id": "AAMkADk1...event1",
+      "subject": "Team standup",
+      "bodyPreview": "Daily 15-minute sync",
+      "organizer": {"emailAddress": {"name": "Alice", "address": "alice@example.com"}},
+      "attendees": [
+        {
+          "emailAddress": {"name": "Bob", "address": "bob@example.com"},
+          "type": "required",
+          "status": {"response": "accepted", "time": "2026-04-22T08:00:00Z"}
+        }
+      ],
+      "start": {"dateTime": "2026-04-23T09:00:00.0000000", "timeZone": "UTC"},
+      "end": {"dateTime": "2026-04-23T09:15:00.0000000", "timeZone": "UTC"},
+      "isAllDay": false,
+      "isCancelled": false,
+      "isOrganizer": true,
+      "type": "singleInstance",
+      "showAs": "busy",
+      "sensitivity": "normal",
+      "onlineMeetingUrl": null,
+      "webLink": "https://outlook.office.com/calendar/item/AAMkADk1...event1",
+      "categories": ["work"],
+      "location": {"displayName": "Conf Room 4"}
+    },
+    {
+      "id": "AAMkADk1...event2",
+      "subject": "Quarterly review",
+      "bodyPreview": "",
+      "organizer": {"emailAddress": {"name": "Carol", "address": "carol@example.com"}},
+      "attendees": [],
+      "start": {"dateTime": "2026-04-24T14:00:00.0000000", "timeZone": "UTC"},
+      "end": {"dateTime": "2026-04-24T15:00:00.0000000", "timeZone": "UTC"},
+      "isAllDay": false,
+      "isCancelled": false,
+      "isOrganizer": false,
+      "type": "occurrence",
+      "showAs": "busy",
+      "sensitivity": "normal",
+      "onlineMeetingUrl": null,
+      "webLink": "https://outlook.office.com/calendar/item/AAMkADk1...event2",
+      "categories": [],
+      "seriesMasterId": "AAMkADk1...master2",
+      "location": {"displayName": ""}
+    }
+  ]
+}

@@ -1,0 +1,110 @@
+syntax = "proto3";
+
+package calendar;
+
+option go_package = "github.com/clawband/svc-calendar/internal/shell/pb";
+
+import "google/protobuf/timestamp.proto";
+
+service CalendarService {
+  rpc ListEvents(ListEventsRequest) returns (ListEventsResponse);
+  rpc GetEvent(GetEventRequest) returns (Event);
+  rpc CreateEvent(CreateEventRequest) returns (Event);
+  rpc UpdateEvent(UpdateEventRequest) returns (Event);
+  rpc DeleteEvent(DeleteEventRequest) returns (DeleteEventResponse);
+  rpc CheckAvailability(CheckAvailabilityRequest) returns (CheckAvailabilityResponse);
+  rpc GetCapabilities(GetCapabilitiesRequest) returns (GetCapabilitiesResponse);
+}
+
+message ListEventsRequest {
+  string token = 1;
+  string calendar_id = 2;
+  google.protobuf.Timestamp time_min = 3;
+  google.protobuf.Timestamp time_max = 4;
+  int32 max_results = 5;
+  string page_token = 6;
+  string query = 7;
+}
+
+message ListEventsResponse {
+  repeated Event events = 1;
+  string next_page_token = 2;
+}
+
+message GetEventRequest {
+  string token = 1;
+  string calendar_id = 2;
+  string event_id = 3;
+}
+
+message CreateEventRequest {
+  string token = 1;
+  string calendar_id = 2;
+  Event event = 3;
+}
+
+message UpdateEventRequest {
+  string token = 1;
+  string calendar_id = 2;
+  Event event = 3;
+}
+
+message DeleteEventRequest {
+  string token = 1;
+  string calendar_id = 2;
+  string event_id = 3;
+}
+
+message DeleteEventResponse {}
+
+message CheckAvailabilityRequest {
+  string token = 1;
+  string calendar_id = 2;
+  google.protobuf.Timestamp time_min = 3;
+  google.protobuf.Timestamp time_max = 4;
+  string time_zone = 5;
+}
+
+message CheckAvailabilityResponse {
+  string calendar_id = 1;
+  repeated TimePeriod busy = 2;
+}
+
+message TimePeriod {
+  google.protobuf.Timestamp start = 1;
+  google.protobuf.Timestamp end = 2;
+}
+
+message Event {
+  string id = 1;
+  string calendar_id = 2;
+  string summary = 3;
+  string description = 4;
+  string location = 5;
+  google.protobuf.Timestamp start = 6;
+  google.protobuf.Timestamp end = 7;
+  string time_zone = 8;
+  repeated Attendee attendees = 9;
+  string status = 10;
+  string html_link = 11;
+  google.protobuf.Timestamp created = 12;
+  google.protobuf.Timestamp updated = 13;
+}
+
+message Attendee {
+  string email = 1;
+  string display_name = 2;
+  string response_status = 3;
+  bool organizer = 4;
+}
+
+message GetCapabilitiesRequest {}
+
+message GetCapabilitiesResponse {
+  repeated Capability capabilities = 1;
+}
+
+message Capability {
+  string name = 1;
+  string description = 2;
+}

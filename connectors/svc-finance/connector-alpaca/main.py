@@ -1,0 +1,13 @@
+"""Alpaca connector entry point."""
+
+from clawband_connector import serve
+
+from adapter import AlpacaAdapter
+from capabilities import CAPABILITIES
+
+serve(
+    adapter=AlpacaAdapter(),
+    capabilities=CAPABILITIES,
+    service_name="connector-alpaca",
+    tags={"provider": "alpaca", "version": "0.1.0", "protocol": "grpc"},
+)

@@ -1,0 +1,5 @@
+.beads/
+.claude/
+.runtime/
+__pycache__/
+.pytest_cache/

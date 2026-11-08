@@ -1,0 +1,42 @@
+syntax = "proto3";
+
+package connector.v1;
+
+option go_package = "github.com/clawband/svc-email/proto/connector/v1;connectorv1";
+
+import "google/protobuf/struct.proto";
+
+// ConnectorService defines the gRPC interface for email connectors.
+service ConnectorService {
+  // ListCapabilities returns the capabilities this connector supports.
+  rpc ListCapabilities(ListCapabilitiesRequest) returns (ListCapabilitiesResponse);
+
+  // Execute runs a capability with the given parameters.
+  rpc Execute(ExecuteRequest) returns (ExecuteResponse);
+}
+
+message ListCapabilitiesRequest {}
+
+message Capability {
+  string name = 1;
+  string description = 2;
+  string input_schema = 3;   // JSON Schema for input parameters
+  string output_schema = 4;  // JSON Schema for output
+  repeated string scopes = 5; // OAuth scopes required
+}
+
+message ListCapabilitiesResponse {
+  repeated Capability capabilities = 1;
+}
+
+message ExecuteRequest {
+  string capability = 1;
+  google.protobuf.Struct parameters = 2;
+  string access_token = 3;
+}
+
+message ExecuteResponse {
+  google.protobuf.Struct result = 1;
+  string error_code = 2;
+  string error_message = 3;
+}

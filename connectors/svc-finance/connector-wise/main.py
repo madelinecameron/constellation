@@ -1,0 +1,13 @@
+"""Wise connector entry point."""
+
+from clawband_connector import serve
+
+from adapter import WiseAdapter
+from capabilities import CAPABILITIES
+
+serve(
+    adapter=WiseAdapter(),
+    capabilities=CAPABILITIES,
+    service_name="connector-wise",
+    tags={"provider": "wise", "version": "0.1.0", "protocol": "grpc"},
+)

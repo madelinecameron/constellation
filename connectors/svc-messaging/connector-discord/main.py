@@ -1,0 +1,13 @@
+"""Discord connector entry point."""
+
+from clawband_connector import serve
+
+from adapter import DiscordAdapter
+from capabilities import CAPABILITIES
+
+serve(
+    adapter=DiscordAdapter(),
+    capabilities=CAPABILITIES,
+    service_name="connector-discord",
+    tags={"provider": "discord", "version": "0.1.0", "protocol": "grpc"},
+)

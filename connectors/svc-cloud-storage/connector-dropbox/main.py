@@ -1,0 +1,13 @@
+"""Dropbox connector entry point."""
+
+from clawband_connector import serve
+
+from adapter import DropboxAdapter
+from capabilities import CAPABILITIES
+
+serve(
+    adapter=DropboxAdapter(),
+    capabilities=CAPABILITIES,
+    service_name="connector-dropbox",
+    tags={"provider": "dropbox", "version": "0.1.0", "protocol": "grpc"},
+)
