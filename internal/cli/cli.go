@@ -9,6 +9,7 @@ import (
 	"io"
 	"os"
 	"path/filepath"
+	"strings"
 
 	"github.com/clawband/constellation/internal/manifest"
 )
@@ -49,6 +50,7 @@ func commands() []command {
 		{"lock", "write or check sat.lock from the connector's capabilities", (*App).lock},
 		{"diff", "compare two sat.yaml files and flag widening changes", (*App).diff},
 		{"policy", "print the compiled Cedar policy", (*App).policy},
+		{"compose", "emit a hardened docker-compose.yaml for sats", (*App).compose},
 		{"version", "print the sat version", (*App).version},
 	}
 }
@@ -140,6 +142,16 @@ func usageError(fs *flag.FlagSet, format string, args ...any) error {
 	_, _ = fmt.Fprintf(fs.Output(), format+"\n", args...)
 	fs.Usage()
 	return errUsage
+}
+
+// stringList is a repeatable string flag.
+type stringList []string
+
+func (s *stringList) String() string { return strings.Join(*s, ",") }
+
+func (s *stringList) Set(v string) error {
+	*s = append(*s, v)
+	return nil
 }
 
 // manifestPath accepts a sat directory or a path to its sat.yaml.

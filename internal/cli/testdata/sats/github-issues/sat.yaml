@@ -1,0 +1,67 @@
+name: github-issues
+version: 0.1.0
+description: >-
+  Read, open and comment on issues in one GitHub repository. Issues cannot
+  be edited, closed, locked or deleted, and nothing outside issues is
+  reachable.
+
+connector:
+  svc: svc-developer-tools
+  name: connector-github
+  provider: github
+  image: ghcr.io/clawband/connector-github@sha256:0f77efbe78e9869cdf335bc7b3f115a3cb039aebcd336fb3d1a531ee1c6096cd
+
+capabilities:
+  - name: github.get_authenticated_user
+    effect: read
+  - name: github.get_repo
+    effect: read
+    pins:
+      owner:
+        eq: example-org
+      repo:
+        in: [example-repo]
+  - name: github.list_issues
+    effect: read
+    pins:
+      owner:
+        eq: example-org
+      repo:
+        in: [example-repo]
+  - name: github.get_issue
+    effect: read
+    pins:
+      owner:
+        eq: example-org
+      repo:
+        in: [example-repo]
+  - name: github.create_issue
+    effect: write
+    pins:
+      owner:
+        eq: example-org
+      repo:
+        in: [example-repo]
+      assignees:
+        present: forbidden
+  - name: github.create_issue_comment
+    effect: write
+    pins:
+      owner:
+        eq: example-org
+      repo:
+        in: [example-repo]
+      body:
+        maxLength: 10000
+
+credentials:
+  - kind: api_key
+    provider: github
+
+egress:
+  - api.github.com
+
+limits:
+  ratePerMinute: 60
+  memory: 256Mi
+  cpu: 500m
