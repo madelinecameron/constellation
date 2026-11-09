@@ -5972,6 +5972,17 @@ class TestExtendedShaping:
         _, url = _last_method_url(session)
         assert url == f"{API_BASE}/orgs/..%2F..%2Fevil/teams/t1%3Fx%3D1"
 
+    @pytest.mark.parametrize(
+        "capability,params",
+        [
+            ("delete_cluster", {"group_id": "g1", "cluster_name": ".."}),
+            ("delete_cluster", {"group_id": "..", "cluster_name": "c1"}),
+            ("delete_organization", {"org_id": "."}),
+        ],
+    )
+    def test_dot_segments_are_rejected(self, capability, params):
+        _assert_rejected(capability, params)
+
     def test_existing_lists_accept_paging(self):
         session = fake_session([FakeResponse(200, json_body={"results": []})])
         adapter = _adapter_with(session)

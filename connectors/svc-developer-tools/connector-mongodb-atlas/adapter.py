@@ -731,7 +731,7 @@ class MongoDBAtlasAdapter:
         group_id = _required(params, "group_id")
         payload = self._request(
             "GET",
-            f"/groups/{quote(str(group_id), safe='')}",
+            f"/groups/{_seg(group_id)}",
             credentials,
             version=V_2023,
         )
@@ -757,7 +757,7 @@ class MongoDBAtlasAdapter:
         group_id = _required(params, "group_id")
         payload = self._request(
             "GET",
-            f"/groups/{quote(str(group_id), safe='')}/clusters",
+            f"/groups/{_seg(group_id)}/clusters",
             credentials,
             query=self._page_params(params),
             version=V_2024_08,
@@ -776,7 +776,7 @@ class MongoDBAtlasAdapter:
         cluster_name = _required(params, "cluster_name")
         payload = self._request(
             "GET",
-            f"/groups/{quote(str(group_id), safe='')}/clusters/{quote(str(cluster_name), safe='')}",
+            f"/groups/{_seg(group_id)}/clusters/{_seg(cluster_name)}",
             credentials,
             version=V_2024_08,
         )
@@ -808,7 +808,7 @@ class MongoDBAtlasAdapter:
             ]
         payload = self._request(
             "POST",
-            f"/groups/{quote(str(group_id), safe='')}/clusters",
+            f"/groups/{_seg(group_id)}/clusters",
             credentials,
             json_body=body,
             version=V_2024_10,
@@ -823,7 +823,7 @@ class MongoDBAtlasAdapter:
             raise ExecutionError(BAD_REQUEST, "patch must be an object")
         payload = self._request(
             "PATCH",
-            f"/groups/{quote(str(group_id), safe='')}/clusters/{quote(str(cluster_name), safe='')}",
+            f"/groups/{_seg(group_id)}/clusters/{_seg(cluster_name)}",
             credentials,
             json_body=patch,
             version=V_2024_10,
@@ -835,7 +835,7 @@ class MongoDBAtlasAdapter:
         cluster_name = _required(params, "cluster_name")
         self._request(
             "DELETE",
-            f"/groups/{quote(str(group_id), safe='')}/clusters/{quote(str(cluster_name), safe='')}",
+            f"/groups/{_seg(group_id)}/clusters/{_seg(cluster_name)}",
             credentials,
             version=V_2023_02,
         )
@@ -846,7 +846,7 @@ class MongoDBAtlasAdapter:
         cluster_name = _required(params, "cluster_name")
         payload = self._request(
             "PATCH",
-            f"/groups/{quote(str(group_id), safe='')}/clusters/{quote(str(cluster_name), safe='')}",
+            f"/groups/{_seg(group_id)}/clusters/{_seg(cluster_name)}",
             credentials,
             json_body={"paused": True},
             version=V_2024_10,
@@ -858,7 +858,7 @@ class MongoDBAtlasAdapter:
         cluster_name = _required(params, "cluster_name")
         payload = self._request(
             "PATCH",
-            f"/groups/{quote(str(group_id), safe='')}/clusters/{quote(str(cluster_name), safe='')}",
+            f"/groups/{_seg(group_id)}/clusters/{_seg(cluster_name)}",
             credentials,
             json_body={"paused": False},
             version=V_2024_10,
@@ -871,7 +871,7 @@ class MongoDBAtlasAdapter:
         group_id = _required(params, "group_id")
         payload = self._request(
             "GET",
-            f"/groups/{quote(str(group_id), safe='')}/databaseUsers",
+            f"/groups/{_seg(group_id)}/databaseUsers",
             credentials,
             query=self._page_params(params),
             version=V_2023,
@@ -907,7 +907,7 @@ class MongoDBAtlasAdapter:
                 body[dst] = params[src]
         payload = self._request(
             "POST",
-            f"/groups/{quote(str(group_id), safe='')}/databaseUsers",
+            f"/groups/{_seg(group_id)}/databaseUsers",
             credentials,
             json_body=body,
             version=V_2023,
@@ -925,8 +925,8 @@ class MongoDBAtlasAdapter:
             raise ExecutionError(BAD_REQUEST, "patch must be an object")
         payload = self._request(
             "PATCH",
-            f"/groups/{quote(str(group_id), safe='')}/databaseUsers/"
-            f"{quote(str(database_name), safe='')}/{quote(str(username), safe='')}",
+            f"/groups/{_seg(group_id)}/databaseUsers/"
+            f"{_seg(database_name)}/{_seg(username)}",
             credentials,
             json_body=patch,
             version=V_2023,
@@ -940,8 +940,8 @@ class MongoDBAtlasAdapter:
         username = _required(params, "username")
         self._request(
             "DELETE",
-            f"/groups/{quote(str(group_id), safe='')}/databaseUsers/"
-            f"{quote(str(database_name), safe='')}/{quote(str(username), safe='')}",
+            f"/groups/{_seg(group_id)}/databaseUsers/"
+            f"{_seg(database_name)}/{_seg(username)}",
             credentials,
             version=V_2023,
         )
@@ -953,7 +953,7 @@ class MongoDBAtlasAdapter:
         group_id = _required(params, "group_id")
         payload = self._request(
             "GET",
-            f"/groups/{quote(str(group_id), safe='')}/accessList",
+            f"/groups/{_seg(group_id)}/accessList",
             credentials,
             query=self._page_params(params),
             version=V_2023,
@@ -974,7 +974,7 @@ class MongoDBAtlasAdapter:
         body = _to_camel_access_entries(entries)
         payload = self._request(
             "POST",
-            f"/groups/{quote(str(group_id), safe='')}/accessList",
+            f"/groups/{_seg(group_id)}/accessList",
             credentials,
             json_body=body,
             version=V_2023,
@@ -990,8 +990,7 @@ class MongoDBAtlasAdapter:
         entry_value = _required(params, "entry_value")
         self._request(
             "DELETE",
-            f"/groups/{quote(str(group_id), safe='')}/accessList/"
-            f"{quote(str(entry_value), safe='')}",
+            f"/groups/{_seg(group_id)}/accessList/{_seg(entry_value)}",
             credentials,
             version=V_2023,
         )
@@ -1004,8 +1003,7 @@ class MongoDBAtlasAdapter:
         cluster_name = _required(params, "cluster_name")
         payload = self._request(
             "GET",
-            f"/groups/{quote(str(group_id), safe='')}/clusters/"
-            f"{quote(str(cluster_name), safe='')}/backup/snapshots",
+            f"/groups/{_seg(group_id)}/clusters/{_seg(cluster_name)}/backup/snapshots",
             credentials,
             query=self._page_params(params),
             version=V_2023,
@@ -1026,8 +1024,7 @@ class MongoDBAtlasAdapter:
         }
         payload = self._request(
             "POST",
-            f"/groups/{quote(str(group_id), safe='')}/clusters/"
-            f"{quote(str(cluster_name), safe='')}/backup/snapshots",
+            f"/groups/{_seg(group_id)}/clusters/{_seg(cluster_name)}/backup/snapshots",
             credentials,
             json_body=body,
             version=V_2023,
@@ -1052,8 +1049,8 @@ class MongoDBAtlasAdapter:
             body["targetGroupId"] = params["target_group_id"]
         payload = self._request(
             "POST",
-            f"/groups/{quote(str(group_id), safe='')}/clusters/"
-            f"{quote(str(cluster_name), safe='')}/backup/restoreJobs",
+            f"/groups/{_seg(group_id)}/clusters/"
+            f"{_seg(cluster_name)}/backup/restoreJobs",
             credentials,
             json_body=body,
             version=V_2023,
@@ -1069,7 +1066,7 @@ class MongoDBAtlasAdapter:
             query["status"] = params["status"]
         payload = self._request(
             "GET",
-            f"/groups/{quote(str(group_id), safe='')}/alerts",
+            f"/groups/{_seg(group_id)}/alerts",
             credentials,
             query=query,
             version=V_2023,
@@ -1092,8 +1089,7 @@ class MongoDBAtlasAdapter:
             body["acknowledgementComment"] = params["acknowledgement_comment"]
         payload = self._request(
             "PATCH",
-            f"/groups/{quote(str(group_id), safe='')}/alerts/"
-            f"{quote(str(alert_id), safe='')}",
+            f"/groups/{_seg(group_id)}/alerts/{_seg(alert_id)}",
             credentials,
             json_body=body,
             version=V_2024_05,
@@ -1109,10 +1105,10 @@ class MongoDBAtlasAdapter:
         collection_name = _required(params, "collection_name")
         payload = self._request(
             "GET",
-            f"/groups/{quote(str(group_id), safe='')}/clusters/"
-            f"{quote(str(cluster_name), safe='')}/search/indexes/"
-            f"{quote(str(database_name), safe='')}/"
-            f"{quote(str(collection_name), safe='')}",
+            f"/groups/{_seg(group_id)}/clusters/"
+            f"{_seg(cluster_name)}/search/indexes/"
+            f"{_seg(database_name)}/"
+            f"{_seg(collection_name)}",
             credentials,
             version=V_2024_05,
         )
@@ -1139,8 +1135,7 @@ class MongoDBAtlasAdapter:
             body["type"] = params["type"]
         payload = self._request(
             "POST",
-            f"/groups/{quote(str(group_id), safe='')}/clusters/"
-            f"{quote(str(cluster_name), safe='')}/search/indexes",
+            f"/groups/{_seg(group_id)}/clusters/{_seg(cluster_name)}/search/indexes",
             credentials,
             json_body=body,
             version=V_2024_05,
@@ -1153,9 +1148,9 @@ class MongoDBAtlasAdapter:
         index_id = _required(params, "index_id")
         self._request(
             "DELETE",
-            f"/groups/{quote(str(group_id), safe='')}/clusters/"
-            f"{quote(str(cluster_name), safe='')}/search/indexes/"
-            f"{quote(str(index_id), safe='')}",
+            f"/groups/{_seg(group_id)}/clusters/"
+            f"{_seg(cluster_name)}/search/indexes/"
+            f"{_seg(index_id)}",
             credentials,
             version=V_2024_05,
         )
@@ -1170,7 +1165,7 @@ class MongoDBAtlasAdapter:
             query["statusNames"] = params["status_names"]
         payload = self._request(
             "GET",
-            f"/orgs/{quote(str(org_id), safe='')}/invoices",
+            f"/orgs/{_seg(org_id)}/invoices",
             credentials,
             query=query,
             version=V_2023,
@@ -7652,6 +7647,8 @@ def _text_tail(data: bytes, limit: int = DOWNLOAD_MAX_BYTES) -> tuple:
 
 
 def _seg(value: Any) -> str:
+    if str(value) in ("", ".", ".."):
+        raise ExecutionError(BAD_REQUEST, "invalid path segment")
     return quote(str(value), safe="")
 
 
