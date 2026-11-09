@@ -801,6 +801,22 @@ class TestPathEscaping:
         assert call.args[1] == f"{CONNECT_URL}{suffix}"
         assert call.kwargs["headers"]["Authorization"] == "Bearer TOK"
 
+    @pytest.mark.parametrize(
+        "params",
+        [
+            {"vault_id": "v1", "item_id": ".."},
+            {"vault_id": "..", "item_id": "i1"},
+            {"vault_id": ".", "item_id": "i1"},
+        ],
+    )
+    def test_delete_rejects_dot_segments(self, params):
+        session = fake_session([])
+        adapter = _adapter_with(session)
+        with pytest.raises(ExecutionError) as exc:
+            adapter.execute("one_password.delete_item", params, _credentials())
+        assert exc.value.code == BAD_REQUEST
+        session.request.assert_not_called()
+
     def test_create_escapes_path_but_keeps_body_vault_id(self):
         session = fake_session([FakeResponse(200, json_body={"id": "i1"})])
         adapter = _adapter_with(session)

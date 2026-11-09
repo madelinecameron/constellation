@@ -357,7 +357,10 @@ def _required(params: dict, name: str) -> Any:
 
 def _segment(params: dict, name: str) -> str:
     """A required id, percent-encoded so it stays one path segment."""
-    return quote(str(_required(params, name)), safe="")
+    value = str(_required(params, name))
+    if value in (".", ".."):
+        raise ExecutionError(BAD_REQUEST, f"invalid {name}")
+    return quote(value, safe="")
 
 
 def _patch_operations(raw: Any) -> list:
