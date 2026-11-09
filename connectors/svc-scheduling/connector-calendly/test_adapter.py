@@ -585,6 +585,7 @@ class TestIdentifierValidation:
             "https://api.calendly.com/scheduled_events/abc%2F..",
             "https://api.calendly.com/scheduled_events/..",
             "abc#frag",
+            "abc\n",
         ],
     )
     def test_rejects_unsafe_path_segment(self, uri):

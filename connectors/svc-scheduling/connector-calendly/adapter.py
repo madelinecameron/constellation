@@ -137,7 +137,7 @@ class CalendlyAdapter:
     @staticmethod
     def _uuid_from_uri(uri: str) -> str:
         uuid = str(uri).rstrip("/").rsplit("/", 1)[-1]
-        if not _ID_RE.match(uuid):
+        if not _ID_RE.fullmatch(uuid):
             raise ExecutionError(BAD_REQUEST, f"invalid Calendly identifier: {uri}")
         return uuid
 
