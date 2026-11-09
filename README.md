@@ -43,6 +43,8 @@ See [`sats/gmail-triage/sat.yaml`](sats/gmail-triage/sat.yaml).
 | `internal/connectorclient` | gRPC client for the connector on localhost |
 | `internal/credentials` | Credentials file written by `sat auth` and read by the runtime |
 | `internal/oauth` | OAuth provider registry, loopback authorization and token refresh |
+| `internal/satruntime`, `cmd/sat-runtime` | The sat runtime: connector supervisor, startup checks and MCP server |
+| `internal/connectortest` | In-process fake connector for tests |
 | `sats/` | Reference sats: one `sat.yaml` and README per sat |
 | `images/` | `sat-base` image (runtime, Python, SDK) and the Dockerfile that adds a connector and its `sat.yaml` |
 | `deploy/compose` | Compose example running the reference sats |
@@ -63,6 +65,30 @@ go install ./cmd/sat
 | `sat version` | Print the version. |
 
 Exit codes: 0 success, 1 a stale lock or a widening diff, 2 any error.
+
+## Sat runtime
+
+`sat-runtime` is a sat image's entrypoint. It starts the connector, checks
+that the connector offers every capability `sat.yaml` declares with the
+schema hash `sat.lock` pins, and only then reports ready. Agents see only the
+declared capabilities. Each call is checked against the input schema (with
+undeclared properties rejected), the Cedar policy and the rate limit before
+it reaches the connector, and is logged as one JSON line on stdout with
+argument names but no values. The connector's own output goes to stderr.
+
+| Variable | Default | Meaning |
+| --- | --- | --- |
+| `SAT_CONNECTOR_CMD` | required | Connector command, split on whitespace and run without a shell |
+| `SAT_CONNECTOR_ADDR` | required | Address the connector serves gRPC on, e.g. `127.0.0.1:50051` |
+| `SAT_LISTEN_ADDR` | `:8080` | MCP listener: `/mcp`, `/healthz`, `/readyz` |
+| `SAT_AUTH_TOKEN` | unset | Bearer token `/mcp` requires when set |
+| `SAT_MANIFEST` | `/sat/sat.yaml` | Manifest path |
+| `SAT_LOCK` | `/sat/sat.lock` | Lock path |
+| `SAT_CREDENTIALS_FILE` | `/run/secrets/sat-credentials` | Credentials file, read only when `sat.yaml` declares credentials |
+
+The connector inherits the environment except `SAT_*` variables. SIGTERM and
+SIGINT are forwarded to it; if it exits on its own, the runtime exits
+non-zero.
 
 ## Development
 
