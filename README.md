@@ -36,6 +36,7 @@ See [`sats/gmail-triage/sat.yaml`](sats/gmail-triage/sat.yaml).
 | `sdk/python`, `sdk/go`, `sdk/js` | Connector SDKs imported from Clawband |
 | `proto/connector/v1` | Connector gRPC contract (package `clawband.connector.v1`) |
 | `gen/` | Go code generated from `proto/` with `make generate` |
+| `cmd/sat`, `internal/cli` | The `sat` command |
 | `internal/manifest` | `sat.yaml` and `sat.lock` types, loading, validation and hashing |
 | `internal/policy` | Compiles a manifest to Cedar and evaluates tool calls |
 | `internal/parampolicy` | Argument pin operators shared with Clawband |
@@ -46,6 +47,23 @@ See [`sats/gmail-triage/sat.yaml`](sats/gmail-triage/sat.yaml).
 | `images/` | `sat-base` image (runtime, Python, SDK) and the Dockerfile that adds a connector and its `sat.yaml` |
 | `deploy/compose` | Compose example running the reference sats |
 
+## The `sat` command
+
+```sh
+go install ./cmd/sat
+```
+
+| Command | What it does |
+| --- | --- |
+| `sat lock <sat-dir> --image <ref>` | Write `sat.lock` from the capabilities the connector in the image declares. `--connector-dir <path>` runs a local connector instead. `--check` exits 1 if the lock is missing or stale. |
+| `sat diff <old> <new>` | List what changed between two `sat.yaml` files, each change marked as widening, narrowing or neutral. Exits 1 if anything widens. `--json` for machine output. |
+| `sat auth <sat-dir>` | Prompt for API-key fields or run the OAuth flow with the manifest's scopes, verify against the connector, and write the credentials (`--to file`, `docker` or `k8s`). |
+| `sat policy <sat-dir>` | Print the Cedar policy the manifest compiles to. |
+| `sat compose <sat-dir>...` | Print a hardened `docker-compose.yaml` for the sats. |
+| `sat version` | Print the version. |
+
+Exit codes: 0 success, 1 a stale lock or a widening diff, 2 any error.
+
 ## Development
 
 Go 1.26, [buf](https://buf.build/) for code generation, and optionally
@@ -53,6 +71,7 @@ Go 1.26, [buf](https://buf.build/) for code generation, and optionally
 
 ```sh
 make build test lint
+SAT_DOCKER_TESTS=1 go test ./internal/cli/   # also run tests that use Docker
 make generate     # regenerate gen/ from proto/
 make secrets      # scan the tree with gitleaks
 ```
