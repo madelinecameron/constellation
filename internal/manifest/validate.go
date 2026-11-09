@@ -5,6 +5,8 @@ import (
 	"regexp"
 	"strings"
 
+	"github.com/distribution/reference"
+
 	"github.com/clawband/constellation/internal/parampolicy"
 )
 
@@ -74,8 +76,8 @@ func (m *Manifest) Validate() error {
 	v.match("connector.provider", m.Connector.Provider, providerPattern, "a catalog provider ID like gmail")
 	if m.Connector.Image == "" {
 		v.add("connector.image", "is required")
-	} else if strings.ContainsAny(m.Connector.Image, " \t\n") {
-		v.add("connector.image", "%q is not an image reference", m.Connector.Image)
+	} else if _, err := reference.ParseNormalizedNamed(m.Connector.Image); err != nil {
+		v.add("connector.image", "%q is not an image reference: %v", m.Connector.Image, err)
 	}
 
 	if len(m.Capabilities) == 0 {
