@@ -1159,7 +1159,7 @@ class TestRBAC:
         result = self.adapter.execute(
             "azure.rbac.delete_role_assignment",
             {
-                "role_assignment_id": "/subs/s/providers/Microsoft.Authorization/roleAssignments/ra-1",
+                "role_assignment_id": "/subscriptions/s/providers/Microsoft.Authorization/roleAssignments/ra-1",
             },
             CREDS,
         )
@@ -10154,3 +10154,63 @@ class TestPagination:
         )
         assert len(result["role_definitions"]) == 3
         assert result["truncated"] is True
+
+
+class TestPathTraversal:
+    def setup_method(self):
+        self.adapter = _make_adapter()
+
+    ESCAPE = "/../../../../subscriptions/other/resourceGroups/rg2"
+
+    @pytest.mark.parametrize(
+        "capability,params",
+        [
+            (
+                "azure.virtual_machines.deallocate",
+                {
+                    "subscription_id": "sub-1",
+                    "resource_group": "rg",
+                    "vm_name": "vm" + ESCAPE + "/providers/Microsoft.Compute/x/vm",
+                },
+            ),
+            (
+                "azure.virtual_machines.deallocate",
+                {
+                    "subscription_id": "sub-1" + ESCAPE,
+                    "resource_group": "rg",
+                    "vm_name": "vm",
+                },
+            ),
+            (
+                "azure.storage_accounts.list_keys",
+                {
+                    "subscription_id": "sub-1",
+                    "resource_group": "..",
+                    "account_name": "acct",
+                },
+            ),
+            ("azure.resource_groups.list", {"subscription_id": ".."}),
+            (
+                "azure.web_apps.stop",
+                {"subscription_id": "sub-1", "resource_group": "rg", "name": "a/.."},
+            ),
+            (
+                "azure.rbac.delete_role_assignment",
+                {"role_assignment_id": "/subscriptions/s/../../providers/x/ra-1"},
+            ),
+            (
+                "azure.monitor.list_metrics",
+                {"resource_uri": "/subscriptions/s/../other", "metricnames": "cpu"},
+            ),
+            (
+                "azure.key_vault.get_secret",
+                {"vault_uri": "https://v.vault.azure.net", "secret_name": "../keys/k"},
+            ),
+        ],
+    )
+    @patch("adapter.requests.Session.request")
+    def test_traversal_rejected(self, mock_request, capability, params):
+        with pytest.raises(ExecutionError) as exc:
+            self.adapter.execute(capability, params, CREDS)
+        assert exc.value.code == BAD_REQUEST
+        mock_request.assert_not_called()

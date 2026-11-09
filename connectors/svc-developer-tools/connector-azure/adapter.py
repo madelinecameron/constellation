@@ -982,9 +982,7 @@ class AzureAdapter:
     # --- Resource Groups ---
 
     def _list_resource_groups(self, params: dict, credentials: dict) -> dict:
-        subscription_id = params.get("subscription_id")
-        if not subscription_id:
-            raise ExecutionError(BAD_REQUEST, "subscription_id is required")
+        subscription_id = _seg(params, "subscription_id")
 
         api_version = API_VERSIONS["resource_groups"]
         query = {"api-version": api_version}
@@ -1016,12 +1014,8 @@ class AzureAdapter:
         return {"resource_groups": groups}
 
     def _get_resource_group(self, params: dict, credentials: dict) -> dict:
-        subscription_id = params.get("subscription_id")
-        if not subscription_id:
-            raise ExecutionError(BAD_REQUEST, "subscription_id is required")
-        name = params.get("name")
-        if not name:
-            raise ExecutionError(BAD_REQUEST, "name is required")
+        subscription_id = _seg(params, "subscription_id")
+        name = _seg(params, "name")
 
         api_version = API_VERSIONS["resource_groups"]
         data = self._do_request(
@@ -1046,12 +1040,10 @@ class AzureAdapter:
     # --- Virtual Machines ---
 
     def _list_virtual_machines(self, params: dict, credentials: dict) -> dict:
-        subscription_id = params.get("subscription_id")
-        if not subscription_id:
-            raise ExecutionError(BAD_REQUEST, "subscription_id is required")
+        subscription_id = _seg(params, "subscription_id")
 
         api_version = API_VERSIONS["virtual_machines"]
-        resource_group = params.get("resource_group")
+        resource_group = _seg(params, "resource_group", required=False)
 
         if resource_group:
             path = (
@@ -1091,15 +1083,9 @@ class AzureAdapter:
         return {"virtual_machines": vms}
 
     def _get_virtual_machine(self, params: dict, credentials: dict) -> dict:
-        subscription_id = params.get("subscription_id")
-        if not subscription_id:
-            raise ExecutionError(BAD_REQUEST, "subscription_id is required")
-        resource_group = params.get("resource_group")
-        if not resource_group:
-            raise ExecutionError(BAD_REQUEST, "resource_group is required")
-        vm_name = params.get("vm_name")
-        if not vm_name:
-            raise ExecutionError(BAD_REQUEST, "vm_name is required")
+        subscription_id = _seg(params, "subscription_id")
+        resource_group = _seg(params, "resource_group")
+        vm_name = _seg(params, "vm_name")
 
         api_version = API_VERSIONS["virtual_machines"]
         path = (
@@ -1150,15 +1136,9 @@ class AzureAdapter:
         }
 
     def _start_virtual_machine(self, params: dict, credentials: dict) -> dict:
-        subscription_id = params.get("subscription_id")
-        if not subscription_id:
-            raise ExecutionError(BAD_REQUEST, "subscription_id is required")
-        resource_group = params.get("resource_group")
-        if not resource_group:
-            raise ExecutionError(BAD_REQUEST, "resource_group is required")
-        vm_name = params.get("vm_name")
-        if not vm_name:
-            raise ExecutionError(BAD_REQUEST, "vm_name is required")
+        subscription_id = _seg(params, "subscription_id")
+        resource_group = _seg(params, "resource_group")
+        vm_name = _seg(params, "vm_name")
 
         api_version = API_VERSIONS["virtual_machines"]
         path = (
@@ -1174,15 +1154,9 @@ class AzureAdapter:
         }
 
     def _vm_lifecycle(self, params: dict, credentials: dict, action: str) -> dict:
-        subscription_id = params.get("subscription_id")
-        if not subscription_id:
-            raise ExecutionError(BAD_REQUEST, "subscription_id is required")
-        resource_group = params.get("resource_group")
-        if not resource_group:
-            raise ExecutionError(BAD_REQUEST, "resource_group is required")
-        vm_name = params.get("vm_name")
-        if not vm_name:
-            raise ExecutionError(BAD_REQUEST, "vm_name is required")
+        subscription_id = _seg(params, "subscription_id")
+        resource_group = _seg(params, "resource_group")
+        vm_name = _seg(params, "vm_name")
 
         api_version = API_VERSIONS["virtual_machines"]
         path = (
@@ -1203,15 +1177,9 @@ class AzureAdapter:
         return self._vm_lifecycle(params, credentials, "powerOff")
 
     def _deallocate_virtual_machine(self, params: dict, credentials: dict) -> dict:
-        subscription_id = params.get("subscription_id")
-        if not subscription_id:
-            raise ExecutionError(BAD_REQUEST, "subscription_id is required")
-        resource_group = params.get("resource_group")
-        if not resource_group:
-            raise ExecutionError(BAD_REQUEST, "resource_group is required")
-        vm_name = params.get("vm_name")
-        if not vm_name:
-            raise ExecutionError(BAD_REQUEST, "vm_name is required")
+        subscription_id = _seg(params, "subscription_id")
+        resource_group = _seg(params, "resource_group")
+        vm_name = _seg(params, "vm_name")
 
         api_version = API_VERSIONS["virtual_machines"]
         path = (
@@ -1229,12 +1197,10 @@ class AzureAdapter:
     # --- Storage Accounts ---
 
     def _list_storage_accounts(self, params: dict, credentials: dict) -> dict:
-        subscription_id = params.get("subscription_id")
-        if not subscription_id:
-            raise ExecutionError(BAD_REQUEST, "subscription_id is required")
+        subscription_id = _seg(params, "subscription_id")
 
         api_version = API_VERSIONS["storage_accounts"]
-        resource_group = params.get("resource_group")
+        resource_group = _seg(params, "resource_group", required=False)
 
         if resource_group:
             path = (
@@ -1276,12 +1242,10 @@ class AzureAdapter:
     # --- Function Apps ---
 
     def _list_function_apps(self, params: dict, credentials: dict) -> dict:
-        subscription_id = params.get("subscription_id")
-        if not subscription_id:
-            raise ExecutionError(BAD_REQUEST, "subscription_id is required")
+        subscription_id = _seg(params, "subscription_id")
 
         api_version = API_VERSIONS["function_apps"]
-        resource_group = params.get("resource_group")
+        resource_group = _seg(params, "resource_group", required=False)
 
         if resource_group:
             path = (
@@ -1322,12 +1286,10 @@ class AzureAdapter:
     # --- Key Vault ---
 
     def _list_key_vaults(self, params: dict, credentials: dict) -> dict:
-        subscription_id = params.get("subscription_id")
-        if not subscription_id:
-            raise ExecutionError(BAD_REQUEST, "subscription_id is required")
+        subscription_id = _seg(params, "subscription_id")
 
         api_version = API_VERSIONS["key_vault_mgmt"]
-        resource_group = params.get("resource_group")
+        resource_group = _seg(params, "resource_group", required=False)
 
         if resource_group:
             path = (
@@ -1367,9 +1329,7 @@ class AzureAdapter:
     # --- Monitor Alerts ---
 
     def _list_alerts(self, params: dict, credentials: dict) -> dict:
-        subscription_id = params.get("subscription_id")
-        if not subscription_id:
-            raise ExecutionError(BAD_REQUEST, "subscription_id is required")
+        subscription_id = _seg(params, "subscription_id")
 
         api_version = API_VERSIONS["monitor_alerts"]
         path = (
@@ -1412,11 +1372,9 @@ class AzureAdapter:
     # --- Resources (generic) ---
 
     def _list_resources(self, params: dict, credentials: dict) -> dict:
-        subscription_id = params.get("subscription_id")
-        if not subscription_id:
-            raise ExecutionError(BAD_REQUEST, "subscription_id is required")
+        subscription_id = _seg(params, "subscription_id")
         api_version = API_VERSIONS["resources"]
-        rg = params.get("resource_group")
+        rg = _seg(params, "resource_group", required=False)
         if rg:
             path = f"/subscriptions/{subscription_id}/resourceGroups/{rg}/resources"
         else:
@@ -1444,9 +1402,9 @@ class AzureAdapter:
     # --- Storage Accounts (extras) ---
 
     def _list_storage_account_keys(self, params: dict, credentials: dict) -> dict:
-        subscription_id = params.get("subscription_id")
-        resource_group = params.get("resource_group")
-        account_name = params.get("account_name")
+        subscription_id = _seg(params, "subscription_id", required=False)
+        resource_group = _seg(params, "resource_group", required=False)
+        account_name = _seg(params, "account_name", required=False)
         if not (subscription_id and resource_group and account_name):
             raise ExecutionError(
                 BAD_REQUEST,
@@ -1474,9 +1432,9 @@ class AzureAdapter:
         return {"keys": keys}
 
     def _list_storage_containers(self, params: dict, credentials: dict) -> dict:
-        subscription_id = params.get("subscription_id")
-        resource_group = params.get("resource_group")
-        account_name = params.get("account_name")
+        subscription_id = _seg(params, "subscription_id", required=False)
+        resource_group = _seg(params, "resource_group", required=False)
+        account_name = _seg(params, "account_name", required=False)
         if not (subscription_id and resource_group and account_name):
             raise ExecutionError(
                 BAD_REQUEST,
@@ -1510,9 +1468,9 @@ class AzureAdapter:
     # --- Function Apps (extras) ---
 
     def _restart_function_app(self, params: dict, credentials: dict) -> dict:
-        subscription_id = params.get("subscription_id")
-        resource_group = params.get("resource_group")
-        name = params.get("name")
+        subscription_id = _seg(params, "subscription_id", required=False)
+        resource_group = _seg(params, "resource_group", required=False)
+        name = _seg(params, "name", required=False)
         if not (subscription_id and resource_group and name):
             raise ExecutionError(
                 BAD_REQUEST,
@@ -1530,11 +1488,9 @@ class AzureAdapter:
     # --- Web Apps ---
 
     def _list_web_apps(self, params: dict, credentials: dict) -> dict:
-        subscription_id = params.get("subscription_id")
-        if not subscription_id:
-            raise ExecutionError(BAD_REQUEST, "subscription_id is required")
+        subscription_id = _seg(params, "subscription_id")
         api_version = API_VERSIONS["web_apps"]
-        rg = params.get("resource_group")
+        rg = _seg(params, "resource_group", required=False)
         if rg:
             path = (
                 f"/subscriptions/{subscription_id}"
@@ -1566,9 +1522,9 @@ class AzureAdapter:
         return {"web_apps": apps}
 
     def _web_app_lifecycle(self, params: dict, credentials: dict, action: str) -> dict:
-        subscription_id = params.get("subscription_id")
-        resource_group = params.get("resource_group")
-        name = params.get("name")
+        subscription_id = _seg(params, "subscription_id", required=False)
+        resource_group = _seg(params, "resource_group", required=False)
+        name = _seg(params, "name", required=False)
         if not (subscription_id and resource_group and name):
             raise ExecutionError(
                 BAD_REQUEST,
@@ -1650,10 +1606,10 @@ class AzureAdapter:
 
     def _get_key_vault_secret(self, params: dict, credentials: dict) -> dict:
         vault_uri = params.get("vault_uri")
-        secret_name = params.get("secret_name")
+        secret_name = _seg(params, "secret_name", required=False)
         if not vault_uri or not secret_name:
             raise ExecutionError(BAD_REQUEST, "vault_uri and secret_name are required")
-        version = params.get("version", "")
+        version = _seg(params, "version", required=False)
         path = f"/secrets/{secret_name}"
         if version:
             path += f"/{version}"
@@ -1685,7 +1641,7 @@ class AzureAdapter:
                 BAD_REQUEST, "resource_uri and metricnames are required"
             )
         api_version = API_VERSIONS["monitor_metrics"]
-        path = f"/{resource_uri.lstrip('/')}/providers/microsoft.insights/metrics"
+        path = f"{_arm_id(params, 'resource_uri')}/providers/microsoft.insights/metrics"
         query = {"api-version": api_version, "metricnames": metricnames}
         for k in ("timespan", "interval", "aggregation"):
             if params.get(k):
@@ -1698,9 +1654,7 @@ class AzureAdapter:
         }
 
     def _list_activity_log(self, params: dict, credentials: dict) -> dict:
-        subscription_id = params.get("subscription_id")
-        if not subscription_id:
-            raise ExecutionError(BAD_REQUEST, "subscription_id is required")
+        subscription_id = _seg(params, "subscription_id")
         api_version = API_VERSIONS["monitor_activity_log"]
         path = (
             f"/subscriptions/{subscription_id}"
@@ -1733,7 +1687,7 @@ class AzureAdapter:
         if not scope:
             raise ExecutionError(BAD_REQUEST, "scope is required")
         api_version = API_VERSIONS["rbac"]
-        path = f"/{scope.lstrip('/')}/providers/Microsoft.Authorization/roleAssignments"
+        path = f"{_arm_id(params, 'scope')}/providers/Microsoft.Authorization/roleAssignments"
         query = {"api-version": api_version}
         if params.get("filter"):
             query["$filter"] = params["filter"]
@@ -1767,7 +1721,7 @@ class AzureAdapter:
 
         assignment_name = str(uuid.uuid4())
         path = (
-            f"/{scope.lstrip('/')}/providers/Microsoft.Authorization"
+            f"{_arm_id(params, 'scope')}/providers/Microsoft.Authorization"
             f"/roleAssignments/{assignment_name}"
         )
         body = {
@@ -1799,7 +1753,7 @@ class AzureAdapter:
         if not role_assignment_id:
             raise ExecutionError(BAD_REQUEST, "role_assignment_id is required")
         api_version = API_VERSIONS["rbac"]
-        path = "/" + role_assignment_id.lstrip("/")
+        path = _arm_id(params, "role_assignment_id")
         self._do_request(
             "DELETE", path, credentials, params={"api-version": api_version}
         )
