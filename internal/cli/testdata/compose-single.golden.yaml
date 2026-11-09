@@ -15,5 +15,7 @@ services:
     pids_limit: 512
     restart: unless-stopped
     networks: [demo]
+    environment:
+      SAT_AUTH_TOKEN: ${DEMO_SAT_AUTH_TOKEN:?set DEMO_SAT_AUTH_TOKEN to the bearer token agents use for demo}
 networks:
   demo: {}

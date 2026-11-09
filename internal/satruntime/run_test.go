@@ -54,6 +54,8 @@ capabilities:
     effect: read
 `
 
+const testBearer = "fake-bearer"
+
 func freePort(t *testing.T) string {
 	t.Helper()
 	lis, err := net.Listen("tcp", "127.0.0.1:0")
@@ -83,6 +85,7 @@ func startRun(t *testing.T, reap bool, env ...string) (chan<- os.Signal, <-chan 
 		ConnectorEnv:    append(childEnv(os.Environ()), append([]string{"PORT=" + port}, env...)...),
 		ConnectorAddr:   "127.0.0.1:" + port,
 		ListenAddr:      "127.0.0.1:0",
+		AuthToken:       testBearer,
 		DialTimeout:     10 * time.Second,
 		ShutdownTimeout: 5 * time.Second,
 		Logger:          slog.New(slog.NewJSONHandler(logs, nil)),
@@ -224,6 +227,7 @@ func TestRunFailsStartupCheck(t *testing.T) {
 		ConnectorEnv:    append(childEnv(os.Environ()), "PORT="+port, "FAKE_SIGNAL_FILE="+signalFile),
 		ConnectorAddr:   "127.0.0.1:" + port,
 		ListenAddr:      "127.0.0.1:0",
+		AuthToken:       testBearer,
 		DialTimeout:     10 * time.Second,
 		ShutdownTimeout: 5 * time.Second,
 		Logger:          slog.New(slog.DiscardHandler),
@@ -250,6 +254,7 @@ func TestRunNotReadyUntilConnectorServes(t *testing.T) {
 		ConnectorEnv:    os.Environ(),
 		ConnectorAddr:   "127.0.0.1:" + freePort(t),
 		ListenAddr:      "127.0.0.1:0",
+		AuthToken:       testBearer,
 		DialTimeout:     10 * time.Second,
 		ShutdownTimeout: 5 * time.Second,
 		Logger:          slog.New(slog.DiscardHandler),
@@ -269,7 +274,9 @@ func TestRunNotReadyUntilConnectorServes(t *testing.T) {
 	if err := healthcheckCommand(addr); err == nil {
 		t.Error("sat-runtime healthcheck passed before the connector served")
 	}
-	resp, err := http.Post("http://"+addr+"/mcp", "application/json", strings.NewReader(`{}`))
+	req, _ := http.NewRequest(http.MethodPost, "http://"+addr+"/mcp", strings.NewReader(`{}`))
+	req.Header.Set("Authorization", "Bearer "+testBearer)
+	resp, err := http.DefaultClient.Do(req)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -289,6 +296,7 @@ func TestConfigFromEnv(t *testing.T) {
 		EnvConnectorAddr: "127.0.0.1:50051",
 		"PORT":           "50051",
 	}
+	env[EnvAuthToken] = "x"
 	cfg, err := ConfigFromEnv(func(k string) string { return env[k] }, []string{"SAT_AUTH_TOKEN=x", "PATH=/bin", "SAT_LOCK=/l"})
 	if err != nil {
 		t.Fatal(err)
@@ -362,6 +370,7 @@ func TestRunContextCanceled(t *testing.T) {
 		ConnectorCmd:  []string{"sleep", "30"},
 		ConnectorAddr: "127.0.0.1:" + freePort(t),
 		ListenAddr:    "127.0.0.1:0",
+		AuthToken:     testBearer,
 		Logger:        slog.New(slog.DiscardHandler),
 	}
 	if err := Run(ctx, cfg, nil); !errors.Is(err, context.Canceled) {
@@ -402,5 +411,50 @@ func TestHealthcheckCommandUsage(t *testing.T) {
 	var exit *exec.ExitError
 	if !errors.As(err, &exit) || exit.ExitCode() != 2 {
 		t.Errorf("sat-runtime bogus = %v, want exit status 2", err)
+	}
+}
+
+func TestConfigFromEnvRequiresAuthToken(t *testing.T) {
+	env := map[string]string{EnvConnectorCmd: "python main.py", "PORT": "50051"}
+	getenv := func(k string) string { return env[k] }
+	if _, err := ConfigFromEnv(getenv, nil); err == nil || !strings.Contains(err.Error(), EnvAuthToken) {
+		t.Errorf("err = %v, want %s required", err, EnvAuthToken)
+	}
+	env[EnvAllowUnauthenticated] = "true"
+	if _, err := ConfigFromEnv(getenv, nil); err == nil || !strings.Contains(err.Error(), EnvAllowUnauthenticated) {
+		t.Errorf("err = %v, want %s=true rejected", err, EnvAllowUnauthenticated)
+	}
+	env[EnvAllowUnauthenticated] = "1"
+	cfg, err := ConfigFromEnv(getenv, nil)
+	if err != nil || !cfg.AllowUnauthenticated {
+		t.Errorf("cfg = %+v, %v; want unauthenticated allowed", cfg, err)
+	}
+}
+
+func TestRunRequiresAuthToken(t *testing.T) {
+	files := writeSat(t, processManifest, []*connectorv1.CapabilityDeclaration{
+		connectortest.Capability("demo.list_items", "List items.", `{}`),
+	}, time.Time{})
+	logs := &syncBuffer{}
+	cfg := Config{
+		ManifestPath:  files.manifest,
+		LockPath:      files.lock,
+		ConnectorCmd:  []string{"sleep", "30"},
+		ConnectorAddr: "127.0.0.1:" + freePort(t),
+		ListenAddr:    "127.0.0.1:0",
+		Logger:        slog.New(slog.NewJSONHandler(logs, nil)),
+	}
+	if err := Run(t.Context(), cfg, nil); err == nil || !strings.Contains(err.Error(), EnvAuthToken) {
+		t.Fatalf("Run = %v, want %s required", err, EnvAuthToken)
+	}
+
+	ctx, cancel := context.WithCancel(t.Context())
+	cancel()
+	cfg.AllowUnauthenticated = true
+	if err := Run(ctx, cfg, nil); !errors.Is(err, context.Canceled) {
+		t.Fatalf("Run = %v, want it to start", err)
+	}
+	if recs := logs.records(t, "serving /mcp without authentication"); len(recs) != 1 || recs[0]["level"] != "WARN" {
+		t.Errorf("records = %v, want one WARN", recs)
 	}
 }

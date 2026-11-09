@@ -32,7 +32,10 @@ const (
 	EnvConnectorAddr = "SAT_CONNECTOR_ADDR"
 	EnvListenAddr    = "SAT_LISTEN_ADDR"
 	EnvAuthToken     = "SAT_AUTH_TOKEN"
-	EnvMaxRequest    = "SAT_MAX_REQUEST_BYTES"
+	// EnvAllowUnauthenticated set to 1 lets the runtime start without
+	// EnvAuthToken and serve /mcp to anyone who can reach it.
+	EnvAllowUnauthenticated = "SAT_ALLOW_UNAUTHENTICATED"
+	EnvMaxRequest           = "SAT_MAX_REQUEST_BYTES"
 
 	DefaultManifestPath = "/sat/sat.yaml"
 	DefaultLockPath     = "/sat/sat.lock"
@@ -50,8 +53,10 @@ type Config struct {
 	ConnectorEnv  []string
 	ConnectorAddr string
 	ListenAddr    string
-	// AuthToken, when set, is the bearer token /mcp requires.
-	AuthToken string
+	// AuthToken is the bearer token /mcp requires. Run refuses to start
+	// without one unless AllowUnauthenticated is set.
+	AuthToken            string
+	AllowUnauthenticated bool
 	// MaxRequestBytes caps an /mcp request body.
 	MaxRequestBytes int64
 
@@ -91,6 +96,16 @@ func ConfigFromEnv(getenv func(string) string, environ []string) (Config, error)
 	var problems []string
 	if len(cfg.ConnectorCmd) == 0 {
 		problems = append(problems, EnvConnectorCmd+" must be set")
+	}
+	switch v := getenv(EnvAllowUnauthenticated); v {
+	case "":
+		if cfg.AuthToken == "" {
+			problems = append(problems, fmt.Sprintf("%s must be set, or %s=1 to serve /mcp without authentication", EnvAuthToken, EnvAllowUnauthenticated))
+		}
+	case "1":
+		cfg.AllowUnauthenticated = true
+	default:
+		problems = append(problems, fmt.Sprintf("%s must be 1 or unset, not %q", EnvAllowUnauthenticated, v))
 	}
 	addr, err := connectorAddr(getenv(EnvConnectorAddr), getenv("BIND_HOST"), getenv("PORT"))
 	if err != nil {
@@ -173,6 +188,12 @@ var ErrConnectorExited = errors.New("connector exited")
 func Run(ctx context.Context, cfg Config, signals <-chan os.Signal) error {
 	cfg.setDefaults()
 	log := cfg.Logger
+	if cfg.AuthToken == "" {
+		if !cfg.AllowUnauthenticated {
+			return fmt.Errorf("%s must be set, or %s=1 to serve /mcp without authentication", EnvAuthToken, EnvAllowUnauthenticated)
+		}
+		log.Warn("serving /mcp without authentication", slog.String("reason", EnvAllowUnauthenticated+"=1"))
+	}
 
 	s, err := loadSat(cfg.ManifestPath, cfg.LockPath, cfg.CredentialsPath, cfg.HTTPClient, cfg.Now)
 	if err != nil {

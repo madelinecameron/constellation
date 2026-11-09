@@ -31,9 +31,17 @@ sudo chown 10001 secrets/*.json
 sudo chmod 0400 secrets/*.json
 ```
 
+Each sat requires a bearer token for MCP. Compose reads it from
+`<SAT>_SAT_AUTH_TOKEN` on the host and refuses to start without it:
+
 ```sh
+export GMAIL_TRIAGE_SAT_AUTH_TOKEN=$(openssl rand -hex 32)
+export GITHUB_ISSUES_SAT_AUTH_TOKEN=$(openssl rand -hex 32)
+export CALENDAR_SCHEDULER_SAT_AUTH_TOKEN=$(openssl rand -hex 32)
 docker compose up -d
 ```
+
+Agents send it as `Authorization: Bearer <token>`.
 
 ## Egress
 

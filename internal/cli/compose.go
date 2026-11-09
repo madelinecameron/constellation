@@ -47,6 +47,7 @@ type composeService struct {
 	Restart     string               `yaml:"restart"`
 	Ports       []string             `yaml:"ports,omitempty,flow"`
 	Networks    []string             `yaml:"networks,flow"`
+	Environment map[string]string    `yaml:"environment"`
 	Secrets     []composeSecretMount `yaml:"secrets,omitempty"`
 }
 
@@ -109,6 +110,7 @@ func Compose(sats []*manifest.Manifest, opts ComposeOptions) ([]byte, error) {
 			PidsLimit:   defaultPidsLimit,
 			Restart:     "unless-stopped",
 			Networks:    []string{m.Name},
+			Environment: map[string]string{"SAT_AUTH_TOKEN": authTokenVariable(m.Name)},
 		}
 		var err error
 		if svc.MemLimit, err = composeMemory(m.Limits.Memory); err != nil {
@@ -158,6 +160,14 @@ func checkPinned(image string, allowUnpinned bool) error {
 		return fmt.Errorf("image %s is not pinned by digest; pass --image <sat>=<ref>@sha256:… or --allow-unpinned for dev builds", image)
 	}
 	return nil
+}
+
+// authTokenVariable is a reference to the host variable holding the sat's
+// MCP bearer token, e.g. GITHUB_ISSUES_SAT_AUTH_TOKEN, which Compose
+// refuses to start without.
+func authTokenVariable(sat string) string {
+	v := strings.ToUpper(strings.ReplaceAll(sat, "-", "_")) + "_SAT_AUTH_TOKEN"
+	return fmt.Sprintf("${%s:?set %s to the bearer token agents use for %s}", v, v, sat)
 }
 
 func secretFile(dir, name string) string {
