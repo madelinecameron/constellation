@@ -7419,3 +7419,32 @@ class TestVerify:
             c for c in CAPABILITIES if c["capability_id"] == "gitlab.get_current_user"
         )
         assert not cap.get("destructive")
+
+
+class TestPathSegmentEscaping:
+    @pytest.mark.parametrize(
+        "capability,key",
+        [
+            ("gitlab.merge_merge_request", "iid"),
+            ("gitlab.get_commit", "sha"),
+            ("gitlab.cancel_pipeline", "pipeline_id"),
+            ("gitlab.retry_job", "job_id"),
+            ("gitlab.delete_snippet", "snippet_id"),
+        ],
+    )
+    def test_traversal_value_stays_in_one_segment(self, capability, key):
+        session, _ = _run(
+            capability, {"project_id": 1, key: "7/../../../../evil%2Frepo"}
+        )
+        url = _sent(session)[1]
+        assert "/evil" not in url
+        assert "7%2F..%2F..%2F..%2F..%2Fevil%252Frepo" in url
+
+    def test_dot_dot_value_is_rejected(self):
+        session = fake_session([])
+        with pytest.raises(ExecutionError) as exc:
+            _adapter(session).execute(
+                "gitlab.merge_merge_request", {"project_id": 1, "iid": ".."}, CREDS
+            )
+        assert exc.value.code == BAD_REQUEST
+        session.request.assert_not_called()
