@@ -648,6 +648,19 @@ class TestCreateChat:
             adapter.execute("teams.create_chat", {"members": []}, _credentials())
         assert exc.value.code == BAD_REQUEST
 
+    def test_member_id_is_escaped_in_bind(self):
+        session = fake_session([FakeResponse(201, json_body={"id": "ch1"})])
+        adapter = _adapter_with(session)
+        adapter.execute(
+            "teams.create_chat",
+            {"members": ["u1')/../../groups('g1"]},
+            _credentials(),
+        )
+        body = session.request.call_args.kwargs["json"]
+        assert body["members"][0]["user@odata.bind"] == (
+            f"{GRAPH_BASE}/users('u1''%29%2F..%2F..%2Fgroups%28''g1')"
+        )
+
     def test_bad_chat_type(self):
         adapter = _adapter_with(fake_session([]))
         with pytest.raises(ExecutionError) as exc:
@@ -3660,6 +3673,26 @@ class TestShiftsReads:
             "$filter": "sharedShift/startDateTime ge 2026-03-01T00:00:00Z"
             " and sharedShift/endDateTime le 2026-03-08T00:00:00Z"
         }
+
+    @pytest.mark.parametrize(
+        "cap,param",
+        [
+            ("teams.list_shifts", "start_after"),
+            ("teams.list_shifts", "end_before"),
+            ("teams.list_time_cards", "clocked_in_after"),
+        ],
+    )
+    def test_filter_datetime_is_validated(self, cap, param):
+        session = fake_session([])
+        adapter = _adapter_with(session)
+        with pytest.raises(ExecutionError) as exc:
+            adapter.execute(
+                cap,
+                {"team_id": "t1", param: "2026-03-01 or userId ne 'x'"},
+                _credentials(),
+            )
+        assert exc.value.code == BAD_REQUEST
+        session.request.assert_not_called()
 
     def test_request_state_filter(self):
         session = fake_session(

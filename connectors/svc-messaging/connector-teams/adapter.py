@@ -980,7 +980,7 @@ class TeamsAdapter:
             {
                 "@odata.type": "#microsoft.graph.aadUserConversationMember",
                 "roles": ["owner"],
-                "user@odata.bind": f"https://graph.microsoft.com/v1.0/users('{m}')",
+                "user@odata.bind": _user_bind(m),
             }
             for m in members
         ]
@@ -1955,9 +1955,11 @@ class TeamsAdapter:
         kind = _SCHEDULE_ITEMS[collection]
         filters = []
         if params.get("start_after"):
-            filters.append(f"{kind['shared']}/startDateTime ge {params['start_after']}")
+            start = _datetime_filter_value(params, "start_after")
+            filters.append(f"{kind['shared']}/startDateTime ge {start}")
         if params.get("end_before"):
-            filters.append(f"{kind['shared']}/endDateTime le {params['end_before']}")
+            end = _datetime_filter_value(params, "end_before")
+            filters.append(f"{kind['shared']}/endDateTime le {end}")
         query = {"$filter": " and ".join(filters)} if filters else None
         page = _page(
             self._graph(credentials),
@@ -2211,7 +2213,8 @@ class TeamsAdapter:
         query = {"$top": str(_clamp(params.get("top", 50), 1, 50))}
         filters = []
         if params.get("clocked_in_after"):
-            filters.append(f"clockInEvent/dateTime ge {params['clocked_in_after']}")
+            after = _datetime_filter_value(params, "clocked_in_after")
+            filters.append(f"clockInEvent/dateTime ge {after}")
         if params.get("state"):
             state = _one_of(params["state"], "state", _TIME_CARD_STATES)
             filters.append(f"state eq '{state}'")
@@ -3016,6 +3019,20 @@ def _odata_key(value: str) -> str:
     return str(value).replace("'", "''")
 
 
+def _user_bind(user_id: Any) -> str:
+    key = quote(_odata_key(user_id), safe="@'")
+    return f"{GRAPH_BASE}/users('{key}')"
+
+
+def _datetime_filter_value(params: dict, name: str) -> str:
+    value = params[name]
+    if not isinstance(value, str) or not _DATETIME_RE.fullmatch(value):
+        raise ExecutionError(
+            BAD_REQUEST, f"{name} must be an RFC 3339 date or date-time"
+        )
+    return value
+
+
 def _member_roles(role: Optional[str]) -> dict:
     role = role or "member"
     _one_of(role, "role", ("member", "owner"))
@@ -3027,7 +3044,7 @@ def _member_roles(role: Optional[str]) -> dict:
 
 def _member_payload(user_id: str, role: Optional[str]) -> dict:
     body = _member_roles(role)
-    body["user@odata.bind"] = f"{GRAPH_BASE}/users('{_odata_key(user_id)}')"
+    body["user@odata.bind"] = _user_bind(user_id)
     return body
 
 
@@ -3812,6 +3829,9 @@ _REASON_ICONS = (
 )
 _REQUEST_STATES = ("pending", "approved", "declined")
 _TIME_CARD_STATES = ("clockedIn", "onBreak", "clockedOut")
+_DATETIME_RE = re.compile(
+    r"\d{4}-\d{2}-\d{2}(T\d{2}:\d{2}:\d{2}(\.\d+)?(Z|[+-]\d{2}:\d{2}))?"
+)
 _SCHEDULE_FLAGS = (
     ("time_clock_enabled", "timeClockEnabled"),
     ("open_shifts_enabled", "openShiftsEnabled"),
