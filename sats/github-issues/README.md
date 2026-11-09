@@ -1,0 +1,46 @@
+# github-issues
+
+Reads, opens and comments on issues in one GitHub repository, using
+[`connector-github`](../../connectors/svc-developer-tools/connector-github).
+
+## What it can do
+
+| Tool | Effect | Pins |
+| --- | --- | --- |
+| `github.get_authenticated_user` | read | |
+| `github.get_repo` | read | `owner`, `repo` |
+| `github.list_issues` | read | `owner`, `repo` |
+| `github.get_issue` | read | `owner`, `repo` |
+| `github.create_issue` | write | `owner`, `repo`; `assignees` forbidden |
+| `github.create_issue_comment` | write | `owner`, `repo`; `body` at most 10000 characters |
+
+Every tool is pinned to `owner: example-org` and `repo: [example-repo]`.
+Change those two values in `sat.yaml` to the repository the sat should work
+on. `repo` takes a list, so one sat can cover several repositories of the same
+owner.
+
+## What it can't do
+
+- Edit, close, reopen, lock or delete issues or comments.
+- Assign people to new issues.
+- Search issues: `github.search_issues` takes a free-text query that can name
+  any repository, so it cannot be pinned to one.
+- Anything outside issues: pull requests, code, branches, releases, Actions,
+  gists.
+
+## Credentials
+
+A GitHub token in the `access_token` field. Use a fine-grained personal access
+token limited to the pinned repositories with these repository permissions:
+
+- Issues: read and write
+- Metadata: read
+
+```json
+{"access_token": "github_pat_..."}
+```
+
+## Lock
+
+`sat.lock` is not checked in. Generate it with `sat lock` after building the
+image; `make image-github-issues` copies it into the image when it exists.
