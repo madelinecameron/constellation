@@ -288,8 +288,7 @@ class PineconeAdapter:
         return self._http_factory(base_url=CONTROL_BASE)
 
     def _data(self, host: str) -> HTTPClient:
-        base = host if host.startswith("http") else f"https://{host}"
-        return self._http_factory(base_url=base)
+        return self._http_factory(base_url=f"https://{host}")
 
     def _index_data(self, params: dict, credentials: dict) -> HTTPClient:
         _required(params, "index_name")

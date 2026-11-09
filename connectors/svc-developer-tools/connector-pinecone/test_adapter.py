@@ -305,6 +305,22 @@ class TestHostResolution:
         second_url = _request_args(session, call_index=1)[1]
         assert _HOST in second_url
 
+    def test_index_host_starting_with_http_gets_https_scheme(self):
+        host = "http-logs-abc123.svc.aped-4627-b74a.pinecone.io"
+        session = fake_session(
+            [
+                _describe_response(host),
+                FakeResponse(200, json_body={"totalVectorCount": 5}),
+            ]
+        )
+        adapter = _adapter_with(session)
+        adapter.execute(
+            "pinecone.describe_index_stats",
+            {"index_name": "http-logs"},
+            _credentials(),
+        )
+        assert _request_args(session, call_index=1)[1].startswith(f"https://{host}/")
+
     def test_missing_host_in_describe_raises_upstream(self):
         session = fake_session([FakeResponse(200, json_body={"name": "test"})])
         adapter = _adapter_with(session)
