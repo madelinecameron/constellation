@@ -229,7 +229,7 @@ class SendGridAdapter:
         if not template_id:
             raise ExecutionError(BAD_REQUEST, "template_id is required")
         data = self.http.get_json(
-            f"/templates/{template_id}", headers=self._auth_headers(credentials)
+            f"/templates/{_seg(template_id)}", headers=self._auth_headers(credentials)
         )
         return {"template": data}
 
@@ -274,7 +274,7 @@ class SendGridAdapter:
         if not list_id:
             raise ExecutionError(BAD_REQUEST, "list_id is required")
         data = self.http.get_json(
-            f"/marketing/lists/{list_id}",
+            f"/marketing/lists/{_seg(list_id)}",
             headers=self._auth_headers(credentials),
             params={
                 "contact_sample": _query_value(

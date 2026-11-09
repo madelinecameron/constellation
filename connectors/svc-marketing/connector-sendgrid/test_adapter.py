@@ -229,6 +229,33 @@ class TestTemplates:
         assert result["template"]["id"] == "d-1"
         assert session.request.call_args.args[1].endswith("/templates/d-1")
 
+    @pytest.mark.parametrize(
+        "cap, params, path",
+        [
+            (
+                "sendgrid.get_template",
+                {"template_id": "x/../../api_keys"},
+                "/templates/x%2F..%2F..%2Fapi_keys",
+            ),
+            (
+                "sendgrid.get_list",
+                {"list_id": "x/../../../api_keys"},
+                "/marketing/lists/x%2F..%2F..%2F..%2Fapi_keys",
+            ),
+        ],
+    )
+    def test_path_ids_cannot_traverse(self, cap, params, path):
+        adapter, session = _adapter([FakeResponse(200, json_body={})])
+        adapter.execute(cap, params, CREDS)
+        assert session.request.call_args.args[1] == SENDGRID_BASE_URL + path
+
+    def test_get_template_rejects_dot_segment(self):
+        adapter, session = _adapter([])
+        with pytest.raises(ExecutionError) as exc:
+            adapter.execute("sendgrid.get_template", {"template_id": ".."}, CREDS)
+        assert exc.value.code == BAD_REQUEST
+        session.request.assert_not_called()
+
     def test_get_template_requires_id(self):
         adapter, _ = _adapter([])
         with pytest.raises(ExecutionError) as exc:
