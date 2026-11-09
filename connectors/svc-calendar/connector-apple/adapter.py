@@ -496,7 +496,7 @@ class AppleCalendarAdapter:
         event_url = _required(params, "event_url")
         destination_calendar_url = _required(params, "destination_calendar_url")
         resource = urlparse(event_url).path.rstrip("/").rsplit("/", 1)[-1]
-        if not resource:
+        if resource in ("", ".", ".."):
             raise ExecutionError(BAD_REQUEST, "event_url has no resource name")
         base = (
             destination_calendar_url
@@ -538,10 +538,7 @@ class AppleCalendarAdapter:
             organizer=params.get("organizer"),
             all_day=bool(params.get("all_day")),
         )
-        event_url = urljoin(
-            calendar_url if calendar_url.endswith("/") else calendar_url + "/",
-            f"{uid}.ics",
-        )
+        event_url = _child_url(calendar_url, f"{uid}.ics")
         resp = client.put_resource(
             event_url,
             ics,
@@ -1554,6 +1551,8 @@ _COLOR_RE = re.compile(r"^#[0-9A-Fa-f]{6}([0-9A-Fa-f]{2})?$")
 
 
 def _child_url(parent: str, name: str) -> str:
+    if name in ("", ".", ".."):
+        raise ExecutionError(BAD_REQUEST, f"invalid path segment: {name!r}")
     base = parent if parent.endswith("/") else parent + "/"
     return urljoin(base, quote(name, safe=""))
 

@@ -258,6 +258,26 @@ class TestCreateEvent:
         assert "ATTENDEE;CN=Bob:mailto:bob@example.com" in body
         assert "ATTENDEE:mailto:alice@example.com" in body
 
+    def test_uid_cannot_leave_calendar(self):
+        session = fake_session([FakeResponse(201, text="")])
+        adapter = _bind(session)
+        result = adapter.execute(
+            "apple_calendar.create_event",
+            {
+                "calendar_url": CAL_URL,
+                "uid": "../work/evt",
+                "summary": "x",
+                "dtstart": "2026-05-20T15:00:00Z",
+                "dtend": "2026-05-20T16:00:00Z",
+            },
+            _credentials(),
+        )
+        assert result["url"] == f"{CAL_URL}..%2Fwork%2Fevt.ics"
+        assert session.request.call_args.args == (
+            "PUT",
+            f"{CAL_URL}..%2Fwork%2Fevt.ics",
+        )
+
     def test_missing_required(self):
         adapter = _bind(fake_session([]))
         with pytest.raises(ExecutionError) as exc:
@@ -680,6 +700,22 @@ class TestCreateCalendar:
         assert result["components"] == ["VEVENT"]
         assert session.request.call_args.args[0] == "MKCALENDAR"
 
+    @pytest.mark.parametrize("calendar_id", ["..", "."])
+    def test_rejects_dot_calendar_id(self, calendar_id):
+        session = fake_session([])
+        with pytest.raises(ExecutionError) as exc:
+            _bind(session).execute(
+                "apple_calendar.create_calendar",
+                {
+                    "calendar_home_set": HOME_SET,
+                    "name": "x",
+                    "calendar_id": calendar_id,
+                },
+                _credentials(),
+            )
+        assert exc.value.code == BAD_REQUEST
+        session.request.assert_not_called()
+
     def test_rejects_path_in_calendar_id(self):
         adapter = _bind(fake_session([]))
         with pytest.raises(ExecutionError) as exc:
@@ -954,6 +990,17 @@ class TestMoveEvent:
         assert headers["Destination"] == f"{WORK_URL}evt-1.ics"
         assert headers["Overwrite"] == "F"
         assert headers["If-Match"] == '"E"'
+
+    def test_rejects_dot_event_resource(self):
+        session = fake_session([])
+        with pytest.raises(ExecutionError) as exc:
+            _bind(session).execute(
+                "apple_calendar.move_event",
+                {"event_url": f"{CAL_URL}..", "destination_calendar_url": WORK_URL},
+                _credentials(),
+            )
+        assert exc.value.code == BAD_REQUEST
+        session.request.assert_not_called()
 
     def test_rejects_foreign_destination(self):
         session = fake_session([])
