@@ -379,21 +379,21 @@ func countHost(seen map[netip.Addr]seenAddr, host string) int {
 	return n
 }
 
-// expire forgets addresses not seen within retain of now and returns,
-// sorted, the ones left and whether any were forgotten.
-func (e *egressAddrs) expire(now time.Time) ([]netip.Addr, bool) {
-	var left []netip.Addr
-	expired := false
-	for a, s := range e.seen {
+// expire returns what the sets hold once addresses not seen within retain
+// of now are forgotten, and, sorted, the addresses in it. Like add it
+// leaves e as it is, so an expired address the kernel still holds expires
+// again until a caller has removed it.
+func (e *egressAddrs) expire(now time.Time) (next map[netip.Addr]seenAddr, left []netip.Addr) {
+	next = maps.Clone(e.seen)
+	for a, s := range next {
 		if now.Sub(s.at) > e.retain {
-			delete(e.seen, a)
-			expired = true
+			delete(next, a)
 			continue
 		}
 		left = append(left, a)
 	}
 	slices.SortFunc(left, netip.Addr.Compare)
-	return left, expired
+	return next, left
 }
 
 // egressFilter keeps the installed rules' allowed sets holding the
@@ -438,10 +438,12 @@ func (f *egressFilter) sweep(ctx context.Context, interval time.Duration) {
 		case <-tick.C:
 		}
 		f.mu.Lock()
-		left, expired := f.addrs.expire(f.now())
+		next, left := f.addrs.expire(f.now())
 		var err error
-		if expired {
-			err = f.rules.setAllowed(left)
+		if len(next) < len(f.addrs.seen) {
+			if err = f.rules.setAllowed(left); err == nil {
+				f.addrs.seen = next
+			}
 		}
 		f.mu.Unlock()
 		if err != nil {

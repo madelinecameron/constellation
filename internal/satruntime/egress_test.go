@@ -53,16 +53,31 @@ func TestEgressAddrsExpire(t *testing.T) {
 	if added, _ := allowAt(e, start.Add(30*time.Minute), "api.example.com", a, b); !slices.Equal(added, []netip.Addr{b}) {
 		t.Errorf("added = %v, want only %s", added, b)
 	}
-	check := func(at time.Duration, wantExpired bool, want ...netip.Addr) {
+	check := func(at time.Duration, want ...netip.Addr) {
 		t.Helper()
-		left, expired := e.expire(start.Add(at))
-		if !slices.Equal(left, want) || expired != wantExpired {
-			t.Errorf("at %s: expire = %v, %v; want %v, %v", at, left, expired, want, wantExpired)
+		next, left := e.expire(start.Add(at))
+		if !slices.Equal(left, want) || len(next) != len(want) {
+			t.Errorf("at %s: expire = %v (%d held); want %v", at, left, len(next), want)
+		}
+		e.seen = next
+	}
+	check(59*time.Minute, a, b, c)
+	check(61*time.Minute, a, b)
+	check(91 * time.Minute)
+}
+
+// TestEgressAddrsExpireUncommitted checks that an expiry the caller could
+// not apply to the kernel is found again on the next sweep.
+func TestEgressAddrsExpireUncommitted(t *testing.T) {
+	e := newEgressAddrs(time.Hour, 10, 100)
+	start := time.Date(2026, 1, 1, 0, 0, 0, 0, time.UTC)
+	a := netip.MustParseAddr("192.0.2.1")
+	allowAt(e, start, "api.example.com", a)
+	for range 2 {
+		if next, left := e.expire(start.Add(2 * time.Hour)); len(next) != 0 || len(left) != 0 || len(e.seen) != 1 {
+			t.Fatalf("expire = %v, %v with %d held; want nothing left and the address still held", next, left, len(e.seen))
 		}
 	}
-	check(59*time.Minute, false, a, b, c)
-	check(61*time.Minute, true, a, b)
-	check(91*time.Minute, true)
 }
 
 func TestEgressAddrsLimits(t *testing.T) {
