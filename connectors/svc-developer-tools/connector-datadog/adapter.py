@@ -1970,7 +1970,7 @@ class DatadogAdapter:
 
         data = self._request(
             "GET",
-            f"/api/v1/monitor/{monitor_id}",
+            f"/api/v1/monitor/{_seg(params, 'monitor_id')}",
             credentials,
             params=_query(
                 params, ("group_states", "with_downtimes"), csv=("group_states",)
@@ -2045,7 +2045,10 @@ class DatadogAdapter:
             )
 
         data = self._request(
-            "PUT", f"/api/v1/monitor/{monitor_id}", credentials, json=body
+            "PUT",
+            f"/api/v1/monitor/{_seg(params, 'monitor_id')}",
+            credentials,
+            json=body,
         )
 
         return {
@@ -2064,7 +2067,7 @@ class DatadogAdapter:
 
         self._request(
             "DELETE",
-            f"/api/v1/monitor/{monitor_id}",
+            f"/api/v1/monitor/{_seg(params, 'monitor_id')}",
             credentials,
             params=_query(params, ("force",)),
         )
@@ -2109,7 +2112,9 @@ class DatadogAdapter:
         if not dashboard_id:
             raise ExecutionError(BAD_REQUEST, "dashboard_id is required")
 
-        data = self._request("GET", f"/api/v1/dashboard/{dashboard_id}", credentials)
+        data = self._request(
+            "GET", f"/api/v1/dashboard/{_seg(params, 'dashboard_id')}", credentials
+        )
 
         widgets = []
         for w in data.get("widgets", []):
@@ -2169,7 +2174,9 @@ class DatadogAdapter:
         if not dashboard_id:
             raise ExecutionError(BAD_REQUEST, "dashboard_id is required")
 
-        self._request("DELETE", f"/api/v1/dashboard/{dashboard_id}", credentials)
+        self._request(
+            "DELETE", f"/api/v1/dashboard/{_seg(params, 'dashboard_id')}", credentials
+        )
 
         return {"deleted": True, "dashboard_id": dashboard_id}
 
@@ -2329,7 +2336,9 @@ class DatadogAdapter:
         if not incident_id:
             raise ExecutionError(BAD_REQUEST, "incident_id is required")
 
-        data = self._request("GET", f"/api/v2/incidents/{incident_id}", credentials)
+        data = self._request(
+            "GET", f"/api/v2/incidents/{_seg(params, 'incident_id')}", credentials
+        )
 
         inc = data.get("data", {})
         attrs = inc.get("attributes", {})
@@ -2440,7 +2449,7 @@ class DatadogAdapter:
             raise ExecutionError(BAD_REQUEST, "public_id is required")
 
         data = self._request(
-            "GET", f"/api/v1/synthetics/tests/{public_id}", credentials
+            "GET", f"/api/v1/synthetics/tests/{_seg(params, 'public_id')}", credentials
         )
         return {
             "test": {
@@ -2506,7 +2515,9 @@ class DatadogAdapter:
         if not slo_id:
             raise ExecutionError(BAD_REQUEST, "slo_id is required")
 
-        data = self._request("GET", f"/api/v1/slo/{slo_id}", credentials)
+        data = self._request(
+            "GET", f"/api/v1/slo/{_seg(params, 'slo_id')}", credentials
+        )
         slo = data.get("data", {}) if isinstance(data, dict) else {}
         return {
             "slo": {
@@ -2557,7 +2568,9 @@ class DatadogAdapter:
         if not user_id:
             raise ExecutionError(BAD_REQUEST, "user_id is required")
 
-        data = self._request("GET", f"/api/v2/users/{user_id}", credentials)
+        data = self._request(
+            "GET", f"/api/v2/users/{_seg(params, 'user_id')}", credentials
+        )
         u = data.get("data", {})
         attrs = u.get("attributes", {})
         return {
@@ -2626,7 +2639,9 @@ class DatadogAdapter:
         if not downtime_id:
             raise ExecutionError(BAD_REQUEST, "downtime_id is required")
 
-        self._request("DELETE", f"/api/v1/downtime/{downtime_id}", credentials)
+        self._request(
+            "DELETE", f"/api/v1/downtime/{_seg(params, 'downtime_id')}", credentials
+        )
         return {"canceled": True, "downtime_id": downtime_id}
 
     # --- Monitors: search, validation, notification rules, policies, templates ---
@@ -26919,6 +26934,8 @@ def _seg(params: dict, name: str) -> str:
     value = params.get(name)
     if value is None or value == "":
         raise ExecutionError(BAD_REQUEST, f"{name} is required")
+    if str(value) in (".", ".."):
+        raise ExecutionError(BAD_REQUEST, f"invalid {name}")
     return quote(str(value), safe="")
 
 

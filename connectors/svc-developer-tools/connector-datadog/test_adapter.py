@@ -346,6 +346,30 @@ class TestDeleteMonitor:
             self.adapter.execute("datadog.monitors.delete", {}, CREDS)
         assert exc.value.code == BAD_REQUEST
 
+    @patch("adapter.requests.Session.request")
+    def test_monitor_id_stays_one_segment(self, mock_request):
+        mock_request.return_value = MockResponse(204)
+
+        self.adapter.execute(
+            "datadog.monitors.delete",
+            {"monitor_id": "1/../../dashboard/abc-123"},
+            CREDS,
+        )
+
+        assert mock_request.call_args[0][1].endswith(
+            "/api/v1/monitor/1%2F..%2F..%2Fdashboard%2Fabc-123"
+        )
+
+    @pytest.mark.parametrize("monitor_id", [".", ".."])
+    @patch("adapter.requests.Session.request")
+    def test_rejects_dot_segments(self, mock_request, monitor_id):
+        with pytest.raises(ExecutionError) as exc:
+            self.adapter.execute(
+                "datadog.monitors.delete", {"monitor_id": monitor_id}, CREDS
+            )
+        assert exc.value.code == BAD_REQUEST
+        mock_request.assert_not_called()
+
 
 class TestListDashboards:
     def setup_method(self):
