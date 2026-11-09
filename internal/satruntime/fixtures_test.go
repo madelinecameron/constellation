@@ -291,7 +291,7 @@ func newHarness(t *testing.T, opts harnessOptions) *harness {
 
 func (h *harness) call(t *testing.T, tool, args string) (string, bool) {
 	t.Helper()
-	res := h.handler.Call(t.Context(), tool, json.RawMessage(args))
+	res := h.handler.Call(t.Context(), nil, tool, json.RawMessage(args))
 	return resultText(t, res), res.IsError
 }
 

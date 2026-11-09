@@ -29,11 +29,17 @@ const (
 	DecisionDeny             = "deny"
 	DecisionInvalid          = "invalid"
 	DecisionApprovalRequired = "approval_required"
+	DecisionApprovalDeclined = "approval_declined"
+	DecisionApprovalTimeout  = "approval_timeout"
+	DecisionApprovalFailed   = "approval_failed"
 	DecisionRateLimited      = "rate_limited"
 
 	CodeInvalidArguments = "INVALID_ARGUMENTS"
 	CodePolicyDenied     = "POLICY_DENIED"
 	CodeApprovalRequired = "APPROVAL_REQUIRED"
+	CodeApprovalDeclined = "APPROVAL_DECLINED"
+	CodeApprovalTimeout  = "APPROVAL_TIMEOUT"
+	CodeApprovalFailed   = "APPROVAL_FAILED"
 	CodeRateLimited      = "RATE_LIMITED"
 	CodeRefreshFailed    = "CREDENTIAL_REFRESH_FAILED"
 	CodeConnectorError   = "CONNECTOR_ERROR"
@@ -57,32 +63,34 @@ type tool struct {
 }
 
 // Handler runs the tools/call pipeline: decode, validate, authorize,
-// rate limit, execute.
+// approve, rate limit, execute.
 type Handler struct {
-	name, version string
-	tools         map[string]*tool
-	order         []string
-	policy        *policy.Policy
-	exec          Executor
-	creds         *credentialSource
-	limiter       *rateLimiter
-	log           *slog.Logger
-	now           func() time.Time
+	name, version   string
+	tools           map[string]*tool
+	order           []string
+	policy          *policy.Policy
+	exec            Executor
+	creds           *credentialSource
+	limiter         *rateLimiter
+	approvalTimeout time.Duration
+	log             *slog.Logger
+	now             func() time.Time
 }
 
 // Call runs one tool call and always returns a result; failures are tool
-// errors.
-func (h *Handler) Call(ctx context.Context, name string, args json.RawMessage) *mcp.CallToolResult {
+// errors. Calls that need approval ask the human through a, which may be
+// nil when there is no client to ask.
+func (h *Handler) Call(ctx context.Context, a Approver, name string, args json.RawMessage) *mcp.CallToolResult {
 	start := h.now()
 	id := newRequestID()
 	rec := callRecord{requestID: id, tool: name}
-	result := h.call(connectorclient.WithRequestID(ctx, id), name, args, &rec)
+	result := h.call(connectorclient.WithRequestID(ctx, id), a, name, args, &rec)
 	rec.duration = h.now().Sub(start)
 	rec.log(ctx, h.log)
 	return result
 }
 
-func (h *Handler) call(ctx context.Context, name string, raw json.RawMessage, rec *callRecord) *mcp.CallToolResult {
+func (h *Handler) call(ctx context.Context, a Approver, name string, raw json.RawMessage, rec *callRecord) *mcp.CallToolResult {
 	if len(bytes.TrimSpace(raw)) == 0 || bytes.Equal(bytes.TrimSpace(raw), []byte("null")) {
 		raw = json.RawMessage("{}")
 	}
@@ -124,9 +132,16 @@ func (h *Handler) call(ctx context.Context, name string, raw json.RawMessage, re
 		rec.violations = decision.Violations
 		return toolError(CodePolicyDenied, "denied by sat policy: "+strings.Join(decision.Reasons, "; "))
 	}
+	// The human approves args, and raw, which is forwarded, is their
+	// encoding; neither changes after this point.
 	if decision.RequireApproval {
-		rec.reject(DecisionApprovalRequired, CodeApprovalRequired)
-		return toolError(CodeApprovalRequired, fmt.Sprintf("%s requires approval, and this sat cannot request approval yet", name))
+		effect := ""
+		if declared {
+			effect = string(t.capability.Effect)
+		}
+		if res := h.approve(ctx, a, name, effect, args, rec); res != nil {
+			return res
+		}
 	}
 	if h.limiter != nil {
 		if ok, wait := h.limiter.take(); !ok {
@@ -293,6 +308,8 @@ type callRecord struct {
 	errorCode    string
 	refreshed    bool
 	refreshError string
+	approval     string
+	approvalWait time.Duration
 	duration     time.Duration
 }
 
@@ -333,6 +350,10 @@ func (r *callRecord) log(ctx context.Context, l *slog.Logger) {
 	}
 	if r.errorCode != "" {
 		attrs = append(attrs, slog.String("error_code", r.errorCode))
+	}
+	if r.approval != "" {
+		attrs = append(attrs, slog.String("approval", r.approval),
+			slog.Int64("approval_ms", r.approvalWait.Milliseconds()))
 	}
 	if r.refreshed {
 		attrs = append(attrs, slog.Bool("token_refreshed", true))

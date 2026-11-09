@@ -33,14 +33,14 @@ func (h *Handler) MCPServer() *mcp.Server {
 			InputSchema: t.schema.advertised(),
 			Annotations: annotations(t.capability.Effect),
 		}, func(ctx context.Context, req *mcp.CallToolRequest) (*mcp.CallToolResult, error) {
-			return h.Call(ctx, req.Params.Name, req.Params.Arguments), nil
+			return h.Call(ctx, approverOf(req), req.Params.Name, req.Params.Arguments), nil
 		})
 	}
 	s.AddReceivingMiddleware(func(next mcp.MethodHandler) mcp.MethodHandler {
 		return func(ctx context.Context, method string, req mcp.Request) (mcp.Result, error) {
 			if call, ok := req.(*mcp.CallToolRequest); ok && method == "tools/call" {
 				if _, declared := h.tools[call.Params.Name]; !declared {
-					return h.Call(ctx, call.Params.Name, call.Params.Arguments), nil
+					return h.Call(ctx, approverOf(call), call.Params.Name, call.Params.Arguments), nil
 				}
 			}
 			return next(ctx, method, req)
@@ -118,8 +118,9 @@ type mcpEndpoint struct {
 
 // setReady starts serving h at /mcp and reporting ready.
 //
-// Sessions are stateful so that the server can send requests to the
-// client, which need a session to carry the client's answer back.
+// Sessions are stateful because asking the client to approve a call is a
+// request from the server to the client, which needs a session to carry
+// the client's answer back.
 func (s *httpServer) setReady(h *Handler) {
 	srv := h.MCPServer()
 	s.mcp.Store(&mcpEndpoint{

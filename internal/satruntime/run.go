@@ -36,6 +36,7 @@ const (
 	// EnvAuthToken and serve /mcp to anyone who can reach it.
 	EnvAllowUnauthenticated = "SAT_ALLOW_UNAUTHENTICATED"
 	EnvMaxRequest           = "SAT_MAX_REQUEST_BYTES"
+	EnvApprovalTimeout      = "SAT_APPROVAL_TIMEOUT"
 	EnvMaxSessions          = "SAT_MAX_SESSIONS"
 
 	DefaultManifestPath = "/sat/sat.yaml"
@@ -45,7 +46,7 @@ const (
 	// DefaultMaxSessions caps open MCP sessions.
 	DefaultMaxSessions = 64
 	// DefaultSessionIdleTimeout closes a session that has had no request
-	// for this long. A call in progress keeps its session open.
+	// for this long. A call waiting for approval keeps its session open.
 	DefaultSessionIdleTimeout = 30 * time.Minute
 
 	// MinAuthTokenLen is the shortest EnvAuthToken the runtime accepts.
@@ -68,6 +69,9 @@ type Config struct {
 	AllowUnauthenticated bool
 	// MaxRequestBytes caps an /mcp request body.
 	MaxRequestBytes int64
+	// ApprovalTimeout bounds how long a call waits for the human to approve
+	// it.
+	ApprovalTimeout time.Duration
 	// MaxSessions caps open MCP sessions; SessionIdleTimeout closes idle
 	// ones.
 	MaxSessions        int
@@ -135,6 +139,13 @@ func ConfigFromEnv(getenv func(string) string, environ []string) (Config, error)
 		}
 		cfg.MaxRequestBytes = n
 	}
+	if v := getenv(EnvApprovalTimeout); v != "" {
+		d, err := time.ParseDuration(v)
+		if err != nil || d <= 0 {
+			problems = append(problems, fmt.Sprintf("%s must be a positive duration such as 5m, not %q", EnvApprovalTimeout, v))
+		}
+		cfg.ApprovalTimeout = d
+	}
 	if v := getenv(EnvMaxSessions); v != "" {
 		n, err := strconv.Atoi(v)
 		if err != nil || n <= 0 {
@@ -192,6 +203,9 @@ func orDefault(v, def string) string {
 func (c *Config) setDefaults() {
 	if c.MaxRequestBytes == 0 {
 		c.MaxRequestBytes = DefaultMaxRequest
+	}
+	if c.ApprovalTimeout == 0 {
+		c.ApprovalTimeout = DefaultApprovalTimeout
 	}
 	if c.MaxSessions == 0 {
 		c.MaxSessions = DefaultMaxSessions
@@ -384,19 +398,22 @@ func connect(ctx context.Context, cfg Config, s *sat) (*connectorclient.Client, 
 		_ = client.Close()
 		return nil, nil, err
 	}
-	return client, newHandler(s, tools, client, cfg.Logger, cfg.Now), nil
+	h := newHandler(s, tools, client, cfg.Logger, cfg.Now)
+	h.approvalTimeout = cfg.ApprovalTimeout
+	return client, h, nil
 }
 
 func newHandler(s *sat, tools map[string]*tool, exec Executor, log *slog.Logger, now func() time.Time) *Handler {
 	h := &Handler{
-		name:    s.manifest.Name,
-		version: s.manifest.Version,
-		tools:   tools,
-		policy:  s.policy,
-		exec:    exec,
-		creds:   s.creds,
-		log:     log,
-		now:     now,
+		name:            s.manifest.Name,
+		version:         s.manifest.Version,
+		tools:           tools,
+		policy:          s.policy,
+		exec:            exec,
+		creds:           s.creds,
+		approvalTimeout: DefaultApprovalTimeout,
+		log:             log,
+		now:             now,
 	}
 	for _, c := range s.manifest.Capabilities {
 		h.order = append(h.order, c.Name)

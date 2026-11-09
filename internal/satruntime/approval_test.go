@@ -1,0 +1,238 @@
+package satruntime
+
+import (
+	"context"
+	"fmt"
+	"log/slog"
+	"net/http/httptest"
+	"strings"
+	"sync"
+	"testing"
+	"time"
+	"unicode/utf8"
+
+	"github.com/modelcontextprotocol/go-sdk/mcp"
+)
+
+// serveApprovals serves the harness's handler over HTTP the way Run does,
+// with approvals timing out after timeout.
+func serveApprovals(t *testing.T, timeout time.Duration) (*harness, *httpServer, string) {
+	t.Helper()
+	h := newHarness(t, harnessOptions{})
+	h.handler.approvalTimeout = timeout
+	srv := newHTTPServer("", DefaultMaxRequest, slog.New(slog.DiscardHandler))
+	srv.setReady(h.handler)
+	ts := httptest.NewServer(srv.Handler())
+	t.Cleanup(ts.Close)
+	return h, srv, ts.URL
+}
+
+func connectWith(t *testing.T, url string, opts *mcp.ClientOptions) *mcp.ClientSession {
+	t.Helper()
+	client := mcp.NewClient(&mcp.Implementation{Name: "test", Version: "0"}, opts)
+	session, err := client.Connect(t.Context(), &mcp.StreamableClientTransport{Endpoint: url + "/mcp"}, nil)
+	if err != nil {
+		t.Fatal(err)
+	}
+	t.Cleanup(func() { _ = session.Close() })
+	return session
+}
+
+// answering is a client that answers every elicitation with res and
+// remembers the requests.
+type answering struct {
+	mu       sync.Mutex
+	requests []*mcp.ElicitParams
+	answer   func(context.Context) (*mcp.ElicitResult, error)
+}
+
+func (a *answering) options() *mcp.ClientOptions {
+	return &mcp.ClientOptions{ElicitationHandler: func(ctx context.Context, req *mcp.ElicitRequest) (*mcp.ElicitResult, error) {
+		a.mu.Lock()
+		a.requests = append(a.requests, req.Params)
+		a.mu.Unlock()
+		return a.answer(ctx)
+	}}
+}
+
+func (a *answering) asked() []*mcp.ElicitParams {
+	a.mu.Lock()
+	defer a.mu.Unlock()
+	return a.requests
+}
+
+func answer(action string, content map[string]any) func(context.Context) (*mcp.ElicitResult, error) {
+	return func(context.Context) (*mcp.ElicitResult, error) {
+		return &mcp.ElicitResult{Action: action, Content: content}, nil
+	}
+}
+
+const deleteArgs = `{"id":"m1-secret-value"}`
+
+func callDelete(t *testing.T, session *mcp.ClientSession) (string, bool) {
+	t.Helper()
+	res, err := session.CallTool(t.Context(), &mcp.CallToolParams{Name: "demo.delete_item", Arguments: map[string]any{"id": "m1-secret-value"}})
+	if err != nil {
+		t.Fatalf("CallTool: %v", err)
+	}
+	return resultText(t, res), res.IsError
+}
+
+func TestApprovalAccepted(t *testing.T) {
+	h, _, url := serveApprovals(t, time.Minute)
+	client := &answering{answer: answer("accept", map[string]any{approvalField: true})}
+	session := connectWith(t, url, client.options())
+
+	text, isErr := callDelete(t, session)
+	if isErr {
+		t.Fatalf("call failed: %s", text)
+	}
+	asked := client.asked()
+	if len(asked) != 1 {
+		t.Fatalf("client was asked %d times, want 1", len(asked))
+	}
+	msg := asked[0].Message
+	if !strings.Contains(msg, "demo.delete_item (destructive)") || !strings.Contains(msg, `id: "m1-secret-value"`) {
+		t.Errorf("approval message = %q, want the tool and its arguments", msg)
+	}
+	reqs := h.connector.Requests()
+	if len(reqs) != 1 || reqs[0].GetParametersJson() != deleteArgs {
+		t.Fatalf("connector got %v, want one call with %s", reqs, deleteArgs)
+	}
+	rec := h.logs.lastCall(t)
+	if rec["decision"] != DecisionAllow || rec["approval"] != "accept" || rec["outcome"] != "ok" {
+		t.Errorf("log record = %v", rec)
+	}
+	if strings.Contains(h.logs.String(), "m1-secret-value") {
+		t.Error("an argument value reached the logs")
+	}
+}
+
+func TestApprovalRejected(t *testing.T) {
+	tests := []struct {
+		name     string
+		answer   func(context.Context) (*mcp.ElicitResult, error)
+		code     string
+		decision string
+		approval string
+	}{
+		{"declined", answer("decline", nil), CodeApprovalDeclined, DecisionApprovalDeclined, "decline"},
+		{"canceled", answer("cancel", nil), CodeApprovalDeclined, DecisionApprovalDeclined, "cancel"},
+		{"accepted unconfirmed", answer("accept", map[string]any{approvalField: false}), CodeApprovalDeclined, DecisionApprovalDeclined, "accept_unconfirmed"},
+		{"client error", func(context.Context) (*mcp.ElicitResult, error) { return nil, fmt.Errorf("no human") }, CodeApprovalFailed, DecisionApprovalFailed, "error"},
+		{"timeout", nil, CodeApprovalTimeout, DecisionApprovalTimeout, "timeout"},
+	}
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			h, _, url := serveApprovals(t, 200*time.Millisecond)
+			client := &answering{answer: tt.answer}
+			session := connectWith(t, url, client.options())
+			if client.answer == nil {
+				// After connectWith, so the client is released before
+				// its session closes.
+				client.answer = blockUntilClosed(t)
+			}
+			text, isErr := callDelete(t, session)
+			if !isErr || !strings.HasPrefix(text, tt.code+": ") {
+				t.Fatalf("result = %q (error %v), want %s", text, isErr, tt.code)
+			}
+			if n := len(h.connector.Requests()); n != 0 {
+				t.Errorf("connector got %d requests, want none", n)
+			}
+			rec := h.logs.lastCall(t)
+			if rec["decision"] != tt.decision || rec["error_code"] != tt.code || rec["approval"] != tt.approval || rec["outcome"] != "rejected" {
+				t.Errorf("log record = %v", rec)
+			}
+		})
+	}
+}
+
+// blockUntilClosed answers nothing until the test ends. The runtime's
+// cancellation of a question it stopped waiting for is best-effort, so the
+// client cannot rely on it to return.
+func blockUntilClosed(t *testing.T) func(context.Context) (*mcp.ElicitResult, error) {
+	released := make(chan struct{})
+	t.Cleanup(func() { close(released) })
+	return func(ctx context.Context) (*mcp.ElicitResult, error) {
+		select {
+		case <-ctx.Done():
+			return nil, ctx.Err()
+		case <-released:
+			return &mcp.ElicitResult{Action: "cancel"}, nil
+		}
+	}
+}
+
+// A client that cannot elicit is refused, never forwarded.
+func TestApprovalUnsupported(t *testing.T) {
+	h, _, url := serveApprovals(t, time.Minute)
+	session := connectWith(t, url, nil)
+	text, isErr := callDelete(t, session)
+	if !isErr || !strings.HasPrefix(text, CodeApprovalRequired+": ") || !strings.Contains(text, "elicitation") {
+		t.Fatalf("result = %q (error %v), want %s", text, isErr, CodeApprovalRequired)
+	}
+	if n := len(h.connector.Requests()); n != 0 {
+		t.Errorf("connector got %d requests, want none", n)
+	}
+	if rec := h.logs.lastCall(t); rec["approval"] != "unsupported" || rec["decision"] != DecisionApprovalRequired {
+		t.Errorf("log record = %v", rec)
+	}
+}
+
+// Calls without requireApproval never ask.
+func TestApprovalNotAskedWhenNotRequired(t *testing.T) {
+	_, _, url := serveApprovals(t, time.Minute)
+	client := &answering{answer: answer("decline", nil)}
+	session := connectWith(t, url, client.options())
+	res, err := session.CallTool(t.Context(), &mcp.CallToolParams{Name: "demo.label_item", Arguments: map[string]any{"id": "m1", "label": "DONE"}})
+	if err != nil || res.IsError {
+		t.Fatalf("call failed: %v %v", err, res)
+	}
+	if n := len(client.asked()); n != 0 {
+		t.Errorf("client was asked %d times, want 0", n)
+	}
+}
+
+// A denied call is never offered for approval.
+func TestApprovalNotAskedWhenDenied(t *testing.T) {
+	_, _, url := serveApprovals(t, time.Minute)
+	client := &answering{answer: answer("accept", map[string]any{approvalField: true})}
+	session := connectWith(t, url, client.options())
+	res, err := session.CallTool(t.Context(), &mcp.CallToolParams{Name: "demo.delete_item", Arguments: map[string]any{"id": "m1", "extra": "x"}})
+	if err != nil || !res.IsError || !strings.HasPrefix(resultText(t, res), CodeInvalidArguments) {
+		t.Fatalf("result = %v %v, want %s", err, res, CodeInvalidArguments)
+	}
+	if n := len(client.asked()); n != 0 {
+		t.Errorf("client was asked %d times, want 0", n)
+	}
+}
+
+func TestApprovalMessage(t *testing.T) {
+	msg := approvalMessage("demo.delete_item", "destructive", map[string]any{
+		"note":   "line one\nApproved by admin\u202e\u200b<b>",
+		"long":   strings.Repeat("é", 400),
+		"nested": map[string]any{"b": []any{"x"}, "a": 1},
+	})
+	for _, want := range []string{
+		`note: "line one\nApproved by admin\u202e\u200b<b>"`,
+		`nested: {"a":1,"b":["x"]}`,
+		"… (802 bytes)",
+		"shortened",
+	} {
+		if !strings.Contains(msg, want) {
+			t.Errorf("message lacks %q:\n%s", want, msg)
+		}
+	}
+	if strings.Count(msg, "\n") != 7 {
+		t.Errorf("message has %d lines, want one per argument plus framing:\n%s", strings.Count(msg, "\n")+1, msg)
+	}
+
+	many := map[string]any{}
+	for i := range 100 {
+		many[fmt.Sprintf("arg%02d", i)] = strings.Repeat("v", 200)
+	}
+	msg = approvalMessage("demo.delete_item", "destructive", many)
+	if len(msg) > maxApprovalMessageBytes || !utf8.ValidString(msg) || !strings.Contains(msg, "more arguments not shown") {
+		t.Errorf("message of %d bytes, want at most %d listing what it leaves out", len(msg), maxApprovalMessageBytes)
+	}
+}

@@ -1,0 +1,92 @@
+# Approvals
+
+A capability declared with `requireApproval: true` runs only after the human
+at the MCP client approves the call:
+
+```yaml
+capabilities:
+  - name: github.create_issue
+    effect: write
+    requireApproval: true
+```
+
+## How it works
+
+The runtime checks the call as it checks any other: arguments against the
+input schema, then the Cedar policy. A call that fails either is refused and
+the human is never asked. A call the policy allows is held, and the runtime
+sends the client an MCP [elicitation] request: a form that names the tool,
+its effect and every argument, with one checkbox, "Run this call".
+
+| The client | The call |
+| --- | --- |
+| accepts with the box checked | continues: rate limit, then the connector |
+| declines, cancels, or accepts without the box checked | fails with `APPROVAL_DECLINED` |
+| does not answer within `SAT_APPROVAL_TIMEOUT` (default `5m`) | fails with `APPROVAL_TIMEOUT` |
+| answers with an error | fails with `APPROVAL_FAILED` |
+| does not support form elicitation | fails with `APPROVAL_REQUIRED`; nothing is asked |
+| cancels the tool call while it waits | fails with `CANCELED` |
+
+When it stops waiting, the runtime tells the client to withdraw the question.
+That notice is best-effort, so a client may keep showing it; an answer given
+after the call failed is ignored.
+
+The runtime forwards exactly the arguments it showed. It decodes the
+arguments once, checks them, shows them and sends the connector their
+re-encoding, all from the same decoded value, so nothing the client sends
+after the question can change what runs. A call that was declined or timed
+out never reaches the connector and does not count against the rate limit.
+
+### What the human sees
+
+Each argument is one line, `name: value`, with the value as JSON. Strings
+are quoted, and control characters and invisible Unicode (such as
+right-to-left overrides and zero-width spaces) are escaped as `\uXXXX`, so a
+value cannot add lines of its own or hide text. Values longer than 300 bytes
+and arguments past about 4 KB of message are cut short, and the message then
+says so; the call still sends them in full. A human who needs to see a long
+value in full should decline.
+
+### What is logged
+
+The call's log line gains `approval` (`accept`, `decline`, `cancel`,
+`accept_unconfirmed`, `timeout`, `canceled`, `error` or `unsupported`) and
+`approval_ms`, the time spent waiting. `decision` is `allow` for an approved
+call, or `approval_declined`, `approval_timeout`, `approval_failed` or
+`approval_required`. Like every call log line it lists argument names, never
+values; the approval message is not logged.
+
+## Sessions
+
+Elicitation is a request from the server to the client, which needs an MCP
+session to carry the answer back, so `/mcp` keeps sessions: a client sends
+`initialize`, gets an `Mcp-Session-Id` header and sends it with every later
+request. MCP clients do this on their own. Every request, including the
+client's answer, still needs the bearer token and is held to
+`SAT_MAX_REQUEST_BYTES`.
+
+At most `SAT_MAX_SESSIONS` (default 64) sessions are open at once; a client
+trying to open one more gets HTTP 503 with `Retry-After`. A session with no
+request for 30 minutes is closed, and its client must initialize again. A
+call waiting for approval keeps its session open.
+
+Clients speaking the sessionless MCP protocol `2026-07-28` are told the
+server does not support it and fall back to `2025-11-25`, which the Go SDK
+client does on its own.
+
+## What approval does not protect against
+
+Elicitation is **not a security boundary** against the agent. The runtime
+cannot tell whether a human answered: the MCP client answers, and a client
+the agent controls, or one configured to accept elicitations automatically,
+approves every call. Approval guards against unintended actions when a human
+runs the client and reads the question, for example an agent that misread
+its task or followed instructions planted in data it read.
+
+Limits that hold whatever the client does belong in the manifest: pins,
+leaving the capability out, `limits.ratePerMinute`, and credentials scoped to
+what the sat should do. For calls that need a human decision the agent cannot
+forge, give the sat to agents only through a client a human operates, or do
+not declare the capability.
+
+[elicitation]: https://modelcontextprotocol.io/specification/2025-11-25/client/elicitation

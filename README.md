@@ -4,8 +4,7 @@ Constellation runs MCP connectors on their own, as **sats**, or together, as a
 **constellation**.
 
 > Status: pre-alpha. The manifest format, lock format and package APIs will
-> change. Capabilities marked for approval are refused, because the approval
-> flow is not implemented. A sat's `egress` list is not enforced: sats can
+> change. A sat's `egress` list is not enforced: sats can
 > reach any host. The connectors are Clawband's as imported plus path
 > injection fixes; Clawband's own later connector fixes are not yet ported.
 
@@ -28,6 +27,8 @@ deploy config pins the image itself by digest (`image@sha256:…`).
 
 Tool calls are checked with [Cedar](https://www.cedarpolicy.com/) before they
 reach the connector. Any tool the manifest does not declare is denied.
+Capabilities marked `requireApproval` also wait for the human at the MCP
+client to approve each call; see [`docs/approvals.md`](docs/approvals.md).
 
 See [`sats/gmail-triage/sat.yaml`](sats/gmail-triage/sat.yaml).
 
@@ -128,7 +129,7 @@ all three.
 | `internal/connectortest` | In-process fake connector for tests |
 | `sats/` | Reference sats: `sat.yaml`, `sat.lock` and README per sat |
 | `e2e/` | End-to-end test of the reference sats, run by `make e2e` |
-| `docs/` | Operator documentation: the credentials file format |
+| `docs/` | Operator documentation: the credentials file format and approvals |
 | `images/` | `sat-base` image (runtime, Python, SDK) and the Dockerfile that adds a connector and its `sat.yaml` |
 | `deploy/compose` | Compose example running the reference sats |
 
@@ -161,7 +162,10 @@ schema hash `sat.lock` pins, and only then reports ready. Agents see only the
 declared capabilities. Each call is checked against the input schema (with
 undeclared properties rejected), the Cedar policy and the rate limit before
 it reaches the connector, and is logged as one JSON line on stdout with
-argument names but no values. The connector's own output goes to stderr.
+argument names but no values. Calls to capabilities marked `requireApproval`
+also wait for the human at the MCP client to approve them through MCP
+elicitation ([`docs/approvals.md`](docs/approvals.md)), which is why `/mcp`
+keeps MCP sessions. The connector's own output goes to stderr.
 
 | Variable | Default | Meaning |
 | --- | --- | --- |
@@ -171,6 +175,7 @@ argument names but no values. The connector's own output goes to stderr.
 | `SAT_AUTH_TOKEN` | required | Bearer token `/mcp` requires, at least 32 characters |
 | `SAT_ALLOW_UNAUTHENTICATED` | unset | `1` starts without `SAT_AUTH_TOKEN` and serves `/mcp` to anyone who can reach it, with a warning |
 | `SAT_MAX_REQUEST_BYTES` | `1048576` | Largest `/mcp` request body; tool arguments may also nest at most 64 levels |
+| `SAT_APPROVAL_TIMEOUT` | `5m` | How long a call waits for approval before failing with `APPROVAL_TIMEOUT` |
 | `SAT_MAX_SESSIONS` | `64` | Open MCP sessions at most; sessions idle for 30 minutes are closed |
 | `SAT_MANIFEST` | `/sat/sat.yaml` | Manifest path |
 | `SAT_LOCK` | `/sat/sat.lock` | Lock path |
