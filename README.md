@@ -179,7 +179,7 @@ keeps MCP sessions. The connector's own output goes to stderr.
 | `SAT_CONNECTOR_ADDR` | `BIND_HOST:PORT` | Address the connector serves gRPC on; startup fails if it disagrees with `BIND_HOST` or `PORT` |
 | `SAT_LISTEN_ADDR` | `:8080` | MCP listener: `/mcp`, `/healthz`, `/readyz` |
 | `SAT_AUTH_TOKEN` | required | Bearer token `/mcp` requires, at least 32 characters |
-| `SAT_ALLOW_UNAUTHENTICATED` | unset | `1` starts without `SAT_AUTH_TOKEN` and serves `/mcp` to anyone who can reach it, with a warning |
+| `SAT_ALLOW_UNAUTHENTICATED` | unset | `1` starts without `SAT_AUTH_TOKEN` and serves `/mcp` to anyone who can reach it, with a warning; anyone can then also close or fill its MCP sessions |
 | `SAT_MAX_REQUEST_BYTES` | `1048576` | Largest `/mcp` request body; tool arguments may also nest at most 64 levels |
 | `SAT_APPROVAL_TIMEOUT` | `5m` | How long a call waits for approval before failing with `APPROVAL_TIMEOUT` |
 | `SAT_MAX_PENDING_APPROVALS` | `4` | Calls one MCP session may have waiting for approval at once; more fail with `TOO_MANY_PENDING_APPROVALS` |

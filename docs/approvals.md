@@ -84,7 +84,19 @@ client's answer, still needs the bearer token and is held to
 At most `SAT_MAX_SESSIONS` (default 64) sessions are open at once; a client
 trying to open one more gets HTTP 503 with `Retry-After`. A session with no
 request for 30 minutes is closed, and its client must initialize again. A
-call waiting for approval keeps its session open.
+call waiting for approval keeps its session open. A client that closes its
+session (HTTP `DELETE`) stops its calls waiting for approval; they fail with
+`CANCELED`.
+
+Sessions are not bound to a client. Anyone with the bearer token who knows a
+session's ID can send requests in it, answer its questions or `DELETE` it.
+IDs are 128 random bits and never logged, so in practice that takes a
+client giving its ID away, but the token, not the session, is what separates
+one caller from another. Anyone with the token can also open sessions until
+`SAT_MAX_SESSIONS` is reached and keep others out until those sessions are
+closed or have been idle for 30 minutes. With `SAT_ALLOW_UNAUTHENTICATED=1` there is no token, so anyone
+who can reach the port can do all of this, including filling every session
+slot.
 
 Clients speaking the sessionless MCP protocol `2026-07-28` are told the
 server does not support it and fall back to `2025-11-25`, which the Go SDK
