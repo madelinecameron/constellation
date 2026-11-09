@@ -1847,3 +1847,22 @@ def test_list_filters_are_published():
     assert {"category_id", "vendor", "updated_min"} <= set(expense)
     assert {"date_min", "updated_min", "invoice_number"} <= set(invoice)
     assert "outstanding" not in invoice["status"]["enum"]
+
+
+@pytest.mark.parametrize(
+    "capability, key",
+    [
+        ("freshbooks.get_client", "client_id"),
+        ("freshbooks.get_invoice", "invoice_id"),
+    ],
+)
+def test_get_rejects_traversal_out_of_account(capability, key):
+    session = fake_session([])
+    with pytest.raises(ExecutionError) as exc:
+        _adapter_with(session).execute(
+            capability,
+            {key: "7/../../../../OTHER/users/clients/7"},
+            _credentials(),
+        )
+    assert exc.value.code == BAD_REQUEST
+    session.request.assert_not_called()

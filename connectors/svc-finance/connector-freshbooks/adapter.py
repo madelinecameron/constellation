@@ -156,7 +156,7 @@ class FreshBooksAdapter:
         }
 
     def _get_client(self, params: dict, credentials: dict) -> dict:
-        client_id = _required(params, "client_id")
+        client_id = _segment(_required(params, "client_id"), "client_id")
         http, headers, account = self._http(params, credentials)
         resp = http.get_json(
             f"/accounting/account/{account}/users/clients/{client_id}",
@@ -208,7 +208,7 @@ class FreshBooksAdapter:
         }
 
     def _get_invoice(self, params: dict, credentials: dict) -> dict:
-        invoice_id = _required(params, "invoice_id")
+        invoice_id = _segment(_required(params, "invoice_id"), "invoice_id")
         http, headers, account = self._http(params, credentials)
         resp = http.get_json(
             f"/accounting/account/{account}/invoices/invoices/{invoice_id}",
