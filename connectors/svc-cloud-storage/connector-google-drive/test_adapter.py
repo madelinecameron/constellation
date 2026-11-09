@@ -136,6 +136,17 @@ class TestGetFile:
             f"{DRIVE_BASE}/files/a%2F..%2Fabout%3Fx%3D1"
         )
 
+    @pytest.mark.parametrize("file_id", ["..", "."])
+    def test_dot_file_id_is_rejected(self, file_id):
+        session = fake_session([])
+        adapter = _adapter_with(session)
+        with pytest.raises(ExecutionError) as exc:
+            adapter.execute(
+                "google_drive.delete_file", {"file_id": file_id}, _credentials()
+            )
+        assert exc.value.code == BAD_REQUEST
+        assert session.request.call_count == 0
+
     def test_404(self):
         session = fake_session([FakeResponse(404, text="missing")])
         adapter = _adapter_with(session)

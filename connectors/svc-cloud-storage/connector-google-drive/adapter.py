@@ -1883,7 +1883,10 @@ def _strip_channel(c: dict) -> dict:
 
 def _seg(value: Any) -> str:
     """Percent-encode one URL path segment so an ID can't add path parts."""
-    return quote(str(value), safe="")
+    text = str(value)
+    if text in ("", ".", ".."):
+        raise ExecutionError(BAD_REQUEST, f"invalid path segment: {text!r}")
+    return quote(text, safe="")
 
 
 def _clamp(value, low: int, high: int) -> int:
