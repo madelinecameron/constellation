@@ -3,6 +3,7 @@
 import base64
 import hashlib
 import json
+import socket
 
 import pytest
 from clawband_connector import (
@@ -36,6 +37,22 @@ def _creds() -> dict:
 
 def _call(session, idx: int = 0):
     return session.request.call_args_list[idx]
+
+
+_DNS = {"example.com": "93.184.215.14", "cdn.example.net": "151.101.1.1"}
+
+
+@pytest.fixture(autouse=True)
+def _fake_dns(monkeypatch):
+    def getaddrinfo(host, port, *args, **kwargs):
+        ip = _DNS.get(host, host)
+        family = socket.AF_INET6 if ":" in ip else socket.AF_INET
+        return [(family, socket.SOCK_STREAM, 6, "", (ip, port))]
+
+    monkeypatch.setattr(socket, "getaddrinfo", getaddrinfo)
+
+
+_UPLOAD = {"project_name": "demo", "version": "1.0", "filetype": "bdist_wheel"}
 
 
 def _scoped_token_for(projects: list) -> str:
@@ -1037,6 +1054,82 @@ class TestStatsExtras:
         assert _call(session).args[1] == "https://pypi.org/rss/packages.xml"
         assert out["items"][0]["title"] == "newpkg added to PyPI"
         assert out["items"][0]["link"] == "https://pypi.org/project/newpkg/"
+
+
+class TestUploadFileUrl:
+    @pytest.mark.parametrize(
+        "url",
+        [
+            "http://example.com/demo.whl",
+            "https://127.0.0.1/demo.whl",
+            "https://169.254.169.254/latest/meta-data/",
+            "https://10.0.0.5/demo.whl",
+            "https://100.100.100.200/demo.whl",
+            "https://[::ffff:127.0.0.1]/demo.whl",
+            "https://[fd00:ec2::254]/demo.whl",
+        ],
+    )
+    def test_rejects_non_public_file_url(self, url):
+        session = fake_session([])
+        adapter = _adapter_with(session)
+        with pytest.raises(ExecutionError) as exc:
+            adapter.execute(
+                "pypi.upload_release", {**_UPLOAD, "file_url": url}, _creds()
+            )
+        assert exc.value.code == BAD_REQUEST
+        session.request.assert_not_called()
+
+    def test_rejects_host_resolving_to_private_address(self, monkeypatch):
+        monkeypatch.setitem(_DNS, "internal.example.com", "192.168.1.10")
+        session = fake_session([])
+        adapter = _adapter_with(session)
+        with pytest.raises(ExecutionError) as exc:
+            adapter.execute(
+                "pypi.upload_release",
+                {**_UPLOAD, "file_url": "https://internal.example.com/demo.whl"},
+                _creds(),
+            )
+        assert exc.value.code == BAD_REQUEST
+        session.request.assert_not_called()
+
+    def test_rejects_redirect_to_metadata_address(self):
+        session = fake_session(
+            [
+                FakeResponse(
+                    302,
+                    headers={"Location": "http://169.254.169.254/latest/meta-data/"},
+                )
+            ]
+        )
+        adapter = _adapter_with(session)
+        with pytest.raises(ExecutionError) as exc:
+            adapter.execute(
+                "pypi.upload_release",
+                {**_UPLOAD, "file_url": "https://example.com/demo.whl"},
+                _creds(),
+            )
+        assert exc.value.code == BAD_REQUEST
+        assert len(session.request.call_args_list) == 1
+
+    def test_follows_redirect_to_public_host(self):
+        session = fake_session(
+            [
+                FakeResponse(
+                    302, headers={"Location": "https://cdn.example.net/demo.whl"}
+                ),
+                FakeResponse(200, content=b"WHEELBYTES"),
+                FakeResponse(200, text="ok"),
+            ]
+        )
+        adapter = _adapter_with(session)
+        adapter.execute(
+            "pypi.upload_release",
+            {**_UPLOAD, "file_url": "https://example.com/demo.whl"},
+            _creds(),
+        )
+        assert _call(session, 1).args[1] == "https://cdn.example.net/demo.whl"
+        assert _call(session, 0).kwargs["allow_redirects"] is False
+        assert _call(session, 2).kwargs["files"]["content"][1] == b"WHEELBYTES"
 
 
 # ---- upload metadata fields -----------------------------------------------

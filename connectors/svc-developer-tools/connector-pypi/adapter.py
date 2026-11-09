@@ -29,12 +29,14 @@ Notes:
 
 import base64
 import hashlib
+import ipaddress
 import json
 import re
+import socket
 import xmlrpc.client
 from email.parser import HeaderParser
 from typing import Any
-from urllib.parse import quote, urlsplit
+from urllib.parse import quote, urljoin, urlsplit
 
 from clawband_connector import (
     BAD_REQUEST,
@@ -56,6 +58,8 @@ _PYTHON_VERSION_RE = re.compile(r"^[0-9]+(\.[0-9]+)?$")
 _DOWNLOAD_BREAKDOWNS = ("overall", "python_major", "python_minor", "system")
 _DOWNLOAD_OS = ("windows", "linux", "darwin", "other")
 _DEFAULT_METADATA_VERSION = "2.1"
+_REDIRECT_STATUSES = (301, 302, 303, 307, 308)
+_MAX_REDIRECTS = 5
 _MULTI_USE_METADATA = {
     "Classifier",
     "Dynamic",
@@ -546,8 +550,7 @@ class PyPIAdapter:
             "source" if filetype == "sdist" else "py3"
         )
 
-        http = self._http_factory()
-        fetched = http.get(file_url)
+        fetched = _fetch_public(self._http_factory(), file_url)
         content = fetched.content or b""
         filename = _filename_from_url(file_url, name, version, filetype)
 
@@ -756,6 +759,41 @@ def _parse_token_scope(token: str) -> tuple[list, str]:
     projects = [s.strip().strip('"') for s in raw_list.split(",") if s.strip()]
     projects = [p for p in projects if p]
     return projects, "project"
+
+
+def _fetch_public(http: HTTPClient, url: str):
+    """GET an https URL whose host, and every redirect hop's host, is public.
+
+    The host is resolved here and again by requests when it connects, so a
+    DNS answer that changes between the two (rebinding) is not caught.
+    """
+    for _ in range(_MAX_REDIRECTS + 1):
+        _require_public_url(url)
+        resp = http.get(
+            url, allow_redirects=False, extra_ok_statuses=list(_REDIRECT_STATUSES)
+        )
+        if resp.status_code not in _REDIRECT_STATUSES:
+            return resp
+        url = urljoin(url, resp.headers.get("Location") or "")
+    raise ExecutionError(BAD_REQUEST, "file_url redirected too many times")
+
+
+def _require_public_url(url: str) -> None:
+    parts = urlsplit(url)
+    if parts.scheme != "https" or not parts.hostname:
+        raise ExecutionError(BAD_REQUEST, "file_url must be an https URL")
+    try:
+        infos = socket.getaddrinfo(parts.hostname, parts.port or 443)
+    except (socket.gaierror, UnicodeError, ValueError) as e:
+        raise ExecutionError(BAD_REQUEST, f"file_url host does not resolve: {e}") from e
+    for info in infos:
+        ip = ipaddress.ip_address(info[4][0].split("%", 1)[0])
+        if isinstance(ip, ipaddress.IPv6Address) and ip.ipv4_mapped:
+            ip = ip.ipv4_mapped
+        if not ip.is_global:
+            raise ExecutionError(
+                BAD_REQUEST, "file_url must not point at a private or local address"
+            )
 
 
 def _filename_from_url(url: str, name: str, version: str, filetype: str) -> str:
