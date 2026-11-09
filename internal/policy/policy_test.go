@@ -433,6 +433,35 @@ func TestNotInComparesStringsByNFKCCaseFold(t *testing.T) {
 	}
 }
 
+func TestNotInStripsPythonWhitespace(t *testing.T) {
+	p := compile(t, satYAML)
+	for _, label := range []string{
+		" TRASH",
+		"TRASH\n",
+		"\tSpam\r\n",
+		"\u00a0TRASH\u3000",
+		"\u2028TRASH\u2029",
+		"\u0085TRASH\u001c",
+		"\u200b TRASH",
+		"ＴＲＡＳＨ\u2003",
+	} {
+		args, _ := json.Marshal(map[string]any{"add_labels": []string{label}})
+		d, err := p.Evaluate("gmail.modify_labels", args)
+		if err != nil {
+			t.Fatal(err)
+		}
+		if d.Allowed {
+			t.Errorf("add_labels %q allowed", label)
+		}
+	}
+	for _, label := range []string{"TR ASH", "TRASH x"} {
+		args, _ := json.Marshal(map[string]any{"add_labels": []string{label}})
+		if d, _ := p.Evaluate("gmail.modify_labels", args); !d.Allowed {
+			t.Errorf("add_labels %q = %+v, want allowed", label, d)
+		}
+	}
+}
+
 func TestEqAndInStayExactAndCaseSensitive(t *testing.T) {
 	p := compile(t, satYAML)
 	for _, tc := range []struct{ tool, args string }{

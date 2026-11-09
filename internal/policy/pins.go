@@ -271,7 +271,8 @@ func denyValue(v any) denyForm {
 // denyKey approximates Unicode NFKC_Casefold: NFKC normalisation, full case
 // folding and removal of default-ignorable code points. It also rewrites
 // every decimal digit as its ASCII digit, since Python's int and float
-// accept digits from any script: int("١٢٣") is 123.
+// accept digits from any script: int("١٢٣") is 123, and strips whitespace
+// from both ends as Python's str.strip does.
 func denyKey(s string) string {
 	s = strings.Map(func(r rune) rune {
 		if unicode.In(r, unicode.Cf, unicode.Variation_Selector, unicode.Other_Default_Ignorable_Code_Point) {
@@ -282,7 +283,7 @@ func denyKey(s string) string {
 		}
 		return r
 	}, norm.NFKC.String(s))
-	return norm.NFKC.String(cases.Fold().String(s))
+	return strings.TrimFunc(norm.NFKC.String(cases.Fold().String(s)), isPythonSpace)
 }
 
 // digitValue returns the value of a Unicode decimal digit (category Nd).
@@ -322,8 +323,8 @@ func (n number) equal(o number) bool {
 
 // pythonNumeral is the syntax Python's float and Decimal accept once
 // surrounding whitespace is gone, which covers everything int accepts.
-// Strings have been through denyKey, so their digits are ASCII and their
-// letters lower case.
+// Strings have been through denyKey, so their digits are ASCII, their
+// letters lower case and their ends free of whitespace.
 var (
 	pythonNumeral  = regexp.MustCompile(`^([+-]?)(?:(\d(?:_?\d)*)(?:\.(\d(?:_?\d)*)?)?|\.(\d(?:_?\d)*))(?:e([+-]?\d(?:_?\d)*))?$`)
 	pythonInfinity = regexp.MustCompile(`^[+-]?inf(?:inity)?$`)
@@ -347,7 +348,7 @@ func pythonNumber(v any) (number, bool) {
 	default:
 		return number{}, false
 	}
-	s = strings.ToLower(strings.TrimFunc(s, isPythonSpace))
+	s = strings.ToLower(s)
 	if pythonInfinity.MatchString(s) {
 		f, _ := strconv.ParseFloat(s, 64)
 		return number{float: f}, true
@@ -390,9 +391,9 @@ func exactDecimal(sign, digits string, scale int, exponent string) string {
 	return sign + trimmed + "e" + strconv.FormatInt(e, 10)
 }
 
-// isPythonSpace reports whether Python's str.isspace holds for r. Decimal
-// strips all of these from both ends of a numeral, int and float all but
-// U+001C to U+001F.
+// isPythonSpace reports whether Python's str.isspace holds for r, which is
+// what str.strip removes. Decimal also strips all of these from both ends
+// of a numeral, int and float all but U+001C to U+001F.
 func isPythonSpace(r rune) bool {
 	return unicode.IsSpace(r) || 0x1c <= r && r <= 0x1f
 }
