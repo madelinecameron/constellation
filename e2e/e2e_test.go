@@ -97,13 +97,16 @@ func TestE2E(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	// A fresh project per run keeps concurrent runs, and the down before up,
-	// off each other's containers.
-	project := envOr("SAT_E2E_PROJECT", "e2e-constellation-"+randomHex(t)[:12])
+	// A fresh project per run keeps concurrent runs off each other's
+	// containers. Its name carries the port base, so a run can find what
+	// interrupted runs on its ports left behind.
+	leftovers := fmt.Sprintf("e2e-constellation-%d-", portBase)
+	project := envOr("SAT_E2E_PROJECT", leftovers+randomHex(t)[:12])
 	t.Logf("compose project %s", project)
 	image := func(name string) string { return fmt.Sprintf("%s/sat-%s:%s", prefix, name, tag) }
 
 	dir := t.TempDir()
+	removeProjects(t, dir, leftovers)
 	satBin := filepath.Join(dir, "sat")
 	run(t, root, nil, "", "go", "build", "-o", satBin, "./cmd/sat")
 
@@ -351,6 +354,23 @@ func command(dir string, env []string, stdin, name string, args ...string) ([]by
 		return stdout.Bytes(), fmt.Errorf("%w\n%s", err, stderr.Bytes())
 	}
 	return stdout.Bytes(), nil
+}
+
+// removeProjects takes down every Compose project whose name starts with
+// prefix. A run cannot tell whether another run on its port base is still
+// going, so it removes them all; two runs on the same ports cannot both
+// start anyway. dir must hold no compose file, or Compose would read it.
+func removeProjects(t *testing.T, dir, prefix string) {
+	var projects []struct{ Name string }
+	if err := json.Unmarshal(run(t, dir, nil, "", "docker", "compose", "ls", "--all", "--format", "json"), &projects); err != nil {
+		t.Fatal(err)
+	}
+	for _, p := range projects {
+		if strings.HasPrefix(p.Name, prefix) {
+			t.Logf("removing compose project %s left by an earlier run", p.Name)
+			run(t, dir, nil, "", "docker", "compose", "--project-name", p.Name, "down", "--timeout", "10")
+		}
+	}
 }
 
 func fake(t *testing.T) string { return fakePrefix + randomHex(t) }

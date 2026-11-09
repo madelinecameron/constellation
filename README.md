@@ -204,11 +204,13 @@ make secrets      # scan the tree with gitleaks
 `make e2e` checks each `sat.lock` against its image, starts the three
 reference sats with fake credentials on ports 18081-18083
 (`SAT_E2E_PORT_BASE` moves them), and checks them over MCP. Each run uses
-its own Compose project, `e2e-constellation-<random>`, which the test logs;
-`SAT_E2E_PROJECT` names it instead, and a run first takes down whatever that
-project left running. Concurrent runs also need different
-`SAT_E2E_PORT_BASE` values. It needs network access to the sats' APIs, because the allowed calls
-must come back with the APIs' authentication errors.
+its own Compose project, `e2e-constellation-<port base>-<random>`, which the
+test logs. Before starting, a run takes down every project that interrupted
+runs left on its port base, so concurrent runs need different
+`SAT_E2E_PORT_BASE` values. `SAT_E2E_PROJECT` names the project instead,
+and a run also takes down whatever that project left running. The test needs
+network access to the sats' APIs, because the allowed calls must come back
+with the APIs' authentication errors.
 
 Connector images are built from their directory with the Python SDK as a named
 build context:
