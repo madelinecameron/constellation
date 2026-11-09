@@ -1068,6 +1068,22 @@ class TestDownloadBlob:
         assert result["type"] == "application/pdf"
         assert result["size"] == 7
 
+    @pytest.mark.parametrize(
+        "params",
+        [
+            {"blob_id": "..", "name": "x"},
+            {"blob_id": "B1", "name": ".."},
+            {"blob_id": "B1", "account_id": ".."},
+        ],
+    )
+    def test_dot_segments_are_rejected(self, params):
+        session = fake_session([FakeResponse(200, json_body=_session_body())])
+        adapter = _adapter_with(session)
+        with pytest.raises(ExecutionError) as exc:
+            adapter.execute("fastmail.download_blob", params, _credentials())
+        assert exc.value.code == BAD_REQUEST
+        assert session.request.call_count == 1
+
     def test_over_max_bytes(self):
         session = fake_session(
             [

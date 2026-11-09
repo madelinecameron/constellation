@@ -2120,7 +2120,10 @@ def _expand_template(template: str, values: dict[str, str]) -> str:
     """Fill an RFC 6570 level-1 session URL template, escaping each value."""
     out = template
     for key, value in values.items():
-        out = out.replace("{" + key + "}", quote(str(value), safe=""))
+        text = str(value)
+        if text in ("", ".", ".."):
+            raise ExecutionError(BAD_REQUEST, f"invalid {key}: {text!r}")
+        out = out.replace("{" + key + "}", quote(text, safe=""))
     return out
 
 
