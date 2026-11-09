@@ -71,6 +71,9 @@ func TestDockerEgress(t *testing.T) {
 	waitContainerReady(ctx, t, name)
 
 	logs, _ := dockerCmd(ctx, "logs", name)
+	if !strings.Contains(logs, `"level":"WARN","msg":"egress hosts may resolve to private and unique local addresses"`) {
+		t.Errorf("logs lack the private address warning:\n%s", logs)
+	}
 	results := map[string]string{}
 	for line := range strings.Lines(logs) {
 		for _, prefix := range []string{"dial ", "lookup "} {
@@ -205,6 +208,9 @@ func TestDockerEgressRefusesInternalAddresses(t *testing.T) {
 		if !strings.Contains(logs, want) {
 			t.Errorf("logs lack %q:\n%s", want, logs)
 		}
+	}
+	if strings.Contains(logs, "private and unique local addresses") {
+		t.Errorf("private addresses allowed by default:\n%s", logs)
 	}
 }
 

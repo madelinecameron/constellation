@@ -7,6 +7,7 @@ import (
 	"errors"
 	"fmt"
 	"log/slog"
+	"maps"
 	"net"
 	"net/netip"
 	"os"
@@ -42,6 +43,12 @@ const (
 	// connector. Expired addresses are removed every egressSweepEvery.
 	egressRetain     = time.Hour
 	egressSweepEvery = time.Minute
+	// The allowed sets hold at most maxAddrsPerHost addresses of one host
+	// and maxAllowedAddrs in all. Beyond either, the address the proxy
+	// answered with longest ago is removed first: the connector may lose
+	// an address it still caches, but never reaches one it should not.
+	maxAddrsPerHost = 64
+	maxAllowedAddrs = 1024
 	// The NAT chain runs before Docker's, at the NAT priority, so the
 	// connector's queries to Docker's embedded resolver reach the proxy.
 	egressNATPriority = -110
@@ -228,33 +235,42 @@ func (r egressRules) install() error {
 	return c.Flush()
 }
 
-// addAllowed adds addrs to the allowed sets.
-func (r egressRules) addAllowed(addrs []netip.Addr) error {
-	return r.updateAllowed(addrs, false)
+// updateAllowed removes del from the allowed sets and adds add to them in
+// one transaction.
+func (r egressRules) updateAllowed(add, del []netip.Addr) error {
+	return r.writeAllowed(add, del, false)
 }
 
 // setAllowed replaces the allowed sets' contents with addrs in one
 // transaction.
 func (r egressRules) setAllowed(addrs []netip.Addr) error {
-	return r.updateAllowed(addrs, true)
+	return r.writeAllowed(addrs, nil, true)
 }
 
-func (r egressRules) updateAllowed(addrs []netip.Addr, replace bool) error {
+func (r egressRules) writeAllowed(add, del []netip.Addr, replace bool) error {
 	c, err := nftables.New()
 	if err != nil {
 		return err
 	}
 	_, set4, set6, _, _, _ := r.table()
-	v4, v6 := setElements(addrs)
-	for set, elems := range map[*nftables.Set][]nftables.SetElement{set4: v4, set6: v6} {
+	add4, add6 := setElements(add)
+	del4, del6 := setElements(del)
+	for _, s := range []struct {
+		set      *nftables.Set
+		add, del []nftables.SetElement
+	}{{set4, add4, del4}, {set6, add6, del6}} {
 		if replace {
-			c.FlushSet(set)
+			c.FlushSet(s.set)
 		}
-		if len(elems) == 0 {
-			continue
+		if len(s.del) > 0 {
+			if err := c.SetDeleteElements(s.set, s.del); err != nil {
+				return err
+			}
 		}
-		if err := c.SetAddElements(set, elems); err != nil {
-			return err
+		if len(s.add) > 0 {
+			if err := c.SetAddElements(s.set, s.add); err != nil {
+				return err
+			}
 		}
 	}
 	return c.Flush()
@@ -296,42 +312,80 @@ func resolvers(conf []byte) []netip.Addr {
 	return out
 }
 
-// egressAddrs remembers when the DNS proxy last answered with each
-// allowed address.
+// egressAddrs is what the allowed sets hold: for each address, the host
+// the DNS proxy last answered with it for, and when.
 type egressAddrs struct {
-	retain time.Duration
-
-	mu   sync.Mutex
-	seen map[netip.Addr]time.Time
+	retain         time.Duration
+	perHost, total int
+	seen           map[netip.Addr]seenAddr
 }
 
-func newEgressAddrs(retain time.Duration) *egressAddrs {
-	return &egressAddrs{retain: retain, seen: map[netip.Addr]time.Time{}}
+type seenAddr struct {
+	host string
+	at   time.Time
 }
 
-// add records addrs as seen at now and returns those not already held.
-func (e *egressAddrs) add(now time.Time, addrs []netip.Addr) []netip.Addr {
-	e.mu.Lock()
-	defer e.mu.Unlock()
-	var fresh []netip.Addr
+func newEgressAddrs(retain time.Duration, perHost, total int) *egressAddrs {
+	return &egressAddrs{retain: retain, perHost: perHost, total: total, seen: map[netip.Addr]seenAddr{}}
+}
+
+// add returns what the sets hold once host's addrs are recorded as seen
+// at now, the addresses new to them and those evicted to keep within
+// perHost and total. Eviction removes the address seen longest ago, never
+// one of addrs, which the DNS proxy keeps to at most perHost. It leaves e
+// as it is, so a caller can apply the change before it keeps it.
+func (e *egressAddrs) add(now time.Time, host string, addrs []netip.Addr) (next map[netip.Addr]seenAddr, added, evicted []netip.Addr) {
+	next = maps.Clone(e.seen)
 	for _, a := range addrs {
-		if _, ok := e.seen[a]; !ok {
-			fresh = append(fresh, a)
+		if _, ok := next[a]; !ok {
+			added = append(added, a)
 		}
-		e.seen[a] = now
+		next[a] = seenAddr{host, now}
 	}
-	return fresh
+	evict := func(match func(seenAddr) bool) bool {
+		var oldest netip.Addr
+		for a, s := range next {
+			if match(s) && !slices.Contains(addrs, a) && (!oldest.IsValid() || s.at.Before(next[oldest].at)) {
+				oldest = a
+			}
+		}
+		if !oldest.IsValid() {
+			return false
+		}
+		delete(next, oldest)
+		evicted = append(evicted, oldest)
+		return true
+	}
+	for countHost(next, host) > e.perHost {
+		if !evict(func(s seenAddr) bool { return s.host == host }) {
+			break
+		}
+	}
+	for len(next) > e.total {
+		if !evict(func(seenAddr) bool { return true }) {
+			break
+		}
+	}
+	return next, added, evicted
+}
+
+func countHost(seen map[netip.Addr]seenAddr, host string) int {
+	n := 0
+	for _, s := range seen {
+		if s.host == host {
+			n++
+		}
+	}
+	return n
 }
 
 // expire forgets addresses not seen within retain of now and returns,
 // sorted, the ones left and whether any were forgotten.
 func (e *egressAddrs) expire(now time.Time) ([]netip.Addr, bool) {
-	e.mu.Lock()
-	defer e.mu.Unlock()
 	var left []netip.Addr
 	expired := false
-	for a, at := range e.seen {
-		if now.Sub(at) > e.retain {
+	for a, s := range e.seen {
+		if now.Sub(s.at) > e.retain {
 			delete(e.seen, a)
 			expired = true
 			continue
@@ -349,20 +403,27 @@ type egressFilter struct {
 	addrs *egressAddrs
 	log   *slog.Logger
 	now   func() time.Time
-	// mu orders updates to the allowed sets.
+	// mu guards addrs and orders updates to the allowed sets.
 	mu sync.Mutex
 }
 
-// allow adds addrs to the allowed sets, returning once the kernel has
-// them.
-func (f *egressFilter) allow(addrs []netip.Addr) error {
+// allow adds host's addrs to the allowed sets, evicting old addresses to
+// keep within the limits, and returns once the kernel has them.
+func (f *egressFilter) allow(host string, addrs []netip.Addr) error {
 	f.mu.Lock()
 	defer f.mu.Unlock()
-	fresh := f.addrs.add(f.now(), addrs)
-	if len(fresh) == 0 {
-		return nil
+	next, added, evicted := f.addrs.add(f.now(), host, addrs)
+	if len(added) > 0 || len(evicted) > 0 {
+		if err := f.rules.updateAllowed(added, evicted); err != nil {
+			return err
+		}
 	}
-	return f.rules.addAllowed(fresh)
+	if len(evicted) > 0 {
+		f.log.Warn("egress addresses evicted to stay within the limits", slog.Any("addresses", evicted),
+			slog.Int("per_host", f.addrs.perHost), slog.Int("total", f.addrs.total))
+	}
+	f.addrs.seen = next
+	return nil
 }
 
 // sweep removes expired addresses from the allowed sets every interval
@@ -405,7 +466,7 @@ func enforceEgress(ctx context.Context, hosts []string, private bool, log *slog.
 	}
 	f := &egressFilter{
 		rules: egressRules{uid: ConnectorUID, proxyPort: lis.port},
-		addrs: newEgressAddrs(egressRetain),
+		addrs: newEgressAddrs(egressRetain, maxAddrsPerHost, maxAllowedAddrs),
 		log:   log,
 		now:   now,
 	}
@@ -416,6 +477,9 @@ func enforceEgress(ctx context.Context, hosts []string, private bool, log *slog.
 	proxy := newDNSProxy(hosts, private, upstreamExchange(upstream), f.allow, log)
 	lis.serve(ctx, proxy)
 	go f.sweep(ctx, egressSweepEvery)
+	if private {
+		log.Warn("egress hosts may resolve to private and unique local addresses", slog.String("reason", EnvEgressAllowPrivate+"=1"))
+	}
 	log.Info("egress enforced",
 		slog.Any("hosts", hosts), slog.Int("port", egressPort),
 		slog.Any("resolvers", upstream), slog.Int("dns_proxy_port", int(lis.port)),

@@ -52,15 +52,16 @@ var metadataAddrs = []netip.Addr{
 var sharedAddrSpace = netip.MustParsePrefix("100.64.0.0/10")
 
 // permittedAddr reports whether an egress host may resolve to a for the
-// connector. Loopback, link-local, multicast, broadcast, unspecified and
-// metadata addresses never may; private, shared and unique local
-// addresses only with private.
+// connector. Loopback, link-local, multicast, broadcast, unspecified,
+// shared (carrier-grade NAT) and metadata addresses never may; private and
+// unique local addresses only with private.
 func permittedAddr(a netip.Addr, private bool) bool {
 	a = a.Unmap()
 	switch {
-	case !a.IsGlobalUnicast(), a == netip.AddrFrom4([4]byte{255, 255, 255, 255}), slices.Contains(metadataAddrs, a):
+	case !a.IsGlobalUnicast(), a == netip.AddrFrom4([4]byte{255, 255, 255, 255}),
+		slices.Contains(metadataAddrs, a), sharedAddrSpace.Contains(a):
 		return false
-	case a.IsPrivate(), sharedAddrSpace.Contains(a):
+	case a.IsPrivate():
 		return private
 	}
 	return true
@@ -80,13 +81,13 @@ type dnsProxy struct {
 	hosts    map[string]bool
 	private  bool
 	exchange exchangeFunc
-	// allow adds addresses to the allowed sets.
-	allow   func([]netip.Addr) error
+	// allow adds a host's addresses to the allowed sets.
+	allow   func(host string, addrs []netip.Addr) error
 	limiter *rate.Limiter
 	log     *slog.Logger
 }
 
-func newDNSProxy(hosts []string, private bool, exchange exchangeFunc, allow func([]netip.Addr) error, log *slog.Logger) *dnsProxy {
+func newDNSProxy(hosts []string, private bool, exchange exchangeFunc, allow func(string, []netip.Addr) error, log *slog.Logger) *dnsProxy {
 	p := &dnsProxy{
 		hosts:    map[string]bool{},
 		private:  private,
@@ -151,7 +152,8 @@ func (p *dnsProxy) answer(ctx context.Context, query []byte, udp bool) []byte {
 		return reply(hdr, questions, dnsmessage.RCodeRefused, nil, edns, maxSize)
 	}
 	q := questions[0]
-	if !p.hosts[hostName(q.Name)] {
+	host := hostName(q.Name)
+	if !p.hosts[host] {
 		return reply(hdr, questions, dnsmessage.RCodeNameError, nil, edns, maxSize)
 	}
 	if q.Type != dnsmessage.TypeA && q.Type != dnsmessage.TypeAAAA {
@@ -160,9 +162,15 @@ func (p *dnsProxy) answer(ctx context.Context, query []byte, udp bool) []byte {
 
 	ctx, cancel := context.WithTimeout(ctx, dnsQueryTimeout)
 	defer cancel()
-	up, err := p.exchange(ctx, q.Name, q.Type)
+	// The name upstream is the egress host itself, fully qualified, so no
+	// search domain applies to it.
+	name, err := dnsmessage.NewName(host + ".")
 	if err != nil {
-		p.log.Warn("dns upstream", slog.String("name", hostName(q.Name)), slog.String("error", err.Error()))
+		return reply(hdr, questions, dnsmessage.RCodeRefused, nil, edns, maxSize)
+	}
+	up, err := p.exchange(ctx, name, q.Type)
+	if err != nil {
+		p.log.Warn("dns upstream", slog.String("name", host), slog.String("error", err.Error()))
 		return reply(hdr, questions, dnsmessage.RCodeServerFailure, nil, edns, maxSize)
 	}
 	if up.RCode != dnsmessage.RCodeSuccess {
@@ -170,11 +178,11 @@ func (p *dnsProxy) answer(ctx context.Context, query []byte, udp bool) []byte {
 	}
 	answers, addrs, err := p.follow(q, up.Answers)
 	if err != nil {
-		p.log.Warn("dns answer refused", slog.String("name", hostName(q.Name)), slog.String("error", err.Error()))
+		p.log.Warn("dns answer refused", slog.String("name", host), slog.String("error", err.Error()))
 		return reply(hdr, questions, dnsmessage.RCodeRefused, nil, edns, maxSize)
 	}
 	if len(addrs) > 0 {
-		if err := p.allow(addrs); err != nil {
+		if err := p.allow(host, addrs); err != nil {
 			p.log.Error("allowing egress addresses", slog.String("error", err.Error()))
 			return reply(hdr, questions, dnsmessage.RCodeServerFailure, nil, edns, maxSize)
 		}
@@ -183,8 +191,9 @@ func (p *dnsProxy) answer(ctx context.Context, query []byte, udp bool) []byte {
 }
 
 // follow returns the records to answer q with: the CNAME chain from q's
-// name, every name of which must be an egress host, and the addresses of
-// q's type at its end that the connector may reach.
+// name, every name of which must be an egress host, and the first
+// maxAddrsPerHost addresses of q's type at its end that the connector may
+// reach.
 func (p *dnsProxy) follow(q dnsmessage.Question, records []dnsmessage.Resource) ([]dnsmessage.Resource, []netip.Addr, error) {
 	cnames := map[string]dnsmessage.Resource{}
 	for _, r := range records {
@@ -226,6 +235,10 @@ func (p *dnsProxy) follow(q dnsmessage.Question, records []dnsmessage.Resource) 
 		if !permittedAddr(a, p.private) {
 			p.log.Warn("egress host resolved to an address it may not use", slog.String("name", name), slog.String("address", a.String()))
 			continue
+		}
+		if len(addrs) == maxAddrsPerHost {
+			p.log.Warn("egress host resolved to more addresses than are allowed; answering with the first", slog.String("name", name), slog.Int("max", maxAddrsPerHost))
+			break
 		}
 		addrs = append(addrs, a.Unmap())
 		out = append(out, capTTL(r))

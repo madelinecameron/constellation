@@ -5,6 +5,7 @@ import (
 	"fmt"
 	"net/netip"
 	"slices"
+	"strings"
 	"testing"
 	"time"
 
@@ -35,15 +36,22 @@ func TestResolvers(t *testing.T) {
 	}
 }
 
+// allowAt applies add to e as egressFilter.allow does.
+func allowAt(e *egressAddrs, at time.Time, host string, addrs ...netip.Addr) (added, evicted []netip.Addr) {
+	next, added, evicted := e.add(at, host, addrs)
+	e.seen = next
+	return added, evicted
+}
+
 func TestEgressAddrsExpire(t *testing.T) {
-	e := newEgressAddrs(time.Hour)
+	e := newEgressAddrs(time.Hour, 10, 100)
 	start := time.Date(2026, 1, 1, 0, 0, 0, 0, time.UTC)
 	a, b, c := netip.MustParseAddr("192.0.2.1"), netip.MustParseAddr("192.0.2.2"), netip.MustParseAddr("2001:db8::1")
-	if fresh := e.add(start, []netip.Addr{a, c}); !slices.Equal(fresh, []netip.Addr{a, c}) {
-		t.Errorf("fresh = %v, want both", fresh)
+	if added, _ := allowAt(e, start, "api.example.com", a, c); !slices.Equal(added, []netip.Addr{a, c}) {
+		t.Errorf("added = %v, want both", added)
 	}
-	if fresh := e.add(start.Add(30*time.Minute), []netip.Addr{a, b}); !slices.Equal(fresh, []netip.Addr{b}) {
-		t.Errorf("fresh = %v, want only %s", fresh, b)
+	if added, _ := allowAt(e, start.Add(30*time.Minute), "api.example.com", a, b); !slices.Equal(added, []netip.Addr{b}) {
+		t.Errorf("added = %v, want only %s", added, b)
 	}
 	check := func(at time.Duration, wantExpired bool, want ...netip.Addr) {
 		t.Helper()
@@ -55,6 +63,37 @@ func TestEgressAddrsExpire(t *testing.T) {
 	check(59*time.Minute, false, a, b, c)
 	check(61*time.Minute, true, a, b)
 	check(91*time.Minute, true)
+}
+
+func TestEgressAddrsLimits(t *testing.T) {
+	e := newEgressAddrs(time.Hour, 2, 3)
+	start := time.Date(2026, 1, 1, 0, 0, 0, 0, time.UTC)
+	at := func(m int) time.Time { return start.Add(time.Duration(m) * time.Minute) }
+	addr := func(s string) netip.Addr { return netip.MustParseAddr(s) }
+	x1, x2, x3, y1, y2 := addr("192.0.2.1"), addr("192.0.2.2"), addr("192.0.2.3"), addr("198.51.100.1"), addr("198.51.100.2")
+
+	allowAt(e, at(0), "x.example.com", x1)
+	allowAt(e, at(1), "x.example.com", x2)
+	// A host's third address evicts its oldest.
+	if added, evicted := allowAt(e, at(2), "x.example.com", x3); !slices.Equal(added, []netip.Addr{x3}) || !slices.Equal(evicted, []netip.Addr{x1}) {
+		t.Errorf("third address: added %v, evicted %v; want [%s], [%s]", added, evicted, x3, x1)
+	}
+	// Another host's address fits within the total.
+	if _, evicted := allowAt(e, at(3), "y.example.com", y1); len(evicted) > 0 {
+		t.Errorf("first y address evicted %v", evicted)
+	}
+	// Beyond the total, the oldest address of any host goes.
+	if _, evicted := allowAt(e, at(4), "y.example.com", y2); !slices.Equal(evicted, []netip.Addr{x2}) {
+		t.Errorf("total exceeded: evicted %v, want [%s]", evicted, x2)
+	}
+	// Addresses of the current answer are never evicted, even beyond the
+	// per-host limit.
+	if _, evicted := allowAt(e, at(5), "z.example.com", x1, x2, x3); slices.ContainsFunc(evicted, func(a netip.Addr) bool { return a == x1 || a == x2 || a == x3 }) {
+		t.Errorf("evicted the current answer: %v", evicted)
+	}
+	if len(e.seen) > 3 {
+		t.Errorf("%d addresses held, want at most 3", len(e.seen))
+	}
 }
 
 // packet is what the egress rules look at in an outgoing packet.
@@ -154,6 +193,54 @@ func TestEgressNATRules(t *testing.T) {
 		chains := map[string][][]expr.Any{"dns": r.natRules()}
 		if got := evalChain(t, chains, "dns", tt.p, nil); got != tt.want {
 			t.Errorf("%v: %q, want %q", tt.p, got, tt.want)
+		}
+	}
+}
+
+// TestEgressDNSPath runs the connector's DNS packets through the NAT chain
+// and then, with the redirect applied, the filter chains, as the kernel
+// does: every query reaches the proxy, and a query rewritten to anything
+// but the proxy is rejected.
+func TestEgressDNSPath(t *testing.T) {
+	r := egressRules{uid: ConnectorUID, proxyPort: 40053}
+	_, set4, set6, _, _, _ := r.table()
+	nat := map[string][][]expr.Any{"dns": r.natRules()}
+	filter := map[string][][]expr.Any{"output": {r.outputRule()}, "connector": r.connectorRules(set4, set6)}
+	connector := uint32(ConnectorUID)
+	tcp, udp := byte(unix.IPPROTO_TCP), byte(unix.IPPROTO_UDP)
+	newConn, established := uint32(expr.CtStateBitNEW), expr.CtStateBitESTABLISHED
+	addr := netip.MustParseAddr
+	for _, tt := range []struct {
+		p    packet
+		want string
+	}{
+		{packet{&connector, addr("127.0.0.11"), udp, 53, newConn, false, "lo"}, "accept"},
+		{packet{&connector, addr("127.0.0.11"), tcp, 53, newConn, false, "lo"}, "accept"},
+		{packet{&connector, addr("127.0.0.11"), tcp, 53, established, false, "lo"}, "accept"},
+		{packet{&connector, addr("10.0.0.2"), udp, 53, newConn, false, "eth0"}, "accept"},
+		{packet{&connector, addr("2001:4860:4860::8888"), udp, 53, newConn, false, "eth0"}, "accept"},
+		{packet{&connector, addr("fd00::53"), tcp, 53, newConn, false, "eth0"}, "accept"},
+		// What Docker's own rule would have made of a query to its resolver.
+		{packet{&connector, addr("127.0.0.11"), udp, 41234, newConn, false, "lo"}, "reject icmpx"},
+		{packet{&connector, addr("127.0.0.11"), tcp, 41234, newConn, false, "lo"}, "reject tcp"},
+	} {
+		p := tt.p
+		switch v := evalChain(t, nat, "dns", p, nil); {
+		case strings.HasPrefix(v, "redirect "):
+			var port uint16
+			if _, err := fmt.Sscanf(v, "redirect %d", &port); err != nil {
+				t.Fatal(err)
+			}
+			p.dport, p.oif = port, "lo"
+			p.daddr = netip.IPv6Loopback()
+			if tt.p.daddr.Is4() {
+				p.daddr = netip.MustParseAddr("127.0.0.1")
+			}
+		case v != "":
+			t.Fatalf("%v: nat verdict %q", p, v)
+		}
+		if got := evalChain(t, filter, "output", p, nil); got != tt.want {
+			t.Errorf("%v (after nat %v): %s, want %s", tt.p, p, got, tt.want)
 		}
 	}
 }

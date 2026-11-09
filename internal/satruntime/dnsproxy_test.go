@@ -29,7 +29,7 @@ func TestPermittedAddr(t *testing.T) {
 		{"10.0.0.5", false, true},
 		{"172.20.0.2", false, true},
 		{"192.168.1.1", false, true},
-		{"100.64.0.1", false, true},
+		{"100.64.0.1", false, false},
 		{"fd00::5", false, true},
 		{"127.0.0.1", false, false},
 		{"::ffff:127.0.0.1", false, false},
@@ -62,12 +62,14 @@ type fakeUpstream struct {
 	rcode   dnsmessage.RCode
 	err     error
 	queries int
+	names   []string
 }
 
-func (f *fakeUpstream) exchange(_ context.Context, _ dnsmessage.Name, typ dnsmessage.Type) (*dnsmessage.Message, error) {
+func (f *fakeUpstream) exchange(_ context.Context, name dnsmessage.Name, typ dnsmessage.Type) (*dnsmessage.Message, error) {
 	f.mu.Lock()
 	defer f.mu.Unlock()
 	f.queries++
+	f.names = append(f.names, name.String())
 	if f.err != nil {
 		return nil, f.err
 	}
@@ -104,18 +106,20 @@ type proxyFixture struct {
 	upstream *fakeUpstream
 	mu       sync.Mutex
 	allowed  []netip.Addr
+	hosts    []string
 	allowErr error
 }
 
 func newProxyFixture(private bool, records ...dnsmessage.Resource) *proxyFixture {
 	f := &proxyFixture{upstream: &fakeUpstream{records: records}}
 	f.proxy = newDNSProxy([]string{"api.example.com", "cdn.example.com", "edge.example.com"}, private, f.upstream.exchange,
-		func(addrs []netip.Addr) error {
+		func(host string, addrs []netip.Addr) error {
 			f.mu.Lock()
 			defer f.mu.Unlock()
 			if f.allowErr != nil {
 				return f.allowErr
 			}
+			f.hosts = append(f.hosts, host)
 			f.allowed = append(f.allowed, addrs...)
 			return nil
 		}, slog.New(slog.DiscardHandler))
@@ -251,6 +255,34 @@ func TestDNSProxyIgnoresOtherNames(t *testing.T) {
 	got := parse(t, f.proxy.answer(t.Context(), query(t, "api.example.com.", dnsmessage.TypeA, 0), true))
 	if !slices.Equal(got.answers, []string{"api.example.com 300 192.0.2.1"}) || fmt.Sprint(f.allowed) != "[192.0.2.1]" {
 		t.Errorf("answers %v, allowed %v", got.answers, f.allowed)
+	}
+}
+
+// The upstream query is for the egress host itself, lowercase and fully
+// qualified, so no resolv.conf search domain applies to it, and the
+// addresses are allowed for that host.
+func TestDNSProxyQueriesUpstreamFullyQualified(t *testing.T) {
+	f := newProxyFixture(false, aRR("api.example.com", "192.0.2.1"))
+	parse(t, f.proxy.answer(t.Context(), query(t, "API.Example.com.", dnsmessage.TypeA, 0), true))
+	if !slices.Equal(f.upstream.names, []string{"api.example.com."}) {
+		t.Errorf("upstream queries = %q, want [api.example.com.]", f.upstream.names)
+	}
+	if !slices.Equal(f.hosts, []string{"api.example.com"}) {
+		t.Errorf("allowed for hosts %q", f.hosts)
+	}
+}
+
+// A host answering with more addresses than one host may hold gets the
+// first maxAddrsPerHost allowed and answered.
+func TestDNSProxyCapsAddressesPerHost(t *testing.T) {
+	var records []dnsmessage.Resource
+	for i := range maxAddrsPerHost + 36 {
+		records = append(records, aRR("api.example.com", fmt.Sprintf("192.0.%d.%d", 2+i/250, 1+i%250)))
+	}
+	f := newProxyFixture(false, records...)
+	got := parse(t, f.proxy.answer(t.Context(), query(t, "api.example.com.", dnsmessage.TypeA, 0), false))
+	if len(got.answers) != maxAddrsPerHost || len(f.allowed) != maxAddrsPerHost {
+		t.Errorf("%d answers and %d allowed, want %d", len(got.answers), len(f.allowed), maxAddrsPerHost)
 	}
 }
 
