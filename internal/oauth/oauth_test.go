@@ -48,6 +48,19 @@ func TestRegistry(t *testing.T) {
 	}
 }
 
+func TestLookupReturnsCopies(t *testing.T) {
+	p := mustLookup(t, "gmail")
+	p.AuthParams["prompt"] = "none"
+	p = mustLookup(t, "outlook")
+	p.RequiredScopes[0] = "Mail.Send"
+	p.Vars[0].Default = "evil"
+
+	check(t, "drive prompt", mustLookup(t, "google_drive").AuthParams["prompt"], "consent")
+	ms := mustLookup(t, "teams")
+	check(t, "teams required scopes", ms.RequiredScopes, []string{"offline_access"})
+	check(t, "teams tenant default", ms.Vars[0].Default, "common")
+}
+
 func mustLookup(t *testing.T, id string) Provider {
 	t.Helper()
 	p, ok := Lookup(id)

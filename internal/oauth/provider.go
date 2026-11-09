@@ -7,6 +7,7 @@
 package oauth
 
 import (
+	"maps"
 	"slices"
 	"sort"
 )
@@ -177,9 +178,12 @@ func init() {
 	}
 }
 
-// Lookup returns the provider registered under id.
+// Lookup returns a copy of the provider registered under id.
 func Lookup(id string) (Provider, bool) {
 	p, ok := providers[id]
+	p.RequiredScopes = slices.Clone(p.RequiredScopes)
+	p.AuthParams = maps.Clone(p.AuthParams)
+	p.Vars = slices.Clone(p.Vars)
 	return p, ok
 }
 
