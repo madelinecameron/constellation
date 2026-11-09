@@ -351,3 +351,30 @@ func TestSessionIdleExpiry(t *testing.T) {
 		t.Errorf("expired session answered %d, want 404", resp.StatusCode)
 	}
 }
+
+// A request without a session ID holds the session lock, so it may only
+// be an initialize: a batch could carry a call that waits for approval.
+func TestOpeningSessionOnlyInitializes(t *testing.T) {
+	_, _, url := serveApprovals(t, time.Minute)
+	initialize := `{"jsonrpc":"2.0","id":1,"method":"initialize","params":{"protocolVersion":"2025-03-26","capabilities":{"elicitation":{}},"clientInfo":{"name":"x","version":"0"}}}`
+	for _, body := range []string{
+		"[" + initialize + `,{"jsonrpc":"2.0","method":"notifications/initialized"},{"jsonrpc":"2.0","id":2,"method":"tools/call","params":{"name":"demo.delete_item","arguments":{"id":"m1"}}}]`,
+		`{"jsonrpc":"2.0","id":1,"method":"tools/call","params":{"name":"demo.delete_item","arguments":{"id":"m1"}}}`,
+		`{"jsonrpc":"2.0","id":1,"method":"ping"}`,
+	} {
+		req, _ := http.NewRequest(http.MethodPost, url+"/mcp", strings.NewReader(body))
+		req.Header.Set("Content-Type", "application/json")
+		req.Header.Set("Accept", "application/json, text/event-stream")
+		resp, err := http.DefaultClient.Do(req)
+		if err != nil {
+			t.Fatal(err)
+		}
+		_ = resp.Body.Close()
+		if resp.StatusCode != http.StatusBadRequest {
+			t.Errorf("%s: status %d, want 400", body, resp.StatusCode)
+		}
+	}
+	if _, err := connectMCP(t, url, ""); err != nil {
+		t.Errorf("initialize: %v", err)
+	}
+}

@@ -5,6 +5,7 @@ import (
 	"context"
 	"crypto/sha256"
 	"crypto/subtle"
+	"encoding/json"
 	"errors"
 	"io"
 	"log/slog"
@@ -184,6 +185,13 @@ func (s *httpServer) Handler() http.Handler {
 				}
 				return
 			}
+			// Only a lone initialize, which the SDK answers at once, may
+			// hold the lock. A batch could carry a call that waits minutes
+			// for approval.
+			if !isInitialize(body) {
+				http.Error(w, "a request without Mcp-Session-Id must be a single initialize request", http.StatusBadRequest)
+				return
+			}
 			r.Body = io.NopCloser(bytes.NewReader(body))
 			s.opening.Lock()
 			defer s.opening.Unlock()
@@ -196,6 +204,13 @@ func (s *httpServer) Handler() http.Handler {
 		e.handler.ServeHTTP(w, r)
 	})
 	return mux
+}
+
+func isInitialize(body []byte) bool {
+	var msg struct {
+		Method string `json:"method"`
+	}
+	return json.Unmarshal(body, &msg) == nil && msg.Method == "initialize"
 }
 
 // logUnauthorized logs r unless another unauthorized request was logged
