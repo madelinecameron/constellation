@@ -2,10 +2,14 @@ package cli
 
 import (
 	"flag"
+	"maps"
 	"os"
 	"path/filepath"
+	"reflect"
 	"strings"
 	"testing"
+
+	"go.yaml.in/yaml/v3"
 )
 
 var update = flag.Bool("update", false, "rewrite golden files")
@@ -38,6 +42,64 @@ func TestComposeGolden(t *testing.T) {
 		t.Fatalf("exit = %d: %s", code, ta.stderr)
 	}
 	golden(t, "compose.golden.yaml", ta.stdout.Bytes())
+}
+
+// TestComposeMatchesReferenceDeployment checks that sat compose applies at
+// least the settings of deploy/compose to every reference sat. The reference
+// file may set more, such as connector environment variables.
+func TestComposeMatchesReferenceDeployment(t *testing.T) {
+	data, err := os.ReadFile("../../deploy/compose/docker-compose.yaml")
+	if err != nil {
+		t.Fatal(err)
+	}
+	var reference struct {
+		Sat      map[string]any            `yaml:"x-sat"`
+		Services map[string]map[string]any `yaml:"services"`
+		Networks map[string]any            `yaml:"networks"`
+		Secrets  map[string]any            `yaml:"secrets"`
+	}
+	if err := yaml.Unmarshal(data, &reference); err != nil {
+		t.Fatal(err)
+	}
+	ta := newTestApp(t)
+	if code := ta.run(append([]string{"compose"}, referenceSats...)...); code != ExitOK {
+		t.Fatalf("exit = %d: %s", code, ta.stderr)
+	}
+	var got struct {
+		Services map[string]map[string]any `yaml:"services"`
+		Networks map[string]any            `yaml:"networks"`
+		Secrets  map[string]any            `yaml:"secrets"`
+	}
+	if err := yaml.Unmarshal(ta.stdout.Bytes(), &got); err != nil {
+		t.Fatal(err)
+	}
+	if len(got.Services) != len(reference.Services) {
+		t.Fatalf("services = %d, reference has %d", len(got.Services), len(reference.Services))
+	}
+	for name, ref := range reference.Services {
+		svc, ok := got.Services[name]
+		if !ok {
+			t.Errorf("service %s missing", name)
+			continue
+		}
+		want := maps.Clone(reference.Sat)
+		maps.Copy(want, ref)
+		delete(want, "<<")
+		delete(want, "environment")
+		for key, value := range want {
+			if !reflect.DeepEqual(svc[key], value) {
+				t.Errorf("%s.%s = %v, reference has %v", name, key, svc[key], value)
+			}
+		}
+	}
+	for name := range reference.Networks {
+		if _, ok := got.Networks[name]; !ok {
+			t.Errorf("network %s missing", name)
+		}
+	}
+	if !reflect.DeepEqual(got.Secrets, reference.Secrets) {
+		t.Errorf("secrets = %v, reference has %v", got.Secrets, reference.Secrets)
+	}
 }
 
 func TestComposeSingleSatOptions(t *testing.T) {

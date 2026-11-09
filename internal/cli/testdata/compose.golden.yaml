@@ -4,6 +4,7 @@ name: constellation
 services:
   calendar-scheduler:
     image: constellation/sat-calendar-scheduler:dev
+    init: true
     user: "10001"
     read_only: true
     cap_drop: [ALL]
@@ -19,6 +20,7 @@ services:
         target: sat-credentials
   github-issues:
     image: ghcr.io/clawband/sat-github-issues@sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
+    init: true
     user: "10001"
     read_only: true
     cap_drop: [ALL]
@@ -34,6 +36,7 @@ services:
         target: sat-credentials
   gmail-triage:
     image: constellation/sat-gmail-triage:dev
+    init: true
     user: "10001"
     read_only: true
     cap_drop: [ALL]

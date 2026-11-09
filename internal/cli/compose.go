@@ -26,6 +26,7 @@ type composeFile struct {
 
 type composeService struct {
 	Image       string               `yaml:"image"`
+	Init        bool                 `yaml:"init"`
 	User        string               `yaml:"user"`
 	ReadOnly    bool                 `yaml:"read_only"`
 	CapDrop     []string             `yaml:"cap_drop,flow"`
@@ -62,8 +63,8 @@ type ComposeOptions struct {
 	PortBase int
 }
 
-// Compose renders a docker-compose.yaml that runs each sat in its own network,
-// read-only, without capabilities or privilege escalation, as the image's
+// Compose renders a docker-compose.yaml that runs each sat under an init
+// process in its own network, read-only, without capabilities or privilege escalation, as the image's
 // unprivileged user, with the manifest's memory and CPU limits and its
 // credentials mounted at credentials.DefaultPath.
 func Compose(sats []*manifest.Manifest, opts ComposeOptions) ([]byte, error) {
@@ -83,6 +84,7 @@ func Compose(sats []*manifest.Manifest, opts ComposeOptions) ([]byte, error) {
 		}
 		svc := composeService{
 			Image:       image,
+			Init:        true,
 			User:        satUID,
 			ReadOnly:    true,
 			CapDrop:     []string{"ALL"},

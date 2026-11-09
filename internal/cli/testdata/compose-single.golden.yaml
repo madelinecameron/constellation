@@ -4,6 +4,7 @@ name: acme
 services:
   demo:
     image: ghcr.io/acme/sat-demo:1.2.3
+    init: true
     user: "10001"
     read_only: true
     cap_drop: [ALL]
