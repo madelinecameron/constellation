@@ -37,7 +37,8 @@ def serve(
     adapter, capabilities, service_name=None, tags=None, ttl_seconds=30, argv=None
 ):
     """Start a connector gRPC server with health check and service discovery.
-    Reads PORT and DISCOVERY_ADDR from environment variables.
+    Reads PORT, BIND_HOST (default all interfaces) and DISCOVERY_ADDR from
+    environment variables.
 
     With --print-capabilities in argv (default sys.argv), prints the
     capabilities as JSON and exits instead of serving."""
@@ -48,6 +49,9 @@ def serve(
 
     logging.basicConfig(level=logging.INFO)
     port = os.environ.get("PORT", "50051")
+    host = os.environ.get("BIND_HOST", "::")
+    if ":" in host and not host.startswith("["):
+        host = f"[{host}]"
 
     def cancel():
         pass
@@ -74,9 +78,9 @@ def serve(
     health_pb2_grpc.add_HealthServicer_to_server(health, server)
     health.set("", health_pb2.HealthCheckResponse.SERVING)
 
-    server.add_insecure_port(f"[::]:{port}")
+    server.add_insecure_port(f"{host}:{port}")
     server.start()
-    log.info("%s listening on :%s", service_name or "connector", port)
+    log.info("%s listening on %s:%s", service_name or "connector", host, port)
 
     try:
         server.wait_for_termination()

@@ -37,11 +37,51 @@ class TestServe:
         with patch.dict(os.environ, env, clear=False):
             # Remove DISCOVERY_ADDR to skip registration
             os.environ.pop("DISCOVERY_ADDR", None)
+            os.environ.pop("BIND_HOST", None)
             serve(adapter, caps)
 
         mock_server.add_insecure_port.assert_called_once_with("[::]:9999")
         mock_server.start.assert_called_once()
         mock_add_connector.assert_called_once()
+
+    @pytest.mark.parametrize(
+        "bind_host, address",
+        [
+            ("127.0.0.1", "127.0.0.1:9999"),
+            ("::1", "[::1]:9999"),
+            ("[::1]", "[::1]:9999"),
+            ("localhost", "localhost:9999"),
+        ],
+    )
+    @patch("clawband_connector.serve.grpc.server")
+    @patch("clawband_connector.serve.health_module.HealthServicer")
+    @patch("clawband_connector.serve.start_registration")
+    @patch(
+        "clawband_connector.serve.connector_pb2_grpc.add_ConnectorServiceServicer_to_server"
+    )
+    @patch("clawband_connector.serve.health_pb2_grpc.add_HealthServicer_to_server")
+    def test_binds_to_bind_host(
+        self,
+        mock_add_health,
+        mock_add_connector,
+        mock_reg,
+        mock_health_cls,
+        mock_grpc_server,
+        bind_host,
+        address,
+    ):
+        from clawband_connector.serve import serve
+
+        mock_server = MagicMock()
+        mock_grpc_server.return_value = mock_server
+        mock_server.wait_for_termination.return_value = None
+
+        env = {"PORT": "9999", "BIND_HOST": bind_host}
+        with patch.dict(os.environ, env, clear=False):
+            os.environ.pop("DISCOVERY_ADDR", None)
+            serve(MagicMock(), [{"capability_id": "test.op", "provider": "test"}])
+
+        mock_server.add_insecure_port.assert_called_once_with(address)
 
     @patch("clawband_connector.serve.grpc.server")
     @patch("clawband_connector.serve.health_module.HealthServicer")
