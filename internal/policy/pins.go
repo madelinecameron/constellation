@@ -134,7 +134,7 @@ func (p *Policy) checkLeaf(path string, value any, ops map[string]any) []finding
 			}
 			for _, v := range leaves(value) {
 				key := denyValue(v)
-				if slices.ContainsFunc(blocked, func(b any) bool { return pinEqual(b, key) || numericEqual(b, key) }) {
+				if slices.ContainsFunc(blocked, func(b any) bool { return denyEqual(b, key) }) {
 					fail("value in blocked list")
 					break
 				}
@@ -233,6 +233,16 @@ func pinEqual(a, b any) bool {
 		}
 	}
 	return reflect.DeepEqual(a, b)
+}
+
+// NotInEqual reports whether a notIn pin blocking a also blocks b.
+func NotInEqual(a, b any) bool {
+	return denyEqual(denyValue(a), denyValue(b))
+}
+
+// denyEqual compares values already in denyValue form.
+func denyEqual(a, b any) bool {
+	return pinEqual(a, b) || numericEqual(a, b)
 }
 
 // denyValue is the form notIn compares values in. Strings become their

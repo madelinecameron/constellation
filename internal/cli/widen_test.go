@@ -152,6 +152,19 @@ func TestDiffNameChangeWidens(t *testing.T) {
 	}
 }
 
+func TestDiffNotInComparesLikeThePolicy(t *testing.T) {
+	old := parts{capabilities: pinned("      label: {notIn: [TRASH, '5']}\n")}
+	new := parts{capabilities: pinned("      label: {notIn: [trash, 5]}\n")}
+	if changes := Diff(parseManifest(t, old.yaml()), parseManifest(t, new.yaml())); len(changes) != 0 {
+		t.Fatalf("changes = %+v", changes)
+	}
+	in := parts{capabilities: pinned("      label: {in: [TRASH]}\n")}
+	inFolded := parts{capabilities: pinned("      label: {in: [trash]}\n")}
+	if !Widening(Diff(parseManifest(t, in.yaml()), parseManifest(t, inFolded.yaml()))) {
+		t.Fatal("in compared case-insensitively")
+	}
+}
+
 func TestDiffLeafReplacedByNested(t *testing.T) {
 	old := parts{capabilities: pinned("      filter: {eq: x}\n")}
 	new := parts{capabilities: pinned("      filter:\n        owner: {eq: me}\n")}

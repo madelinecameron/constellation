@@ -10,6 +10,7 @@ import (
 
 	"github.com/clawband/constellation/internal/manifest"
 	"github.com/clawband/constellation/internal/parampolicy"
+	"github.com/clawband/constellation/internal/policy"
 )
 
 // Class says which way a change moves what a sat may do.
@@ -42,7 +43,8 @@ type Change struct {
 //   - A pin operator added narrows and removed widens, applied to arguments
 //     and nested arguments alike. Changed operators:
 //     eq to another value widens; in gaining any value widens, only losing
-//     values narrows; notIn losing any value widens, only gaining narrows;
+//     values narrows; notIn losing any value widens, only gaining narrows,
+//     comparing values as the policy does, so case-only changes are neutral;
 //     lte or maxLength raised widens, lowered narrows; gte or minLength
 //     lowered widens, raised narrows; matches changed widens; present moving
 //     towards optional or between required and forbidden widens, from
@@ -182,9 +184,9 @@ func (d *differ) leaf(path string, old, new map[string]any) {
 		case !inNew:
 			d.add(Widens, opPath, o, nil, "%s %s removed", op, show(o))
 		case op == "in":
-			d.set(opPath, o, n, Widens, Narrows)
+			d.set(opPath, o, n, Widens, Narrows, sameValue)
 		case op == "notIn":
-			d.set(opPath, o, n, Narrows, Widens)
+			d.set(opPath, o, n, Narrows, Widens, policy.NotInEqual)
 		case op == "lte", op == "maxLength":
 			d.bound(opPath, op, o, n, Widens)
 		case op == "gte", op == "minLength":
@@ -197,14 +199,14 @@ func (d *differ) leaf(path string, old, new map[string]any) {
 	}
 }
 
-// set compares in or notIn operands. Gaining values is classed gained and
-// losing values lost; a change that both gains and loses is the wider of the
-// two.
-func (d *differ) set(path string, old, new any, gained, lost Class) {
+// set compares in or notIn operands, matching values with equal. Gaining
+// values is classed gained and losing values lost; a change that both gains
+// and loses is the wider of the two.
+func (d *differ) set(path string, old, new any, gained, lost Class, equal func(a, b any) bool) {
 	oldList, _ := old.([]any)
 	newList, _ := new.([]any)
-	added := difference(newList, oldList)
-	removed := difference(oldList, newList)
+	added := difference(newList, oldList, equal)
+	removed := difference(oldList, newList, equal)
 	if len(added) == 0 && len(removed) == 0 {
 		return
 	}
@@ -414,10 +416,10 @@ func union[V any](a, b map[string]V) map[string]bool {
 }
 
 // difference returns the values of a that are not in b.
-func difference(a, b []any) []any {
+func difference(a, b []any, equal func(a, b any) bool) []any {
 	var out []any
 	for _, v := range a {
-		if !slices.ContainsFunc(b, func(w any) bool { return sameValue(v, w) }) {
+		if !slices.ContainsFunc(b, func(w any) bool { return equal(v, w) }) {
 			out = append(out, v)
 		}
 	}
