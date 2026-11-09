@@ -1,0 +1,30 @@
+{
+  "lockfile_version": 2,
+  "manifest_sha256": "d6decc9882f1636ce55de44e8b549e8b30e2db4735df46b5b8de69e9ec0bada5",
+  "capabilities": [
+    {
+      "name": "github.create_issue",
+      "schema_sha256": "ac5b1f76b0a95c1b6dd4f9a70230e2aaaa10afaf7e9858503c6345dffe2d781c"
+    },
+    {
+      "name": "github.create_issue_comment",
+      "schema_sha256": "4e708a3953fdf1832d87a21b43e83b8433eaa97d384f8ce4fcec22939dd9c3a9"
+    },
+    {
+      "name": "github.get_authenticated_user",
+      "schema_sha256": "efddc7bd8bbcef73a14eb1ace1ffdaec81e518ef1e13c1e9271d0b8acb694a49"
+    },
+    {
+      "name": "github.get_issue",
+      "schema_sha256": "8a7d9f80e7152f6c626b23b49a7bf2a3ae5e3888e02c0ca30750b7b323315ad9"
+    },
+    {
+      "name": "github.get_repo",
+      "schema_sha256": "20b7875a4dbb7408e3b2104635d6c0a1125394169fd7f97813648f350decafb2"
+    },
+    {
+      "name": "github.list_issues",
+      "schema_sha256": "7d6e44fffebee7af066b3c0fb689eee40d0378535add51f5d9678b18ddf9ba5e"
+    }
+  ]
+}
