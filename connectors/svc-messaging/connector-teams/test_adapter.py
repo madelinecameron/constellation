@@ -3680,6 +3680,8 @@ class TestShiftsReads:
             ("teams.list_shifts", "start_after"),
             ("teams.list_shifts", "end_before"),
             ("teams.list_time_cards", "clocked_in_after"),
+            ("teams.list_day_notes", "date"),
+            ("teams.list_channel_messages_delta", "since"),
         ],
     )
     def test_filter_datetime_is_validated(self, cap, param):
@@ -3688,7 +3690,7 @@ class TestShiftsReads:
         with pytest.raises(ExecutionError) as exc:
             adapter.execute(
                 cap,
-                {"team_id": "t1", param: "2026-03-01 or userId ne 'x'"},
+                {**_CH, param: "2026-03-01 or userId ne 'x'"},
                 _credentials(),
             )
         assert exc.value.code == BAD_REQUEST

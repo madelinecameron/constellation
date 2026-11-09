@@ -866,7 +866,8 @@ class TeamsAdapter:
         elif params.get("skip_token"):
             query["$skiptoken"] = params["skip_token"]
         elif params.get("since"):
-            query["$filter"] = f"lastModifiedDateTime gt {params['since']}"
+            since = _datetime_filter_value(params, "since")
+            query["$filter"] = f"lastModifiedDateTime gt {since}"
         graph = self._graph(credentials)
         page = graph.get(f"{path}/messages/delta", params=query)
         return {
@@ -2307,7 +2308,7 @@ class TeamsAdapter:
 
     def _list_day_notes(self, params: dict, credentials: dict) -> dict:
         query = (
-            {"$filter": f"dayNoteDate eq {params['date']}"}
+            {"$filter": f"dayNoteDate eq {_date_filter_value(params, 'date')}"}
             if params.get("date")
             else None
         )
@@ -3030,6 +3031,13 @@ def _datetime_filter_value(params: dict, name: str) -> str:
         raise ExecutionError(
             BAD_REQUEST, f"{name} must be an RFC 3339 date or date-time"
         )
+    return value
+
+
+def _date_filter_value(params: dict, name: str) -> str:
+    value = params[name]
+    if not isinstance(value, str) or not _DATE_RE.fullmatch(value):
+        raise ExecutionError(BAD_REQUEST, f"{name} must be a YYYY-MM-DD date")
     return value
 
 
@@ -3829,6 +3837,7 @@ _REASON_ICONS = (
 )
 _REQUEST_STATES = ("pending", "approved", "declined")
 _TIME_CARD_STATES = ("clockedIn", "onBreak", "clockedOut")
+_DATE_RE = re.compile(r"\d{4}-\d{2}-\d{2}")
 _DATETIME_RE = re.compile(
     r"\d{4}-\d{2}-\d{2}(T\d{2}:\d{2}:\d{2}(\.\d+)?(Z|[+-]\d{2}:\d{2}))?"
 )
