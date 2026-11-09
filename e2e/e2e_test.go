@@ -140,24 +140,31 @@ func TestE2E(t *testing.T) {
 		bearers[s.name] = randomHex(t)
 		env = append(env, authVariable(s.name)+"="+bearers[s.name])
 	}
-	compose := func(args ...string) []byte {
+	compose := func(t *testing.T, args ...string) []byte {
 		return run(t, dir, env, "", "docker", append([]string{"compose"}, args...)...)
 	}
+	// Cleanup must reach down even when logs fails, so it does not use run,
+	// which stops the test.
 	t.Cleanup(func() {
 		if t.Failed() {
-			t.Logf("logs:\n%s", compose("logs", "--no-color"))
+			logs, _ := command(dir, env, "", "docker", "compose", "logs", "--no-color")
+			t.Logf("logs:\n%s", logs)
 		}
-		compose("down", "--timeout", "10")
+		if _, err := command(dir, env, "", "docker", "compose", "down", "--timeout", "10"); err != nil {
+			t.Errorf("docker compose down: %v", err)
+		}
 	})
-	compose("up", "-d", "--wait", "--wait-timeout", "120")
+	// Remove what an interrupted run left behind.
+	compose(t, "down", "--timeout", "10")
+	compose(t, "up", "-d", "--wait", "--wait-timeout", "120")
 
 	for _, s := range sats {
 		t.Run(s.name, func(t *testing.T) {
-			url := fmt.Sprintf("http://%s/mcp", strings.TrimSpace(string(compose("port", s.name, "8080"))))
+			url := fmt.Sprintf("http://%s/mcp", strings.TrimSpace(string(compose(t, "port", s.name, "8080"))))
 			checkUnauthorized(t, url)
 			checkCalls(t, s, url, bearers[s.name], root)
-			checkLogs(t, compose("logs", "--no-log-prefix", "--no-color", s.name), s, slices.Collect(maps.Values(bearers)))
-			checkUsers(t, strings.TrimSpace(string(compose("ps", "-q", s.name))))
+			checkLogs(t, compose(t, "logs", "--no-log-prefix", "--no-color", s.name), s, slices.Collect(maps.Values(bearers)))
+			checkUsers(t, strings.TrimSpace(string(compose(t, "ps", "-q", s.name))))
 		})
 	}
 }
@@ -172,7 +179,7 @@ func checkUnauthorized(t *testing.T, url string) {
 		if auth != "" {
 			req.Header.Set("Authorization", auth)
 		}
-		resp, err := http.DefaultClient.Do(req)
+		resp, err := (&http.Client{Timeout: 30 * time.Second}).Do(req)
 		if err != nil {
 			t.Fatal(err)
 		}
@@ -321,6 +328,16 @@ func (b bearer) RoundTrip(r *http.Request) (*http.Response, error) {
 
 func run(t *testing.T, dir string, env []string, stdin, name string, args ...string) []byte {
 	t.Helper()
+	out, err := command(dir, env, stdin, name, args...)
+	if err != nil {
+		t.Fatalf("%s %s: %v", name, strings.Join(args, " "), err)
+	}
+	return out
+}
+
+// command runs name and returns its stdout, or an error carrying its
+// stderr.
+func command(dir string, env []string, stdin, name string, args ...string) ([]byte, error) {
 	cmd := exec.Command(name, args...)
 	cmd.Dir = dir
 	cmd.Env = append(os.Environ(), env...)
@@ -328,9 +345,9 @@ func run(t *testing.T, dir string, env []string, stdin, name string, args ...str
 	var stdout, stderr bytes.Buffer
 	cmd.Stdout, cmd.Stderr = &stdout, &stderr
 	if err := cmd.Run(); err != nil {
-		t.Fatalf("%s %s: %v\n%s", name, strings.Join(args, " "), err, stderr.Bytes())
+		return stdout.Bytes(), fmt.Errorf("%w\n%s", err, stderr.Bytes())
 	}
-	return stdout.Bytes()
+	return stdout.Bytes(), nil
 }
 
 func fake(t *testing.T) string { return fakePrefix + randomHex(t) }
