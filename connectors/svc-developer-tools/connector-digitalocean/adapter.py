@@ -528,7 +528,7 @@ class DigitalOceanAdapter:
         return {"droplets": droplets}
 
     def _get_droplet(self, params: dict, credentials: dict) -> dict:
-        droplet_id = params.get("droplet_id")
+        droplet_id = _seg(params, "droplet_id")
         if not droplet_id:
             raise ExecutionError(BAD_REQUEST, "droplet_id is required")
 
@@ -571,7 +571,7 @@ class DigitalOceanAdapter:
         return {"droplet": self._extract_droplet(data.get("droplet", {}))}
 
     def _delete_droplet(self, params: dict, credentials: dict) -> dict:
-        droplet_id = params.get("droplet_id")
+        droplet_id = _seg(params, "droplet_id")
         if not droplet_id:
             raise ExecutionError(BAD_REQUEST, "droplet_id is required")
 
@@ -579,7 +579,7 @@ class DigitalOceanAdapter:
         return {"deleted": True}
 
     def _droplet_action(self, params: dict, credentials: dict) -> dict:
-        droplet_id = params.get("droplet_id")
+        droplet_id = _seg(params, "droplet_id")
         if not droplet_id:
             raise ExecutionError(BAD_REQUEST, "droplet_id is required")
         action_type = params.get("type")
@@ -633,7 +633,7 @@ class DigitalOceanAdapter:
         return {"domains": domains}
 
     def _get_domain(self, params: dict, credentials: dict) -> dict:
-        domain_name = params.get("domain_name")
+        domain_name = _seg(params, "domain_name")
         if not domain_name:
             raise ExecutionError(BAD_REQUEST, "domain_name is required")
 
@@ -650,7 +650,7 @@ class DigitalOceanAdapter:
     # --- DNS Records ---
 
     def _list_domain_records(self, params: dict, credentials: dict) -> dict:
-        domain_name = params.get("domain_name")
+        domain_name = _seg(params, "domain_name")
         if not domain_name:
             raise ExecutionError(BAD_REQUEST, "domain_name is required")
 
@@ -677,7 +677,7 @@ class DigitalOceanAdapter:
         return {"records": records}
 
     def _create_domain_record(self, params: dict, credentials: dict) -> dict:
-        domain_name = params.get("domain_name")
+        domain_name = _seg(params, "domain_name")
         if not domain_name:
             raise ExecutionError(BAD_REQUEST, "domain_name is required")
         record_type = params.get("type")
@@ -713,10 +713,10 @@ class DigitalOceanAdapter:
         return {"record": self._extract_record(data.get("domain_record", {}))}
 
     def _update_domain_record(self, params: dict, credentials: dict) -> dict:
-        domain_name = params.get("domain_name")
+        domain_name = _seg(params, "domain_name")
         if not domain_name:
             raise ExecutionError(BAD_REQUEST, "domain_name is required")
-        record_id = params.get("record_id")
+        record_id = _seg(params, "record_id")
         if not record_id:
             raise ExecutionError(BAD_REQUEST, "record_id is required")
 
@@ -739,10 +739,10 @@ class DigitalOceanAdapter:
         return {"record": self._extract_record(data.get("domain_record", {}))}
 
     def _delete_domain_record(self, params: dict, credentials: dict) -> dict:
-        domain_name = params.get("domain_name")
+        domain_name = _seg(params, "domain_name")
         if not domain_name:
             raise ExecutionError(BAD_REQUEST, "domain_name is required")
-        record_id = params.get("record_id")
+        record_id = _seg(params, "record_id")
         if not record_id:
             raise ExecutionError(BAD_REQUEST, "record_id is required")
 
@@ -770,7 +770,7 @@ class DigitalOceanAdapter:
         return {"databases": databases}
 
     def _get_database(self, params: dict, credentials: dict) -> dict:
-        database_id = params.get("database_id")
+        database_id = _seg(params, "database_id")
         if not database_id:
             raise ExecutionError(BAD_REQUEST, "database_id is required")
 
@@ -794,7 +794,7 @@ class DigitalOceanAdapter:
         return {"apps": apps}
 
     def _get_app(self, params: dict, credentials: dict) -> dict:
-        app_id = params.get("app_id")
+        app_id = _seg(params, "app_id")
         if not app_id:
             raise ExecutionError(BAD_REQUEST, "app_id is required")
 
@@ -802,7 +802,7 @@ class DigitalOceanAdapter:
         return {"app": self._extract_app(data.get("app", {}))}
 
     def _create_app_deployment(self, params: dict, credentials: dict) -> dict:
-        app_id = params.get("app_id")
+        app_id = _seg(params, "app_id")
         if not app_id:
             raise ExecutionError(BAD_REQUEST, "app_id is required")
 
@@ -848,7 +848,7 @@ class DigitalOceanAdapter:
         return {"volumes": volumes}
 
     def _get_volume(self, params: dict, credentials: dict) -> dict:
-        volume_id = params.get("volume_id")
+        volume_id = _seg(params, "volume_id")
         if not volume_id:
             raise ExecutionError(BAD_REQUEST, "volume_id is required")
 
@@ -858,7 +858,7 @@ class DigitalOceanAdapter:
     # --- Droplet snapshots ---
 
     def _snapshot_droplet(self, params: dict, credentials: dict) -> dict:
-        droplet_id = params.get("droplet_id")
+        droplet_id = _seg(params, "droplet_id")
         if not droplet_id:
             raise ExecutionError(BAD_REQUEST, "droplet_id is required")
 
@@ -884,7 +884,7 @@ class DigitalOceanAdapter:
         }
 
     def _list_droplet_snapshots(self, params: dict, credentials: dict) -> dict:
-        droplet_id = params.get("droplet_id")
+        droplet_id = _seg(params, "droplet_id")
         if not droplet_id:
             raise ExecutionError(BAD_REQUEST, "droplet_id is required")
 
@@ -910,7 +910,7 @@ class DigitalOceanAdapter:
         }
 
     def _delete_snapshot(self, params: dict, credentials: dict) -> dict:
-        snapshot_id = params.get("snapshot_id")
+        snapshot_id = _seg(params, "snapshot_id")
         if not snapshot_id:
             raise ExecutionError(BAD_REQUEST, "snapshot_id is required")
 
@@ -991,7 +991,7 @@ class DigitalOceanAdapter:
         }
 
     def _delete_ssh_key(self, params: dict, credentials: dict) -> dict:
-        ssh_key_id = params.get("ssh_key_id")
+        ssh_key_id = _seg(params, "ssh_key_id")
         if not ssh_key_id:
             raise ExecutionError(BAD_REQUEST, "ssh_key_id is required")
 
@@ -1049,7 +1049,7 @@ class DigitalOceanAdapter:
     # --- Database extras ---
 
     def _list_db_firewall_rules(self, params: dict, credentials: dict) -> dict:
-        database_id = params.get("database_id")
+        database_id = _seg(params, "database_id")
         if not database_id:
             raise ExecutionError(BAD_REQUEST, "database_id is required")
 
@@ -1059,7 +1059,7 @@ class DigitalOceanAdapter:
         return {"rules": data.get("rules", [])}
 
     def _list_db_backups(self, params: dict, credentials: dict) -> dict:
-        database_id = params.get("database_id")
+        database_id = _seg(params, "database_id")
         if not database_id:
             raise ExecutionError(BAD_REQUEST, "database_id is required")
 
@@ -1069,7 +1069,7 @@ class DigitalOceanAdapter:
     # --- App Platform extras ---
 
     def _list_app_deployments(self, params: dict, credentials: dict) -> dict:
-        app_id = params.get("app_id")
+        app_id = _seg(params, "app_id")
         if not app_id:
             raise ExecutionError(BAD_REQUEST, "app_id is required")
 
@@ -1096,8 +1096,8 @@ class DigitalOceanAdapter:
         }
 
     def _get_app_deployment(self, params: dict, credentials: dict) -> dict:
-        app_id = params.get("app_id")
-        deployment_id = params.get("deployment_id")
+        app_id = _seg(params, "app_id")
+        deployment_id = _seg(params, "deployment_id")
         if not app_id:
             raise ExecutionError(BAD_REQUEST, "app_id is required")
         if not deployment_id:
@@ -1119,8 +1119,8 @@ class DigitalOceanAdapter:
         }
 
     def _get_app_logs(self, params: dict, credentials: dict) -> dict:
-        app_id = params.get("app_id")
-        deployment_id = params.get("deployment_id")
+        app_id = _seg(params, "app_id")
+        deployment_id = _seg(params, "deployment_id")
         if not app_id:
             raise ExecutionError(BAD_REQUEST, "app_id is required")
         if not deployment_id:
@@ -1128,7 +1128,7 @@ class DigitalOceanAdapter:
 
         component_name = params.get("component_name")
         path = (
-            f"/apps/{app_id}/deployments/{deployment_id}/components/{component_name}/logs"
+            f"/apps/{app_id}/deployments/{deployment_id}/components/{_seg(params, 'component_name')}/logs"
             if component_name
             else f"/apps/{app_id}/deployments/{deployment_id}/logs"
         )
@@ -1161,7 +1161,7 @@ class DigitalOceanAdapter:
         }
 
     def _get_kube_cluster(self, params: dict, credentials: dict) -> dict:
-        cluster_id = params.get("cluster_id")
+        cluster_id = _seg(params, "cluster_id")
         if not cluster_id:
             raise ExecutionError(BAD_REQUEST, "cluster_id is required")
 
@@ -1175,7 +1175,7 @@ class DigitalOceanAdapter:
         }
 
     def _get_kubeconfig(self, params: dict, credentials: dict) -> dict:
-        cluster_id = params.get("cluster_id")
+        cluster_id = _seg(params, "cluster_id")
         if not cluster_id:
             raise ExecutionError(BAD_REQUEST, "cluster_id is required")
 
@@ -1216,7 +1216,7 @@ class DigitalOceanAdapter:
         return {"kubeconfig": "\n".join(scrubbed_lines)}
 
     def _delete_kube_cluster(self, params: dict, credentials: dict) -> dict:
-        cluster_id = params.get("cluster_id")
+        cluster_id = _seg(params, "cluster_id")
         if not cluster_id:
             raise ExecutionError(BAD_REQUEST, "cluster_id is required")
 
@@ -1240,7 +1240,7 @@ class DigitalOceanAdapter:
         }
 
     def _get_load_balancer(self, params: dict, credentials: dict) -> dict:
-        lb_id = params.get("lb_id")
+        lb_id = _seg(params, "lb_id")
         if not lb_id:
             raise ExecutionError(BAD_REQUEST, "lb_id is required")
 
@@ -1250,7 +1250,7 @@ class DigitalOceanAdapter:
     # --- Actions ---
 
     def _get_action(self, params: dict, credentials: dict) -> dict:
-        action_id = params.get("action_id")
+        action_id = _seg(params, "action_id")
         if not action_id:
             raise ExecutionError(BAD_REQUEST, "action_id is required")
 

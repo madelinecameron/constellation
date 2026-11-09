@@ -10083,3 +10083,23 @@ def test_paged_route_returns_meta_and_links(mock_request):
     assert result["meta"] == {"total": 30}
     assert result["links"]["pages"]["next"].endswith("page=2")
     assert result["keys"] == [{"name": "k"}]
+
+
+class TestPathSegmentEscaping:
+    @pytest.mark.parametrize(
+        "capability,params",
+        [
+            ("digitalocean.droplets.delete", {"droplet_id": "1/../../volumes/9"}),
+            (
+                "digitalocean.domains.records.delete",
+                {"domain_name": "a.com/../../evil.com", "record_id": "1"},
+            ),
+            ("digitalocean.kubernetes.delete_cluster", {"cluster_id": ".."}),
+        ],
+    )
+    @patch("adapter.requests.Session.request")
+    def test_traversal_value_is_rejected(self, mock_request, capability, params):
+        with pytest.raises(ExecutionError) as exc:
+            _make_adapter().execute(capability, params, CREDS)
+        assert exc.value.code == BAD_REQUEST
+        mock_request.assert_not_called()
