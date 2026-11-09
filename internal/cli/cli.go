@@ -48,6 +48,7 @@ func commands() []command {
 	return []command{
 		{"lock", "write or check sat.lock from the connector's capabilities", (*App).lock},
 		{"diff", "compare two sat.yaml files and flag widening changes", (*App).diff},
+		{"policy", "print the compiled Cedar policy", (*App).policy},
 		{"version", "print the sat version", (*App).version},
 	}
 }

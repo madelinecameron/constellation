@@ -104,7 +104,7 @@ func TestRunNoArgsPrintsUsage(t *testing.T) {
 	if code := ta.run(); code != ExitError {
 		t.Fatalf("exit = %d", code)
 	}
-	for _, name := range []string{"lock", "diff", "version"} {
+	for _, name := range []string{"lock", "diff", "policy", "version"} {
 		if !strings.Contains(ta.stderr.String(), name) {
 			t.Errorf("usage does not mention %s", name)
 		}
@@ -142,5 +142,25 @@ func TestVersion(t *testing.T) {
 	}
 	if !strings.HasPrefix(ta.stdout.String(), "sat ") || !strings.Contains(ta.stdout.String(), "lockfile version 2") {
 		t.Fatalf("stdout = %q", ta.stdout)
+	}
+}
+
+func TestPolicyPrintsCedar(t *testing.T) {
+	ta := newTestApp(t)
+	if code := ta.run("policy", satDir(t, demoSat)); code != ExitOK {
+		t.Fatalf("exit = %d: %s", code, ta.stderr)
+	}
+	out := ta.stdout.String()
+	for _, want := range []string{`resource == Tool::"demo.list"`, `resource == Tool::"demo.create"`, `context.arg_project == "alpha"`} {
+		if !strings.Contains(out, want) {
+			t.Errorf("policy lacks %s:\n%s", want, out)
+		}
+	}
+}
+
+func TestPolicyRejectsInvalidManifest(t *testing.T) {
+	ta := newTestApp(t)
+	if code := ta.run("policy", satDir(t, "name: x\n")); code != ExitError {
+		t.Fatalf("exit = %d", code)
 	}
 }
