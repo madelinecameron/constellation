@@ -10,6 +10,7 @@ import (
 	"net/url"
 	"os"
 	"path/filepath"
+	"slices"
 	"strings"
 	"sync"
 	"testing"
@@ -162,8 +163,8 @@ func TestAuthVerifiesWithDockerImage(t *testing.T) {
 	ta := newTestApp(t)
 	ta.answerPrompts(t, map[string]string{"access_token": sentinel})
 	ta.answer("docker run --detach --rm", []byte("c0ffee\n"))
-	ta.answer("docker port c0ffee 50051/tcp", []byte("0.0.0.0:1\n"+addr+"\n"))
-	ta.answer("docker rm --force c0ffee", nil)
+	ta.answer("docker port sat-verify-", []byte("0.0.0.0:1\n"+addr+"\n"))
+	ta.answer("docker rm --force sat-verify-", nil)
 	out := filepath.Join(t.TempDir(), "creds.json")
 	if code := ta.run("auth", satDir(t, demoSat), "--out", out); code != ExitOK {
 		t.Fatalf("exit = %d: %s", code, ta.stderr)
@@ -177,7 +178,7 @@ func TestAuthVerifiesWithDockerImage(t *testing.T) {
 	if strings.Contains(run, sentinel) {
 		t.Fatal("credential on the docker command line")
 	}
-	if !ta.runner.ran("docker rm --force c0ffee") {
+	if !ta.runner.ran("docker rm --force sat-verify-") {
 		t.Fatal("container not removed")
 	}
 }
@@ -375,5 +376,25 @@ func TestAuthRejectsImageThatIsAFlag(t *testing.T) {
 	}
 	if len(ta.runner.calls) > 0 {
 		t.Fatalf("ran %s", ta.runner.calls[0])
+	}
+}
+
+// docker run --detach can create the container and then be killed by a
+// cancelled context before it prints the container ID.
+func TestAuthRemovesContainerWhenDockerRunFails(t *testing.T) {
+	ta := newTestApp(t)
+	ta.answerPrompts(t, map[string]string{"access_token": sentinel})
+	ta.runner.answers["docker run --detach --rm"] = func(call) ([]byte, error) { return nil, context.Canceled }
+	ta.answer("docker rm --force sat-verify-", nil)
+	if code := ta.run("auth", satDir(t, demoSat)); code != ExitError {
+		t.Fatalf("exit = %d", code)
+	}
+	run := ta.runner.calls[0].args
+	i := slices.Index(run, "--name")
+	if i < 0 || i+1 == len(run) {
+		t.Fatalf("docker run has no --name: %s", ta.runner.calls[0])
+	}
+	if !ta.runner.ran("docker rm --force " + run[i+1]) {
+		t.Fatal("container not removed after docker run failed")
 	}
 }

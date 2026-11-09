@@ -3,6 +3,8 @@ package cli
 import (
 	"bytes"
 	"context"
+	"crypto/rand"
+	"encoding/hex"
 	"errors"
 	"fmt"
 	"net"
@@ -73,29 +75,36 @@ func printCapabilitiesFromDir(ctx context.Context, r Runner, python, dir string)
 // startConnector runs the connector in image in the background, publishes
 // its gRPC port on a random localhost port and returns that address. stop
 // removes the container. The container keeps network access so the
-// connector can reach its upstream API.
+// connector can reach its upstream API. It is named so it can be removed
+// even when docker run is cancelled after creating it.
 func startConnector(ctx context.Context, r Runner, image string) (addr string, stop func(), err error) {
 	if err := checkImage(image); err != nil {
 		return "", nil, err
 	}
-	out, err := r.Run(ctx, "", "docker", "run", "--detach", "--rm",
+	suffix := make([]byte, 8)
+	if _, err := rand.Read(suffix); err != nil {
+		return "", nil, err
+	}
+	name := "sat-verify-" + hex.EncodeToString(suffix)
+	stop = func() {
+		stopCtx, cancel := context.WithTimeout(context.WithoutCancel(ctx), 30*time.Second)
+		defer cancel()
+		_, _ = r.Run(stopCtx, "", "docker", "rm", "--force", name)
+	}
+	out, err := r.Run(ctx, "", "docker", "run", "--detach", "--rm", "--name", name,
 		"--read-only", "--tmpfs", "/tmp", "--cap-drop", "ALL", "--security-opt", "no-new-privileges:true",
 		"--env", "PORT="+connectorPort, "--env", "BIND_HOST=0.0.0.0",
 		"--publish", "127.0.0.1::"+connectorPort,
 		"--entrypoint", "python", image, "main.py")
 	if err != nil {
+		stop()
 		return "", nil, err
 	}
-	id := strings.TrimSpace(string(out))
-	if id == "" {
+	if strings.TrimSpace(string(out)) == "" {
+		stop()
 		return "", nil, errors.New("docker run printed no container ID")
 	}
-	stop = func() {
-		stopCtx, cancel := context.WithTimeout(context.WithoutCancel(ctx), 30*time.Second)
-		defer cancel()
-		_, _ = r.Run(stopCtx, "", "docker", "rm", "--force", id)
-	}
-	out, err = r.Run(ctx, "", "docker", "port", id, connectorPort+"/tcp")
+	out, err = r.Run(ctx, "", "docker", "port", name, connectorPort+"/tcp")
 	if err != nil {
 		stop()
 		return "", nil, err
