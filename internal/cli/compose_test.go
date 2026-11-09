@@ -38,7 +38,7 @@ var referenceSats = []string{"../../sats/gmail-triage", "../../sats/github-issue
 func TestComposeGolden(t *testing.T) {
 	ta := newTestApp(t)
 	digest := "ghcr.io/clawband/sat-github-issues@sha256:" + strings.Repeat("a", 64)
-	args := append([]string{"compose"}, referenceSats...)
+	args := append([]string{"compose", "--allow-unpinned"}, referenceSats...)
 	args = append(args, "--image", "github-issues="+digest)
 	if code := ta.run(args...); code != ExitOK {
 		t.Fatalf("exit = %d: %s", code, ta.stderr)
@@ -63,7 +63,7 @@ func TestComposeMatchesReferenceDeployment(t *testing.T) {
 		t.Fatal(err)
 	}
 	ta := newTestApp(t)
-	if code := ta.run(append([]string{"compose"}, referenceSats...)...); code != ExitOK {
+	if code := ta.run(append([]string{"compose", "--allow-unpinned"}, referenceSats...)...); code != ExitOK {
 		t.Fatalf("exit = %d: %s", code, ta.stderr)
 	}
 	var got struct {
@@ -105,7 +105,7 @@ func TestComposeMatchesReferenceDeployment(t *testing.T) {
 func TestComposeSingleSatOptions(t *testing.T) {
 	ta := newTestApp(t)
 	noCreds := strings.Replace(demoSat, "credentials:\n  - kind: api_key\n    provider: demo\n", "", 1)
-	code := ta.run("compose", satDir(t, noCreds), "--image-prefix", "ghcr.io/acme", "--tag", "1.2.3", "--port-base", "0", "--project", "acme")
+	code := ta.run("compose", satDir(t, noCreds), "--image-prefix", "ghcr.io/acme", "--tag", "1.2.3", "--port-base", "0", "--project", "acme", "--allow-unpinned")
 	if code != ExitOK {
 		t.Fatalf("exit = %d: %s", code, ta.stderr)
 	}
@@ -114,7 +114,7 @@ func TestComposeSingleSatOptions(t *testing.T) {
 
 func TestComposeDefaultLimits(t *testing.T) {
 	noLimits := strings.Replace(demoSat, "limits: {memory: 128Mi, cpu: 250m}\n", "", 1)
-	out, err := Compose([]*manifest.Manifest{parseManifest(t, noLimits)}, ComposeOptions{Project: "p", ImagePrefix: "i", Tag: "t"})
+	out, err := Compose([]*manifest.Manifest{parseManifest(t, noLimits)}, ComposeOptions{Project: "p", ImagePrefix: "i", Tag: "t", AllowUnpinned: true})
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -150,6 +150,10 @@ func TestComposeErrors(t *testing.T) {
 		"unknown image":    {"compose", demo, "--image", "other=img"},
 		"ambiguous image":  {"compose", referenceSats[0], referenceSats[1], "--image", "img"},
 		"invalid manifest": {"compose", satDir(t, "name: x\n")},
+		"unpinned default": {"compose", demo},
+		"unpinned image":   {"compose", demo, "--image", "example.com/sat-demo:1"},
+		"invalid image":    {"compose", demo, "--image", "--privileged", "--allow-unpinned"},
+		"invalid prefix":   {"compose", demo, "--image-prefix", "Bad Prefix", "--allow-unpinned"},
 	} {
 		t.Run(name, func(t *testing.T) {
 			ta := newTestApp(t)

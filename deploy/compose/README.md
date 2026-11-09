@@ -19,7 +19,9 @@ make images
 
 Write each sat's credentials to `secrets/<sat>.json` next to this file with
 `sat auth`; each sat's README under [`sats/`](../../sats) has the command. To
-generate this file for other sats, use `sat compose`. Compose mounts the file
+generate this file for other sats, use `sat compose`, pinning each image with
+`--image <sat>=<ref>@sha256:…` (or `--allow-unpinned` for local
+`make images` builds). Compose mounts the file
 at `/run/secrets/sat-credentials`. It keeps the host file's
 owner and mode, and the sats run as UID 10001, so make the file readable by
 that UID:

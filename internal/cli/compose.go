@@ -8,6 +8,7 @@ import (
 	"path"
 	"strings"
 
+	"github.com/distribution/reference"
 	"go.yaml.in/yaml/v3"
 
 	"github.com/clawband/constellation/internal/credentials"
@@ -70,6 +71,8 @@ type ComposeOptions struct {
 	// PortBase publishes the first sat's MCP port on 127.0.0.1:PortBase, the
 	// next on PortBase+1 and so on. Zero publishes nothing.
 	PortBase int
+	// AllowUnpinned accepts images not pinned by digest, for dev builds.
+	AllowUnpinned bool
 }
 
 // Compose renders a docker-compose.yaml that runs each sat under an init
@@ -91,6 +94,9 @@ func Compose(sats []*manifest.Manifest, opts ComposeOptions) ([]byte, error) {
 		image := opts.Images[m.Name]
 		if image == "" {
 			image = fmt.Sprintf("%s/sat-%s:%s", opts.ImagePrefix, m.Name, opts.Tag)
+		}
+		if err := checkPinned(image, opts.AllowUnpinned); err != nil {
+			return nil, fmt.Errorf("%s: %w", m.Name, err)
 		}
 		svc := composeService{
 			Image:       image,
@@ -139,6 +145,19 @@ func Compose(sats []*manifest.Manifest, opts ComposeOptions) ([]byte, error) {
 		return nil, err
 	}
 	return buf.Bytes(), nil
+}
+
+// checkPinned rejects anything but an image reference, and references
+// without a digest unless allowUnpinned.
+func checkPinned(image string, allowUnpinned bool) error {
+	ref, err := reference.ParseNormalizedNamed(image)
+	if err != nil {
+		return fmt.Errorf("%q is not an image reference: %w", image, err)
+	}
+	if _, pinned := ref.(reference.Canonical); !pinned && !allowUnpinned {
+		return fmt.Errorf("image %s is not pinned by digest; pass --image <sat>=<ref>@sha256:… or --allow-unpinned for dev builds", image)
+	}
+	return nil
 }
 
 func secretFile(dir, name string) string {
@@ -194,13 +213,14 @@ func composeCPUs(q string) (float64, error) {
 }
 
 func (a *App) compose(_ context.Context, args []string) (int, error) {
-	fs := a.flagSet("compose", "<sat-dir>... [--image-prefix <prefix>] [--image <sat>=<ref>]...")
+	fs := a.flagSet("compose", "<sat-dir>... [--image <sat>=<ref>@sha256:…]... [--allow-unpinned] [--image-prefix <prefix>] [--tag <tag>]")
 	opts := ComposeOptions{Images: map[string]string{}}
 	fs.StringVar(&opts.Project, "project", "constellation", "Compose project name")
 	fs.StringVar(&opts.ImagePrefix, "image-prefix", "constellation", "image name prefix; images default to <prefix>/sat-<name>:<tag>")
 	fs.StringVar(&opts.Tag, "tag", "dev", "image tag for images not given with --image")
 	fs.StringVar(&opts.SecretsDir, "secrets-dir", "./secrets", "directory holding <sat>.json credentials files")
 	fs.IntVar(&opts.PortBase, "port-base", 8081, "first localhost port to publish MCP on; 0 publishes nothing")
+	fs.BoolVar(&opts.AllowUnpinned, "allow-unpinned", false, "accept images not pinned by @sha256 digest, for dev builds")
 	var images stringList
 	fs.Var(&images, "image", "image for one sat as <sat>=<ref>, e.g. github-issues=ghcr.io/x/sat-github-issues@sha256:…; a bare <ref> applies to a single sat")
 	pos, err := parse(fs, args)

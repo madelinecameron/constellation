@@ -59,7 +59,7 @@ go install ./cmd/sat
 | `sat diff <old> <new>` | List what changed between two `sat.yaml` files, each change marked as widening, narrowing or neutral. Exits 1 if anything widens. `--json` for machine output. |
 | `sat auth <sat-dir>` | Prompt for API-key fields or run the OAuth flow with the manifest's scopes, verify against the connector, and write the credentials (`--to file`, `docker` or `k8s`). |
 | `sat policy <sat-dir>` | Print the Cedar policy the manifest compiles to. |
-| `sat compose <sat-dir>...` | Print a hardened `docker-compose.yaml` for the sats. |
+| `sat compose <sat-dir>...` | Print a hardened `docker-compose.yaml` for the sats. Images must be pinned by digest with `--image <sat>=<ref>@sha256:…`; `--allow-unpinned` accepts tags such as the `make images` dev builds. |
 | `sat version` | Print the version. |
 
 Exit codes: 0 success, 1 a stale lock or a widening diff, 2 any error.
