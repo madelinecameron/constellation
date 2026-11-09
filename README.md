@@ -88,8 +88,8 @@ argument names but no values. The connector's own output goes to stderr.
 | `SAT_LOCK` | `/sat/sat.lock` | Lock path |
 | `SAT_CREDENTIALS_FILE` | `/run/secrets/sat-credentials` | Credentials file, read only when `sat.yaml` declares credentials |
 
-The connector inherits the environment except `SAT_*` variables. SIGTERM and
-SIGINT are forwarded to it; if it exits on its own, the runtime exits
+The connector inherits the environment except `SAT_*` variables, with
+`HOME=/tmp`. SIGTERM and SIGINT are forwarded to it; if it exits on its own, the runtime exits
 non-zero. Run as PID 1, the runtime also reaps the connector's orphaned
 processes; run it without `docker run --init`, whose init cannot signal it
 once it has dropped root.

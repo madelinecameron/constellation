@@ -123,13 +123,14 @@ func (s *supervisor) signalGroup(sig os.Signal) error {
 }
 
 // childEnv drops the runtime's own SAT_ variables, which include the MCP
-// bearer token, from environ.
+// bearer token, from environ and sets HOME to /tmp, the one directory a
+// read-only sat container lets the connector write to.
 func childEnv(environ []string) []string {
-	out := make([]string, 0, len(environ))
+	out := make([]string, 0, len(environ)+1)
 	for _, kv := range environ {
-		if !strings.HasPrefix(kv, "SAT_") {
+		if !strings.HasPrefix(kv, "SAT_") && !strings.HasPrefix(kv, "HOME=") {
 			out = append(out, kv)
 		}
 	}
-	return out
+	return append(out, "HOME=/tmp")
 }

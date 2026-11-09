@@ -44,7 +44,7 @@ func TestDockerPrivilegeSeparation(t *testing.T) {
 	}
 
 	logs, _ := dockerCmd(ctx, "logs", name)
-	want := fmt.Sprintf("identity uid=%d gid=%d groups=[] read=open /s/sat-credentials: permission denied", ConnectorUID, ConnectorUID)
+	want := fmt.Sprintf("identity uid=%d gid=%d groups=[] home=/tmp read=open /s/sat-credentials: permission denied", ConnectorUID, ConnectorUID)
 	if !strings.Contains(logs, want) {
 		t.Errorf("connector identity not %q:\n%s", want, logs)
 	}

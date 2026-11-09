@@ -297,7 +297,7 @@ func TestConfigFromEnv(t *testing.T) {
 		"PORT":           "50051",
 	}
 	env[EnvAuthToken] = testBearer
-	cfg, err := ConfigFromEnv(func(k string) string { return env[k] }, []string{"SAT_AUTH_TOKEN=" + testBearer, "PATH=/bin", "SAT_LOCK=/l"})
+	cfg, err := ConfigFromEnv(func(k string) string { return env[k] }, []string{"SAT_AUTH_TOKEN=" + testBearer, "PATH=/bin", "HOME=/root", "SAT_LOCK=/l"})
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -307,8 +307,8 @@ func TestConfigFromEnv(t *testing.T) {
 	if cfg.ManifestPath != DefaultManifestPath || cfg.LockPath != DefaultLockPath || cfg.ListenAddr != DefaultListenAddr {
 		t.Errorf("defaults not applied: %+v", cfg)
 	}
-	if strings.Join(cfg.ConnectorEnv, "|") != "PATH=/bin" {
-		t.Errorf("ConnectorEnv = %q, want SAT_ variables dropped", cfg.ConnectorEnv)
+	if strings.Join(cfg.ConnectorEnv, "|") != "PATH=/bin|HOME=/tmp" {
+		t.Errorf("ConnectorEnv = %q, want SAT_ variables dropped and HOME=/tmp", cfg.ConnectorEnv)
 	}
 
 	if _, err := ConfigFromEnv(func(string) string { return "" }, nil); err == nil ||
