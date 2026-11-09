@@ -17,9 +17,10 @@ Build the images from the repository root:
 make images
 ```
 
-Put each sat's credentials in `secrets/<sat>.json` next to this file. The
-format for each sat is in its README under [`sats/`](../../sats). Compose
-mounts the file at `/run/secrets/sat-credentials`. It keeps the host file's
+Write each sat's credentials to `secrets/<sat>.json` next to this file with
+`sat auth`; each sat's README under [`sats/`](../../sats) has the command. To
+generate this file for other sats, use `sat compose`. Compose mounts the file
+at `/run/secrets/sat-credentials`. It keeps the host file's
 owner and mode, and the sats run as UID 10001, so make the file readable by
 that UID:
 

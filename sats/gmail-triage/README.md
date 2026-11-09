@@ -30,15 +30,22 @@ can be added.
 
 ## Credentials
 
-A Google OAuth token with the `gmail.readonly` and `gmail.modify` scopes:
+A Google OAuth token with the `gmail.readonly` and `gmail.modify` scopes.
+Create an OAuth client of type "Desktop app" in Google Cloud, then run from the
+repository root:
 
-```json
-{"access_token": "ya29...", "refresh_token": "1//...", "expires_in": "3599"}
+```sh
+export SAT_OAUTH_CLIENT_ID=<client id>
+export SAT_OAUTH_CLIENT_SECRET=<client secret>
+mkdir -p deploy/compose/secrets
+sat auth sats/gmail-triage --out deploy/compose/secrets/gmail-triage.json
 ```
 
-The connector refreshes an expired token only when `GOOGLE_CLIENT_ID` and
-`GOOGLE_CLIENT_SECRET` are set in its environment. Without them, supply a fresh
-`access_token` before the old one expires.
+`sat auth` opens the Google consent page for exactly the two scopes in
+`sat.yaml` (it also prints the URL), receives the redirect on a random
+localhost port and writes the token, refresh token and client to the
+credentials file with mode 0600. The sat refreshes expired tokens from that
+file, so no client settings are needed at run time.
 
 ## Lock
 

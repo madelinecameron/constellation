@@ -36,15 +36,23 @@ repository. The `number` pin only accepts numbers, which closes that path.
 
 ## Credentials
 
-A GitHub token in the `access_token` field. Use a fine-grained personal access
-token limited to the pinned repositories with these repository permissions:
+A fine-grained GitHub personal access token limited to the pinned
+repositories, with these repository permissions:
 
 - Issues: read and write
 - Metadata: read
 
-```json
-{"access_token": "github_pat_..."}
+After `make image-github-issues`, run from the repository root:
+
+```sh
+mkdir -p deploy/compose/secrets
+sat auth sats/github-issues --image constellation/sat-github-issues:dev \
+  --out deploy/compose/secrets/github-issues.json
 ```
+
+`sat auth` prompts for the token without echoing it, checks it against GitHub
+through the connector in the image, and writes the credentials file with mode
+0600. It writes nothing if the check fails.
 
 ## Lock
 
