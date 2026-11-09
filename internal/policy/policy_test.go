@@ -7,6 +7,7 @@ import (
 	"slices"
 	"strings"
 	"testing"
+	"unicode"
 
 	"github.com/clawband/constellation/internal/manifest"
 )
@@ -251,6 +252,65 @@ capabilities:
 	for _, args := range []string{`{"account": "6"}`, `{"account": "five"}`, `{"code": 8}`} {
 		if d, _ := p.Evaluate("a.transfer", json.RawMessage(args)); !d.Allowed {
 			t.Errorf("Evaluate(%s) = %+v, want allowed", args, d)
+		}
+	}
+}
+
+func TestNotInMatchesNumbersInAnyDecimalDigitScript(t *testing.T) {
+	p := compile(t, `
+name: demo
+version: 1.0.0
+connector: {svc: svc-a, name: connector-a, provider: a, image: i}
+capabilities:
+  - name: a.transfer
+    effect: write
+    pins:
+      account: {notIn: [123, -5, 1.5, 'A7']}
+`)
+	for _, tc := range []struct {
+		name, account string
+		allowed       bool
+	}{
+		{"arabic-indic", "١٢٣", false},
+		{"extended arabic-indic", "۱۲۳", false},
+		{"devanagari", "१२३", false},
+		{"bengali", "১২৩", false},
+		{"thai", "๑๒๓", false},
+		{"nko", "߁߂߃", false},
+		{"mathematical bold", "𝟏𝟐𝟑", false},
+		{"adlam", "\U0001E951\U0001E952\U0001E953", false},
+		{"mixed scripts", "1٢३", false},
+		{"fullwidth and arabic-indic", "１٢3", false},
+		{"signed", "-٥", false},
+		{"fullwidth sign", "－५", false},
+		{"decimal point", "١.٥", false},
+		{"trailing zeros", "١٢٣.٠٠", false},
+		{"exponent", "١.٢٣e٢", false},
+		{"string with digits", "A٧", false},
+		{"other number", "١٢٤", true},
+		{"positive five", "٥", true},
+		{"one point six", "١.٦", true},
+	} {
+		args, _ := json.Marshal(map[string]string{"account": tc.account})
+		d, err := p.Evaluate("a.transfer", args)
+		if err != nil {
+			t.Fatal(err)
+		}
+		if d.Allowed != tc.allowed {
+			t.Errorf("%s: Evaluate(%s) allowed = %v, want %v", tc.name, args, d.Allowed, tc.allowed)
+		}
+	}
+}
+
+func TestDecimalDigitRangesAreRunsOfTen(t *testing.T) {
+	for _, r := range unicode.Nd.R16 {
+		if r.Stride != 1 || (r.Hi-r.Lo+1)%10 != 0 {
+			t.Errorf("Nd range %U-%U is not whole runs of ten", r.Lo, r.Hi)
+		}
+	}
+	for _, r := range unicode.Nd.R32 {
+		if r.Stride != 1 || (r.Hi-r.Lo+1)%10 != 0 {
+			t.Errorf("Nd range %U-%U is not whole runs of ten", r.Lo, r.Hi)
 		}
 	}
 }

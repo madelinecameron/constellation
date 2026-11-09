@@ -248,7 +248,7 @@ func denyEqual(a, b any) bool {
 // denyValue is the form notIn compares values in. Strings become their
 // denyKeys, so a denylist also catches case, compatibility and
 // invisible-character variants of a blocked string, and a number written in
-// fullwidth digits matches the number.
+// any script's decimal digits matches the number.
 func denyValue(v any) any {
 	if s, ok := v.(string); ok {
 		return denyKey(s)
@@ -257,15 +257,41 @@ func denyValue(v any) any {
 }
 
 // denyKey approximates Unicode NFKC_Casefold: NFKC normalisation, full case
-// folding and removal of default-ignorable code points.
+// folding and removal of default-ignorable code points. It also rewrites
+// every decimal digit as its ASCII digit, since Python's int and float
+// accept digits from any script: int("١٢٣") is 123.
 func denyKey(s string) string {
 	s = strings.Map(func(r rune) rune {
 		if unicode.In(r, unicode.Cf, unicode.Variation_Selector, unicode.Other_Default_Ignorable_Code_Point) {
 			return -1
 		}
+		if d, ok := digitValue(r); ok {
+			return '0' + d
+		}
 		return r
 	}, norm.NFKC.String(s))
 	return norm.NFKC.String(cases.Fold().String(s))
+}
+
+// digitValue returns the value of a Unicode decimal digit (category Nd).
+// Unicode encodes every Nd digit in a contiguous run from 0 to 9, and Go's
+// table stores each range as whole runs, so the offset into a range gives
+// the value.
+func digitValue(r rune) (rune, bool) {
+	if r < 0x80 || !unicode.Is(unicode.Nd, r) {
+		return 0, false
+	}
+	for _, rg := range unicode.Nd.R16 {
+		if rune(rg.Lo) <= r && r <= rune(rg.Hi) {
+			return (r - rune(rg.Lo)) % 10, true
+		}
+	}
+	for _, rg := range unicode.Nd.R32 {
+		if rune(rg.Lo) <= r && r <= rune(rg.Hi) {
+			return (r - rune(rg.Lo)) % 10, true
+		}
+	}
+	return 0, false
 }
 
 // numericEqual compares numbers whether they are written as JSON numbers or
