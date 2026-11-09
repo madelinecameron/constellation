@@ -321,6 +321,33 @@ func TestEqAndInStayExactAndCaseSensitive(t *testing.T) {
 	}
 }
 
+func TestNotInChecksEveryLeafInNestedArraysAndObjectValues(t *testing.T) {
+	p := compile(t, satYAML)
+	for _, args := range []string{
+		`{"add_labels": [["TRASH"]]}`,
+		`{"add_labels": ["Label_1", [["spam"]]]}`,
+		`{"add_labels": {"a": "TRASH"}}`,
+		`{"add_labels": [{"a": ["x", {"b": "Spam"}]}]}`,
+	} {
+		d, err := p.Evaluate("gmail.modify_labels", json.RawMessage(args))
+		if err != nil {
+			t.Fatal(err)
+		}
+		if d.Allowed {
+			t.Errorf("Evaluate(%s) allowed", args)
+		}
+	}
+	for _, args := range []string{
+		`{"add_labels": [["Label_1"], {"TRASH": "Label_2"}]}`,
+		`{"add_labels": {}}`,
+		`{"add_labels": [[]]}`,
+	} {
+		if d, _ := p.Evaluate("gmail.modify_labels", json.RawMessage(args)); !d.Allowed {
+			t.Errorf("Evaluate(%s) = %+v, want allowed", args, d)
+		}
+	}
+}
+
 func TestGmailTriageDeniesTrashInAnyCase(t *testing.T) {
 	m, err := manifest.Load(filepath.Join("..", "..", "sats", "gmail-triage", "sat.yaml"))
 	if err != nil {
@@ -333,6 +360,7 @@ func TestGmailTriageDeniesTrashInAnyCase(t *testing.T) {
 	for _, args := range []string{
 		`{"message_id":"m1","add_labels":["trash"]}`,
 		`{"message_id":"m1","add_labels":["Spam"]}`,
+		`{"message_id":"m1","add_labels":[["TRASH"]]}`,
 	} {
 		d, err := p.Evaluate("gmail.modify_labels", json.RawMessage(args))
 		if err != nil {

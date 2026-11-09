@@ -109,7 +109,7 @@ func (p *Policy) checkLeaf(path string, value any, ops map[string]any) []string 
 
 		case "notIn":
 			list, _ := operand.([]any)
-			for _, v := range elements(value) {
+			for _, v := range leaves(value) {
 				if slices.ContainsFunc(list, func(blocked any) bool { return blockedEqual(blocked, v) }) {
 					fail("value %v is in the blocked list", v)
 				}
@@ -165,10 +165,30 @@ func (p *Policy) checkLeaf(path string, value any, ops map[string]any) []string 
 }
 
 // elements returns the items of an array argument, or the value itself, so
-// in and notIn pins apply to every item of a list argument.
+// in pins apply to every item of a list argument.
 func elements(value any) []any {
 	if list, ok := value.([]any); ok {
 		return list
+	}
+	return []any{value}
+}
+
+// leaves returns every scalar inside value, descending through arrays and
+// object values, so nesting a blocked value cannot hide it from notIn.
+func leaves(value any) []any {
+	switch v := value.(type) {
+	case []any:
+		var out []any
+		for _, item := range v {
+			out = append(out, leaves(item)...)
+		}
+		return out
+	case map[string]any:
+		var out []any
+		for _, key := range slices.Sorted(maps.Keys(v)) {
+			out = append(out, leaves(v[key])...)
+		}
+		return out
 	}
 	return []any{value}
 }
