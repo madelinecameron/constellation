@@ -236,3 +236,47 @@ func TestApprovalMessage(t *testing.T) {
 		t.Errorf("message of %d bytes, want at most %d listing what it leaves out", len(msg), maxApprovalMessageBytes)
 	}
 }
+
+func TestPendingApprovalsCappedPerSession(t *testing.T) {
+	h, _, url := serveApprovals(t, time.Minute)
+	h.handler.pending = newPendingApprovals(1)
+	release := make(chan struct{})
+	asked := make(chan struct{}, 1)
+	client := &answering{answer: func(context.Context) (*mcp.ElicitResult, error) {
+		asked <- struct{}{}
+		<-release
+		return &mcp.ElicitResult{Action: "decline"}, nil
+	}}
+	session := connectWith(t, url, client.options())
+	first := make(chan string)
+	go func() {
+		res, err := session.CallTool(t.Context(), &mcp.CallToolParams{Name: "demo.delete_item", Arguments: map[string]any{"id": "m1"}})
+		if err != nil {
+			first <- err.Error()
+			return
+		}
+		first <- res.Content[0].(*mcp.TextContent).Text
+	}()
+	<-asked
+
+	text, isErr := callDelete(t, session)
+	if !isErr || !strings.HasPrefix(text, CodeTooManyApprovals+": ") {
+		t.Errorf("second pending call = %q (error %v), want %s", text, isErr, CodeTooManyApprovals)
+	}
+	if rec := h.logs.lastCall(t); rec["approval"] != "too_many_pending" || rec["decision"] != DecisionApprovalFailed {
+		t.Errorf("log record = %v", rec)
+	}
+
+	other := connectWith(t, url, (&answering{answer: answer("accept", map[string]any{approvalField: true})}).options())
+	if text, isErr := callDelete(t, other); isErr {
+		t.Errorf("another session's call = %q, want it asked and approved", text)
+	}
+
+	close(release)
+	if text := <-first; !strings.HasPrefix(text, CodeApprovalDeclined+": ") {
+		t.Errorf("first call = %q, want %s", text, CodeApprovalDeclined)
+	}
+	if text, isErr := callDelete(t, session); !isErr || !strings.HasPrefix(text, CodeApprovalDeclined+": ") {
+		t.Errorf("call after the pending one finished = %q, want it asked again", text)
+	}
+}

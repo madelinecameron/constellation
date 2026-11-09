@@ -9,6 +9,7 @@ import (
 	"maps"
 	"slices"
 	"strings"
+	"sync"
 	"time"
 	"unicode"
 	"unicode/utf16"
@@ -20,6 +21,10 @@ import (
 // DefaultApprovalTimeout is how long the runtime waits for the human at the
 // MCP client to approve a call.
 const DefaultApprovalTimeout = 5 * time.Minute
+
+// DefaultMaxPendingApprovals caps the calls one session may have waiting
+// for approval at once.
+const DefaultMaxPendingApprovals = 4
 
 // Bounds on the approval message, so a call with large arguments cannot
 // make it unreadable or the elicitation request large.
@@ -72,6 +77,12 @@ func (h *Handler) approve(ctx context.Context, a Approver, name string, effect s
 		rec.reject(DecisionApprovalRequired, CodeApprovalRequired)
 		return toolError(CodeApprovalRequired, fmt.Sprintf("%s requires approval, and this MCP client cannot be asked for it because it does not support form elicitation", name))
 	}
+	if !h.pending.take(a) {
+		rec.approval = "too_many_pending"
+		rec.reject(DecisionApprovalFailed, CodeTooManyApprovals)
+		return toolError(CodeTooManyApprovals, fmt.Sprintf("this session already has %d calls waiting for approval; answer those first", h.pending.max))
+	}
+	defer h.pending.release(a)
 	waitCtx, cancel := context.WithTimeout(ctx, h.approvalTimeout)
 	defer cancel()
 	start := h.now()
@@ -101,6 +112,35 @@ func (h *Handler) approve(ctx context.Context, a Approver, name string, effect s
 		rec.approval = "error"
 		rec.reject(DecisionApprovalFailed, CodeApprovalFailed)
 		return toolError(CodeApprovalFailed, fmt.Sprintf("asking the MCP client to approve %s failed", name))
+	}
+}
+
+// pendingApprovals counts the calls waiting for approval per session.
+type pendingApprovals struct {
+	max int
+	mu  sync.Mutex
+	n   map[Approver]int
+}
+
+func newPendingApprovals(max int) *pendingApprovals {
+	return &pendingApprovals{max: max, n: map[Approver]int{}}
+}
+
+func (p *pendingApprovals) take(a Approver) bool {
+	p.mu.Lock()
+	defer p.mu.Unlock()
+	if p.n[a] >= p.max {
+		return false
+	}
+	p.n[a]++
+	return true
+}
+
+func (p *pendingApprovals) release(a Approver) {
+	p.mu.Lock()
+	defer p.mu.Unlock()
+	if p.n[a]--; p.n[a] <= 0 {
+		delete(p.n, a)
 	}
 }
 

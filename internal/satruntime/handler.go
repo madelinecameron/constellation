@@ -40,6 +40,7 @@ const (
 	CodeApprovalDeclined = "APPROVAL_DECLINED"
 	CodeApprovalTimeout  = "APPROVAL_TIMEOUT"
 	CodeApprovalFailed   = "APPROVAL_FAILED"
+	CodeTooManyApprovals = "TOO_MANY_PENDING_APPROVALS"
 	CodeRateLimited      = "RATE_LIMITED"
 	CodeRefreshFailed    = "CREDENTIAL_REFRESH_FAILED"
 	CodeConnectorError   = "CONNECTOR_ERROR"
@@ -73,6 +74,7 @@ type Handler struct {
 	creds           *credentialSource
 	limiter         *rateLimiter
 	approvalTimeout time.Duration
+	pending         *pendingApprovals
 	log             *slog.Logger
 	now             func() time.Time
 }

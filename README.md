@@ -179,6 +179,7 @@ keeps MCP sessions. The connector's own output goes to stderr.
 | `SAT_ALLOW_UNAUTHENTICATED` | unset | `1` starts without `SAT_AUTH_TOKEN` and serves `/mcp` to anyone who can reach it, with a warning |
 | `SAT_MAX_REQUEST_BYTES` | `1048576` | Largest `/mcp` request body; tool arguments may also nest at most 64 levels |
 | `SAT_APPROVAL_TIMEOUT` | `5m` | How long a call waits for approval before failing with `APPROVAL_TIMEOUT` |
+| `SAT_MAX_PENDING_APPROVALS` | `4` | Calls one MCP session may have waiting for approval at once; more fail with `TOO_MANY_PENDING_APPROVALS` |
 | `SAT_MAX_SESSIONS` | `64` | Open MCP sessions at most; sessions idle for 30 minutes are closed |
 | `SAT_MANIFEST` | `/sat/sat.yaml` | Manifest path |
 | `SAT_LOCK` | `/sat/sat.lock` | Lock path |

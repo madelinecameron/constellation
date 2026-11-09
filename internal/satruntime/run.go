@@ -38,6 +38,7 @@ const (
 	EnvMaxRequest           = "SAT_MAX_REQUEST_BYTES"
 	EnvApprovalTimeout      = "SAT_APPROVAL_TIMEOUT"
 	EnvMaxSessions          = "SAT_MAX_SESSIONS"
+	EnvMaxPendingApprovals  = "SAT_MAX_PENDING_APPROVALS"
 
 	DefaultManifestPath = "/sat/sat.yaml"
 	DefaultLockPath     = "/sat/sat.lock"
@@ -72,6 +73,9 @@ type Config struct {
 	// ApprovalTimeout bounds how long a call waits for the human to approve
 	// it.
 	ApprovalTimeout time.Duration
+	// MaxPendingApprovals caps the calls one session may have waiting for
+	// approval.
+	MaxPendingApprovals int
 	// MaxSessions caps open MCP sessions; SessionIdleTimeout closes idle
 	// ones.
 	MaxSessions        int
@@ -153,6 +157,13 @@ func ConfigFromEnv(getenv func(string) string, environ []string) (Config, error)
 		}
 		cfg.MaxSessions = n
 	}
+	if v := getenv(EnvMaxPendingApprovals); v != "" {
+		n, err := strconv.Atoi(v)
+		if err != nil || n <= 0 {
+			problems = append(problems, fmt.Sprintf("%s must be a positive number, not %q", EnvMaxPendingApprovals, v))
+		}
+		cfg.MaxPendingApprovals = n
+	}
 	if len(problems) > 0 {
 		return Config{}, errors.New(strings.Join(problems, "; "))
 	}
@@ -206,6 +217,9 @@ func (c *Config) setDefaults() {
 	}
 	if c.ApprovalTimeout == 0 {
 		c.ApprovalTimeout = DefaultApprovalTimeout
+	}
+	if c.MaxPendingApprovals == 0 {
+		c.MaxPendingApprovals = DefaultMaxPendingApprovals
 	}
 	if c.MaxSessions == 0 {
 		c.MaxSessions = DefaultMaxSessions
@@ -400,6 +414,7 @@ func connect(ctx context.Context, cfg Config, s *sat) (*connectorclient.Client, 
 	}
 	h := newHandler(s, tools, client, cfg.Logger, cfg.Now)
 	h.approvalTimeout = cfg.ApprovalTimeout
+	h.pending = newPendingApprovals(cfg.MaxPendingApprovals)
 	return client, h, nil
 }
 
@@ -412,6 +427,7 @@ func newHandler(s *sat, tools map[string]*tool, exec Executor, log *slog.Logger,
 		exec:            exec,
 		creds:           s.creds,
 		approvalTimeout: DefaultApprovalTimeout,
+		pending:         newPendingApprovals(DefaultMaxPendingApprovals),
 		log:             log,
 		now:             now,
 	}

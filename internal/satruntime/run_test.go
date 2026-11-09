@@ -333,8 +333,12 @@ func TestConfigFromEnv(t *testing.T) {
 	if cfg, err := ConfigFromEnv(func(k string) string { return env[k] }, nil); err != nil || cfg.ApprovalTimeout != 90*time.Second || cfg.MaxSessions != 8 {
 		t.Errorf("ApprovalTimeout = %s, MaxSessions = %d, %v; want 90s, 8", cfg.ApprovalTimeout, cfg.MaxSessions, err)
 	}
-	for _, bad := range [][2]string{{EnvApprovalTimeout, "5"}, {EnvApprovalTimeout, "-1m"}, {EnvMaxSessions, "0"}, {EnvMaxSessions, "many"}} {
-		env[EnvApprovalTimeout], env[EnvMaxSessions] = "", ""
+	env[EnvMaxPendingApprovals] = "2"
+	if cfg, err := ConfigFromEnv(func(k string) string { return env[k] }, nil); err != nil || cfg.MaxPendingApprovals != 2 {
+		t.Errorf("MaxPendingApprovals = %d, %v; want 2", cfg.MaxPendingApprovals, err)
+	}
+	for _, bad := range [][2]string{{EnvApprovalTimeout, "5"}, {EnvApprovalTimeout, "-1m"}, {EnvMaxSessions, "0"}, {EnvMaxSessions, "many"}, {EnvMaxPendingApprovals, "0"}, {EnvMaxPendingApprovals, "x"}} {
+		env[EnvApprovalTimeout], env[EnvMaxSessions], env[EnvMaxPendingApprovals] = "", "", ""
 		env[bad[0]] = bad[1]
 		if _, err := ConfigFromEnv(func(k string) string { return env[k] }, nil); err == nil || !strings.Contains(err.Error(), bad[0]) {
 			t.Errorf("%s=%s: err = %v, want it rejected", bad[0], bad[1], err)
