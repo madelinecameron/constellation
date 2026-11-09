@@ -39,16 +39,24 @@ func (p *Policy) compileRegexps(pins map[string]any) error {
 	return nil
 }
 
+// finding is one violated pin and the reason given for it. Reasons name the
+// parameter and the rule but never the argument's value, so a denial can be
+// logged without leaking what the agent sent.
+type finding struct {
+	Violation
+	reason string
+}
+
 // check applies parampolicy-form pins to params and returns every violation.
 // A pin on an argument that was not supplied passes unless it says
 // present: required; nested pins on a missing object are still checked so
 // their present: required leaves fire.
-func (p *Policy) check(params map[string]any, pins map[string]any) []string {
+func (p *Policy) check(params map[string]any, pins map[string]any) []finding {
 	return p.checkAt(params, pins, "")
 }
 
-func (p *Policy) checkAt(params map[string]any, pins map[string]any, prefix string) []string {
-	var errs []string
+func (p *Policy) checkAt(params map[string]any, pins map[string]any, prefix string) []finding {
+	var found []finding
 	for _, name := range slices.Sorted(maps.Keys(pins)) {
 		node, ok := pins[name].(map[string]any)
 		if !ok {
@@ -63,31 +71,41 @@ func (p *Policy) checkAt(params map[string]any, pins map[string]any, prefix stri
 		switch {
 		case !supplied && leaf:
 			if node["present"] == "required" {
-				errs = append(errs, fmt.Sprintf("parameter %s is required by policy", path))
+				found = append(found, violated(path, "present", "required by policy"))
 			}
 		case !supplied:
-			errs = append(errs, p.checkAt(map[string]any{}, node, path)...)
+			found = append(found, p.checkAt(map[string]any{}, node, path)...)
 		case !leaf:
 			sub, ok := value.(map[string]any)
 			if !ok {
-				errs = append(errs, fmt.Sprintf("parameter %s must be an object", path))
+				found = append(found, violated(path, "object", "must be an object"))
 				continue
 			}
-			errs = append(errs, p.checkAt(sub, node, path)...)
+			found = append(found, p.checkAt(sub, node, path)...)
 		default:
-			errs = append(errs, p.checkLeaf(path, value, node)...)
+			found = append(found, p.checkLeaf(path, value, node)...)
 		}
 	}
-	return errs
+	return found
 }
 
-func (p *Policy) checkLeaf(path string, value any, ops map[string]any) []string {
-	var errs []string
-	fail := func(format string, args ...any) {
-		errs = append(errs, fmt.Sprintf("parameter %s "+format, append([]any{path}, args...)...))
+func violated(path, rule, format string, args ...any) finding {
+	return finding{
+		Violation: Violation{Param: path, Rule: rule},
+		reason:    fmt.Sprintf("parameter %s: %s", path, fmt.Sprintf(format, args...)),
 	}
+}
+
+// checkLeaf checks value against a leaf's operators. Messages may quote the
+// policy's operands but never value; notIn quotes neither, since a blocked
+// operand is what value matched.
+func (p *Policy) checkLeaf(path string, value any, ops map[string]any) []finding {
+	var found []finding
 	for _, op := range slices.Sorted(maps.Keys(ops)) {
 		operand := ops[op]
+		fail := func(format string, args ...any) {
+			found = append(found, violated(path, op, format, args...))
+		}
 		switch op {
 		case "present":
 			switch operand {
@@ -96,14 +114,15 @@ func (p *Policy) checkLeaf(path string, value any, ops map[string]any) []string 
 					fail("must not be null")
 				}
 			case "forbidden":
-				fail("is forbidden by policy")
+				fail("forbidden by policy")
 			}
 
 		case "in":
 			list, _ := operand.([]any)
 			for _, v := range elements(value) {
 				if !slices.ContainsFunc(list, func(allowed any) bool { return pinEqual(allowed, v) }) {
-					fail("value %v is not in the allowed list", v)
+					fail("value not in allowed list")
+					break
 				}
 			}
 
@@ -116,7 +135,8 @@ func (p *Policy) checkLeaf(path string, value any, ops map[string]any) []string 
 			for _, v := range leaves(value) {
 				key := denyValue(v)
 				if slices.ContainsFunc(blocked, func(b any) bool { return pinEqual(b, key) || numericEqual(b, key) }) {
-					fail("value %v is in the blocked list", v)
+					fail("value in blocked list")
+					break
 				}
 			}
 
@@ -166,7 +186,7 @@ func (p *Policy) checkLeaf(path string, value any, ops map[string]any) []string 
 			}
 		}
 	}
-	return errs
+	return found
 }
 
 // elements returns the items of an array argument, or the value itself, so

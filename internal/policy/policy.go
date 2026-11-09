@@ -35,8 +35,20 @@ type Decision struct {
 	// RequireApproval is set on allowed calls to capabilities declared with
 	// requireApproval.
 	RequireApproval bool
-	// Reasons explains a denial.
+	// Reasons explains a denial. They never contain argument values.
 	Reasons []string
+	// Violations lists the parameter pins a denied call broke.
+	Violations []Violation
+}
+
+// Violation is one parameter pin a call broke.
+type Violation struct {
+	// Param is the dotted path of the parameter, such as headers.reply_to.
+	Param string
+	// Rule is the pin operator, such as in or notIn, "present" for
+	// present: required or forbidden, or "object" when a parameter with
+	// nested pins is not an object.
+	Rule string
 }
 
 // Policy is a compiled manifest.
@@ -116,24 +128,33 @@ func (p *Policy) Evaluate(toolName string, args json.RawMessage) (Decision, erro
 		return Decision{Reasons: []string{fmt.Sprintf("tool %q is not declared by this sat", toolName)}}, nil
 	}
 	if decision != cedar.Allow {
-		reasons := p.check(params, cedarPinsAsPolicy(t.cedarPins))
+		d := denied(p.check(params, cedarPinsAsPolicy(t.cedarPins)))
 		for _, e := range diag.Errors {
-			reasons = append(reasons, "cedar: "+e.Message)
+			d.Reasons = append(d.Reasons, fmt.Sprintf("cedar: error evaluating policy %s", e.PolicyID))
 		}
-		if len(reasons) == 0 {
-			reasons = []string{fmt.Sprintf("call to %q denied by policy", toolName)}
+		if len(d.Reasons) == 0 {
+			d.Reasons = []string{fmt.Sprintf("call to %q denied by policy", toolName)}
 		}
-		return Decision{Reasons: reasons}, nil
+		return d, nil
 	}
 
 	pins := t.goPins
 	if fallback := uncarried(t.cedarPins, params, context); len(fallback) > 0 {
 		pins = mergePins(pins, fallback)
 	}
-	if reasons := p.check(params, pins); len(reasons) > 0 {
-		return Decision{Reasons: reasons}, nil
+	if found := p.check(params, pins); len(found) > 0 {
+		return denied(found), nil
 	}
 	return Decision{Allowed: true, RequireApproval: t.capability.RequireApproval}, nil
+}
+
+func denied(found []finding) Decision {
+	var d Decision
+	for _, f := range found {
+		d.Reasons = append(d.Reasons, f.reason)
+		d.Violations = append(d.Violations, f.Violation)
+	}
+	return d
 }
 
 func decodeArgs(raw json.RawMessage) (map[string]any, error) {

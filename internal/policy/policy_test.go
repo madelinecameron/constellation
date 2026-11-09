@@ -4,6 +4,7 @@ import (
 	"encoding/json"
 	"fmt"
 	"path/filepath"
+	"slices"
 	"strings"
 	"testing"
 
@@ -72,31 +73,31 @@ func TestEvaluate(t *testing.T) {
 		{"allow null args", "gmail.list_messages", `null`, true, false, ""},
 		{"allow within pins", "gmail.list_messages", `{"max_results": 50, "label_id": "INBOX"}`, true, false, ""},
 		{"deny undeclared tool", "gmail.trash_message", `{}`, false, false, `"gmail.trash_message" is not declared`},
-		{"deny eq pin violation", "gmail.list_messages", `{"label_id": "SENT"}`, false, false, "label_id must equal INBOX"},
-		{"deny eq pin with wrong type", "gmail.list_messages", `{"label_id": 5}`, false, false, "label_id must equal INBOX"},
-		{"deny lte pin", "gmail.list_messages", `{"max_results": 51}`, false, false, "max_results must be <= 50"},
+		{"deny eq pin violation", "gmail.list_messages", `{"label_id": "SENT"}`, false, false, "parameter label_id: must equal INBOX"},
+		{"deny eq pin with wrong type", "gmail.list_messages", `{"label_id": 5}`, false, false, "parameter label_id: must equal INBOX"},
+		{"deny lte pin", "gmail.list_messages", `{"max_results": 51}`, false, false, "parameter max_results: must be <= 50"},
 		{"lte accepts decimal strings", "gmail.list_messages", `{"max_results": "49.99"}`, true, false, ""},
 		{"allow scalar in list", "gmail.modify_labels", `{"remove_labels": "INBOX"}`, true, false, ""},
 		{"allow array within list", "gmail.modify_labels", `{"message_id": "m1", "remove_labels": ["INBOX"], "add_labels": ["Label_1"]}`, true, false, ""},
-		{"deny array outside list", "gmail.modify_labels", `{"remove_labels": ["INBOX", "IMPORTANT"]}`, false, false, "remove_labels value IMPORTANT is not in the allowed list"},
-		{"deny scalar outside list", "gmail.modify_labels", `{"remove_labels": "IMPORTANT"}`, false, false, "remove_labels value IMPORTANT is not in the allowed list"},
-		{"deny notIn scalar", "gmail.modify_labels", `{"add_labels": "TRASH"}`, false, false, "add_labels value TRASH is in the blocked list"},
-		{"deny notIn array", "gmail.modify_labels", `{"add_labels": ["Label_1", "SPAM"]}`, false, false, "add_labels value SPAM is in the blocked list"},
+		{"deny array outside list", "gmail.modify_labels", `{"remove_labels": ["INBOX", "IMPORTANT"]}`, false, false, "parameter remove_labels: value not in allowed list"},
+		{"deny scalar outside list", "gmail.modify_labels", `{"remove_labels": "IMPORTANT"}`, false, false, "parameter remove_labels: value not in allowed list"},
+		{"deny notIn scalar", "gmail.modify_labels", `{"add_labels": "TRASH"}`, false, false, "parameter add_labels: value in blocked list"},
+		{"deny notIn array", "gmail.modify_labels", `{"add_labels": ["Label_1", "SPAM"]}`, false, false, "parameter add_labels: value in blocked list"},
 		{"allow send with approval", "gmail.send", `{"to": "a@example.com", "subject": "hi", "body": "x"}`, true, true, ""},
-		{"deny length pin", "gmail.send", `{"to": "a@example.com", "subject": "far too long a subject", "body": "x"}`, false, false, "subject exceeds max length of 10"},
-		{"deny min length pin", "gmail.send", `{"to": "a@example.com", "subject": "", "body": "x"}`, false, false, "subject must be at least 1 characters"},
+		{"deny length pin", "gmail.send", `{"to": "a@example.com", "subject": "far too long a subject", "body": "x"}`, false, false, "parameter subject: exceeds max length of 10"},
+		{"deny min length pin", "gmail.send", `{"to": "a@example.com", "subject": "", "body": "x"}`, false, false, "parameter subject: must be at least 1 characters"},
 		{"length counts characters", "gmail.send", `{"to": "a@example.com", "subject": "ééééééééé", "body": "x"}`, true, true, ""},
-		{"deny regex pin", "gmail.send", `{"to": "a@evil.com", "body": "x"}`, false, false, "to does not match pattern"},
-		{"deny notIn alongside regex", "gmail.send", `{"to": "boss@example.com", "body": "x"}`, false, false, "to value boss@example.com is in the blocked list"},
-		{"deny missing required", "gmail.send", `{"to": "a@example.com"}`, false, false, "body is required by policy"},
-		{"deny null required", "gmail.send", `{"to": "a@example.com", "body": null}`, false, false, "body must not be null"},
-		{"deny forbidden nested", "gmail.send", `{"body": "x", "headers": {"reply_to": "x@y.z"}}`, false, false, "headers.reply_to is forbidden by policy"},
-		{"deny non-object nested", "gmail.send", `{"body": "x", "headers": "reply_to"}`, false, false, "headers must be an object"},
+		{"deny regex pin", "gmail.send", `{"to": "a@evil.com", "body": "x"}`, false, false, "parameter to: does not match pattern"},
+		{"deny notIn alongside regex", "gmail.send", `{"to": "boss@example.com", "body": "x"}`, false, false, "parameter to: value in blocked list"},
+		{"deny missing required", "gmail.send", `{"to": "a@example.com"}`, false, false, "parameter body: required by policy"},
+		{"deny null required", "gmail.send", `{"to": "a@example.com", "body": null}`, false, false, "parameter body: must not be null"},
+		{"deny forbidden nested", "gmail.send", `{"body": "x", "headers": {"reply_to": "x@y.z"}}`, false, false, "parameter headers.reply_to: forbidden by policy"},
+		{"deny non-object nested", "gmail.send", `{"body": "x", "headers": "reply_to"}`, false, false, "parameter headers: must be an object"},
 		{"allow integer eq", "gmail.delete_message", `{"count": 1.0, "dry_run": true}`, true, false, ""},
-		{"deny integer eq", "gmail.delete_message", `{"count": 2}`, false, false, "count must equal 1"},
-		{"deny fractional value Cedar cannot carry", "gmail.delete_message", `{"count": 1.5}`, false, false, "count must equal 1"},
-		{"deny boolean eq", "gmail.delete_message", `{"dry_run": false}`, false, false, "dry_run must equal true"},
-		{"deny eq on array value", "gmail.delete_message", `{"count": [1]}`, false, false, "count must equal 1"},
+		{"deny integer eq", "gmail.delete_message", `{"count": 2}`, false, false, "parameter count: must equal 1"},
+		{"deny fractional value Cedar cannot carry", "gmail.delete_message", `{"count": 1.5}`, false, false, "parameter count: must equal 1"},
+		{"deny boolean eq", "gmail.delete_message", `{"dry_run": false}`, false, false, "parameter dry_run: must equal true"},
+		{"deny eq on array value", "gmail.delete_message", `{"count": [1]}`, false, false, "parameter count: must equal 1"},
 	}
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
@@ -404,5 +405,72 @@ func TestNotInNormalisesEachStringOnce(t *testing.T) {
 	allocs := testing.AllocsPerRun(1, func() { p.checkLeaf("labels", value, ops) })
 	if allocs > 20*2*n {
 		t.Errorf("notIn of %d values against %d entries made %v allocations, want O(values + entries)", n, n, allocs)
+	}
+}
+
+func TestReasonsNeverContainArgumentValues(t *testing.T) {
+	p := compile(t, `
+name: demo
+version: 1.0.0
+connector: {svc: svc-a, name: connector-a, provider: a, image: i}
+capabilities:
+  - name: a.call
+    effect: write
+    pins:
+      in: {in: [ok]}
+      notIn: {notIn: [SECRET_BLOCKED]}
+      eq: {eq: ok}
+      lte: {lte: 10}
+      gte: {gte: 10}
+      minLength: {minLength: 50}
+      maxLength: {maxLength: 2}
+      matches: {matches: '^ok$'}
+      forbidden: {present: forbidden}
+      nested:
+        inner: {eq: ok}
+  - name: a.required
+    effect: write
+    pins:
+      required: {present: required}
+`)
+	for _, tc := range []struct {
+		tool, args, secret string
+		want               Violation
+	}{
+		{"a.call", `{"in": "SECRET_in"}`, "SECRET_in", Violation{"in", "in"}},
+		{"a.call", `{"in": ["ok", "SECRET_in_list"]}`, "SECRET_in_list", Violation{"in", "in"}},
+		{"a.call", `{"in": 987654321}`, "987654321", Violation{"in", "in"}},
+		{"a.call", `{"notIn": "secret_blocked"}`, "secret_blocked", Violation{"notIn", "notIn"}},
+		{"a.call", `{"notIn": [{"k": "SECRET_BLOCKED"}]}`, "secret_blocked", Violation{"notIn", "notIn"}},
+		{"a.call", `{"eq": "SECRET_eq"}`, "SECRET_eq", Violation{"eq", "eq"}},
+		{"a.call", `{"eq": [1.5, "SECRET_eq_list"]}`, "SECRET_eq_list", Violation{"eq", "eq"}},
+		{"a.call", `{"lte": 987654321}`, "987654321", Violation{"lte", "lte"}},
+		{"a.call", `{"lte": "SECRET_lte"}`, "SECRET_lte", Violation{"lte", "lte"}},
+		{"a.call", `{"gte": -987654321}`, "987654321", Violation{"gte", "gte"}},
+		{"a.call", `{"minLength": "SECRET_min"}`, "SECRET_min", Violation{"minLength", "minLength"}},
+		{"a.call", `{"maxLength": "SECRET_max"}`, "SECRET_max", Violation{"maxLength", "maxLength"}},
+		{"a.call", `{"matches": "SECRET_matches"}`, "SECRET_matches", Violation{"matches", "matches"}},
+		{"a.call", `{"forbidden": "SECRET_forbidden"}`, "SECRET_forbidden", Violation{"forbidden", "present"}},
+		{"a.call", `{"nested": "SECRET_nested"}`, "SECRET_nested", Violation{"nested", "object"}},
+		{"a.call", `{"nested": {"inner": "SECRET_inner"}}`, "SECRET_inner", Violation{"nested.inner", "eq"}},
+		{"a.required", `{}`, "", Violation{"required", "present"}},
+		{"a.required", `{"required": null}`, "", Violation{"required", "present"}},
+	} {
+		d, err := p.Evaluate(tc.tool, json.RawMessage(tc.args))
+		if err != nil {
+			t.Fatal(err)
+		}
+		if d.Allowed || len(d.Reasons) == 0 {
+			t.Errorf("Evaluate(%s) = %+v, want denied with reasons", tc.args, d)
+			continue
+		}
+		for _, reason := range d.Reasons {
+			if tc.secret != "" && strings.Contains(strings.ToLower(reason), strings.ToLower(tc.secret)) {
+				t.Errorf("Evaluate(%s) reason %q contains the argument value", tc.args, reason)
+			}
+		}
+		if !slices.Equal(d.Violations, []Violation{tc.want}) {
+			t.Errorf("Evaluate(%s) violations = %+v, want [%+v]", tc.args, d.Violations, tc.want)
+		}
 	}
 }
