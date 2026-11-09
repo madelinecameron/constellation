@@ -15294,6 +15294,53 @@ class TestValidation:
         args, _ = session.request.call_args
         assert args[1] == f"{BASE}/repos/a%2F..%2Fb/r/labels"
 
+    @pytest.mark.parametrize(
+        "capability,extra",
+        [
+            ("github.get_issue", {}),
+            ("github.create_issue_comment", {"body": "hi"}),
+            ("github.get_pull", {}),
+            ("github.merge_pull", {}),
+        ],
+    )
+    def test_issue_number_traversal_is_escaped(self, capability, extra):
+        session = fake_session([FakeResponse(200, json_body={})])
+        _adapter(session).execute(
+            capability,
+            {**OR, "number": "7/../../../../evil-org/evil-repo/issues/7", **extra},
+            CREDS,
+        )
+        args, _ = session.request.call_args
+        assert args[1].startswith(f"{BASE}{R}/")
+        assert "/../" not in args[1]
+        assert "7%2F..%2F..%2F..%2F..%2Fevil-org%2Fevil-repo%2Fissues%2F7" in args[1]
+
+    def test_legacy_owner_is_escaped(self):
+        session = fake_session([FakeResponse(200, json_body={})])
+        _adapter(session).execute(
+            "github.get_issue", {"owner": "o/../x", "repo": "r", "number": 1}, CREDS
+        )
+        args, _ = session.request.call_args
+        assert args[1] == f"{BASE}/repos/o%2F..%2Fx/r/issues/1"
+
+    @pytest.mark.parametrize(
+        "capability,extra",
+        [
+            ("github.get_file_contents", {}),
+            ("github.create_or_update_file", {"message": "m", "content": "Yg=="}),
+            ("github.delete_file", {"message": "m", "sha": "abc"}),
+        ],
+    )
+    def test_contents_path_traversal_rejected(self, capability, extra):
+        adapter = _adapter(fake_session([]))
+        with pytest.raises(ExecutionError) as exc:
+            adapter.execute(
+                capability,
+                {**OR, "path": "../../evil-org/evil-repo/contents/x", **extra},
+                CREDS,
+            )
+        assert exc.value.code == BAD_REQUEST
+
     def test_update_issue_requires_a_field(self):
         adapter = _adapter(fake_session([]))
         with pytest.raises(ExecutionError) as exc:

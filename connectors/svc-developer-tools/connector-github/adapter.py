@@ -1416,16 +1416,16 @@ class GitHubAdapter:
 
         path = "/user/repos"
         if params.get("org"):
-            path = f"/orgs/{params['org']}/repos"
+            path = f"/orgs/{_seg(params['org'])}/repos"
         elif params.get("username"):
-            path = f"/users/{params['username']}/repos"
+            path = f"/users/{_seg(params['username'])}/repos"
 
         data = self._request("GET", path, credentials, params=query)
         return {"repos": [_repo_summary(r) for r in (data or [])]}
 
     def _get_repo(self, params: dict, credentials: dict) -> dict:
         owner, repo = _require_repo(params)
-        data = self._request("GET", f"/repos/{owner}/{repo}", credentials)
+        data = self._request("GET", f"/repos/{_seg(owner)}/{_seg(repo)}", credentials)
         return {"repo": _repo_summary(data)}
 
     def _list_branches(self, params: dict, credentials: dict) -> dict:
@@ -1436,7 +1436,10 @@ class GitHubAdapter:
         if params.get("page"):
             query["page"] = int(params["page"])
         data = self._request(
-            "GET", f"/repos/{owner}/{repo}/branches", credentials, params=query
+            "GET",
+            f"/repos/{_seg(owner)}/{_seg(repo)}/branches",
+            credentials,
+            params=query,
         )
         return {
             "branches": [
@@ -1459,7 +1462,7 @@ class GitHubAdapter:
             query["ref"] = params["ref"]
         data = self._request(
             "GET",
-            f"/repos/{owner}/{repo}/contents/{path.lstrip('/')}",
+            f"/repos/{_seg(owner)}/{_seg(repo)}/contents/{_multi_seg(path)}",
             credentials,
             params=query,
         )
@@ -1505,7 +1508,7 @@ class GitHubAdapter:
         if params.get("page"):
             query["page"] = int(params["page"])
         data = self._request(
-            "GET", f"/repos/{owner}/{repo}/pulls", credentials, params=query
+            "GET", f"/repos/{_seg(owner)}/{_seg(repo)}/pulls", credentials, params=query
         )
         return {"pulls": [_pull_summary(p) for p in (data or [])]}
 
@@ -1515,7 +1518,9 @@ class GitHubAdapter:
         if not number:
             raise ExecutionError(BAD_REQUEST, "number is required")
         data = self._request(
-            "GET", f"/repos/{owner}/{repo}/pulls/{number}", credentials
+            "GET",
+            f"/repos/{_seg(owner)}/{_seg(repo)}/pulls/{_seg(number)}",
+            credentials,
         )
         return {"pull": _pull_summary(data, include_body=True)}
 
@@ -1529,7 +1534,7 @@ class GitHubAdapter:
             raise ExecutionError(BAD_REQUEST, "body is required")
         data = self._request(
             "POST",
-            f"/repos/{owner}/{repo}/issues/{number}/comments",
+            f"/repos/{_seg(owner)}/{_seg(repo)}/issues/{_seg(number)}/comments",
             credentials,
             json={"body": body},
         )
@@ -1554,7 +1559,10 @@ class GitHubAdapter:
         if params.get("page"):
             query["page"] = int(params["page"])
         data = self._request(
-            "GET", f"/repos/{owner}/{repo}/issues", credentials, params=query
+            "GET",
+            f"/repos/{_seg(owner)}/{_seg(repo)}/issues",
+            credentials,
+            params=query,
         )
         # The API returns PRs intermixed; filter to actual issues.
         return {
@@ -1569,7 +1577,9 @@ class GitHubAdapter:
         if not number:
             raise ExecutionError(BAD_REQUEST, "number is required")
         data = self._request(
-            "GET", f"/repos/{owner}/{repo}/issues/{number}", credentials
+            "GET",
+            f"/repos/{_seg(owner)}/{_seg(repo)}/issues/{_seg(number)}",
+            credentials,
         )
         return {"issue": _issue_summary(data, include_body=True)}
 
@@ -1586,7 +1596,7 @@ class GitHubAdapter:
         if params.get("assignees"):
             body["assignees"] = params["assignees"]
         data = self._request(
-            "POST", f"/repos/{owner}/{repo}/issues", credentials, json=body
+            "POST", f"/repos/{_seg(owner)}/{_seg(repo)}/issues", credentials, json=body
         )
         return {"issue": _issue_summary(data, include_body=True)}
 
@@ -1600,7 +1610,7 @@ class GitHubAdapter:
             raise ExecutionError(BAD_REQUEST, "body is required")
         data = self._request(
             "POST",
-            f"/repos/{owner}/{repo}/issues/{number}/comments",
+            f"/repos/{_seg(owner)}/{_seg(repo)}/issues/{_seg(number)}/comments",
             credentials,
             json={"body": body},
         )
@@ -1631,7 +1641,10 @@ class GitHubAdapter:
         if params.get("page"):
             query["page"] = int(params["page"])
         data = self._request(
-            "GET", f"/repos/{owner}/{repo}/commits", credentials, params=query
+            "GET",
+            f"/repos/{_seg(owner)}/{_seg(repo)}/commits",
+            credentials,
+            params=query,
         )
         return {"commits": [_commit_summary(c) for c in (data or [])]}
 
@@ -1640,7 +1653,11 @@ class GitHubAdapter:
         ref = params.get("ref")
         if not ref:
             raise ExecutionError(BAD_REQUEST, "ref is required")
-        data = self._request("GET", f"/repos/{owner}/{repo}/commits/{ref}", credentials)
+        data = self._request(
+            "GET",
+            f"/repos/{_seg(owner)}/{_seg(repo)}/commits/{_multi_seg(ref)}",
+            credentials,
+        )
         return {"commit": _commit_summary(data, include_files=True)}
 
     # --- Releases -----------------------------------------------------------
@@ -1653,7 +1670,10 @@ class GitHubAdapter:
         if params.get("page"):
             query["page"] = int(params["page"])
         data = self._request(
-            "GET", f"/repos/{owner}/{repo}/releases", credentials, params=query
+            "GET",
+            f"/repos/{_seg(owner)}/{_seg(repo)}/releases",
+            credentials,
+            params=query,
         )
         return {"releases": [_release_summary(r) for r in (data or [])]}
 
@@ -1663,7 +1683,9 @@ class GitHubAdapter:
         if not release_id:
             raise ExecutionError(BAD_REQUEST, "release_id is required")
         data = self._request(
-            "GET", f"/repos/{owner}/{repo}/releases/{release_id}", credentials
+            "GET",
+            f"/repos/{_seg(owner)}/{_seg(repo)}/releases/{_seg(release_id)}",
+            credentials,
         )
         return {"release": _release_summary(data, include_body=True)}
 
@@ -1680,7 +1702,10 @@ class GitHubAdapter:
             if k in params:
                 body[k] = bool(params[k])
         data = self._request(
-            "POST", f"/repos/{owner}/{repo}/releases", credentials, json=body
+            "POST",
+            f"/repos/{_seg(owner)}/{_seg(repo)}/releases",
+            credentials,
+            json=body,
         )
         return {"release": _release_summary(data, include_body=True)}
 
@@ -1694,7 +1719,10 @@ class GitHubAdapter:
         if params.get("page"):
             query["page"] = int(params["page"])
         data = self._request(
-            "GET", f"/repos/{owner}/{repo}/actions/workflows", credentials, params=query
+            "GET",
+            f"/repos/{_seg(owner)}/{_seg(repo)}/actions/workflows",
+            credentials,
+            params=query,
         )
         return {
             "total_count": data.get("total_count"),
@@ -1719,9 +1747,9 @@ class GitHubAdapter:
             query["page"] = int(params["page"])
         workflow_id = params.get("workflow_id")
         if workflow_id:
-            path = f"/repos/{owner}/{repo}/actions/workflows/{workflow_id}/runs"
+            path = f"/repos/{_seg(owner)}/{_seg(repo)}/actions/workflows/{_seg(workflow_id)}/runs"
         else:
-            path = f"/repos/{owner}/{repo}/actions/runs"
+            path = f"/repos/{_seg(owner)}/{_seg(repo)}/actions/runs"
         data = self._request("GET", path, credentials, params=query)
         return {
             "total_count": data.get("total_count"),
@@ -1736,7 +1764,9 @@ class GitHubAdapter:
         if not run_id:
             raise ExecutionError(BAD_REQUEST, "run_id is required")
         data = self._request(
-            "GET", f"/repos/{owner}/{repo}/actions/runs/{run_id}", credentials
+            "GET",
+            f"/repos/{_seg(owner)}/{_seg(repo)}/actions/runs/{_seg(run_id)}",
+            credentials,
         )
         return {"workflow_run": _workflow_run_summary(data)}
 
@@ -1752,7 +1782,7 @@ class GitHubAdapter:
             query["page"] = int(params["page"])
         data = self._request(
             "GET",
-            f"/repos/{owner}/{repo}/actions/runs/{run_id}/jobs",
+            f"/repos/{_seg(owner)}/{_seg(repo)}/actions/runs/{_seg(run_id)}/jobs",
             credentials,
             params=query,
         )
@@ -1784,7 +1814,7 @@ class GitHubAdapter:
         # per spec.
         self._request(
             "POST",
-            f"/repos/{owner}/{repo}/actions/runs/{run_id}/rerun",
+            f"/repos/{_seg(owner)}/{_seg(repo)}/actions/runs/{_seg(run_id)}/rerun",
             credentials,
             json=body or None,
             extra_ok_statuses=[409],
@@ -1798,7 +1828,7 @@ class GitHubAdapter:
             raise ExecutionError(BAD_REQUEST, "run_id is required")
         self._request(
             "POST",
-            f"/repos/{owner}/{repo}/actions/runs/{run_id}/rerun-failed-jobs",
+            f"/repos/{_seg(owner)}/{_seg(repo)}/actions/runs/{_seg(run_id)}/rerun-failed-jobs",
             credentials,
             extra_ok_statuses=[409],
         )
@@ -1811,7 +1841,7 @@ class GitHubAdapter:
             raise ExecutionError(BAD_REQUEST, "run_id is required")
         self._request(
             "POST",
-            f"/repos/{owner}/{repo}/actions/runs/{run_id}/cancel",
+            f"/repos/{_seg(owner)}/{_seg(repo)}/actions/runs/{_seg(run_id)}/cancel",
             credentials,
             extra_ok_statuses=[409],
         )
@@ -1830,7 +1860,7 @@ class GitHubAdapter:
             body["inputs"] = params["inputs"]
         self._request(
             "POST",
-            f"/repos/{owner}/{repo}/actions/workflows/{workflow_id}/dispatches",
+            f"/repos/{_seg(owner)}/{_seg(repo)}/actions/workflows/{_seg(workflow_id)}/dispatches",
             credentials,
             json=body,
         )
@@ -1846,7 +1876,10 @@ class GitHubAdapter:
         if params.get("page"):
             query["page"] = int(params["page"])
         data = self._request(
-            "GET", f"/repos/{owner}/{repo}/deployments", credentials, params=query
+            "GET",
+            f"/repos/{_seg(owner)}/{_seg(repo)}/deployments",
+            credentials,
+            params=query,
         )
         return {
             "deployments": [
@@ -1878,7 +1911,10 @@ class GitHubAdapter:
         if params.get("required_contexts") is not None:
             body["required_contexts"] = params["required_contexts"]
         data = self._request(
-            "POST", f"/repos/{owner}/{repo}/deployments", credentials, json=body
+            "POST",
+            f"/repos/{_seg(owner)}/{_seg(repo)}/deployments",
+            credentials,
+            json=body,
         )
         return {
             "deployment": {
@@ -1903,7 +1939,7 @@ class GitHubAdapter:
                 body[k] = params[k]
         data = self._request(
             "POST",
-            f"/repos/{owner}/{repo}/deployments/{deployment_id}/statuses",
+            f"/repos/{_seg(owner)}/{_seg(repo)}/deployments/{_seg(deployment_id)}/statuses",
             credentials,
             json=body,
         )
@@ -1930,7 +1966,7 @@ class GitHubAdapter:
             query["page"] = int(params["page"])
         data = self._request(
             "GET",
-            f"/repos/{owner}/{repo}/pulls/{number}/comments",
+            f"/repos/{_seg(owner)}/{_seg(repo)}/pulls/{_seg(number)}/comments",
             credentials,
             params=query,
         )
@@ -1955,7 +1991,7 @@ class GitHubAdapter:
                 payload[k] = params[k]
         data = self._request(
             "POST",
-            f"/repos/{owner}/{repo}/pulls/{number}/comments",
+            f"/repos/{_seg(owner)}/{_seg(repo)}/pulls/{_seg(number)}/comments",
             credentials,
             json=payload,
         )
@@ -1974,7 +2010,7 @@ class GitHubAdapter:
             payload["comments"] = params["comments"]
         data = self._request(
             "POST",
-            f"/repos/{owner}/{repo}/pulls/{number}/reviews",
+            f"/repos/{_seg(owner)}/{_seg(repo)}/pulls/{_seg(number)}/reviews",
             credentials,
             json=payload,
         )
@@ -2000,7 +2036,7 @@ class GitHubAdapter:
                 body[k] = params[k]
         data = self._request(
             "PUT",
-            f"/repos/{owner}/{repo}/pulls/{number}/merge",
+            f"/repos/{_seg(owner)}/{_seg(repo)}/pulls/{_seg(number)}/merge",
             credentials,
             json=body or None,
         )
@@ -2026,7 +2062,10 @@ class GitHubAdapter:
                 BAD_REQUEST, "at least one field to update is required"
             )
         data = self._request(
-            "PATCH", f"/repos/{owner}/{repo}/pulls/{number}", credentials, json=body
+            "PATCH",
+            f"/repos/{_seg(owner)}/{_seg(repo)}/pulls/{_seg(number)}",
+            credentials,
+            json=body,
         )
         return {"pull": _pull_summary(data, include_body=True)}
 
@@ -2086,7 +2125,7 @@ class GitHubAdapter:
         gist_id = params.get("gist_id")
         if not gist_id:
             raise ExecutionError(BAD_REQUEST, "gist_id is required")
-        data = self._request("GET", f"/gists/{gist_id}", credentials)
+        data = self._request("GET", f"/gists/{_seg(gist_id)}", credentials)
         return {"gist": _gist_summary(data, include_files=True)}
 
     def _create_gist(self, params: dict, credentials: dict) -> dict:
@@ -2114,14 +2153,14 @@ class GitHubAdapter:
             raise ExecutionError(
                 BAD_REQUEST, "at least one field to update is required"
             )
-        data = self._request("PATCH", f"/gists/{gist_id}", credentials, json=body)
+        data = self._request("PATCH", f"/gists/{_seg(gist_id)}", credentials, json=body)
         return {"gist": _gist_summary(data, include_files=True)}
 
     def _delete_gist(self, params: dict, credentials: dict) -> dict:
         gist_id = params.get("gist_id")
         if not gist_id:
             raise ExecutionError(BAD_REQUEST, "gist_id is required")
-        self._request("DELETE", f"/gists/{gist_id}", credentials)
+        self._request("DELETE", f"/gists/{_seg(gist_id)}", credentials)
         return {"deleted": True, "gist_id": gist_id}
 
     # --- Contents write -----------------------------------------------------
@@ -2140,7 +2179,7 @@ class GitHubAdapter:
         path = params["path"].lstrip("/")
         data = self._request(
             "PUT",
-            f"/repos/{owner}/{repo}/contents/{path}",
+            f"/repos/{_seg(owner)}/{_seg(repo)}/contents/{_multi_seg(path)}",
             credentials,
             json=body,
         )
@@ -2174,7 +2213,7 @@ class GitHubAdapter:
         path = params["path"].lstrip("/")
         data = self._request(
             "DELETE",
-            f"/repos/{owner}/{repo}/contents/{path}",
+            f"/repos/{_seg(owner)}/{_seg(repo)}/contents/{_multi_seg(path)}",
             credentials,
             json=body,
         )
