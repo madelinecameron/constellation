@@ -210,14 +210,16 @@ func pinEqual(a, b any) bool {
 	return reflect.DeepEqual(a, b)
 }
 
-// blockedEqual matches a value against a notIn entry. Strings match when
-// their denyKeys are equal, so a denylist also catches case, compatibility
-// and invisible-character variants of a blocked string.
+// blockedEqual matches a value against a notIn entry. Strings are compared
+// by their denyKeys, so a denylist also catches case, compatibility and
+// invisible-character variants of a blocked string, and a number written in
+// fullwidth digits matches the number.
 func blockedEqual(blocked, v any) bool {
-	bs, bok := blocked.(string)
-	vs, vok := v.(string)
-	if bok && vok && denyKey(bs) == denyKey(vs) {
-		return true
+	if s, ok := blocked.(string); ok {
+		blocked = denyKey(s)
+	}
+	if s, ok := v.(string); ok {
+		v = denyKey(s)
 	}
 	return pinEqual(blocked, v) || numericEqual(blocked, v)
 }

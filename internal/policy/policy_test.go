@@ -234,6 +234,9 @@ capabilities:
 		`{"account": ["1", "5"]}`,
 		`{"code": 7}`,
 		`{"code": "7.00"}`,
+		`{"account": "５"}`,
+		`{"account": [["５.０"]]}`,
+		`{"code": "７"}`,
 	} {
 		d, err := p.Evaluate("a.transfer", json.RawMessage(args))
 		if err != nil {
