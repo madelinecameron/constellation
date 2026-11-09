@@ -249,7 +249,7 @@ class WiseAdapter:
         }
 
     def _list_balances(self, params: dict, credentials: dict) -> dict:
-        profile_id = _required(params, "profile_id")
+        profile_id = _seg(params, "profile_id")
         http, headers = self._http(params, credentials)
         query = {"types": params.get("types", "STANDARD")}
         balances = http.get_json(
@@ -272,7 +272,7 @@ class WiseAdapter:
     # -- Quotes / recipients --------------------------------------------------
 
     def _create_quote(self, params: dict, credentials: dict) -> dict:
-        profile_id = _required(params, "profile_id")
+        profile_id = _seg(params, "profile_id")
         source_currency = _required(params, "source_currency")
         target_currency = _required(params, "target_currency")
         body: dict = {
@@ -346,7 +346,7 @@ class WiseAdapter:
         return {"transfers": [_strip_transfer(t) for t in transfers]}
 
     def _get_transfer(self, params: dict, credentials: dict) -> dict:
-        transfer_id = _required(params, "transfer_id")
+        transfer_id = _seg(params, "transfer_id")
         http, headers = self._http(params, credentials)
         t = http.get_json(f"/v1/transfers/{transfer_id}", headers=headers)
         return {"transfer": _strip_transfer(t)}
@@ -354,14 +354,14 @@ class WiseAdapter:
     # -- Additional read endpoints --------------------------------------------
 
     def _get_profile(self, params: dict, credentials: dict) -> dict:
-        profile_id = _required(params, "profile_id")
+        profile_id = _seg(params, "profile_id")
         http, headers = self._http(params, credentials)
         p = http.get_json(f"/v2/profiles/{profile_id}", headers=headers)
         return {"profile": p}
 
     def _get_balance_statement(self, params: dict, credentials: dict) -> dict:
-        profile_id = _required(params, "profile_id")
-        balance_id = _required(params, "balance_id")
+        profile_id = _seg(params, "profile_id")
+        balance_id = _seg(params, "balance_id")
         interval_start = _required(params, "interval_start")
         interval_end = _required(params, "interval_end")
         http, headers = self._http(params, credentials)
@@ -382,8 +382,8 @@ class WiseAdapter:
         return {"statement": resp}
 
     def _get_quote(self, params: dict, credentials: dict) -> dict:
-        profile_id = _required(params, "profile_id")
-        quote_id = _required(params, "quote_id")
+        profile_id = _seg(params, "profile_id")
+        quote_id = _seg(params, "quote_id")
         http, headers = self._http(params, credentials)
         q = http.get_json(
             f"/v3/profiles/{profile_id}/quotes/{quote_id}", headers=headers
@@ -391,7 +391,7 @@ class WiseAdapter:
         return {"quote": q}
 
     def _get_recipient(self, params: dict, credentials: dict) -> dict:
-        recipient_id = _required(params, "recipient_id")
+        recipient_id = _seg(params, "recipient_id")
         http, headers = self._http(params, credentials)
         r = http.get_json(f"/v2/accounts/{recipient_id}", headers=headers)
         return {"recipient": r}
@@ -457,8 +457,8 @@ class WiseAdapter:
         return {"transfer": _strip_transfer(resp)}
 
     def _fund_transfer(self, params: dict, credentials: dict) -> dict:
-        profile_id = _required(params, "profile_id")
-        transfer_id = _required(params, "transfer_id")
+        profile_id = _seg(params, "profile_id")
+        transfer_id = _seg(params, "transfer_id")
         body = {"type": params.get("type", "BALANCE")}
         http, headers = self._http(params, credentials)
         resp = http.post(
@@ -469,7 +469,7 @@ class WiseAdapter:
         return {"funding": resp}
 
     def _cancel_transfer(self, params: dict, credentials: dict) -> dict:
-        transfer_id = _required(params, "transfer_id")
+        transfer_id = _seg(params, "transfer_id")
         http, headers = self._http(params, credentials)
         resp = http.put(f"/v1/transfers/{transfer_id}/cancel", headers=headers).json()
         return {"transfer": _strip_transfer(resp)}

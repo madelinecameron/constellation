@@ -2889,3 +2889,31 @@ class TestVerify:
         by_id = {c["capability_id"]: c for c in CAPABILITIES}
         assert "wise.get_me" in by_id
         assert not by_id["wise.get_me"].get("destructive")
+
+
+@pytest.mark.parametrize(
+    "capability, params, expected",
+    [
+        (
+            "wise.fund_transfer",
+            {"profile_id": "1", "transfer_id": "7/../../../2/transfers/9"},
+            "/v3/profiles/1/transfers/7%2F..%2F..%2F..%2F2%2Ftransfers%2F9/payments",
+        ),
+        (
+            "wise.list_balances",
+            {"profile_id": "1/../2"},
+            "/v4/profiles/1%2F..%2F2/balances",
+        ),
+    ],
+)
+def test_money_paths_escape_traversal(capability, params, expected):
+    session = fake_session([FakeResponse(200, json_body={})])
+    _adapter_with(session).execute(capability, params, _credentials())
+    assert session.request.call_args.args[1].endswith(expected)
+
+
+def test_cancel_transfer_rejects_dot_segment():
+    adapter = _adapter_with(fake_session([]))
+    with pytest.raises(ExecutionError) as exc:
+        adapter.execute("wise.cancel_transfer", {"transfer_id": ".."}, _credentials())
+    assert exc.value.code == BAD_REQUEST
