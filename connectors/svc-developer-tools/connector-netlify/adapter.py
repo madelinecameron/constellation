@@ -6,6 +6,7 @@ Auth: OAuth 2.0 Bearer token via access_token.
 API base: https://api.netlify.com/api/v1
 """
 
+import re
 from typing import Optional
 from urllib.parse import quote
 
@@ -19,6 +20,9 @@ from clawband_connector import (
 )
 
 BASE_URL = "https://api.netlify.com/api/v1"
+_BUILD_HOOK_URL_RE = re.compile(
+    r"^https://api\.netlify\.com/build_hooks/[A-Za-z0-9]+(\?[^#]*)?$"
+)
 
 
 def _require(params: dict, name: str):
@@ -323,7 +327,7 @@ class NetlifyAdapter:
         return {"sites": sites}
 
     def _get_site(self, params: dict, credentials: dict) -> dict:
-        site_id = params.get("site_id")
+        site_id = _seg(params, "site_id")
         if not site_id:
             raise ExecutionError(BAD_REQUEST, "site_id is required")
 
@@ -354,7 +358,7 @@ class NetlifyAdapter:
     # --- Deploys ---
 
     def _list_deploys(self, params: dict, credentials: dict) -> dict:
-        site_id = params.get("site_id")
+        site_id = _seg(params, "site_id")
         if not site_id:
             raise ExecutionError(BAD_REQUEST, "site_id is required")
 
@@ -389,10 +393,10 @@ class NetlifyAdapter:
         return {"deploys": deploys}
 
     def _get_deploy(self, params: dict, credentials: dict) -> dict:
-        site_id = params.get("site_id")
+        site_id = _seg(params, "site_id")
         if not site_id:
             raise ExecutionError(BAD_REQUEST, "site_id is required")
-        deploy_id = params.get("deploy_id")
+        deploy_id = _seg(params, "deploy_id")
         if not deploy_id:
             raise ExecutionError(BAD_REQUEST, "deploy_id is required")
 
@@ -416,7 +420,7 @@ class NetlifyAdapter:
         }
 
     def _lock_deploy(self, params: dict, credentials: dict) -> dict:
-        deploy_id = params.get("deploy_id")
+        deploy_id = _seg(params, "deploy_id")
         if not deploy_id:
             raise ExecutionError(BAD_REQUEST, "deploy_id is required")
 
@@ -425,7 +429,7 @@ class NetlifyAdapter:
         return {"deploy": {"id": d.get("id"), "locked": True}}
 
     def _unlock_deploy(self, params: dict, credentials: dict) -> dict:
-        deploy_id = params.get("deploy_id")
+        deploy_id = _seg(params, "deploy_id")
         if not deploy_id:
             raise ExecutionError(BAD_REQUEST, "deploy_id is required")
 
@@ -436,7 +440,7 @@ class NetlifyAdapter:
     # --- Forms ---
 
     def _list_forms(self, params: dict, credentials: dict) -> dict:
-        site_id = params.get("site_id")
+        site_id = _seg(params, "site_id")
         if not site_id:
             raise ExecutionError(BAD_REQUEST, "site_id is required")
 
@@ -463,7 +467,7 @@ class NetlifyAdapter:
         return {"forms": forms}
 
     def _list_form_submissions(self, params: dict, credentials: dict) -> dict:
-        form_id = params.get("form_id")
+        form_id = _seg(params, "form_id")
         if not form_id:
             raise ExecutionError(BAD_REQUEST, "form_id is required")
 
@@ -491,7 +495,7 @@ class NetlifyAdapter:
     # --- Environment Variables ---
 
     def _list_env_vars(self, params: dict, credentials: dict) -> dict:
-        site_id = params.get("site_id")
+        site_id = _seg(params, "site_id")
         if not site_id:
             raise ExecutionError(BAD_REQUEST, "site_id is required")
 
@@ -508,7 +512,7 @@ class NetlifyAdapter:
         return {"variables": variables}
 
     def _set_env_var(self, params: dict, credentials: dict) -> dict:
-        site_id = params.get("site_id")
+        site_id = _seg(params, "site_id")
         if not site_id:
             raise ExecutionError(BAD_REQUEST, "site_id is required")
         key = params.get("key")
@@ -537,7 +541,7 @@ class NetlifyAdapter:
         return {"key": key, "set": True}
 
     def _delete_env_var(self, params: dict, credentials: dict) -> dict:
-        site_id = params.get("site_id")
+        site_id = _seg(params, "site_id")
         if not site_id:
             raise ExecutionError(BAD_REQUEST, "site_id is required")
         key = params.get("key")
@@ -564,7 +568,7 @@ class NetlifyAdapter:
     # --- Build Hooks ---
 
     def _list_build_hooks(self, params: dict, credentials: dict) -> dict:
-        site_id = params.get("site_id")
+        site_id = _seg(params, "site_id")
         if not site_id:
             raise ExecutionError(BAD_REQUEST, "site_id is required")
 
@@ -583,7 +587,7 @@ class NetlifyAdapter:
         return {"build_hooks": hooks}
 
     def _create_build_hook(self, params: dict, credentials: dict) -> dict:
-        site_id = params.get("site_id")
+        site_id = _seg(params, "site_id")
         if not site_id:
             raise ExecutionError(BAD_REQUEST, "site_id is required")
         title = params.get("title")
@@ -611,6 +615,11 @@ class NetlifyAdapter:
         build_hook_url = params.get("build_hook_url")
         if not build_hook_url:
             raise ExecutionError(BAD_REQUEST, "build_hook_url is required")
+        if not _BUILD_HOOK_URL_RE.match(str(build_hook_url)):
+            raise ExecutionError(
+                BAD_REQUEST,
+                "build_hook_url must be https://api.netlify.com/build_hooks/<id>",
+            )
 
         # Build hooks are triggered via a simple POST to the hook URL
         # No auth needed for the hook URL itself, but we still validate creds exist.
@@ -618,10 +627,10 @@ class NetlifyAdapter:
         return {"triggered": True}
 
     def _delete_build_hook(self, params: dict, credentials: dict) -> dict:
-        site_id = params.get("site_id")
+        site_id = _seg(params, "site_id")
         if not site_id:
             raise ExecutionError(BAD_REQUEST, "site_id is required")
-        hook_id = params.get("hook_id")
+        hook_id = _seg(params, "hook_id")
         if not hook_id:
             raise ExecutionError(BAD_REQUEST, "hook_id is required")
 
@@ -633,7 +642,7 @@ class NetlifyAdapter:
     # --- Sites (write) ---
 
     def _update_site(self, params: dict, credentials: dict) -> dict:
-        site_id = params.get("site_id")
+        site_id = _seg(params, "site_id")
         if not site_id:
             raise ExecutionError(BAD_REQUEST, "site_id is required")
         patch = params.get("patch")
@@ -653,7 +662,7 @@ class NetlifyAdapter:
         }
 
     def _delete_site(self, params: dict, credentials: dict) -> dict:
-        site_id = params.get("site_id")
+        site_id = _seg(params, "site_id")
         if not site_id:
             raise ExecutionError(BAD_REQUEST, "site_id is required")
 
@@ -679,7 +688,7 @@ class NetlifyAdapter:
         }
 
     def _cancel_deploy(self, params: dict, credentials: dict) -> dict:
-        deploy_id = params.get("deploy_id")
+        deploy_id = _seg(params, "deploy_id")
         if not deploy_id:
             raise ExecutionError(BAD_REQUEST, "deploy_id is required")
 
@@ -694,7 +703,7 @@ class NetlifyAdapter:
     # --- Forms (write) ---
 
     def _delete_submission(self, params: dict, credentials: dict) -> dict:
-        submission_id = params.get("submission_id")
+        submission_id = _seg(params, "submission_id")
         if not submission_id:
             raise ExecutionError(BAD_REQUEST, "submission_id is required")
 
@@ -704,7 +713,7 @@ class NetlifyAdapter:
     # --- Functions ---
 
     def _list_functions(self, params: dict, credentials: dict) -> dict:
-        site_id = params.get("site_id")
+        site_id = _seg(params, "site_id")
         if not site_id:
             raise ExecutionError(BAD_REQUEST, "site_id is required")
 
@@ -752,7 +761,7 @@ class NetlifyAdapter:
         }
 
     def _list_dns_records(self, params: dict, credentials: dict) -> dict:
-        zone_id = params.get("zone_id")
+        zone_id = _seg(params, "zone_id")
         if not zone_id:
             raise ExecutionError(BAD_REQUEST, "zone_id is required")
 
@@ -773,7 +782,7 @@ class NetlifyAdapter:
         }
 
     def _create_dns_record(self, params: dict, credentials: dict) -> dict:
-        zone_id = params.get("zone_id")
+        zone_id = _seg(params, "zone_id")
         if not zone_id:
             raise ExecutionError(BAD_REQUEST, "zone_id is required")
         rec_type = params.get("type")
@@ -808,10 +817,10 @@ class NetlifyAdapter:
         }
 
     def _delete_dns_record(self, params: dict, credentials: dict) -> dict:
-        zone_id = params.get("zone_id")
+        zone_id = _seg(params, "zone_id")
         if not zone_id:
             raise ExecutionError(BAD_REQUEST, "zone_id is required")
-        record_id = params.get("record_id")
+        record_id = _seg(params, "record_id")
         if not record_id:
             raise ExecutionError(BAD_REQUEST, "record_id is required")
 
@@ -858,7 +867,7 @@ class NetlifyAdapter:
         }
 
     def _delete_notification(self, params: dict, credentials: dict) -> dict:
-        hook_id = params.get("hook_id")
+        hook_id = _seg(params, "hook_id")
         if not hook_id:
             raise ExecutionError(BAD_REQUEST, "hook_id is required")
 

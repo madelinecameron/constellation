@@ -3186,3 +3186,42 @@ class TestDatabaseMigrationsAndSnapshots:
         args, kwargs = mock_request.call_args
         assert args[1].endswith("/sites/s1/database/snapshot/sn1/restore")
         assert kwargs["json"] == {"branch_id": "main"}
+
+
+class TestPathSegmentEscaping:
+    def setup_method(self):
+        self.adapter = _make_adapter()
+
+    @patch("adapter.requests.Session.request")
+    def test_site_id_traversal_stays_in_one_segment(self, mock_request):
+        mock_request.return_value = MockResponse(204)
+
+        self.adapter.execute(
+            "netlify.sites.delete",
+            {"site_id": "site1/../../sites/victim"},
+            CREDS,
+        )
+
+        url = mock_request.call_args[0][1]
+        assert url.endswith("/sites/site1%2F..%2F..%2Fsites%2Fvictim")
+
+    def test_dot_dot_site_id_is_rejected(self):
+        with pytest.raises(ExecutionError) as exc:
+            self.adapter.execute("netlify.sites.delete", {"site_id": ".."}, CREDS)
+        assert exc.value.code == BAD_REQUEST
+
+    @pytest.mark.parametrize(
+        "url",
+        [
+            "https://evil.example/build_hooks/abc",
+            "https://api.netlify.com.evil.example/build_hooks/abc",
+            "https://api.netlify.com/build_hooks/abc/../../api/v1/sites",
+            "http://169.254.169.254/latest/meta-data",
+        ],
+    )
+    def test_trigger_build_rejects_foreign_url(self, url):
+        with pytest.raises(ExecutionError) as exc:
+            self.adapter.execute(
+                "netlify.hooks.trigger_build", {"build_hook_url": url}, CREDS
+            )
+        assert exc.value.code == BAD_REQUEST
