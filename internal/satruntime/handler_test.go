@@ -2,11 +2,13 @@ package satruntime
 
 import (
 	"context"
+	"fmt"
 	"slices"
 	"strings"
 	"sync"
 	"testing"
 	"time"
+	"unicode/utf8"
 
 	connectorv1 "github.com/clawband/constellation/gen/connector/v1"
 	"github.com/clawband/constellation/internal/connectorclient"
@@ -98,19 +100,53 @@ func TestCallEmptyArguments(t *testing.T) {
 
 func TestPinViolationLogsNoValues(t *testing.T) {
 	h := newHarness(t, harnessOptions{})
-	text, _ := h.call(t, "demo.label_item", `{"id":"private-id","label":"VALUE-TO-HIDE"}`)
-	if !strings.Contains(text, "VALUE-TO-HIDE") {
-		t.Errorf("tool error %q does not tell the caller which value was denied", text)
-	}
+	h.call(t, "demo.label_item", `{"id":"private-id","label":"VALUE-TO-HIDE"}`)
 	logs := h.logs.String()
 	for _, v := range []string{"VALUE-TO-HIDE", "private-id"} {
 		if strings.Contains(logs, v) {
 			t.Errorf("logs contain argument value %q:\n%s", v, logs)
 		}
 	}
-	reasons, _ := h.logs.lastCall(t)["reasons"].([]any)
-	if len(reasons) != 1 || reasons[0] != "parameter label is not in the allowed list" {
-		t.Errorf("logged reasons = %v", reasons)
+	violations, _ := h.logs.lastCall(t)["violations"].([]any)
+	if len(violations) != 1 {
+		t.Fatalf("logged violations = %v, want one", violations)
+	}
+	if v, _ := violations[0].(map[string]any); v["param"] != "label" || v["rule"] != "in" {
+		t.Errorf("logged violation = %v, want label/in", v)
+	}
+}
+
+func TestAgentNamesLoggedSafely(t *testing.T) {
+	h := newHarness(t, harnessOptions{})
+	long := strings.Repeat("é", 200)
+	h.call(t, "demo."+long+"\xff", `{}`)
+	rec := h.logs.lastCall(t)
+	tool, _ := rec["tool"].(string)
+	if len(tool) > maxLoggedName+len("…") || !strings.HasSuffix(tool, "…") || !utf8.ValidString(tool) {
+		t.Errorf("logged tool = %q, want valid UTF-8 truncated to %d bytes", tool, maxLoggedName)
+	}
+	for _, r := range rec["reasons"].([]any) {
+		if len(r.(string)) > maxLoggedName+len("…") {
+			t.Errorf("logged reason is %d bytes", len(r.(string)))
+		}
+	}
+
+	var args strings.Builder
+	args.WriteString("{")
+	for i := range 100 {
+		if i > 0 {
+			args.WriteString(",")
+		}
+		fmt.Fprintf(&args, `"%s%d":1`, strings.Repeat("k", 300), i)
+	}
+	args.WriteString("}")
+	h.call(t, "demo.list_items", args.String())
+	logged, _ := h.logs.lastCall(t)["args"].([]any)
+	if len(logged) != maxLoggedArgs+1 || logged[maxLoggedArgs] != "… 36 more" {
+		t.Errorf("logged %d args, last %v; want %d and a count of the rest", len(logged), logged[len(logged)-1], maxLoggedArgs+1)
+	}
+	if len(logged[0].(string)) > maxLoggedName+len("…") {
+		t.Errorf("logged arg name is %d bytes", len(logged[0].(string)))
 	}
 }
 

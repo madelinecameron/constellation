@@ -10,10 +10,10 @@ import (
 	"fmt"
 	"log/slog"
 	"maps"
-	"regexp"
 	"slices"
 	"strings"
 	"time"
+	"unicode/utf8"
 
 	"github.com/modelcontextprotocol/go-sdk/mcp"
 
@@ -111,7 +111,8 @@ func (h *Handler) call(ctx context.Context, name string, raw json.RawMessage, re
 		return toolError(CodeInvalidArguments, err.Error())
 	}
 	if !decision.Allowed {
-		rec.reject(DecisionDeny, CodePolicyDenied, loggableReasons(decision.Reasons)...)
+		rec.reject(DecisionDeny, CodePolicyDenied, decision.Reasons...)
+		rec.violations = decision.Violations
 		return toolError(CodePolicyDenied, "denied by sat policy: "+strings.Join(decision.Reasons, "; "))
 	}
 	if decision.RequireApproval {
@@ -209,15 +210,35 @@ func toolError(code, msg string) *mcp.CallToolResult {
 	}
 }
 
-// listReason matches the policy reasons that quote an argument value.
-var listReason = regexp.MustCompile(`(?s)^(parameter \S+) value .* (is not in the allowed list|is in the blocked list)$`)
+// maxLoggedName bounds a name taken from agent input, such as a tool or
+// argument name, in a log line.
+const maxLoggedName = 128
 
-// loggableReasons drops argument values from policy deny reasons. The
-// other reasons quote only names and the manifest's own pins.
-func loggableReasons(reasons []string) []string {
-	out := make([]string, len(reasons))
-	for i, r := range reasons {
-		out[i] = listReason.ReplaceAllString(r, "$1 $2")
+// maxLoggedArgs bounds how many argument names one log line lists.
+const maxLoggedArgs = 64
+
+// loggable makes agent-chosen text safe to log: valid UTF-8 and at most
+// maxLoggedName bytes. The JSON handler escapes the rest.
+func loggable(s string) string {
+	s = strings.ToValidUTF8(s, "\uFFFD")
+	if len(s) <= maxLoggedName {
+		return s
+	}
+	cut := maxLoggedName
+	for cut > 0 && !utf8.RuneStart(s[cut]) {
+		cut--
+	}
+	return s[:cut] + "…"
+}
+
+func loggableNames(names []string) []string {
+	out := make([]string, 0, min(len(names), maxLoggedArgs+1))
+	for i, n := range names {
+		if i == maxLoggedArgs {
+			out = append(out, fmt.Sprintf("… %d more", len(names)-maxLoggedArgs))
+			break
+		}
+		out = append(out, loggable(n))
 	}
 	return out
 }
@@ -235,6 +256,7 @@ type callRecord struct {
 	tool         string
 	decision     string
 	reasons      []string
+	violations   []policy.Violation
 	args         []string
 	outcome      string
 	errorCode    string
@@ -258,14 +280,25 @@ func (r *callRecord) fail(code string) {
 func (r *callRecord) log(ctx context.Context, l *slog.Logger) {
 	attrs := []slog.Attr{
 		slog.String("request_id", r.requestID),
-		slog.String("tool", r.tool),
+		slog.String("tool", loggable(r.tool)),
 		slog.String("decision", r.decision),
-		slog.Any("args", nonNil(r.args)),
+		slog.Any("args", loggableNames(r.args)),
 		slog.String("outcome", r.outcome),
 		slog.Int64("duration_ms", r.duration.Milliseconds()),
 	}
 	if len(r.reasons) > 0 {
-		attrs = append(attrs, slog.Any("reasons", r.reasons))
+		reasons := make([]string, len(r.reasons))
+		for i, reason := range r.reasons {
+			reasons[i] = loggable(reason)
+		}
+		attrs = append(attrs, slog.Any("reasons", reasons))
+	}
+	if len(r.violations) > 0 {
+		violations := make([]map[string]string, len(r.violations))
+		for i, v := range r.violations {
+			violations[i] = map[string]string{"param": loggable(v.Param), "rule": v.Rule}
+		}
+		attrs = append(attrs, slog.Any("violations", violations))
 	}
 	if r.errorCode != "" {
 		attrs = append(attrs, slog.String("error_code", r.errorCode))
@@ -277,11 +310,4 @@ func (r *callRecord) log(ctx context.Context, l *slog.Logger) {
 		attrs = append(attrs, slog.String("refresh_error", r.refreshError))
 	}
 	l.LogAttrs(ctx, slog.LevelInfo, "tool call", attrs...)
-}
-
-func nonNil(s []string) []string {
-	if s == nil {
-		return []string{}
-	}
-	return s
 }
