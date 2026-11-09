@@ -343,3 +343,26 @@ func TestAuthOAuth(t *testing.T) {
 	}
 	ta.assertNoSentinel(t)
 }
+
+func TestAuthOAuthUnsupportedProviders(t *testing.T) {
+	tests := []struct {
+		provider, scope string
+		args            []string
+		want            string
+	}{
+		{"ebay", "https://api.ebay.com/oauth/api_scope", []string{"--client-id", "cid", "--client-secret", "x"}, "RuName"},
+		{"reddit", "identity", []string{"--client-id", "cid"}, "installed apps"},
+	}
+	for _, tt := range tests {
+		t.Run(tt.provider, func(t *testing.T) {
+			sat := strings.NewReplacer("provider: github\n    scopes: [repo, read:org]", "provider: "+tt.provider+"\n    scopes: ['"+tt.scope+"']").Replace(oauthSat)
+			ta := newTestApp(t)
+			if code := ta.run(append([]string{"auth", satDir(t, sat)}, tt.args...)...); code != ExitError {
+				t.Fatalf("exit = %d", code)
+			}
+			if !strings.Contains(ta.stderr.String(), tt.want) {
+				t.Fatalf("stderr = %s", ta.stderr)
+			}
+		})
+	}
+}

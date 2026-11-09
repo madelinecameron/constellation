@@ -172,6 +172,9 @@ func (a *App) oauthCredentials(ctx context.Context, cred manifest.Credential, o 
 	}
 	cfg.ClientID = firstNonEmpty(o.clientID, a.Getenv(oauthEnvPrefix+"CLIENT_ID"))
 	cfg.ClientSecret = firstNonEmpty(o.clientSecret, a.Getenv(oauthEnvPrefix+"CLIENT_SECRET"))
+	if err := loopbackSupported(cfg); err != nil {
+		return nil, err
+	}
 	res, err := oauth.Loopback(ctx, oauth.LoopbackOptions{
 		Config:     cfg,
 		ListenAddr: o.listen,
@@ -197,6 +200,20 @@ func (a *App) oauthCredentials(ctx context.Context, cred manifest.Credential, o 
 	}
 	f.OAuth.SetToken(res.Token)
 	return f, nil
+}
+
+// loopbackSupported rejects providers the loopback flow cannot serve before
+// the user is sent to a browser.
+func loopbackSupported(cfg oauth.Config) error {
+	switch cfg.Provider.ID {
+	case "ebay":
+		return errors.New("ebay redirects only to a registered RuName, not to a loopback address, so sat auth cannot authorize it")
+	case "reddit":
+		if cfg.ClientSecret == "" {
+			return errors.New("reddit installed apps without a client secret are not supported; use a web app's client ID and secret")
+		}
+	}
+	return nil
 }
 
 func (a *App) verify(ctx context.Context, f *credentials.File, addr, image string) error {
