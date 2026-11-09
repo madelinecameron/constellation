@@ -63,7 +63,7 @@ func freePort(t *testing.T) string {
 
 // startRun runs the runtime against the fake connector binary with extra
 // environment for it. It returns once the MCP listener is open.
-func startRun(t *testing.T, env ...string) (chan<- os.Signal, <-chan error, string, *syncBuffer) {
+func startRun(t *testing.T, reap bool, env ...string) (chan<- os.Signal, <-chan error, string, *syncBuffer) {
 	t.Helper()
 	decls := []*connectorv1.CapabilityDeclaration{
 		connectortest.Capability("demo.list_items", "List items.", `{"type":"object","properties":{"query":{"type":"string"}}}`),
@@ -84,7 +84,11 @@ func startRun(t *testing.T, env ...string) (chan<- os.Signal, <-chan error, stri
 		ShutdownTimeout: 5 * time.Second,
 		Logger:          slog.New(slog.NewJSONHandler(logs, nil)),
 		ConnectorOutput: io.Discard,
+		Reap:            reap,
 		Listening:       func(a net.Addr) { listening <- a.String() },
+	}
+	if reap {
+		cfg.ConnectorOutput = os.Stderr
 	}
 	signals := make(chan os.Signal, 1)
 	done := make(chan error, 1)
@@ -139,10 +143,14 @@ func waitDone(t *testing.T, done <-chan error) error {
 }
 
 func TestRunForwardsSignal(t *testing.T) {
-	for _, sig := range []os.Signal{syscall.SIGTERM, syscall.SIGINT} {
-		t.Run(sig.String(), func(t *testing.T) {
+	for _, tt := range []struct {
+		sig  os.Signal
+		reap bool
+	}{{syscall.SIGTERM, false}, {syscall.SIGINT, false}, {syscall.SIGTERM, true}} {
+		sig := tt.sig
+		t.Run(fmt.Sprintf("%s/reap=%v", sig, tt.reap), func(t *testing.T) {
 			signalFile := filepath.Join(t.TempDir(), "signal")
-			signals, done, addr, _ := startRun(t, "FAKE_SIGNAL_FILE="+signalFile)
+			signals, done, addr, _ := startRun(t, tt.reap, "FAKE_SIGNAL_FILE="+signalFile)
 			waitReady(t, addr, done)
 			if got := status(t, "http://"+addr+"/healthz"); got != http.StatusOK {
 				t.Errorf("/healthz = %d", got)
@@ -163,7 +171,7 @@ func TestRunForwardsSignal(t *testing.T) {
 }
 
 func TestRunExitsWhenConnectorExits(t *testing.T) {
-	_, done, addr, _ := startRun(t, "FAKE_EXIT_AFTER=1s")
+	_, done, addr, _ := startRun(t, false, "FAKE_EXIT_AFTER=1s")
 	waitReady(t, addr, done)
 	err := waitDone(t, done)
 	if !errors.Is(err, ErrConnectorExited) || !strings.Contains(err.Error(), "exit status 3") {
@@ -175,7 +183,7 @@ func TestRunConnectorEnvironment(t *testing.T) {
 	t.Setenv("SAT_AUTH_TOKEN", "runtime-only")
 	t.Setenv("GOOGLE_CLIENT_ID", "passed-through")
 	envFile := filepath.Join(t.TempDir(), "env")
-	signals, done, addr, _ := startRun(t, "FAKE_ENV_FILE="+envFile)
+	signals, done, addr, _ := startRun(t, false, "FAKE_ENV_FILE="+envFile)
 	waitReady(t, addr, done)
 	signals <- syscall.SIGTERM
 	if err := waitDone(t, done); err != nil {

@@ -21,7 +21,11 @@ type supervisor struct {
 // startChild starts argv in its own process group, so a terminal's signals
 // reach it only through the runtime, with env and both output streams sent
 // to out.
-func startChild(argv, env []string, out io.Writer) (*supervisor, error) {
+//
+// With reap set the supervisor waits for any child rather than only argv,
+// which a PID 1 must do: orphaned descendants of the connector are
+// reparented to it and stay zombies unless it reaps them.
+func startChild(argv, env []string, out io.Writer, reap bool) (*supervisor, error) {
 	if len(argv) == 0 {
 		return nil, errors.New("connector command is empty")
 	}
@@ -34,11 +38,51 @@ func startChild(argv, env []string, out io.Writer) (*supervisor, error) {
 		return nil, fmt.Errorf("starting connector: %w", err)
 	}
 	s := &supervisor{cmd: cmd, done: make(chan struct{})}
+	if reap {
+		go s.reapAll()
+		return s, nil
+	}
 	go func() {
 		s.err = cmd.Wait()
 		close(s.done)
 	}()
 	return s, nil
+}
+
+// reapAll waits for every child of the process until the connector exits.
+// It replaces cmd.Wait, which would race it for the connector's status, so
+// out must not need copying and should be an *os.File. It also reaps any
+// other process this one starts, so the runtime must start none.
+func (s *supervisor) reapAll() {
+	defer close(s.done)
+	pid := s.cmd.Process.Pid
+	for {
+		var ws syscall.WaitStatus
+		got, err := syscall.Wait4(-1, &ws, 0, nil)
+		switch {
+		case errors.Is(err, syscall.EINTR):
+			continue
+		case err != nil:
+			s.err = fmt.Errorf("waiting for connector: %w", err)
+			return
+		case got == pid:
+			s.err = waitStatusError(ws)
+			return
+		}
+	}
+}
+
+func waitStatusError(ws syscall.WaitStatus) error {
+	switch {
+	case ws.Exited() && ws.ExitStatus() == 0:
+		return nil
+	case ws.Exited():
+		return fmt.Errorf("exit status %d", ws.ExitStatus())
+	case ws.Signaled():
+		return fmt.Errorf("signal: %v", ws.Signal())
+	default:
+		return fmt.Errorf("wait status %#x", uint32(ws))
+	}
 }
 
 // Done is closed when the child has exited.

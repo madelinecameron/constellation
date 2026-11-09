@@ -64,6 +64,9 @@ type Config struct {
 	Logger *slog.Logger
 	// ConnectorOutput receives the connector's stdout and stderr.
 	ConnectorOutput io.Writer
+	// Reap makes the runtime reap every child process, not only the
+	// connector. ConfigFromEnv sets it when the runtime is PID 1.
+	Reap bool
 	// HTTPClient is used for OAuth token refreshes.
 	HTTPClient *http.Client
 	Now        func() time.Time
@@ -83,6 +86,7 @@ func ConfigFromEnv(getenv func(string) string, environ []string) (Config, error)
 		ListenAddr:      orDefault(getenv(EnvListenAddr), DefaultListenAddr),
 		AuthToken:       getenv(EnvAuthToken),
 		MaxRequestBytes: DefaultMaxRequest,
+		Reap:            os.Getpid() == 1,
 	}
 	var problems []string
 	if len(cfg.ConnectorCmd) == 0 {
@@ -198,7 +202,7 @@ func Run(ctx context.Context, cfg Config, signals <-chan os.Signal) error {
 		cfg.Listening(lis.Addr())
 	}
 
-	child, err := startChild(cfg.ConnectorCmd, cfg.ConnectorEnv, cfg.ConnectorOutput)
+	child, err := startChild(cfg.ConnectorCmd, cfg.ConnectorEnv, cfg.ConnectorOutput, cfg.Reap)
 	if err != nil {
 		return err
 	}
