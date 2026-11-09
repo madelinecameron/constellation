@@ -220,3 +220,27 @@ capabilities:
 		}
 	}
 }
+
+func TestCedarPinsSurviveQuoting(t *testing.T) {
+	for _, s := range []string{`"`, `\`, `\"`, "\x00", "a\nb", " ", "*", `\u{41}`, "\U0001F600", "\x7f", `" || true || "`, `"); permit (principal, action, resource);`} {
+		m := &manifest.Manifest{
+			Name: "demo", Version: "1.0.0",
+			Connector:    manifest.Connector{Svc: "svc-a", Name: "connector-a", Provider: "a", Image: "i"},
+			Capabilities: []manifest.Capability{{Name: "a.b", Effect: manifest.EffectRead, Pins: map[string]any{"v": map[string]any{"eq": s, "in": []any{s}}}}},
+		}
+		p, err := Compile(m)
+		if err != nil {
+			t.Fatalf("%q: %v", s, err)
+		}
+		same, _ := json.Marshal(map[string]string{"v": s})
+		if d, _ := p.Evaluate("a.b", same); !d.Allowed {
+			t.Errorf("%q: exact value denied: %v\n%s", s, d.Reasons, p.Cedar())
+		}
+		if d, _ := p.Evaluate("a.b", json.RawMessage(`{"v": "other"}`)); d.Allowed {
+			t.Errorf("%q: other value allowed\n%s", s, p.Cedar())
+		}
+		if d, _ := p.Evaluate("a.c", nil); d.Allowed {
+			t.Errorf("%q: undeclared tool allowed\n%s", s, p.Cedar())
+		}
+	}
+}
