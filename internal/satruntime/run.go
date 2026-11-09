@@ -1,0 +1,269 @@
+// Package satruntime is the sat runtime: it starts the connector as a child
+// process, checks it against sat.yaml and sat.lock, and serves the declared
+// capabilities as MCP tools, passing each call through schema validation,
+// policy and rate limiting before it reaches the connector.
+package satruntime
+
+import (
+	"context"
+	"errors"
+	"fmt"
+	"io"
+	"log/slog"
+	"net"
+	"net/http"
+	"os"
+	"slices"
+	"strings"
+	"syscall"
+	"time"
+
+	"github.com/clawband/constellation/internal/connectorclient"
+	"github.com/clawband/constellation/internal/credentials"
+)
+
+// Environment variables the runtime reads. The connector reads its own,
+// such as PORT; the runtime never does.
+const (
+	EnvManifest      = "SAT_MANIFEST"
+	EnvLock          = "SAT_LOCK"
+	EnvConnectorCmd  = "SAT_CONNECTOR_CMD"
+	EnvConnectorAddr = "SAT_CONNECTOR_ADDR"
+	EnvListenAddr    = "SAT_LISTEN_ADDR"
+	EnvAuthToken     = "SAT_AUTH_TOKEN"
+
+	DefaultManifestPath = "/sat/sat.yaml"
+	DefaultLockPath     = "/sat/sat.lock"
+	DefaultListenAddr   = ":8080"
+)
+
+// Config is how the runtime is started.
+type Config struct {
+	ManifestPath    string
+	LockPath        string
+	CredentialsPath string
+	// ConnectorCmd is the connector's argv, run in the working directory.
+	ConnectorCmd  []string
+	ConnectorEnv  []string
+	ConnectorAddr string
+	ListenAddr    string
+	// AuthToken, when set, is the bearer token /mcp requires.
+	AuthToken string
+
+	// DialTimeout bounds how long the connector has to start serving.
+	DialTimeout time.Duration
+	// ShutdownTimeout bounds how long the connector has to exit after a
+	// forwarded signal before it is killed.
+	ShutdownTimeout time.Duration
+
+	Logger *slog.Logger
+	// ConnectorOutput receives the connector's stdout and stderr.
+	ConnectorOutput io.Writer
+	// HTTPClient is used for OAuth token refreshes.
+	HTTPClient *http.Client
+	Now        func() time.Time
+	// Listening, if set, is called with the MCP listener's address once it
+	// is open.
+	Listening func(addr net.Addr)
+}
+
+// ConfigFromEnv builds a Config from the environment.
+func ConfigFromEnv(getenv func(string) string, environ []string) (Config, error) {
+	cfg := Config{
+		ManifestPath:    orDefault(getenv(EnvManifest), DefaultManifestPath),
+		LockPath:        orDefault(getenv(EnvLock), DefaultLockPath),
+		CredentialsPath: orDefault(getenv(credentials.PathEnv), credentials.DefaultPath),
+		ConnectorCmd:    strings.Fields(getenv(EnvConnectorCmd)),
+		ConnectorEnv:    childEnv(environ),
+		ConnectorAddr:   getenv(EnvConnectorAddr),
+		ListenAddr:      orDefault(getenv(EnvListenAddr), DefaultListenAddr),
+		AuthToken:       getenv(EnvAuthToken),
+	}
+	var missing []string
+	if len(cfg.ConnectorCmd) == 0 {
+		missing = append(missing, EnvConnectorCmd)
+	}
+	if cfg.ConnectorAddr == "" {
+		missing = append(missing, EnvConnectorAddr)
+	}
+	if len(missing) > 0 {
+		return Config{}, fmt.Errorf("%s must be set", strings.Join(missing, " and "))
+	}
+	return cfg, nil
+}
+
+func orDefault(v, def string) string {
+	if v == "" {
+		return def
+	}
+	return v
+}
+
+func (c *Config) setDefaults() {
+	if c.DialTimeout == 0 {
+		c.DialTimeout = 2 * time.Minute
+	}
+	if c.ShutdownTimeout == 0 {
+		c.ShutdownTimeout = 20 * time.Second
+	}
+	if c.Logger == nil {
+		c.Logger = slog.New(slog.NewJSONHandler(os.Stdout, nil))
+	}
+	if c.ConnectorOutput == nil {
+		c.ConnectorOutput = os.Stderr
+	}
+	if c.Now == nil {
+		c.Now = time.Now
+	}
+}
+
+// ErrConnectorExited means the connector stopped on its own.
+var ErrConnectorExited = errors.New("connector exited")
+
+// Run starts the sat and serves until a signal arrives on signals, which it
+// forwards to the connector before shutting down, or until the connector
+// exits on its own. It returns nil only after a signalled shutdown.
+func Run(ctx context.Context, cfg Config, signals <-chan os.Signal) error {
+	cfg.setDefaults()
+	log := cfg.Logger
+
+	s, err := loadSat(cfg.ManifestPath, cfg.LockPath, cfg.CredentialsPath, cfg.HTTPClient, cfg.Now)
+	if err != nil {
+		return err
+	}
+
+	lis, err := net.Listen("tcp", cfg.ListenAddr)
+	if err != nil {
+		return err
+	}
+	httpSrv := newHTTPServer(cfg.AuthToken, log)
+	server := &http.Server{Handler: httpSrv.Handler(), ReadHeaderTimeout: 10 * time.Second}
+	serveErr := make(chan error, 1)
+	go func() { serveErr <- server.Serve(lis) }()
+	defer func() {
+		shutdownCtx, cancel := context.WithTimeout(context.WithoutCancel(ctx), 5*time.Second)
+		defer cancel()
+		_ = server.Shutdown(shutdownCtx)
+	}()
+	if cfg.Listening != nil {
+		cfg.Listening(lis.Addr())
+	}
+
+	child, err := startChild(cfg.ConnectorCmd, cfg.ConnectorEnv, cfg.ConnectorOutput)
+	if err != nil {
+		return err
+	}
+	log.Info("connector started", slog.Int("pid", child.pid()), slog.String("command", cfg.ConnectorCmd[0]))
+	stopChild := func() {
+		if err := child.stop(syscall.SIGTERM, cfg.ShutdownTimeout); err != nil {
+			log.Warn("stopping connector", slog.String("error", err.Error()))
+		}
+	}
+
+	type dialed struct {
+		client *connectorclient.Client
+		err    error
+	}
+	dialCtx, cancelDial := context.WithTimeout(ctx, cfg.DialTimeout)
+	defer cancelDial()
+	ready := make(chan dialed, 1)
+	go func() {
+		client, h, err := connect(dialCtx, cfg, s)
+		if err == nil {
+			httpSrv.setReady(h)
+		}
+		ready <- dialed{client, err}
+	}()
+
+	var client *connectorclient.Client
+	for client == nil {
+		select {
+		case d := <-ready:
+			if d.err != nil {
+				stopChild()
+				return d.err
+			}
+			client = d.client
+			log.Info("sat ready", slog.String("sat", s.manifest.Name), slog.Int("tools", len(s.manifest.Capabilities)))
+		case sig := <-signals:
+			cancelDial()
+			return shutdown(log, child, sig, cfg.ShutdownTimeout)
+		case <-child.Done():
+			cancelDial()
+			return childExited(child)
+		case err := <-serveErr:
+			stopChild()
+			return fmt.Errorf("mcp listener: %w", err)
+		case <-ctx.Done():
+			stopChild()
+			return ctx.Err()
+		}
+	}
+	defer func() { _ = client.Close() }()
+
+	select {
+	case sig := <-signals:
+		return shutdown(log, child, sig, cfg.ShutdownTimeout)
+	case <-child.Done():
+		return childExited(child)
+	case err := <-serveErr:
+		stopChild()
+		return fmt.Errorf("mcp listener: %w", err)
+	case <-ctx.Done():
+		stopChild()
+		return ctx.Err()
+	}
+}
+
+// connect dials the connector, checks its capabilities against the lock and
+// builds the call handler.
+func connect(ctx context.Context, cfg Config, s *sat) (*connectorclient.Client, *Handler, error) {
+	client, err := connectorclient.Dial(ctx, cfg.ConnectorAddr)
+	if err != nil {
+		return nil, nil, err
+	}
+	decls, err := client.GetCapabilities(ctx)
+	if err != nil {
+		_ = client.Close()
+		return nil, nil, fmt.Errorf("listing connector capabilities: %w", err)
+	}
+	tools, err := checkCapabilities(s.manifest, s.lock, decls)
+	if err != nil {
+		_ = client.Close()
+		return nil, nil, err
+	}
+	return client, newHandler(s, tools, client, cfg.Logger, cfg.Now), nil
+}
+
+func newHandler(s *sat, tools map[string]*tool, exec Executor, log *slog.Logger, now func() time.Time) *Handler {
+	h := &Handler{
+		name:    s.manifest.Name,
+		version: s.manifest.Version,
+		tools:   tools,
+		policy:  s.policy,
+		exec:    exec,
+		creds:   s.creds,
+		log:     log,
+		now:     now,
+	}
+	for _, c := range s.manifest.Capabilities {
+		h.order = append(h.order, c.Name)
+	}
+	slices.Sort(h.order)
+	if rpm := s.manifest.Limits.RatePerMinute; rpm > 0 {
+		h.limiter = newRateLimiter(rpm, now)
+	}
+	return h
+}
+
+func shutdown(log *slog.Logger, child *supervisor, sig os.Signal, grace time.Duration) error {
+	log.Info("shutting down", slog.String("signal", sig.String()))
+	return child.stop(sig, grace)
+}
+
+func childExited(child *supervisor) error {
+	if err := child.Err(); err != nil {
+		return fmt.Errorf("%w: %v", ErrConnectorExited, err)
+	}
+	return fmt.Errorf("%w with status 0", ErrConnectorExited)
+}

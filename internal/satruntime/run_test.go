@@ -1,0 +1,310 @@
+package satruntime
+
+import (
+	"context"
+	"errors"
+	"fmt"
+	"io"
+	"log/slog"
+	"net"
+	"net/http"
+	"os"
+	"os/exec"
+	"path/filepath"
+	"strconv"
+	"strings"
+	"syscall"
+	"testing"
+	"time"
+
+	connectorv1 "github.com/clawband/constellation/gen/connector/v1"
+	"github.com/clawband/constellation/internal/connectortest"
+)
+
+var fakeConnectorBin string
+
+func TestMain(m *testing.M) {
+	dir, err := os.MkdirTemp("", "fakeconnector")
+	if err != nil {
+		panic(err)
+	}
+	fakeConnectorBin = filepath.Join(dir, "fakeconnector")
+	build := exec.Command("go", "build", "-o", fakeConnectorBin, "./testdata/fakeconnector")
+	build.Stderr = os.Stderr
+	if err := build.Run(); err != nil {
+		panic(fmt.Sprintf("building fake connector: %v", err))
+	}
+	code := m.Run()
+	_ = os.RemoveAll(dir)
+	os.Exit(code)
+}
+
+const processManifest = `name: demo
+version: 0.1.0
+connector:
+  svc: svc-demo
+  name: connector-demo
+  provider: demo
+  image: example.com/connector-demo:1
+capabilities:
+  - name: demo.list_items
+    effect: read
+`
+
+func freePort(t *testing.T) string {
+	t.Helper()
+	lis, err := net.Listen("tcp", "127.0.0.1:0")
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer func() { _ = lis.Close() }()
+	return strconv.Itoa(lis.Addr().(*net.TCPAddr).Port)
+}
+
+// startRun runs the runtime against the fake connector binary with extra
+// environment for it. It returns once the MCP listener is open.
+func startRun(t *testing.T, env ...string) (chan<- os.Signal, <-chan error, string, *syncBuffer) {
+	t.Helper()
+	decls := []*connectorv1.CapabilityDeclaration{
+		connectortest.Capability("demo.list_items", "List items.", `{"type":"object","properties":{"query":{"type":"string"}}}`),
+	}
+	files := writeSat(t, processManifest, decls, time.Time{})
+	port := freePort(t)
+	logs := &syncBuffer{}
+	listening := make(chan string, 1)
+	cfg := Config{
+		ManifestPath:    files.manifest,
+		LockPath:        files.lock,
+		CredentialsPath: files.credentials,
+		ConnectorCmd:    []string{fakeConnectorBin},
+		ConnectorEnv:    append(childEnv(os.Environ()), append([]string{"PORT=" + port}, env...)...),
+		ConnectorAddr:   "127.0.0.1:" + port,
+		ListenAddr:      "127.0.0.1:0",
+		DialTimeout:     10 * time.Second,
+		ShutdownTimeout: 5 * time.Second,
+		Logger:          slog.New(slog.NewJSONHandler(logs, nil)),
+		ConnectorOutput: io.Discard,
+		Listening:       func(a net.Addr) { listening <- a.String() },
+	}
+	signals := make(chan os.Signal, 1)
+	done := make(chan error, 1)
+	go func() { done <- Run(t.Context(), cfg, signals) }()
+	select {
+	case addr := <-listening:
+		return signals, done, addr, logs
+	case err := <-done:
+		t.Fatalf("Run returned before listening: %v", err)
+	case <-time.After(10 * time.Second):
+		t.Fatal("Run did not start listening")
+	}
+	return nil, nil, "", nil
+}
+
+func waitReady(t *testing.T, addr string, done <-chan error) {
+	t.Helper()
+	deadline := time.Now().Add(10 * time.Second)
+	for time.Now().Before(deadline) {
+		select {
+		case err := <-done:
+			t.Fatalf("Run returned before ready: %v", err)
+		default:
+		}
+		if status(t, "http://"+addr+"/readyz") == http.StatusOK {
+			return
+		}
+		time.Sleep(20 * time.Millisecond)
+	}
+	t.Fatal("runtime never became ready")
+}
+
+func status(t *testing.T, url string) int {
+	t.Helper()
+	resp, err := http.Get(url)
+	if err != nil {
+		t.Fatal(err)
+	}
+	_ = resp.Body.Close()
+	return resp.StatusCode
+}
+
+func waitDone(t *testing.T, done <-chan error) error {
+	t.Helper()
+	select {
+	case err := <-done:
+		return err
+	case <-time.After(15 * time.Second):
+		t.Fatal("Run did not return")
+		return nil
+	}
+}
+
+func TestRunForwardsSignal(t *testing.T) {
+	for _, sig := range []os.Signal{syscall.SIGTERM, syscall.SIGINT} {
+		t.Run(sig.String(), func(t *testing.T) {
+			signalFile := filepath.Join(t.TempDir(), "signal")
+			signals, done, addr, _ := startRun(t, "FAKE_SIGNAL_FILE="+signalFile)
+			waitReady(t, addr, done)
+			if got := status(t, "http://"+addr+"/healthz"); got != http.StatusOK {
+				t.Errorf("/healthz = %d", got)
+			}
+			signals <- sig
+			if err := waitDone(t, done); err != nil {
+				t.Fatalf("Run = %v, want a clean shutdown", err)
+			}
+			got, err := os.ReadFile(signalFile)
+			if err != nil {
+				t.Fatal(err)
+			}
+			if string(got) != sig.String() {
+				t.Errorf("connector received %q, want %q", got, sig)
+			}
+		})
+	}
+}
+
+func TestRunExitsWhenConnectorExits(t *testing.T) {
+	_, done, addr, _ := startRun(t, "FAKE_EXIT_AFTER=1s")
+	waitReady(t, addr, done)
+	err := waitDone(t, done)
+	if !errors.Is(err, ErrConnectorExited) || !strings.Contains(err.Error(), "exit status 3") {
+		t.Fatalf("Run = %v, want ErrConnectorExited with status 3", err)
+	}
+}
+
+func TestRunConnectorEnvironment(t *testing.T) {
+	t.Setenv("SAT_AUTH_TOKEN", "runtime-only")
+	t.Setenv("GOOGLE_CLIENT_ID", "passed-through")
+	envFile := filepath.Join(t.TempDir(), "env")
+	signals, done, addr, _ := startRun(t, "FAKE_ENV_FILE="+envFile)
+	waitReady(t, addr, done)
+	signals <- syscall.SIGTERM
+	if err := waitDone(t, done); err != nil {
+		t.Fatal(err)
+	}
+	data, err := os.ReadFile(envFile)
+	if err != nil {
+		t.Fatal(err)
+	}
+	env := string(data)
+	if strings.Contains(env, "SAT_AUTH_TOKEN") {
+		t.Error("connector received SAT_AUTH_TOKEN")
+	}
+	if !strings.Contains(env, "GOOGLE_CLIENT_ID=passed-through") {
+		t.Error("connector did not receive GOOGLE_CLIENT_ID")
+	}
+}
+
+func TestRunFailsStartupCheck(t *testing.T) {
+	decls := []*connectorv1.CapabilityDeclaration{
+		connectortest.Capability("demo.list_items", "List items.", `{"type":"object","properties":{"other":{"type":"string"}}}`),
+	}
+	files := writeSat(t, processManifest, decls, time.Time{})
+	port := freePort(t)
+	signalFile := filepath.Join(t.TempDir(), "signal")
+	cfg := Config{
+		ManifestPath:    files.manifest,
+		LockPath:        files.lock,
+		ConnectorCmd:    []string{fakeConnectorBin},
+		ConnectorEnv:    append(childEnv(os.Environ()), "PORT="+port, "FAKE_SIGNAL_FILE="+signalFile),
+		ConnectorAddr:   "127.0.0.1:" + port,
+		ListenAddr:      "127.0.0.1:0",
+		DialTimeout:     10 * time.Second,
+		ShutdownTimeout: 5 * time.Second,
+		Logger:          slog.New(slog.DiscardHandler),
+		ConnectorOutput: io.Discard,
+	}
+	err := Run(t.Context(), cfg, make(chan os.Signal))
+	if err == nil || !strings.Contains(err.Error(), "demo.list_items: schema sha256 is") {
+		t.Fatalf("Run = %v, want a schema hash mismatch", err)
+	}
+	if got, _ := os.ReadFile(signalFile); string(got) != syscall.SIGTERM.String() {
+		t.Errorf("connector received %q, want it stopped with SIGTERM", got)
+	}
+}
+
+func TestRunNotReadyUntilConnectorServes(t *testing.T) {
+	files := writeSat(t, processManifest, []*connectorv1.CapabilityDeclaration{
+		connectortest.Capability("demo.list_items", "List items.", `{}`),
+	}, time.Time{})
+	listening := make(chan string, 1)
+	cfg := Config{
+		ManifestPath:    files.manifest,
+		LockPath:        files.lock,
+		ConnectorCmd:    []string{"sleep", "30"},
+		ConnectorEnv:    os.Environ(),
+		ConnectorAddr:   "127.0.0.1:" + freePort(t),
+		ListenAddr:      "127.0.0.1:0",
+		DialTimeout:     10 * time.Second,
+		ShutdownTimeout: 5 * time.Second,
+		Logger:          slog.New(slog.DiscardHandler),
+		ConnectorOutput: io.Discard,
+		Listening:       func(a net.Addr) { listening <- a.String() },
+	}
+	signals := make(chan os.Signal, 1)
+	done := make(chan error, 1)
+	go func() { done <- Run(t.Context(), cfg, signals) }()
+	addr := <-listening
+	if got := status(t, "http://"+addr+"/healthz"); got != http.StatusOK {
+		t.Errorf("/healthz = %d, want 200", got)
+	}
+	if got := status(t, "http://"+addr+"/readyz"); got != http.StatusServiceUnavailable {
+		t.Errorf("/readyz = %d, want 503", got)
+	}
+	resp, err := http.Post("http://"+addr+"/mcp", "application/json", strings.NewReader(`{}`))
+	if err != nil {
+		t.Fatal(err)
+	}
+	_ = resp.Body.Close()
+	if resp.StatusCode != http.StatusServiceUnavailable {
+		t.Errorf("/mcp = %d, want 503", resp.StatusCode)
+	}
+	signals <- syscall.SIGTERM
+	if err := waitDone(t, done); err != nil {
+		t.Errorf("Run = %v", err)
+	}
+}
+
+func TestConfigFromEnv(t *testing.T) {
+	env := map[string]string{
+		EnvConnectorCmd:  "python  main.py --flag",
+		EnvConnectorAddr: "127.0.0.1:50051",
+		"PORT":           "50051",
+	}
+	cfg, err := ConfigFromEnv(func(k string) string { return env[k] }, []string{"SAT_AUTH_TOKEN=x", "PATH=/bin", "SAT_LOCK=/l"})
+	if err != nil {
+		t.Fatal(err)
+	}
+	if strings.Join(cfg.ConnectorCmd, "|") != "python|main.py|--flag" {
+		t.Errorf("ConnectorCmd = %q", cfg.ConnectorCmd)
+	}
+	if cfg.ManifestPath != DefaultManifestPath || cfg.LockPath != DefaultLockPath || cfg.ListenAddr != DefaultListenAddr {
+		t.Errorf("defaults not applied: %+v", cfg)
+	}
+	if strings.Join(cfg.ConnectorEnv, "|") != "PATH=/bin" {
+		t.Errorf("ConnectorEnv = %q, want SAT_ variables dropped", cfg.ConnectorEnv)
+	}
+
+	if _, err := ConfigFromEnv(func(string) string { return "" }, nil); err == nil ||
+		!strings.Contains(err.Error(), EnvConnectorCmd) || !strings.Contains(err.Error(), EnvConnectorAddr) {
+		t.Errorf("err = %v, want both required variables named", err)
+	}
+}
+
+func TestRunContextCanceled(t *testing.T) {
+	ctx, cancel := context.WithCancel(t.Context())
+	cancel()
+	files := writeSat(t, processManifest, []*connectorv1.CapabilityDeclaration{
+		connectortest.Capability("demo.list_items", "List items.", `{}`),
+	}, time.Time{})
+	cfg := Config{
+		ManifestPath:  files.manifest,
+		LockPath:      files.lock,
+		ConnectorCmd:  []string{"sleep", "30"},
+		ConnectorAddr: "127.0.0.1:" + freePort(t),
+		ListenAddr:    "127.0.0.1:0",
+		Logger:        slog.New(slog.DiscardHandler),
+	}
+	if err := Run(ctx, cfg, nil); !errors.Is(err, context.Canceled) {
+		t.Errorf("Run = %v, want context.Canceled", err)
+	}
+}

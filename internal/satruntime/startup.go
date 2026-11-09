@@ -1,0 +1,109 @@
+package satruntime
+
+import (
+	"errors"
+	"fmt"
+	"net/http"
+	"slices"
+	"strings"
+	"time"
+
+	connectorv1 "github.com/clawband/constellation/gen/connector/v1"
+	"github.com/clawband/constellation/internal/credentials"
+	"github.com/clawband/constellation/internal/manifest"
+	"github.com/clawband/constellation/internal/policy"
+)
+
+// sat is everything loaded from disk before the connector starts.
+type sat struct {
+	manifest *manifest.Manifest
+	lock     *manifest.Lock
+	policy   *policy.Policy
+	creds    *credentialSource
+}
+
+// loadSat reads and cross-checks the manifest, lock and credentials. A sat
+// that declares no credentials does not read the credentials file.
+func loadSat(manifestPath, lockPath, credentialsPath string, httpClient *http.Client, now func() time.Time) (*sat, error) {
+	m, err := manifest.Load(manifestPath)
+	if err != nil {
+		return nil, err
+	}
+	l, err := manifest.LoadLock(lockPath)
+	if err != nil {
+		return nil, err
+	}
+	if err := l.Check(m); err != nil {
+		return nil, fmt.Errorf("%s: %w", lockPath, err)
+	}
+	p, err := policy.Compile(m)
+	if err != nil {
+		return nil, err
+	}
+	var f *credentials.File
+	if len(m.Credentials) > 0 {
+		if f, err = credentials.Load(credentialsPath); err != nil {
+			return nil, err
+		}
+		if err := checkCredentialKind(m, f); err != nil {
+			return nil, fmt.Errorf("%s: %w", credentialsPath, err)
+		}
+	}
+	creds, err := newCredentialSource(f, httpClient, now)
+	if err != nil {
+		return nil, err
+	}
+	return &sat{manifest: m, lock: l, policy: p, creds: creds}, nil
+}
+
+func checkCredentialKind(m *manifest.Manifest, f *credentials.File) error {
+	for _, c := range m.Credentials {
+		if c.Provider == f.Provider && c.Kind == f.Kind {
+			return nil
+		}
+	}
+	return fmt.Errorf("credentials are %s for %s, which sat.yaml does not declare", f.Kind, f.Provider)
+}
+
+// checkCapabilities matches the connector's declarations against the
+// manifest and lock. Every declared capability must be offered with the
+// locked schema hash; everything else the connector offers is ignored.
+func checkCapabilities(m *manifest.Manifest, l *manifest.Lock, decls []*connectorv1.CapabilityDeclaration) (map[string]*tool, error) {
+	offered := make(map[string]*connectorv1.CapabilityDeclaration, len(decls))
+	var problems []string
+	for _, d := range decls {
+		if _, dup := offered[d.GetCapabilityId()]; dup {
+			problems = append(problems, fmt.Sprintf("connector declares %s more than once", d.GetCapabilityId()))
+		}
+		offered[d.GetCapabilityId()] = d
+	}
+	tools := map[string]*tool{}
+	for _, c := range m.Capabilities {
+		d, ok := offered[c.Name]
+		if !ok {
+			problems = append(problems, fmt.Sprintf("connector does not provide %s", c.Name))
+			continue
+		}
+		locked, _ := l.SchemaSHA256(c.Name)
+		got, err := manifest.SchemaHash([]byte(d.GetParameterSchemaJson()))
+		if err != nil {
+			problems = append(problems, fmt.Sprintf("%s: %v", c.Name, err))
+			continue
+		}
+		if got != locked {
+			problems = append(problems, fmt.Sprintf("%s: schema sha256 is %s, lock has %s", c.Name, got, locked))
+			continue
+		}
+		schema, err := compileInputSchema(c.Name, d.GetParameterSchemaJson())
+		if err != nil {
+			problems = append(problems, fmt.Sprintf("%s: %v", c.Name, err))
+			continue
+		}
+		tools[c.Name] = &tool{capability: c, description: d.GetDescription(), schema: schema}
+	}
+	if len(problems) > 0 {
+		slices.Sort(problems)
+		return nil, errors.New("connector does not match sat.lock: " + strings.Join(problems, "; "))
+	}
+	return tools, nil
+}

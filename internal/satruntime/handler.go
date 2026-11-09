@@ -1,0 +1,248 @@
+package satruntime
+
+import (
+	"bytes"
+	"context"
+	"crypto/rand"
+	"encoding/hex"
+	"encoding/json"
+	"errors"
+	"fmt"
+	"log/slog"
+	"maps"
+	"regexp"
+	"slices"
+	"strings"
+	"time"
+
+	"github.com/modelcontextprotocol/go-sdk/mcp"
+
+	"github.com/clawband/constellation/internal/connectorclient"
+	"github.com/clawband/constellation/internal/manifest"
+	"github.com/clawband/constellation/internal/policy"
+	"github.com/clawband/constellation/internal/strictjson"
+)
+
+// Decisions and error codes in call logs and tool errors.
+const (
+	DecisionAllow            = "allow"
+	DecisionDeny             = "deny"
+	DecisionInvalid          = "invalid"
+	DecisionApprovalRequired = "approval_required"
+	DecisionRateLimited      = "rate_limited"
+
+	CodeInvalidArguments = "INVALID_ARGUMENTS"
+	CodePolicyDenied     = "POLICY_DENIED"
+	CodeApprovalRequired = "APPROVAL_REQUIRED"
+	CodeRateLimited      = "RATE_LIMITED"
+	CodeRefreshFailed    = "CREDENTIAL_REFRESH_FAILED"
+	CodeConnectorError   = "CONNECTOR_ERROR"
+)
+
+// Executor runs a capability on the connector.
+type Executor interface {
+	Execute(ctx context.Context, capability, paramsJSON string, creds connectorclient.Credentials) (string, error)
+}
+
+// tool is a declared capability as the sat exposes it.
+type tool struct {
+	capability  manifest.Capability
+	description string
+	schema      *inputSchema
+}
+
+// Handler runs the tools/call pipeline: decode, validate, authorize,
+// rate limit, execute.
+type Handler struct {
+	name, version string
+	tools         map[string]*tool
+	order         []string
+	policy        *policy.Policy
+	exec          Executor
+	creds         *credentialSource
+	limiter       *rateLimiter
+	log           *slog.Logger
+	now           func() time.Time
+}
+
+// Call runs one tool call and always returns a result; failures are tool
+// errors.
+func (h *Handler) Call(ctx context.Context, name string, args json.RawMessage) *mcp.CallToolResult {
+	start := h.now()
+	id := newRequestID()
+	rec := callRecord{requestID: id, tool: name}
+	result := h.call(connectorclient.WithRequestID(ctx, id), name, args, &rec)
+	rec.duration = h.now().Sub(start)
+	rec.log(ctx, h.log)
+	return result
+}
+
+func (h *Handler) call(ctx context.Context, name string, raw json.RawMessage, rec *callRecord) *mcp.CallToolResult {
+	if len(bytes.TrimSpace(raw)) == 0 || bytes.Equal(bytes.TrimSpace(raw), []byte("null")) {
+		raw = json.RawMessage("{}")
+	}
+	var args map[string]any
+	if err := strictjson.Decode(raw, &args); err != nil || args == nil {
+		rec.reject(DecisionInvalid, CodeInvalidArguments, "arguments are not a single JSON object without duplicate keys")
+		return toolError(CodeInvalidArguments, "arguments must be a single JSON object without duplicate keys")
+	}
+	rec.args = slices.Sorted(maps.Keys(args))
+
+	t, declared := h.tools[name]
+	if declared {
+		if err := t.schema.validate(args); err != nil {
+			rec.reject(DecisionInvalid, CodeInvalidArguments, err.keywords...)
+			return toolError(CodeInvalidArguments, "arguments do not match the input schema: "+err.Error())
+		}
+	}
+
+	decision, err := h.policy.Evaluate(name, raw)
+	if err != nil {
+		rec.reject(DecisionInvalid, CodeInvalidArguments, "arguments rejected by policy decoder")
+		return toolError(CodeInvalidArguments, err.Error())
+	}
+	if !decision.Allowed {
+		rec.reject(DecisionDeny, CodePolicyDenied, loggableReasons(decision.Reasons)...)
+		return toolError(CodePolicyDenied, "denied by sat policy: "+strings.Join(decision.Reasons, "; "))
+	}
+	if decision.RequireApproval {
+		rec.reject(DecisionApprovalRequired, CodeApprovalRequired)
+		return toolError(CodeApprovalRequired, fmt.Sprintf("%s requires approval, and this sat cannot request approval yet", name))
+	}
+	if h.limiter != nil {
+		if ok, wait := h.limiter.take(); !ok {
+			rec.reject(DecisionRateLimited, CodeRateLimited)
+			return toolError(CodeRateLimited, fmt.Sprintf("rate limit of %d calls per minute exceeded; retry in %s", int(h.limiter.capacity), wait.Round(time.Second)))
+		}
+	}
+	rec.decision = DecisionAllow
+	return h.execute(ctx, name, string(raw), rec)
+}
+
+func (h *Handler) execute(ctx context.Context, name, params string, rec *callRecord) *mcp.CallToolResult {
+	if expiring, token := h.creds.expiring(); expiring {
+		if err := h.creds.refreshFrom(ctx, token); err != nil {
+			h.log.LogAttrs(ctx, slog.LevelWarn, "proactive token refresh failed",
+				slog.String("request_id", rec.requestID),
+				slog.String("error_code", h.creds.redact(refreshErrorCode(err))))
+		} else {
+			rec.refreshed = true
+		}
+	}
+
+	creds, token := h.creds.current()
+	result, err := h.exec.Execute(ctx, name, params, creds)
+	var execErr *connectorclient.ExecuteError
+	if errors.As(err, &execErr) && execErr.Code == connectorclient.CodeInvalidToken && h.creds.refreshable() {
+		if rerr := h.creds.refreshFrom(ctx, token); rerr != nil {
+			rec.fail(CodeRefreshFailed)
+			rec.refreshError = h.creds.redact(refreshErrorCode(rerr))
+			return toolError(CodeRefreshFailed, "the connector rejected the access token and refreshing it failed")
+		}
+		rec.refreshed = true
+		creds, _ = h.creds.current()
+		result, err = h.exec.Execute(ctx, name, params, creds)
+	}
+
+	switch {
+	case err == nil:
+		rec.outcome = "ok"
+		return &mcp.CallToolResult{Content: []mcp.Content{&mcp.TextContent{Text: result}}}
+	case errors.As(err, &execErr):
+		rec.fail(h.creds.redact(execErr.Code))
+		return toolError(execErr.Code, h.creds.redact(execErr.Message))
+	case errors.Is(err, context.DeadlineExceeded):
+		rec.fail("TIMEOUT")
+		return toolError("TIMEOUT", "the connector did not answer in time")
+	case errors.Is(err, context.Canceled):
+		rec.fail("CANCELED")
+		return toolError("CANCELED", "the call was canceled")
+	default:
+		rec.fail(CodeConnectorError)
+		return toolError(CodeConnectorError, "the connector call failed")
+	}
+}
+
+func toolError(code, msg string) *mcp.CallToolResult {
+	return &mcp.CallToolResult{
+		IsError: true,
+		Content: []mcp.Content{&mcp.TextContent{Text: code + ": " + msg}},
+	}
+}
+
+// listReason matches the policy reasons that quote an argument value.
+var listReason = regexp.MustCompile(`(?s)^(parameter \S+) value .* (is not in the allowed list|is in the blocked list)$`)
+
+// loggableReasons drops argument values from policy deny reasons. The
+// other reasons quote only names and the manifest's own pins.
+func loggableReasons(reasons []string) []string {
+	out := make([]string, len(reasons))
+	for i, r := range reasons {
+		out[i] = listReason.ReplaceAllString(r, "$1 $2")
+	}
+	return out
+}
+
+func newRequestID() string {
+	var b [16]byte
+	_, _ = rand.Read(b[:])
+	return hex.EncodeToString(b[:])
+}
+
+// callRecord is the one log line written per call. It holds argument names
+// and error codes, never argument values or connector messages.
+type callRecord struct {
+	requestID    string
+	tool         string
+	decision     string
+	reasons      []string
+	args         []string
+	outcome      string
+	errorCode    string
+	refreshed    bool
+	refreshError string
+	duration     time.Duration
+}
+
+func (r *callRecord) reject(decision, code string, reasons ...string) {
+	r.decision = decision
+	r.outcome = "rejected"
+	r.errorCode = code
+	r.reasons = reasons
+}
+
+func (r *callRecord) fail(code string) {
+	r.outcome = "error"
+	r.errorCode = code
+}
+
+func (r *callRecord) log(ctx context.Context, l *slog.Logger) {
+	attrs := []slog.Attr{
+		slog.String("request_id", r.requestID),
+		slog.String("tool", r.tool),
+		slog.String("decision", r.decision),
+		slog.Any("args", nonNil(r.args)),
+		slog.String("outcome", r.outcome),
+		slog.Int64("duration_ms", r.duration.Milliseconds()),
+	}
+	if len(r.reasons) > 0 {
+		attrs = append(attrs, slog.Any("reasons", r.reasons))
+	}
+	if r.errorCode != "" {
+		attrs = append(attrs, slog.String("error_code", r.errorCode))
+	}
+	if r.refreshed {
+		attrs = append(attrs, slog.Bool("token_refreshed", true))
+	}
+	if r.refreshError != "" {
+		attrs = append(attrs, slog.String("refresh_error", r.refreshError))
+	}
+	l.LogAttrs(ctx, slog.LevelInfo, "tool call", attrs...)
+}
+
+func nonNil(s []string) []string {
+	if s == nil {
+		return []string{}
+	}
+	return s
+}

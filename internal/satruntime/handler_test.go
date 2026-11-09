@@ -1,0 +1,306 @@
+package satruntime
+
+import (
+	"context"
+	"slices"
+	"strings"
+	"sync"
+	"testing"
+	"time"
+
+	connectorv1 "github.com/clawband/constellation/gen/connector/v1"
+	"github.com/clawband/constellation/internal/connectorclient"
+)
+
+func TestCallAllowed(t *testing.T) {
+	h := newHarness(t, harnessOptions{})
+	text, isErr := h.call(t, "demo.label_item", `{"id":"m1","label":"DONE"}`)
+	if isErr {
+		t.Fatalf("call failed: %s", text)
+	}
+	if text != `{"id":"m1","label":"DONE"}` {
+		t.Errorf("result = %s, want the echoed parameters", text)
+	}
+	reqs := h.connector.Requests()
+	if len(reqs) != 1 {
+		t.Fatalf("connector got %d requests, want 1", len(reqs))
+	}
+	if got := reqs[0].GetToken().GetAccessToken(); got != accessOne {
+		t.Errorf("connector got access token %q, want the credentials file's", got)
+	}
+	if reqs[0].GetRequestId() == "" {
+		t.Error("connector got no request id")
+	}
+	rec := h.logs.lastCall(t)
+	if rec["decision"] != DecisionAllow || rec["outcome"] != "ok" || rec["request_id"] != reqs[0].GetRequestId() {
+		t.Errorf("log record = %v", rec)
+	}
+	if args, _ := rec["args"].([]any); !slices.Equal(args, []any{"id", "label"}) {
+		t.Errorf("logged args = %v, want [id label]", rec["args"])
+	}
+}
+
+func TestCallRejected(t *testing.T) {
+	tests := []struct {
+		name     string
+		tool     string
+		args     string
+		code     string
+		decision string
+		message  string
+	}{
+		{"undeclared tool", "demo.send_message", `{"to":"x"}`, CodePolicyDenied, DecisionDeny, "not declared"},
+		{"unknown tool", "nope.nothing", `{}`, CodePolicyDenied, DecisionDeny, "not declared"},
+		{"schema type", "demo.list_items", `{"limit":"ten"}`, CodeInvalidArguments, DecisionInvalid, "/limit"},
+		{"schema minimum", "demo.list_items", `{"limit":0}`, CodeInvalidArguments, DecisionInvalid, "/limit"},
+		{"missing required", "demo.label_item", `{"id":"m1"}`, CodeInvalidArguments, DecisionInvalid, "label"},
+		{"extra property", "demo.list_items", `{"query":"a","debug":true}`, CodeInvalidArguments, DecisionInvalid, "debug"},
+		{"duplicate keys", "demo.label_item", `{"id":"m1","label":"DONE","label":"SPAM"}`, CodeInvalidArguments, DecisionInvalid, "duplicate"},
+		{"not an object", "demo.list_items", `["a"]`, CodeInvalidArguments, DecisionInvalid, "JSON object"},
+		{"trailing data", "demo.list_items", `{} {}`, CodeInvalidArguments, DecisionInvalid, "JSON object"},
+		{"pin violation", "demo.label_item", `{"id":"m1","label":"SPAM"}`, CodePolicyDenied, DecisionDeny, "allowed list"},
+		{"approval required", "demo.delete_item", `{"id":"m1"}`, CodeApprovalRequired, DecisionApprovalRequired, "requires approval"},
+	}
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			h := newHarness(t, harnessOptions{})
+			text, isErr := h.call(t, tt.tool, tt.args)
+			if !isErr {
+				t.Fatalf("call succeeded: %s", text)
+			}
+			if !strings.HasPrefix(text, tt.code+": ") || !strings.Contains(text, tt.message) {
+				t.Errorf("error = %q, want code %s mentioning %q", text, tt.code, tt.message)
+			}
+			if n := len(h.connector.Requests()); n != 0 {
+				t.Errorf("connector got %d requests, want none", n)
+			}
+			rec := h.logs.lastCall(t)
+			if rec["decision"] != tt.decision || rec["error_code"] != tt.code || rec["outcome"] != "rejected" {
+				t.Errorf("log record = %v", rec)
+			}
+		})
+	}
+}
+
+func TestCallEmptyArguments(t *testing.T) {
+	h := newHarness(t, harnessOptions{})
+	for _, args := range []string{"", "null", "{}"} {
+		if text, isErr := h.call(t, "demo.list_items", args); isErr {
+			t.Errorf("args %q: %s", args, text)
+		}
+	}
+	for _, r := range h.connector.Requests() {
+		if r.GetParametersJson() != "{}" {
+			t.Errorf("connector got parameters %q, want {}", r.GetParametersJson())
+		}
+	}
+}
+
+func TestPinViolationLogsNoValues(t *testing.T) {
+	h := newHarness(t, harnessOptions{})
+	text, _ := h.call(t, "demo.label_item", `{"id":"private-id","label":"VALUE-TO-HIDE"}`)
+	if !strings.Contains(text, "VALUE-TO-HIDE") {
+		t.Errorf("tool error %q does not tell the caller which value was denied", text)
+	}
+	logs := h.logs.String()
+	for _, v := range []string{"VALUE-TO-HIDE", "private-id"} {
+		if strings.Contains(logs, v) {
+			t.Errorf("logs contain argument value %q:\n%s", v, logs)
+		}
+	}
+	reasons, _ := h.logs.lastCall(t)["reasons"].([]any)
+	if len(reasons) != 1 || reasons[0] != "parameter label is not in the allowed list" {
+		t.Errorf("logged reasons = %v", reasons)
+	}
+}
+
+func TestSchemaViolationLogsNoValues(t *testing.T) {
+	h := newHarness(t, harnessOptions{})
+	h.call(t, "demo.list_items", `{"limit":"VALUE-TO-HIDE"}`)
+	if logs := h.logs.String(); strings.Contains(logs, "VALUE-TO-HIDE") {
+		t.Errorf("logs contain an argument value:\n%s", logs)
+	}
+}
+
+func TestCallRateLimited(t *testing.T) {
+	h := newHarness(t, harnessOptions{manifest: strings.Replace(demoManifest, "ratePerMinute: 60", "ratePerMinute: 2", 1)})
+	for i := range 2 {
+		if text, isErr := h.call(t, "demo.list_items", `{}`); isErr {
+			t.Fatalf("call %d: %s", i, text)
+		}
+	}
+	text, isErr := h.call(t, "demo.list_items", `{}`)
+	if !isErr || !strings.HasPrefix(text, CodeRateLimited+": ") || !strings.Contains(text, "retry in 30s") {
+		t.Fatalf("third call = %q, want a rate limit error", text)
+	}
+	if rec := h.logs.lastCall(t); rec["decision"] != DecisionRateLimited {
+		t.Errorf("log record = %v", rec)
+	}
+	if text, isErr := h.call(t, "demo.label_item", `{"id":"m1","label":"SPAM"}`); !strings.HasPrefix(text, CodePolicyDenied) || !isErr {
+		t.Errorf("denied call = %q; policy should be checked before the rate limit", text)
+	}
+
+	h.clock.advance(30 * time.Second)
+	if text, isErr := h.call(t, "demo.list_items", `{}`); isErr {
+		t.Errorf("call after refill: %s", text)
+	}
+	if n := len(h.connector.Requests()); n != 3 {
+		t.Errorf("connector got %d requests, want 3", n)
+	}
+}
+
+// invalidUntilRefreshed rejects the initial token like an upstream that
+// revoked it.
+func invalidUntilRefreshed(_ context.Context, req *connectorv1.ExecuteRequest) (*connectorv1.ExecuteResponse, error) {
+	if req.GetToken().GetAccessToken() != accessTwo {
+		return &connectorv1.ExecuteResponse{Error: &connectorv1.ExecuteError{
+			Code:    connectorclient.CodeInvalidToken,
+			Message: "upstream rejected Bearer " + req.GetToken().GetAccessToken(),
+		}}, nil
+	}
+	return &connectorv1.ExecuteResponse{ResultJson: `{"ok":true}`}, nil
+}
+
+func TestCallRefreshesInvalidToken(t *testing.T) {
+	h := newHarness(t, harnessOptions{})
+	h.connector.SetExecute(invalidUntilRefreshed)
+	text, isErr := h.call(t, "demo.list_items", `{}`)
+	if isErr || text != `{"ok":true}` {
+		t.Fatalf("call = %q (error %v), want success after refresh", text, isErr)
+	}
+	if n := h.tokens.calls.Load(); n != 1 {
+		t.Errorf("token endpoint called %d times, want 1", n)
+	}
+	reqs := h.connector.Requests()
+	if len(reqs) != 2 || reqs[0].GetRequestId() != reqs[1].GetRequestId() {
+		t.Fatalf("connector got %d requests, want one retry under the same request id", len(reqs))
+	}
+	if rec := h.logs.lastCall(t); rec["token_refreshed"] != true || rec["outcome"] != "ok" {
+		t.Errorf("log record = %v", rec)
+	}
+
+	if _, isErr := h.call(t, "demo.list_items", `{}`); isErr {
+		t.Error("second call failed")
+	}
+	if n := h.tokens.calls.Load(); n != 1 {
+		t.Errorf("token endpoint called %d times after a second call, want the refreshed token kept", n)
+	}
+}
+
+func TestCallRefreshOnlyOnce(t *testing.T) {
+	h := newHarness(t, harnessOptions{})
+	h.connector.SetExecute(func(context.Context, *connectorv1.ExecuteRequest) (*connectorv1.ExecuteResponse, error) {
+		return &connectorv1.ExecuteResponse{Error: &connectorv1.ExecuteError{Code: connectorclient.CodeInvalidToken, Message: "still invalid"}}, nil
+	})
+	text, isErr := h.call(t, "demo.list_items", `{}`)
+	if !isErr || !strings.HasPrefix(text, connectorclient.CodeInvalidToken+": ") {
+		t.Errorf("call = %q, want the connector's INVALID_TOKEN after one retry", text)
+	}
+	if n := len(h.connector.Requests()); n != 2 {
+		t.Errorf("connector got %d requests, want 2", n)
+	}
+	if n := h.tokens.calls.Load(); n != 1 {
+		t.Errorf("token endpoint called %d times, want 1", n)
+	}
+}
+
+func TestCallRefreshFailure(t *testing.T) {
+	h := newHarness(t, harnessOptions{tokens: &tokenEndpoint{
+		status: 400,
+		body:   `{"error":"invalid_grant","error_description":"Token has been expired or revoked."}`,
+	}})
+	h.connector.SetExecute(invalidUntilRefreshed)
+	text, isErr := h.call(t, "demo.list_items", `{}`)
+	if !isErr || !strings.HasPrefix(text, CodeRefreshFailed+": ") {
+		t.Fatalf("call = %q, want %s", text, CodeRefreshFailed)
+	}
+	if n := len(h.connector.Requests()); n != 1 {
+		t.Errorf("connector got %d requests, want no retry", n)
+	}
+	rec := h.logs.lastCall(t)
+	if rec["error_code"] != CodeRefreshFailed || rec["refresh_error"] != "token_endpoint:invalid_grant" {
+		t.Errorf("log record = %v", rec)
+	}
+}
+
+func TestCallRefreshesBeforeExpiry(t *testing.T) {
+	h := newHarness(t, harnessOptions{expiry: time.Date(2026, 11, 8, 12, 1, 0, 0, time.UTC)})
+	h.connector.SetExecute(invalidUntilRefreshed)
+	if text, isErr := h.call(t, "demo.list_items", `{}`); isErr {
+		t.Fatalf("call failed: %s", text)
+	}
+	reqs := h.connector.Requests()
+	if len(reqs) != 1 || reqs[0].GetToken().GetAccessToken() != accessTwo {
+		t.Errorf("connector got %d requests, want one with the refreshed token", len(reqs))
+	}
+}
+
+func TestProactiveRefreshFailureUsesCurrentToken(t *testing.T) {
+	h := newHarness(t, harnessOptions{
+		expiry: time.Date(2026, 11, 8, 12, 1, 0, 0, time.UTC),
+		tokens: &tokenEndpoint{status: 503, body: "unavailable"},
+	})
+	if text, isErr := h.call(t, "demo.list_items", `{}`); isErr {
+		t.Fatalf("call failed: %s", text)
+	}
+	if got := h.connector.Requests()[0].GetToken().GetAccessToken(); got != accessOne {
+		t.Errorf("connector got %q, want the still-valid current token", got)
+	}
+	if len(h.logs.records(t, "proactive token refresh failed")) != 1 {
+		t.Error("proactive refresh failure not logged")
+	}
+}
+
+func TestConcurrentRefreshIsSingleFlight(t *testing.T) {
+	h := newHarness(t, harnessOptions{tokens: &tokenEndpoint{delay: 50 * time.Millisecond}})
+	h.connector.SetExecute(invalidUntilRefreshed)
+	var wg sync.WaitGroup
+	for range 10 {
+		wg.Go(func() {
+			if text, isErr := h.call(t, "demo.list_items", `{}`); isErr {
+				t.Errorf("call failed: %s", text)
+			}
+		})
+	}
+	wg.Wait()
+	if n := h.tokens.calls.Load(); n != 1 {
+		t.Errorf("token endpoint called %d times, want 1", n)
+	}
+}
+
+func TestCredentialsNeverLogged(t *testing.T) {
+	h := newHarness(t, harnessOptions{})
+	h.connector.SetExecute(invalidUntilRefreshed)
+	h.call(t, "demo.list_items", `{}`)
+
+	h.connector.SetExecute(func(_ context.Context, req *connectorv1.ExecuteRequest) (*connectorv1.ExecuteResponse, error) {
+		return &connectorv1.ExecuteResponse{Error: &connectorv1.ExecuteError{
+			Code:    connectorclient.CodeUpstreamError,
+			Message: "401 from upstream: token " + req.GetToken().GetAccessToken() + " refresh " + refreshValue + " client " + clientValue,
+		}}, nil
+	})
+	text, isErr := h.call(t, "demo.list_items", `{}`)
+	if !isErr {
+		t.Fatal("call succeeded")
+	}
+	for _, v := range credentialValues {
+		if strings.Contains(text, v) {
+			t.Errorf("tool error carries credential %q: %s", v, text)
+		}
+	}
+	if !strings.Contains(text, "[REDACTED]") {
+		t.Errorf("tool error = %q, want credentials redacted", text)
+	}
+
+	failing := newHarness(t, harnessOptions{tokens: &tokenEndpoint{status: 400, body: "bad refresh " + refreshValue}})
+	failing.connector.SetExecute(invalidUntilRefreshed)
+	failing.call(t, "demo.list_items", `{}`)
+
+	for _, logs := range []string{h.logs.String(), failing.logs.String()} {
+		for _, v := range credentialValues {
+			if strings.Contains(logs, v) {
+				t.Errorf("logs contain credential %q:\n%s", v, logs)
+			}
+		}
+	}
+}
