@@ -48,7 +48,7 @@ import json
 import os
 import uuid
 from typing import Any, Optional
-from urllib.parse import quote, urlsplit
+from urllib.parse import quote, unquote, urlsplit
 
 from clawband_connector import (
     BAD_REQUEST,
@@ -486,7 +486,7 @@ class GoogleDriveAdapter:
 
         Non-final chunks must be a multiple of 256 KiB per Google's spec.
         """
-        upload_url = _required(params, "upload_url")
+        upload_url = _upload_session_url(_required(params, "upload_url"))
         content_b64 = _required(params, "content_b64")
         start = int(_required(params, "start_offset"))
         total = int(_required(params, "total_size"))
@@ -1879,6 +1879,24 @@ def _strip_channel(c: dict) -> dict:
         "resource_uri": c.get("resourceUri"),
         "expiration_ms": _int_or_none(c.get("expiration")),
     }
+
+
+def _upload_session_url(value: Any) -> str:
+    """Accept only a Drive resumable session URL, so a chunk can't go elsewhere."""
+    url = str(value)
+    parts = urlsplit(url)
+    segments = parts.path.split("/")
+    if (
+        parts.scheme != "https"
+        or parts.netloc != "www.googleapis.com"
+        or not (parts.path + "/").startswith("/upload/drive/v3/files/")
+        or any(unquote(s) in (".", "..") for s in segments)
+        or parts.fragment
+    ):
+        raise ExecutionError(
+            BAD_REQUEST, "upload_url must be an upload_url from create_upload_session"
+        )
+    return url
 
 
 def _seg(value: Any) -> str:

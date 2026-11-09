@@ -530,6 +530,51 @@ class TestCreateUploadSession:
 
 
 class TestUploadChunk:
+    @pytest.mark.parametrize(
+        "upload_url",
+        [
+            "https://evil.example/upload/drive/v3/files?upload_id=ABC123",
+            "http://www.googleapis.com/upload/drive/v3/files?upload_id=ABC123",
+            "https://www.googleapis.com.evil.example/upload/drive/v3/files",
+            "https://www.googleapis.com/upload/drive/v3/files/../../../drive/v3/files/x",
+            "https://www.googleapis.com/upload/drive/v3/files/%2e%2e/%2e%2e/x",
+            "/upload/drive/v3/files?upload_id=ABC123",
+        ],
+    )
+    def test_rejects_foreign_upload_url(self, upload_url):
+        session = fake_session([])
+        with pytest.raises(ExecutionError) as exc:
+            _adapter_with(session).execute(
+                "google_drive.upload_chunk",
+                {
+                    "upload_url": upload_url,
+                    "content_b64": base64.b64encode(b"x").decode(),
+                    "start_offset": 0,
+                    "total_size": 1,
+                },
+                _credentials(),
+            )
+        assert exc.value.code == BAD_REQUEST
+        session.request.assert_not_called()
+
+    def test_accepts_update_session_url(self):
+        url = (
+            "https://www.googleapis.com/upload/drive/v3/files/FILE1"
+            "?uploadType=resumable&upload_id=ABC123"
+        )
+        session = fake_session([FakeResponse(200, json_body={"id": "FILE1"})])
+        _adapter_with(session).execute(
+            "google_drive.upload_chunk",
+            {
+                "upload_url": url,
+                "content_b64": base64.b64encode(b"x").decode(),
+                "start_offset": 0,
+                "total_size": 1,
+            },
+            _credentials(),
+        )
+        assert session.request.call_args.args == ("PUT", url)
+
     def test_non_final_chunk_returns_308(self):
         chunk = b"A" * 262144  # exactly 256 KiB
         session = fake_session(
