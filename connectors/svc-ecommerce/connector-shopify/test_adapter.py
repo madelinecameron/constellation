@@ -723,6 +723,14 @@ class TestPathValidation:
         assert exc.value.code == BAD_REQUEST
         session.request.assert_not_called()
 
+    def test_trailing_newline_id_rejected(self):
+        session = fake_session([])
+        adapter = _adapter_with(session)
+        with pytest.raises(ExecutionError) as exc:
+            adapter.execute("shopify.get_product", {"product_id": "123\n"}, CREDS)
+        assert exc.value.code == BAD_REQUEST
+        session.request.assert_not_called()
+
 
 def _last_call(session):
     call = session.request.call_args

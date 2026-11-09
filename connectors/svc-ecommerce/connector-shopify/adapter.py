@@ -49,7 +49,7 @@ def _require_id(params: dict, name: str) -> str:
     if value is None or value == "":
         raise ExecutionError(BAD_REQUEST, f"{name} is required")
     value = str(value)
-    if not _ID_RE.match(value):
+    if not _ID_RE.fullmatch(value):
         raise ExecutionError(BAD_REQUEST, f"{name} must be a numeric Shopify ID")
     return value
 
@@ -1963,9 +1963,9 @@ def _camel(name: str) -> str:
 
 def _to_gid(params: dict, name: str, resource: Optional[str]) -> str:
     value = str(params[name])
-    if resource and _ID_RE.match(value):
+    if resource and _ID_RE.fullmatch(value):
         return f"gid://shopify/{resource}/{value}"
-    if not _GID_RE.match(value):
+    if not _GID_RE.fullmatch(value):
         hint = "a numeric ID or " if resource else ""
         raise ExecutionError(
             BAD_REQUEST, f"{name} must be {hint}a Shopify GID (gid://shopify/...)"
