@@ -1,13 +1,13 @@
 # syntax=docker/dockerfile:1
 
-FROM golang:1.26 AS runtime
+FROM golang:1.26.10@sha256:cfa27959837144bf4649802ba38e59daffd0dd2a7994aa83daaf113285b0f551 AS runtime
 WORKDIR /src
 COPY go.mod go.sum ./
 RUN go mod download
 COPY . .
 RUN CGO_ENABLED=0 go build -trimpath -ldflags='-s -w' -o /out/sat-runtime ./cmd/sat-runtime
 
-FROM python:3.12-slim AS python
+FROM python:3.12.16-slim@sha256:5e2bdb1b0d542d5039cffb8181c65930093949194a65c365dfb1b0fe13a4fa5b AS python
 RUN useradd -r -u 10001 -s /bin/false appuser
 COPY --from=sdk . /tmp/sdk
 RUN pip install --no-cache-dir /tmp/sdk && rm -rf /tmp/sdk
