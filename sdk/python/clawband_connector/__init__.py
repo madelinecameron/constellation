@@ -22,7 +22,7 @@ from .errors import (
     RATE_LIMITED,
     UPSTREAM_ERROR,
 )
-from .http import HTTPClient
+from .http import HTTPClient, path_segment
 from .oauth import OAuth2Client, OAuth2Token, from_credentials
 from . import scrub
 from .serve import serve
@@ -43,6 +43,7 @@ __all__ = [
     "NOT_FOUND",
     # http
     "HTTPClient",
+    "path_segment",
     # oauth
     "OAuth2Client",
     "OAuth2Token",

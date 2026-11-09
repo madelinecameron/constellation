@@ -11,6 +11,7 @@ from clawband_connector import (
     NOT_FOUND,
     RATE_LIMITED,
     UPSTREAM_ERROR,
+    path_segment,
 )
 from clawband_connector.testing import FakeResponse, fake_session
 
@@ -196,3 +197,18 @@ class TestExtraOkStatuses:
         with pytest.raises(ExecutionError) as exc:
             c.request("PUT", "/x", extra_ok_statuses={308})
         assert exc.value.code == INVALID_TOKEN
+
+
+class TestPathSegment:
+    def test_escapes_separators(self):
+        assert path_segment("7/../../evil?x=1#y") == "7%2F..%2F..%2Fevil%3Fx%3D1%23y"
+
+    def test_passes_plain_ids(self):
+        assert path_segment(42) == "42"
+        assert path_segment("abc-DEF_1.2") == "abc-DEF_1.2"
+
+    @pytest.mark.parametrize("value", ["", ".", ".."])
+    def test_rejects_dot_segments(self, value):
+        with pytest.raises(ExecutionError) as exc:
+            path_segment(value)
+        assert exc.value.code == BAD_REQUEST

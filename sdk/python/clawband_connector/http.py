@@ -9,6 +9,7 @@ import logging
 import random
 import time
 from typing import Any, Optional
+from urllib.parse import quote
 
 import requests
 
@@ -179,6 +180,18 @@ class HTTPClient:
     def post_json(self, path: str, **kw: Any) -> Any:
         resp = self.post(path, **kw)
         return resp.json() if resp.content else None
+
+
+def path_segment(value: Any) -> str:
+    """Escape one caller-supplied value for use as a single URL path segment.
+
+    ``quote`` alone leaves ``.`` and ``..`` intact, and those still walk the
+    path once the URL is normalised, so they are rejected.
+    """
+    text = str(value)
+    if text in ("", ".", ".."):
+        raise ExecutionError(BAD_REQUEST, f"invalid path segment: {text!r}")
+    return quote(text, safe="")
 
 
 # Sentinel returned by _classify_response to signal a retry.
