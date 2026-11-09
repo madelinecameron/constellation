@@ -2,6 +2,7 @@ package satruntime
 
 import (
 	"encoding/json"
+	"io"
 	"log/slog"
 	"net/http"
 	"net/http/httptest"
@@ -376,5 +377,21 @@ func TestOpeningSessionOnlyInitializes(t *testing.T) {
 	}
 	if _, err := connectMCP(t, url, ""); err != nil {
 		t.Errorf("initialize: %v", err)
+	}
+
+	discover := `{"jsonrpc":"2.0","id":1,"method":"server/discover","params":{"_meta":{"io.modelcontextprotocol/protocolVersion":"2026-07-28","io.modelcontextprotocol/clientInfo":{"name":"x","version":"0"},"io.modelcontextprotocol/clientCapabilities":{}}}}`
+	req, _ := http.NewRequest(http.MethodPost, url+"/mcp", strings.NewReader(discover))
+	req.Header.Set("Content-Type", "application/json")
+	req.Header.Set("Accept", "application/json, text/event-stream")
+	req.Header.Set("Mcp-Protocol-Version", "2026-07-28")
+	req.Header.Set("Mcp-Method", "server/discover")
+	resp, err := http.DefaultClient.Do(req)
+	if err != nil {
+		t.Fatal(err)
+	}
+	body, _ := io.ReadAll(resp.Body)
+	_ = resp.Body.Close()
+	if resp.StatusCode != http.StatusOK || !strings.Contains(string(body), `"supportedVersions":["2025-11-25"`) {
+		t.Errorf("server/discover answered %d %s, want the versions this server supports", resp.StatusCode, body)
 	}
 }

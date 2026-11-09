@@ -187,11 +187,11 @@ func (s *httpServer) Handler() http.Handler {
 				}
 				return
 			}
-			// Only a lone initialize, which the SDK answers at once, may
-			// hold the lock. A batch could carry a call that waits minutes
-			// for approval.
-			if !isInitialize(body) {
-				http.Error(w, "a request without Mcp-Session-Id must be a single initialize request", http.StatusBadRequest)
+			// Only a lone initialize or server/discover, which the SDK
+			// answers at once, may hold the lock. A batch could carry a
+			// call that waits minutes for approval.
+			if !opensSession(body) {
+				http.Error(w, "a request without Mcp-Session-Id must be a single initialize or server/discover request", http.StatusBadRequest)
 				return
 			}
 			r.Body = io.NopCloser(bytes.NewReader(body))
@@ -213,11 +213,14 @@ func (s *httpServer) Handler() http.Handler {
 	return mux
 }
 
-func isInitialize(body []byte) bool {
+// opensSession reports whether body is a lone request that may come
+// without a session: initialize, or server/discover, which clients of the
+// sessionless protocol send to learn that this server needs a session.
+func opensSession(body []byte) bool {
 	var msg struct {
 		Method string `json:"method"`
 	}
-	return json.Unmarshal(body, &msg) == nil && msg.Method == "initialize"
+	return json.Unmarshal(body, &msg) == nil && (msg.Method == "initialize" || msg.Method == "server/discover")
 }
 
 // logUnauthorized logs r unless another unauthorized request was logged
