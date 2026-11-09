@@ -1,6 +1,7 @@
 package satruntime
 
 import (
+	"bytes"
 	"context"
 	"fmt"
 	"slices"
@@ -9,6 +10,8 @@ import (
 	"testing"
 	"time"
 	"unicode/utf8"
+
+	"google.golang.org/protobuf/proto"
 
 	connectorv1 "github.com/clawband/constellation/gen/connector/v1"
 	"github.com/clawband/constellation/internal/connectorclient"
@@ -147,6 +150,29 @@ func TestAgentNamesLoggedSafely(t *testing.T) {
 	}
 	if len(logged[0].(string)) > maxLoggedName+len("…") {
 		t.Errorf("logged arg name is %d bytes", len(logged[0].(string)))
+	}
+}
+
+func TestConnectorGetsOnlyAccessToken(t *testing.T) {
+	h := newHarness(t, harnessOptions{})
+	if text, isErr := h.call(t, "demo.list_items", `{}`); isErr {
+		t.Fatal(text)
+	}
+	req := h.connector.Requests()[0]
+	if tok := req.GetToken(); tok.GetAccessToken() != accessOne || tok.GetTokenType() != "Bearer" {
+		t.Errorf("token = %v, want the access token and type", tok)
+	}
+	if got := req.GetCredentials(); len(got) != 1 || got["tenant"] != "contoso-tenant" {
+		t.Errorf("credentials = %v, want only tenant", got)
+	}
+	wire, err := proto.Marshal(req)
+	if err != nil {
+		t.Fatal(err)
+	}
+	for _, v := range []string{refreshValue, clientValue} {
+		if bytes.Contains(wire, []byte(v)) {
+			t.Errorf("ExecuteRequest carries %q", v)
+		}
 	}
 }
 

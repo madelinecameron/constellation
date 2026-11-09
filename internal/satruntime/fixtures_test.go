@@ -116,6 +116,12 @@ func writeSat(t *testing.T, yaml string, decls []*connectorv1.CapabilityDeclarat
 		Version:  credentials.Version,
 		Provider: "gmail",
 		Kind:     manifest.CredentialOAuth2,
+		Credentials: map[string]string{
+			"tenant":        "contoso-tenant",
+			"refresh_token": refreshValue,
+			"client_secret": clientValue,
+			"renamed":       refreshValue,
+		},
 		OAuth: &credentials.OAuth{
 			AccessToken:  accessOne,
 			RefreshToken: refreshValue,

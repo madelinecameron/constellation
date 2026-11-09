@@ -92,8 +92,18 @@ func (s *credentialSource) current() (connectorclient.Credentials, string) {
 	if s.file.OAuth == nil {
 		return c, ""
 	}
+	for k, v := range c.Values {
+		if refreshOnlyField[k] || v != "" && (v == s.file.OAuth.RefreshToken || v == s.file.OAuth.ClientSecret) {
+			delete(c.Values, k)
+		}
+	}
 	return c, s.file.OAuth.AccessToken
 }
+
+// refreshOnlyField names credential fields that would let the connector
+// refresh tokens itself. The runtime owns refresh, so the connector gets
+// only the access token and fields such as a tenant.
+var refreshOnlyField = map[string]bool{"refresh_token": true, "client_secret": true}
 
 func (s *credentialSource) refreshable() bool { return s.refresh != nil }
 
