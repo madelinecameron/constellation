@@ -58,5 +58,14 @@ through the connector in the image, and writes the credentials file with mode
 
 ## Lock
 
-`sat.lock` is not checked in. Generate it with `sat lock` after building the
-image; `make image-calendar-scheduler` copies it into the image when it exists.
+`sat.lock` pins `sat.yaml` and the input schema of each capability, and
+`make image-calendar-scheduler` copies it into the image. After changing `sat.yaml`, run
+from the repository root:
+
+```sh
+sat lock sats/calendar-scheduler --image constellation/sat-calendar-scheduler:dev
+make image-calendar-scheduler
+```
+
+The sat refuses to start if its lock does not match `sat.yaml` or the
+connector.

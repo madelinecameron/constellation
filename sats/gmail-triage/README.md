@@ -49,5 +49,14 @@ file, so no client settings are needed at run time.
 
 ## Lock
 
-`sat.lock` is not checked in. Generate it with `sat lock` after building the
-image; `make image-gmail-triage` copies it into the image when it exists.
+`sat.lock` pins `sat.yaml` and the input schema of each capability, and
+`make image-gmail-triage` copies it into the image. After changing `sat.yaml`, run
+from the repository root:
+
+```sh
+sat lock sats/gmail-triage --image constellation/sat-gmail-triage:dev
+make image-gmail-triage
+```
+
+The sat refuses to start if its lock does not match `sat.yaml` or the
+connector.

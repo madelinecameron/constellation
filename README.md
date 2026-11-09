@@ -4,7 +4,10 @@ Constellation runs MCP connectors on their own, as **sats**, or together, as a
 **constellation**.
 
 > Status: pre-alpha. The manifest format, lock format and package APIs will
-> change.
+> change. Capabilities marked for approval are refused, because the approval
+> flow is not implemented. A sat's `egress` list is not enforced: sats can
+> reach any host. The connectors are Clawband's as imported plus path
+> injection fixes; Clawband's own later connector fixes are not yet ported.
 
 ## What a sat is
 
@@ -28,6 +31,75 @@ reach the connector. Any tool the manifest does not declare is denied.
 
 See [`sats/gmail-triage/sat.yaml`](sats/gmail-triage/sat.yaml).
 
+## Quickstart
+
+Run the `github-issues` sat and call it. You need Docker, Go and `openssl`;
+the commands run from the repository root.
+
+Build the sat command and the images:
+
+```sh
+go install ./cmd/sat
+make images
+```
+
+Point the sat at your repository by changing `owner` and `repo` in
+[`sats/github-issues/sat.yaml`](sats/github-issues/sat.yaml). The image
+carries `sat.lock`, which pins the manifest's hash, so after any change to
+`sat.yaml` lock it again and rebuild the image:
+
+```sh
+sat lock sats/github-issues --image constellation/sat-github-issues:dev
+make image-github-issues
+sat lock sats/github-issues --image constellation/sat-github-issues:dev --check
+```
+
+Store a fine-grained GitHub token (Issues: read and write, Metadata: read).
+`sat auth` prompts for it, checks it against GitHub and writes it with mode
+0600. Make it readable only by the runtime's UID 10001:
+
+```sh
+mkdir -p ~/sat-quickstart/secrets
+sat auth sats/github-issues --image constellation/sat-github-issues:dev \
+  --out ~/sat-quickstart/secrets/github-issues.json
+sudo chown 10001 ~/sat-quickstart/secrets/github-issues.json
+sudo chmod 0400 ~/sat-quickstart/secrets/github-issues.json
+```
+
+Generate a compose file and start the sat with a bearer token for agents:
+
+```sh
+sat compose sats/github-issues --allow-unpinned > ~/sat-quickstart/docker-compose.yaml
+cd ~/sat-quickstart
+export SAT_GITHUB_ISSUES_AUTH_TOKEN=$(openssl rand -hex 32)
+docker compose up -d --wait
+```
+
+The sat serves MCP at `http://127.0.0.1:8081/mcp`. Point an MCP client
+there with `Authorization: Bearer $SAT_GITHUB_ISSUES_AUTH_TOKEN`, or call it
+with curl:
+
+```sh
+mcp() {
+  curl -s http://127.0.0.1:8081/mcp \
+    -H "Authorization: Bearer $SAT_GITHUB_ISSUES_AUTH_TOKEN" \
+    -H 'Content-Type: application/json' \
+    -H 'Accept: application/json, text/event-stream' \
+    -d "{\"jsonrpc\":\"2.0\",\"id\":1,\"method\":\"$1\",\"params\":${2:-{\}}}"
+}
+mcp tools/list
+mcp tools/call '{"name":"github.list_issues","arguments":{"owner":"<owner>","repo":"<repo>"}}'
+mcp tools/call '{"name":"github.list_issues","arguments":{"owner":"someone-else","repo":"<repo>"}}'
+```
+
+The second call is denied by the sat's policy and never reaches GitHub.
+`docker compose logs` shows one JSON line per call, with argument names but
+no values. `docker compose down` stops the sat.
+
+The other reference sats work the same way; see their READMEs under
+[`sats/`](sats) for credentials and [`deploy/compose`](deploy/compose) to run
+all three.
+
 ## Layout
 
 | Path | Contents |
@@ -45,7 +117,8 @@ See [`sats/gmail-triage/sat.yaml`](sats/gmail-triage/sat.yaml).
 | `internal/oauth` | OAuth provider registry, loopback authorization and token refresh |
 | `internal/satruntime`, `cmd/sat-runtime` | The sat runtime: connector supervisor, startup checks and MCP server |
 | `internal/connectortest` | In-process fake connector for tests |
-| `sats/` | Reference sats: one `sat.yaml` and README per sat |
+| `sats/` | Reference sats: `sat.yaml`, `sat.lock` and README per sat |
+| `e2e/` | End-to-end test of the reference sats, run by `make e2e` |
 | `images/` | `sat-base` image (runtime, Python, SDK) and the Dockerfile that adds a connector and its `sat.yaml` |
 | `deploy/compose` | Compose example running the reference sats |
 
@@ -111,9 +184,16 @@ Go 1.26, [buf](https://buf.build/) for code generation, and optionally
 ```sh
 make build test lint
 SAT_DOCKER_TESTS=1 go test ./internal/cli/   # also run tests that use Docker
+make e2e          # build the images and run the reference sats end to end
 make generate     # regenerate gen/ from proto/
 make secrets      # scan the tree with gitleaks
 ```
+
+`make e2e` checks each `sat.lock` against its image, starts the three
+reference sats with fake credentials as Compose project `e2e-constellation`
+on ports 18081-18083, and checks them over MCP. It needs network access to
+the sats' APIs, because the allowed calls must come back with the APIs'
+authentication errors.
 
 Connector images are built from their directory with the Python SDK as a named
 build context:
