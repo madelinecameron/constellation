@@ -63,7 +63,7 @@ func demoCapabilities() []*connectorv1.CapabilityDeclaration {
 	return []*connectorv1.CapabilityDeclaration{
 		connectortest.Capability("demo.list_items", "List items.",
 			`{"type":"object","properties":{"query":{"type":"string"},"limit":{"type":"integer","minimum":1}}}`),
-		connectortest.Capability("demo.label_item", "Label an item.",
+		connectortest.Capability("demo.label_item", destructivePrefix+"Label an item.",
 			`{"type":"object","properties":{"id":{"type":"string"},"label":{"type":"string"}},"required":["id","label"]}`),
 		connectortest.Capability("demo.delete_item", "Delete an item.",
 			`{"type":"object","properties":{"id":{"type":"string"}},"required":["id"]}`),

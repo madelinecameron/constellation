@@ -99,7 +99,7 @@ func checkCapabilities(m *manifest.Manifest, l *manifest.Lock, decls []*connecto
 			problems = append(problems, fmt.Sprintf("%s: %v", c.Name, err))
 			continue
 		}
-		tools[c.Name] = &tool{capability: c, description: d.GetDescription(), schema: schema}
+		tools[c.Name] = &tool{capability: c, description: toolDescription(c.Effect, d.GetDescription()), schema: schema}
 	}
 	if len(problems) > 0 {
 		slices.Sort(problems)

@@ -5,6 +5,7 @@ import (
 	"log/slog"
 	"net/http"
 	"net/http/httptest"
+	"os"
 	"slices"
 	"strings"
 	"testing"
@@ -46,6 +47,16 @@ func connectMCP(t *testing.T, url, bearer string) (*mcp.ClientSession, error) {
 	return session, err
 }
 
+func TestDestructivePrefixMatchesPythonSDK(t *testing.T) {
+	src, err := os.ReadFile("../../sdk/python/clawband_connector/servicer.py")
+	if err != nil {
+		t.Fatal(err)
+	}
+	if want := `_DESTRUCTIVE_PREFIX = "` + destructivePrefix + `"`; !strings.Contains(string(src), want) {
+		t.Errorf("servicer.py does not contain %s", want)
+	}
+}
+
 func TestMCPListTools(t *testing.T) {
 	_, url := serveMCP(t, "")
 	session, err := connectMCP(t, url, "")
@@ -67,8 +78,14 @@ func TestMCPListTools(t *testing.T) {
 	}
 
 	read, write, destructive := byName["demo.list_items"], byName["demo.label_item"], byName["demo.delete_item"]
-	if read.Description != "List items." {
-		t.Errorf("description = %q", read.Description)
+	for tool, want := range map[*mcp.Tool]string{
+		read:        "List items.",
+		write:       "Label an item.",
+		destructive: destructivePrefix + "Delete an item.",
+	} {
+		if tool.Description != want {
+			t.Errorf("%s description = %q, want %q", tool.Name, tool.Description, want)
+		}
 	}
 	if a := read.Annotations; a == nil || !a.ReadOnlyHint {
 		t.Errorf("read annotations = %+v, want readOnlyHint", a)
