@@ -173,8 +173,10 @@ func elements(value any) []any {
 	return []any{value}
 }
 
-// leaves returns every scalar inside value, descending through arrays and
-// object values, so nesting a blocked value cannot hide it from notIn.
+// leaves returns every scalar and object key inside value, descending
+// through arrays and objects, so nesting a blocked value cannot hide it from
+// notIn. Keys count because connectors may iterate an object as its keys:
+// Python's list({"TRASH": 1}) is ["TRASH"].
 func leaves(value any) []any {
 	return appendLeaves(nil, value)
 }
@@ -188,7 +190,7 @@ func appendLeaves(out []any, value any) []any {
 		return out
 	case map[string]any:
 		for _, key := range slices.Sorted(maps.Keys(v)) {
-			out = appendLeaves(out, v[key])
+			out = appendLeaves(append(out, key), v[key])
 		}
 		return out
 	}

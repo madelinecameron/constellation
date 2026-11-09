@@ -321,13 +321,15 @@ func TestEqAndInStayExactAndCaseSensitive(t *testing.T) {
 	}
 }
 
-func TestNotInChecksEveryLeafInNestedArraysAndObjectValues(t *testing.T) {
+func TestNotInChecksEveryLeafAndObjectKey(t *testing.T) {
 	p := compile(t, satYAML)
 	for _, args := range []string{
 		`{"add_labels": [["TRASH"]]}`,
 		`{"add_labels": ["Label_1", [["spam"]]]}`,
 		`{"add_labels": {"a": "TRASH"}}`,
 		`{"add_labels": [{"a": ["x", {"b": "Spam"}]}]}`,
+		`{"add_labels": {"TRASH": 1}}`,
+		`{"add_labels": [["Label_1"], {"spam": "Label_2"}]}`,
 	} {
 		d, err := p.Evaluate("gmail.modify_labels", json.RawMessage(args))
 		if err != nil {
@@ -338,7 +340,7 @@ func TestNotInChecksEveryLeafInNestedArraysAndObjectValues(t *testing.T) {
 		}
 	}
 	for _, args := range []string{
-		`{"add_labels": [["Label_1"], {"TRASH": "Label_2"}]}`,
+		`{"add_labels": [["Label_1"], {"Label_2": "Label_3"}]}`,
 		`{"add_labels": {}}`,
 		`{"add_labels": [[]]}`,
 	} {
@@ -361,6 +363,7 @@ func TestGmailTriageDeniesTrashInAnyCase(t *testing.T) {
 		`{"message_id":"m1","add_labels":["trash"]}`,
 		`{"message_id":"m1","add_labels":["Spam"]}`,
 		`{"message_id":"m1","add_labels":[["TRASH"]]}`,
+		`{"message_id":"m1","add_labels":{"TRASH":1}}`,
 	} {
 		d, err := p.Evaluate("gmail.modify_labels", json.RawMessage(args))
 		if err != nil {
