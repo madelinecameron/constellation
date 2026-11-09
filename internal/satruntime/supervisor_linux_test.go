@@ -71,3 +71,45 @@ func TestReapConnectorExitStatus(t *testing.T) {
 		t.Errorf("connector exit = %v, want exit status 3", err)
 	}
 }
+
+// The connector may start helpers of its own; stopping it must stop them
+// too rather than leave them running after the runtime exits.
+func TestStopSignalsProcessGroup(t *testing.T) {
+	pidFile := filepath.Join(t.TempDir(), "helper")
+	child, err := startChild([]string{"sh", "-c", `sleep 30 & echo $! > "$1"; wait`, "sh", pidFile}, os.Environ(), os.Stderr, false)
+	if err != nil {
+		t.Fatal(err)
+	}
+	var helper int
+	deadline := time.Now().Add(5 * time.Second)
+	for helper == 0 && time.Now().Before(deadline) {
+		data, _ := os.ReadFile(pidFile)
+		helper, _ = strconv.Atoi(strings.TrimSpace(string(data)))
+		time.Sleep(10 * time.Millisecond)
+	}
+	if helper == 0 {
+		t.Fatal("helper never started")
+	}
+	if err := child.stop(syscall.SIGTERM, 5*time.Second); err != nil {
+		t.Fatal(err)
+	}
+	for time.Now().Before(deadline) {
+		if !running(helper) {
+			return
+		}
+		time.Sleep(20 * time.Millisecond)
+	}
+	_ = syscall.Kill(helper, syscall.SIGKILL)
+	t.Errorf("helper %d outlived the connector", helper)
+}
+
+// running reports whether pid exists and is not a zombie. An orphan may
+// stay a zombie until whichever process adopted it reaps it.
+func running(pid int) bool {
+	data, err := os.ReadFile("/proc/" + strconv.Itoa(pid) + "/stat")
+	if err != nil {
+		return false
+	}
+	_, rest, _ := strings.Cut(string(data), ") ")
+	return !strings.HasPrefix(rest, "Z")
+}

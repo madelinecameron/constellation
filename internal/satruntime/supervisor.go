@@ -93,20 +93,33 @@ func (s *supervisor) Err() error { return s.err }
 
 func (s *supervisor) pid() int { return s.cmd.Process.Pid }
 
-// stop sends sig to the child and kills it if it has not exited after
-// grace.
+// stop sends sig to the child's process group and kills the group if the
+// child has not exited after grace.
 func (s *supervisor) stop(sig os.Signal, grace time.Duration) error {
-	if err := s.cmd.Process.Signal(sig); err != nil && !errors.Is(err, os.ErrProcessDone) {
+	if err := s.signalGroup(sig); err != nil {
 		return err
 	}
 	select {
 	case <-s.done:
 		return nil
 	case <-time.After(grace):
-		_ = s.cmd.Process.Kill()
+		_ = s.signalGroup(syscall.SIGKILL)
 		<-s.done
 		return fmt.Errorf("connector did not exit within %s of %v and was killed", grace, sig)
 	}
+}
+
+// signalGroup signals every process in the child's group, which the child
+// leads since it was started with Setpgid.
+func (s *supervisor) signalGroup(sig os.Signal) error {
+	num, ok := sig.(syscall.Signal)
+	if !ok {
+		return fmt.Errorf("cannot send %v to a process group", sig)
+	}
+	if err := syscall.Kill(-s.cmd.Process.Pid, num); err != nil && !errors.Is(err, syscall.ESRCH) {
+		return err
+	}
+	return nil
 }
 
 // childEnv drops the runtime's own SAT_ variables, which include the MCP
