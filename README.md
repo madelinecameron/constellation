@@ -39,6 +39,7 @@ See [`sats/gmail-triage/sat.yaml`](sats/gmail-triage/sat.yaml).
 | `internal/policy` | Compiles a manifest to Cedar and evaluates tool calls |
 | `internal/parampolicy` | Argument pin operators shared with Clawband |
 | `sats/` | Reference sats: one `sat.yaml` and README per sat |
+| `images/` | `sat-base` image (runtime, Python, SDK) and the Dockerfile that adds a connector and its `sat.yaml` |
 
 ## Development
 
@@ -57,6 +58,18 @@ build context:
 ```sh
 docker build --build-context sdk=sdk/python connectors/svc-email/connector-gmail
 ```
+
+Sat images are built on `sat-base` from one Dockerfile, with the connector
+directory as the build context and the sat directory as the `sat` context:
+
+```sh
+make images                 # sat-base and every sat in sats/
+make image-github-issues    # sat-base and one sat
+```
+
+A sat image runs `/usr/local/bin/sat-runtime`, which starts the connector with
+`SAT_CONNECTOR_CMD` and dials it at `SAT_CONNECTOR_ADDR`. The connector listens
+on `PORT`.
 
 ## License
 
