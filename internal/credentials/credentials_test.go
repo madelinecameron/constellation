@@ -3,6 +3,7 @@ package credentials
 import (
 	"os"
 	"path/filepath"
+	"strings"
 	"testing"
 	"time"
 
@@ -221,5 +222,31 @@ func TestParseTarget(t *testing.T) {
 	}
 	if _, err := ParseTarget("vault"); err == nil {
 		t.Error("unknown target accepted")
+	}
+}
+
+// TestDocExamples checks that every JSON example in docs/credentials.md is a
+// valid credentials file.
+func TestDocExamples(t *testing.T) {
+	doc, err := os.ReadFile("../../docs/credentials.md")
+	if err != nil {
+		t.Fatal(err)
+	}
+	blocks := strings.Split(string(doc), "```json\n")[1:]
+	if len(blocks) == 0 {
+		t.Fatal("no JSON examples")
+	}
+	for _, b := range blocks {
+		example, _, _ := strings.Cut(b, "```")
+		f, err := Parse([]byte(example))
+		if err != nil {
+			t.Errorf("%v:\n%s", err, example)
+			continue
+		}
+		if f.Kind == manifest.CredentialOAuth2 {
+			if _, err := f.OAuthConfig(); err != nil {
+				t.Errorf("%v:\n%s", err, example)
+			}
+		}
 	}
 }

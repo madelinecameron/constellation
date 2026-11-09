@@ -119,6 +119,7 @@ all three.
 | `internal/connectortest` | In-process fake connector for tests |
 | `sats/` | Reference sats: `sat.yaml`, `sat.lock` and README per sat |
 | `e2e/` | End-to-end test of the reference sats, run by `make e2e` |
+| `docs/` | Operator documentation: the credentials file format |
 | `images/` | `sat-base` image (runtime, Python, SDK) and the Dockerfile that adds a connector and its `sat.yaml` |
 | `deploy/compose` | Compose example running the reference sats |
 
@@ -138,6 +139,10 @@ go install ./cmd/sat
 | `sat version` | Print the version. |
 
 Exit codes: 0 success, 1 a stale lock or a widening diff, 2 any error.
+
+[`docs/credentials.md`](docs/credentials.md) describes the credentials file
+`sat auth` writes, for writing one by hand, e.g. for an OAuth sat on a server
+without a browser.
 
 ## Sat runtime
 
