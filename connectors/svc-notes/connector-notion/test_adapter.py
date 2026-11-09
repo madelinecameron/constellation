@@ -517,6 +517,39 @@ class TestGetPageProperty:
         assert exc.value.code == BAD_REQUEST
 
 
+class TestPathIds:
+    @pytest.mark.parametrize(
+        "capability,params",
+        [
+            ("notion.delete_block", {"block_id": "b1/../../pages/p2"}),
+            ("notion.archive_page", {"page_id": ".."}),
+            ("notion.update_block", {"block_id": "..", "type_fields": {"x": {}}}),
+            ("notion.query_database", {"database_id": "db1/../db2"}),
+            ("notion.get_user", {"user_id": "u1?x=1"}),
+            ("notion.get_page_property", {"page_id": "p1", "property_id": ".."}),
+            ("notion.get_page_property", {"page_id": "p1", "property_id": "a/../b"}),
+        ],
+    )
+    def test_traversal_ids_are_rejected(self, capability, params):
+        session = fake_session([])
+        adapter = _adapter_with(session)
+        with pytest.raises(ExecutionError) as exc:
+            adapter.execute(capability, params, CREDS)
+        assert exc.value.code == BAD_REQUEST
+        assert session.request.call_count == 0
+
+    def test_encoded_property_id_is_sent_as_is(self):
+        session = fake_session([FakeResponse(200, json_body={})])
+        adapter = _adapter_with(session)
+        adapter.execute(
+            "notion.get_page_property",
+            {"page_id": "p1", "property_id": "%3AUPp"},
+            CREDS,
+        )
+        _method, url = session.request.call_args.args
+        assert url.endswith("/pages/p1/properties/%3AUPp")
+
+
 class TestUpdateBlock:
     def test_update(self):
         session = fake_session(

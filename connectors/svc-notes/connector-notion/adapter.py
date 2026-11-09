@@ -312,16 +312,12 @@ class NotionAdapter:
         }
 
     def _get_database(self, params: dict, credentials: dict) -> dict:
-        database_id = params.get("database_id")
-        if not database_id:
-            raise ExecutionError(BAD_REQUEST, "database_id is required")
+        database_id = _segment(params, "database_id")
         data = self._get_json(f"/databases/{database_id}", credentials)
         return {"database": data}
 
     def _query_database(self, params: dict, credentials: dict) -> dict:
-        database_id = params.get("database_id")
-        if not database_id:
-            raise ExecutionError(BAD_REQUEST, "database_id is required")
+        database_id = _segment(params, "database_id")
         body: dict = {}
         if "filter" in params:
             body["filter"] = params["filter"]
@@ -393,10 +389,8 @@ class NotionAdapter:
         return {"page": data}
 
     def _update_page_properties(self, params: dict, credentials: dict) -> dict:
-        page_id = params.get("page_id")
+        page_id = _segment(params, "page_id")
         properties = params.get("properties")
-        if not page_id:
-            raise ExecutionError(BAD_REQUEST, "page_id is required")
         if not properties or not isinstance(properties, dict):
             raise ExecutionError(BAD_REQUEST, "properties is required")
 
@@ -405,19 +399,19 @@ class NotionAdapter:
         return {"page": data}
 
     def _archive_page(self, params: dict, credentials: dict) -> dict:
-        page_id = params.get("page_id")
-        if not page_id:
-            raise ExecutionError(BAD_REQUEST, "page_id is required")
+        page_id = _segment(params, "page_id")
         archived = params.get("archived", True)
         body = {"archived": bool(archived)}
         data = self._patch_json(f"/pages/{page_id}", credentials, body)
         return {"page": data}
 
     def _get_page_property(self, params: dict, credentials: dict) -> dict:
-        page_id = params.get("page_id")
+        page_id = _segment(params, "page_id")
         property_id = params.get("property_id")
-        if not page_id or not property_id:
-            raise ExecutionError(BAD_REQUEST, "page_id and property_id are required")
+        if not property_id or not isinstance(property_id, str):
+            raise ExecutionError(BAD_REQUEST, "property_id is required")
+        if property_id in (".", "..") or any(c in property_id for c in "/?#"):
+            raise ExecutionError(BAD_REQUEST, "property_id is not a valid Notion id")
         query: dict = {}
         if "page_size" in params:
             query["page_size"] = params["page_size"]
@@ -431,9 +425,7 @@ class NotionAdapter:
         return {"property_item": data}
 
     def _get_block_children(self, params: dict, credentials: dict) -> dict:
-        block_id = params.get("block_id")
-        if not block_id:
-            raise ExecutionError(BAD_REQUEST, "block_id is required")
+        block_id = _segment(params, "block_id")
         query: dict = {}
         if "page_size" in params:
             query["page_size"] = params["page_size"]
@@ -450,10 +442,8 @@ class NotionAdapter:
         }
 
     def _append_block_children(self, params: dict, credentials: dict) -> dict:
-        block_id = params.get("block_id")
+        block_id = _segment(params, "block_id")
         children = params.get("children")
-        if not block_id:
-            raise ExecutionError(BAD_REQUEST, "block_id is required")
         if not children or not isinstance(children, list):
             raise ExecutionError(BAD_REQUEST, "children (list) is required")
 
@@ -479,10 +469,8 @@ class NotionAdapter:
         }
 
     def _update_block(self, params: dict, credentials: dict) -> dict:
-        block_id = params.get("block_id")
+        block_id = _segment(params, "block_id")
         type_fields = params.get("type_fields")
-        if not block_id:
-            raise ExecutionError(BAD_REQUEST, "block_id is required")
         if not type_fields or not isinstance(type_fields, dict):
             raise ExecutionError(BAD_REQUEST, "type_fields (object) is required")
 
@@ -493,9 +481,7 @@ class NotionAdapter:
         return {"block": data}
 
     def _delete_block(self, params: dict, credentials: dict) -> dict:
-        block_id = params.get("block_id")
-        if not block_id:
-            raise ExecutionError(BAD_REQUEST, "block_id is required")
+        block_id = _segment(params, "block_id")
         data = self._delete(f"/blocks/{block_id}", credentials)
         return {"block": data}
 
@@ -513,9 +499,7 @@ class NotionAdapter:
         }
 
     def _get_user(self, params: dict, credentials: dict) -> dict:
-        user_id = params.get("user_id")
-        if not user_id:
-            raise ExecutionError(BAD_REQUEST, "user_id is required")
+        user_id = _segment(params, "user_id")
         data = self._get_json(f"/users/{user_id}", credentials)
         return {"user": data}
 
