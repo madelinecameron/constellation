@@ -1,9 +1,12 @@
 package satruntime
 
 import (
+	"bytes"
 	"context"
 	"crypto/sha256"
 	"crypto/subtle"
+	"errors"
+	"io"
 	"log/slog"
 	"net/http"
 	"strings"
@@ -75,11 +78,17 @@ const unauthorizedLogEvery = 10 * time.Second
 
 // httpServer serves /healthz, /readyz and, once a handler is set, /mcp.
 type httpServer struct {
-	mcp       atomic.Pointer[http.Handler]
-	tokenHash []byte
-	maxBody   int64
-	log       *slog.Logger
-	now       func() time.Time
+	mcp         atomic.Pointer[mcpEndpoint]
+	tokenHash   []byte
+	maxBody     int64
+	maxSessions int
+	sessionIdle time.Duration
+	log         *slog.Logger
+	now         func() time.Time
+
+	// opening serializes requests that may open a session, so each one
+	// sees the sessions the ones before it opened.
+	opening sync.Mutex
 
 	mu             sync.Mutex
 	lastRejectLog  time.Time
@@ -87,7 +96,13 @@ type httpServer struct {
 }
 
 func newHTTPServer(authToken string, maxBody int64, log *slog.Logger) *httpServer {
-	s := &httpServer{maxBody: maxBody, log: log, now: time.Now}
+	s := &httpServer{
+		maxBody:     maxBody,
+		maxSessions: DefaultMaxSessions,
+		sessionIdle: DefaultSessionIdleTimeout,
+		log:         log,
+		now:         time.Now,
+	}
 	if authToken != "" {
 		sum := sha256.Sum256([]byte(authToken))
 		s.tokenHash = sum[:]
@@ -95,14 +110,34 @@ func newHTTPServer(authToken string, maxBody int64, log *slog.Logger) *httpServe
 	return s
 }
 
+// mcpEndpoint is the MCP server and the HTTP handler serving it.
+type mcpEndpoint struct {
+	server  *mcp.Server
+	handler http.Handler
+}
+
 // setReady starts serving h at /mcp and reporting ready.
+//
+// Sessions are stateful so that the server can send requests to the
+// client, which need a session to carry the client's answer back.
 func (s *httpServer) setReady(h *Handler) {
 	srv := h.MCPServer()
-	var mh http.Handler = mcp.NewStreamableHTTPHandler(func(*http.Request) *mcp.Server { return srv }, &mcp.StreamableHTTPOptions{
-		Stateless:           true,
-		MaxRequestBodyBytes: s.maxBody,
+	s.mcp.Store(&mcpEndpoint{
+		server: srv,
+		handler: mcp.NewStreamableHTTPHandler(func(*http.Request) *mcp.Server { return srv }, &mcp.StreamableHTTPOptions{
+			MaxRequestBodyBytes: s.maxBody,
+			SessionTimeout:      s.sessionIdle,
+		}),
 	})
-	s.mcp.Store(&mh)
+}
+
+// sessions counts the open sessions.
+func (e *mcpEndpoint) sessions() int {
+	n := 0
+	for range e.server.Sessions() {
+		n++
+	}
+	return n
 }
 
 func (s *httpServer) ready() bool { return s.mcp.Load() != nil }
@@ -126,8 +161,8 @@ func (s *httpServer) Handler() http.Handler {
 			http.Error(w, "unauthorized", http.StatusUnauthorized)
 			return
 		}
-		h := s.mcp.Load()
-		if h == nil {
+		e := s.mcp.Load()
+		if e == nil {
 			http.Error(w, "not ready", http.StatusServiceUnavailable)
 			return
 		}
@@ -136,7 +171,28 @@ func (s *httpServer) Handler() http.Handler {
 			return
 		}
 		r.Body = http.MaxBytesReader(w, r.Body, s.maxBody)
-		(*h).ServeHTTP(w, r)
+		if r.Method == http.MethodPost && r.Header.Get("Mcp-Session-Id") == "" {
+			// A request without a session ID may open one. It is read
+			// before taking the lock, so a slow sender cannot hold it.
+			body, err := io.ReadAll(r.Body)
+			if err != nil {
+				if _, ok := errors.AsType[*http.MaxBytesError](err); ok {
+					http.Error(w, "request body too large", http.StatusRequestEntityTooLarge)
+				} else {
+					http.Error(w, "reading request body failed", http.StatusBadRequest)
+				}
+				return
+			}
+			r.Body = io.NopCloser(bytes.NewReader(body))
+			s.opening.Lock()
+			defer s.opening.Unlock()
+			if e.sessions() >= s.maxSessions {
+				w.Header().Set("Retry-After", "60")
+				http.Error(w, "too many open sessions", http.StatusServiceUnavailable)
+				return
+			}
+		}
+		e.handler.ServeHTTP(w, r)
 	})
 	return mux
 }

@@ -327,6 +327,19 @@ func TestConfigFromEnv(t *testing.T) {
 	if _, err := ConfigFromEnv(func(k string) string { return env[k] }, nil); err == nil || !strings.Contains(err.Error(), EnvMaxRequest) {
 		t.Errorf("err = %v, want %s rejected", err, EnvMaxRequest)
 	}
+	delete(env, EnvMaxRequest)
+
+	env[EnvMaxSessions] = "8"
+	if cfg, err := ConfigFromEnv(func(k string) string { return env[k] }, nil); err != nil || cfg.MaxSessions != 8 {
+		t.Errorf("MaxSessions = %d, %v; want 8", cfg.MaxSessions, err)
+	}
+	for _, bad := range [][2]string{{EnvMaxSessions, "0"}, {EnvMaxSessions, "many"}} {
+		env[EnvMaxSessions] = ""
+		env[bad[0]] = bad[1]
+		if _, err := ConfigFromEnv(func(k string) string { return env[k] }, nil); err == nil || !strings.Contains(err.Error(), bad[0]) {
+			t.Errorf("%s=%s: err = %v, want it rejected", bad[0], bad[1], err)
+		}
+	}
 }
 
 func TestConnectorAddr(t *testing.T) {

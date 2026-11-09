@@ -82,16 +82,20 @@ docker compose up -d --wait
 
 The sat serves MCP at `http://127.0.0.1:8090/mcp`. Point an MCP client
 there with `Authorization: Bearer $SAT_GITHUB_ISSUES_AUTH_TOKEN`, or call it
-with curl:
+with curl. The sat keeps MCP sessions, so open one first and send its ID with
+every call:
 
 ```sh
 mcp() {
   curl -s http://127.0.0.1:8090/mcp \
     -H "Authorization: Bearer $SAT_GITHUB_ISSUES_AUTH_TOKEN" \
+    -H "Mcp-Session-Id: $SID" \
     -H 'Content-Type: application/json' \
     -H 'Accept: application/json, text/event-stream' \
-    -d "{\"jsonrpc\":\"2.0\",\"id\":1,\"method\":\"$1\",\"params\":${2:-{\}}}"
+    -d "{\"jsonrpc\":\"2.0\",\"id\":1,\"method\":\"$1\",\"params\":${2:-{\}}}" "${@:3}"
 }
+SID=$(mcp initialize '{"protocolVersion":"2025-11-25","capabilities":{},"clientInfo":{"name":"curl","version":"0"}}' -D - -o /dev/null |
+  tr -d '\r' | awk 'tolower($1) == "mcp-session-id:" {print $2}')
 mcp tools/list
 mcp tools/call '{"name":"github.list_issues","arguments":{"owner":"<owner>","repo":"<repo>"}}'
 mcp tools/call '{"name":"github.list_issues","arguments":{"owner":"someone-else","repo":"<repo>"}}'
@@ -167,6 +171,7 @@ argument names but no values. The connector's own output goes to stderr.
 | `SAT_AUTH_TOKEN` | required | Bearer token `/mcp` requires, at least 32 characters |
 | `SAT_ALLOW_UNAUTHENTICATED` | unset | `1` starts without `SAT_AUTH_TOKEN` and serves `/mcp` to anyone who can reach it, with a warning |
 | `SAT_MAX_REQUEST_BYTES` | `1048576` | Largest `/mcp` request body; tool arguments may also nest at most 64 levels |
+| `SAT_MAX_SESSIONS` | `64` | Open MCP sessions at most; sessions idle for 30 minutes are closed |
 | `SAT_MANIFEST` | `/sat/sat.yaml` | Manifest path |
 | `SAT_LOCK` | `/sat/sat.lock` | Lock path |
 | `SAT_CREDENTIALS_FILE` | `/run/secrets/sat-credentials` | Credentials file, read only when `sat.yaml` declares credentials |

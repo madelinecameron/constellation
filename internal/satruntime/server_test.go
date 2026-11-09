@@ -273,3 +273,81 @@ func TestUnauthorizedLogRateLimited(t *testing.T) {
 		t.Errorf("records = %v, want a second one reporting 19 suppressed", recs)
 	}
 }
+
+func TestSessionCap(t *testing.T) {
+	h := newHarness(t, harnessOptions{})
+	srv := newHTTPServer("", DefaultMaxRequest, slog.New(slog.DiscardHandler))
+	srv.maxSessions = 2
+	srv.setReady(h.handler)
+	ts := httptest.NewServer(srv.Handler())
+	t.Cleanup(ts.Close)
+	url := ts.URL
+	connect := func() (*mcp.ClientSession, error) {
+		client := mcp.NewClient(&mcp.Implementation{Name: "test", Version: "0"}, nil)
+		s, err := client.Connect(t.Context(), &mcp.StreamableClientTransport{Endpoint: url + "/mcp"}, nil)
+		if err == nil {
+			t.Cleanup(func() { _ = s.Close() })
+		}
+		return s, err
+	}
+	first, err := connect()
+	if err != nil {
+		t.Fatal(err)
+	}
+	if _, err := connect(); err != nil {
+		t.Fatal(err)
+	}
+	if _, err := connect(); err == nil {
+		t.Fatal("opened a third session over the cap of 2")
+	}
+	if _, err := first.ListTools(t.Context(), nil); err != nil {
+		t.Errorf("open session stopped working: %v", err)
+	}
+	_ = first.Close()
+	if _, err := connect(); err != nil {
+		t.Fatalf("closing a session did not free its slot: %v", err)
+	}
+}
+
+func TestSessionIdleExpiry(t *testing.T) {
+	h := newHarness(t, harnessOptions{})
+	srv := newHTTPServer("", DefaultMaxRequest, slog.New(slog.DiscardHandler))
+	srv.sessionIdle = 100 * time.Millisecond
+	srv.setReady(h.handler)
+	ts := httptest.NewServer(srv.Handler())
+	t.Cleanup(ts.Close)
+
+	session, err := connectMCP(t, ts.URL, "")
+	if err != nil {
+		t.Fatal(err)
+	}
+	if _, err := session.ListTools(t.Context(), nil); err != nil {
+		t.Fatal(err)
+	}
+	open := func() int {
+		n := 0
+		for range srv.mcp.Load().server.Sessions() {
+			n++
+		}
+		return n
+	}
+	deadline := time.Now().Add(5 * time.Second)
+	for open() > 0 && time.Now().Before(deadline) {
+		time.Sleep(20 * time.Millisecond)
+	}
+	if n := open(); n != 0 {
+		t.Fatalf("%d sessions still open after the idle timeout", n)
+	}
+	req, _ := http.NewRequest(http.MethodPost, ts.URL+"/mcp", strings.NewReader(`{"jsonrpc":"2.0","id":2,"method":"tools/list"}`))
+	req.Header.Set("Content-Type", "application/json")
+	req.Header.Set("Accept", "application/json, text/event-stream")
+	req.Header.Set("Mcp-Session-Id", session.ID())
+	resp, err := http.DefaultClient.Do(req)
+	if err != nil {
+		t.Fatal(err)
+	}
+	_ = resp.Body.Close()
+	if resp.StatusCode != http.StatusNotFound {
+		t.Errorf("expired session answered %d, want 404", resp.StatusCode)
+	}
+}
