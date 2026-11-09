@@ -446,6 +446,38 @@ class TestDownload:
         url = session.request.call_args.args[1]
         assert url.startswith("https://f001.backblazeb2.com/file/mybucket/")
 
+    @pytest.mark.parametrize(
+        "bucket_name,file_name",
+        [
+            ("mybucket", "../otherbucket/secret.txt"),
+            ("mybucket", "a/./b"),
+            ("mybucket", "a//b"),
+            ("..", "x"),
+        ],
+    )
+    def test_download_by_name_rejects_traversal(self, bucket_name, file_name):
+        session = fake_session([])
+        adapter = _adapter(session)
+        with pytest.raises(ExecutionError) as exc:
+            adapter.execute(
+                "backblaze_b2.download_file_by_name",
+                {"bucket_name": bucket_name, "file_name": file_name},
+                CREDS,
+            )
+        assert exc.value.code == BAD_REQUEST
+        assert session.request.call_count == 0
+
+    def test_download_by_name_keeps_folder_separators(self):
+        session = fake_session([FakeResponse(200, content=b"x", headers={})])
+        adapter = _adapter(session)
+        adapter.execute(
+            "backblaze_b2.download_file_by_name",
+            {"bucket_name": "mybucket", "file_name": "photos/a b?.jpg"},
+            CREDS,
+        )
+        url = session.request.call_args.args[1]
+        assert url == "https://f001.backblazeb2.com/file/mybucket/photos/a%20b%3F.jpg"
+
     def test_download_binary_falls_back_to_base64(self):
         session = fake_session([FakeResponse(200, content=b"\xff\x00\x80", headers={})])
         adapter = _adapter(session)

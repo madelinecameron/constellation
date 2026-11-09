@@ -26,6 +26,7 @@ from clawband_connector import (
     ExecutionError,
     HTTPClient,
     INVALID_TOKEN,
+    path_segment,
     probe_verify,
     scrub,
 )
@@ -839,7 +840,8 @@ def _default_retention(retention: dict) -> dict:
 
 
 def _file_path(bucket_name: str, file_name: str) -> str:
-    return f"/file/{quote(bucket_name, safe='')}/{quote(file_name, safe='/')}"
+    name = "/".join(path_segment(part) for part in file_name.split("/"))
+    return f"/file/{path_segment(bucket_name)}/{name}"
 
 
 def _file_retention_body(retention: Optional[dict]) -> Optional[dict]:
