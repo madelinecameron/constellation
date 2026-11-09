@@ -16,6 +16,7 @@ var (
 	svcPattern        = regexp.MustCompile(`^svc-[a-z0-9]+(-[a-z0-9]+)*$`)
 	connectorPattern  = regexp.MustCompile(`^connector-[a-z0-9]+(-[a-z0-9]+)*$`)
 	providerPattern   = regexp.MustCompile(`^[a-z0-9]+(_[a-z0-9]+)*$`)
+	credentialPattern = regexp.MustCompile(`^[a-z][a-z0-9_]{0,63}$`)
 	capabilityPattern = regexp.MustCompile(`^[a-z0-9_]+(\.[a-z0-9_]+)+$`)
 	hostPattern       = regexp.MustCompile(`^(\*\.)?([a-z0-9]([a-z0-9-]{0,61}[a-z0-9])?\.)+[a-z]{2,63}$`)
 	memoryPattern     = regexp.MustCompile(`^[1-9][0-9]*(Ki|Mi|Gi)$`)
@@ -107,9 +108,7 @@ func (m *Manifest) Validate() error {
 
 	for i, c := range m.Credentials {
 		field := fmt.Sprintf("credentials[%d]", i)
-		if c.Provider == "" {
-			v.add(field+".provider", "is required")
-		}
+		v.match(field+".provider", c.Provider, credentialPattern, "a provider ID like google")
 		switch c.Kind {
 		case CredentialOAuth2:
 			if len(c.Scopes) == 0 {

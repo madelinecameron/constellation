@@ -105,6 +105,9 @@ func TestValidate(t *testing.T) {
 			m.Credentials[0] = Credential{Provider: "google", Kind: CredentialAPIKey, Scopes: []string{"s"}}
 		}, "credentials[0].scopes"},
 		{"missing credential provider", func(m *Manifest) { m.Credentials[0].Provider = "" }, "credentials[0].provider"},
+		{"credential provider with escape", func(m *Manifest) { m.Credentials[0].Provider = "google\x1b[2J" }, "credentials[0].provider"},
+		{"uppercase credential provider", func(m *Manifest) { m.Credentials[0].Provider = "Google" }, "credentials[0].provider"},
+		{"credential provider path", func(m *Manifest) { m.Credentials[0].Provider = "../google" }, "credentials[0].provider"},
 		{"egress url", func(m *Manifest) { m.Egress = []string{"https://gmail.googleapis.com"} }, "egress[0]"},
 		{"egress port", func(m *Manifest) { m.Egress = []string{"gmail.googleapis.com:443"} }, "egress[0]"},
 		{"duplicate egress", func(m *Manifest) { m.Egress = []string{"a.example.com", "a.example.com"} }, "egress[1]"},
