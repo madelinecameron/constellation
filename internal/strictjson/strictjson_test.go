@@ -145,3 +145,20 @@ func TestDecodeEmbeddedConflicts(t *testing.T) {
 		t.Fatalf("tagged field should win: %+v, %v", w, err)
 	}
 }
+
+type selfDecoding struct {
+	Fields map[string]string
+}
+
+func (s *selfDecoding) UnmarshalJSON(data []byte) error {
+	return json.Unmarshal(data, &s.Fields)
+}
+
+func TestDecodeLeavesUnmarshalersAlone(t *testing.T) {
+	var v struct {
+		Custom selfDecoding `json:"custom"`
+	}
+	if err := Decode([]byte(`{"custom":{"anything":"x"}}`), &v); err != nil || v.Custom.Fields["anything"] != "x" {
+		t.Fatalf("decoded %+v, %v", v, err)
+	}
+}

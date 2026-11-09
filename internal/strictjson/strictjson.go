@@ -74,11 +74,16 @@ func checkDuplicates(dec *json.Decoder, path string) error {
 	return err
 }
 
+var unmarshalerType = reflect.TypeFor[json.Unmarshaler]()
+
 // checkFieldNames rejects object keys that encoding/json matched to a struct
-// field case-insensitively.
+// field case-insensitively. Types that decode themselves are not checked.
 func checkFieldNames(value any, t reflect.Type, path string) error {
 	for t.Kind() == reflect.Pointer {
 		t = t.Elem()
+	}
+	if reflect.PointerTo(t).Implements(unmarshalerType) {
+		return nil
 	}
 	switch t.Kind() {
 	case reflect.Struct:
