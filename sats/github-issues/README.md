@@ -10,14 +10,18 @@ Reads, opens and comments on issues in one GitHub repository, using
 | `github.get_authenticated_user` | read | |
 | `github.get_repo` | read | `owner`, `repo` |
 | `github.list_issues` | read | `owner`, `repo` |
-| `github.get_issue` | read | `owner`, `repo` |
+| `github.get_issue` | read | `owner`, `repo`; `number` must be a number |
 | `github.create_issue` | write | `owner`, `repo`; `assignees` forbidden |
-| `github.create_issue_comment` | write | `owner`, `repo`; `body` at most 10000 characters |
+| `github.create_issue_comment` | write | `owner`, `repo`; `number` must be a number; `body` at most 10000 characters |
 
 Every tool is pinned to `owner: example-org` and `repo: [example-repo]`.
 Change those two values in `sat.yaml` to the repository the sat should work
 on. `repo` takes a list, so one sat can cover several repositories of the same
 owner.
+
+The connector puts `number` into the request path without escaping it, so a
+value like `7/../../../../other-org/other-repo/issues/7` would reach another
+repository. The `number` pin only accepts numbers, which closes that path.
 
 ## What it can't do
 

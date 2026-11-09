@@ -35,6 +35,8 @@ capabilities:
         eq: example-org
       repo:
         in: [example-repo]
+      number:
+        gte: 1
   - name: github.create_issue
     effect: write
     pins:
@@ -51,6 +53,8 @@ capabilities:
         eq: example-org
       repo:
         in: [example-repo]
+      number:
+        gte: 1
       body:
         maxLength: 10000
 

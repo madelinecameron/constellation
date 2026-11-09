@@ -163,6 +163,35 @@ func TestCompileExample(t *testing.T) {
 	}
 }
 
+func TestCompileGitHubIssues(t *testing.T) {
+	m, err := manifest.Load(filepath.Join("..", "..", "sats", "github-issues", "sat.yaml"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	p, err := Compile(m)
+	if err != nil {
+		t.Fatal(err)
+	}
+	for _, tc := range []struct {
+		tool, args string
+		allowed    bool
+	}{
+		{"github.get_issue", `{"owner":"example-org","repo":"example-repo","number":7}`, true},
+		{"github.create_issue_comment", `{"owner":"example-org","repo":"example-repo","number":7,"body":"hi"}`, true},
+		{"github.get_issue", `{"owner":"example-org","repo":"example-repo","number":"7/../../../../other-org/other-repo/issues/7"}`, false},
+		{"github.create_issue_comment", `{"owner":"example-org","repo":"example-repo","number":"7/../../../../other-org/other-repo/issues/7","body":"hi"}`, false},
+		{"github.list_issues", `{"owner":"other-org","repo":"example-repo"}`, false},
+	} {
+		d, err := p.Evaluate(tc.tool, json.RawMessage(tc.args))
+		if err != nil {
+			t.Fatal(err)
+		}
+		if d.Allowed != tc.allowed {
+			t.Errorf("%s %s: allowed=%v, want %v (%v)", tc.tool, tc.args, d.Allowed, tc.allowed, d.Reasons)
+		}
+	}
+}
+
 func TestCompileRejectsInvalidManifest(t *testing.T) {
 	m, err := manifest.Parse([]byte(satYAML))
 	if err != nil {
