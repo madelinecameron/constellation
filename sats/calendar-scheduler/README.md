@@ -1,0 +1,48 @@
+# calendar-scheduler
+
+Looks up a Calendly user's event types and booked meetings and hands out
+single-use booking links, using
+[`connector-calendly`](../../connectors/svc-scheduling/connector-calendly).
+
+Calendly authenticates with a personal access token, so the sat needs no OAuth
+client or refresh flow. The other calendar connectors either need OAuth
+(Google Calendar, Outlook Calendar) or an Apple ID app-specific password that
+opens every iCloud calendar over CalDAV on per-account hosts.
+
+## What it can do
+
+| Tool | Effect | Pins |
+| --- | --- | --- |
+| `calendly.get_current_user` | read | |
+| `calendly.list_event_types` | read | `user` required, `organization` forbidden |
+| `calendly.get_event_type` | read | |
+| `calendly.list_scheduled_events` | read | `user` required, `organization` and `group` forbidden |
+| `calendly.get_scheduled_event` | read | |
+| `calendly.list_event_invitees` | read | |
+| `calendly.create_single_use_scheduling_link` | write | `owner` must be an `https://api.calendly.com/event_types/...` URI |
+
+Start with `calendly.get_current_user` to get the user URI the list tools need.
+
+To limit which event types the sat can hand out links for, replace the `owner`
+pin with an `in` list of event type URIs.
+
+## What it can't do
+
+- Cancel meetings. `calendly.cancel_event` emails every invitee.
+- Create, list or delete webhook subscriptions.
+- List organization members, or list event types and meetings across an
+  organization or group.
+
+## Credentials
+
+A Calendly personal access token in the `access_token` field. Create one under
+Integrations & apps > API & webhooks. A token acts as the user who created it.
+
+```json
+{"access_token": "eyJ..."}
+```
+
+## Lock
+
+`sat.lock` is not checked in. Generate it with `sat lock` after building the
+image; `make image-calendar-scheduler` copies it into the image when it exists.
