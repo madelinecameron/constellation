@@ -733,6 +733,16 @@ class TestMigration:
         )
         assert url == f"{API_URL}/tasks/..%2Fprojects%2Fx%3Fy"
 
+    @pytest.mark.parametrize("task_id", ["..", "."])
+    def test_dot_path_segments_are_rejected(self, task_id):
+        session = fake_session([])
+        with pytest.raises(ExecutionError) as exc:
+            _adapter_with(session).execute(
+                "todoist.delete_task", {"task_id": task_id}, CREDS
+            )
+        assert exc.value.code == BAD_REQUEST
+        session.request.assert_not_called()
+
     def test_archive_project_returns_project(self):
         result, (method, url, _) = _run(
             "todoist.archive_project",
@@ -1277,6 +1287,15 @@ class TestUserAndAccount:
             FakeResponse(200, json_body=[]),
         )
         assert url == f"{API_URL}/id_mappings/tasks/a%2Fb"
+
+    def test_translate_ids_rejects_dot_segment(self):
+        session = fake_session([])
+        with pytest.raises(ExecutionError) as exc:
+            _adapter_with(session).execute(
+                "todoist.translate_ids", {"object_type": "tasks", "ids": [".."]}, CREDS
+            )
+        assert exc.value.code == BAD_REQUEST
+        session.request.assert_not_called()
 
     def test_get_object_email(self):
         result, (method, url, kw) = _run(

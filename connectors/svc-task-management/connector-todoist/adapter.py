@@ -1030,6 +1030,8 @@ class TodoistAdapter:
         if not isinstance(ids, list):
             raise ExecutionError(BAD_REQUEST, "ids must be a list")
         joined = quote(",".join(str(i) for i in ids), safe=",")
+        if joined in ("", ".", ".."):
+            raise ExecutionError(BAD_REQUEST, f"invalid ids: {ids!r}")
         data = self._request("GET", f"/id_mappings/{obj_name}/{joined}", credentials)
         return {"mappings": data or []}
 
@@ -1958,7 +1960,10 @@ def _required(params: dict, name: str):
 
 
 def _seg(params: dict, name: str) -> str:
-    return quote(str(_required(params, name)), safe="")
+    text = str(_required(params, name))
+    if text in (".", ".."):
+        raise ExecutionError(BAD_REQUEST, f"invalid path segment for {name}: {text!r}")
+    return quote(text, safe="")
 
 
 def _pick(params: dict, fields) -> dict:
