@@ -3,7 +3,10 @@ package satruntime
 import (
 	"bytes"
 	"context"
+	"encoding/base64"
 	"fmt"
+	"net/http"
+	"net/url"
 	"slices"
 	"strings"
 	"sync"
@@ -381,6 +384,70 @@ func TestCredentialsNeverLogged(t *testing.T) {
 				t.Errorf("logs contain credential %q:\n%s", v, logs)
 			}
 		}
+	}
+}
+
+// rotatingTokens issues an access token with characters that URL encoding
+// changes and a new refresh token.
+var rotatingTokens = &tokenEndpoint{
+	status: http.StatusOK,
+	body:   `{"access_token":"fake/access+three","token_type":"Bearer","expires_in":3600,"refresh_token":"fake-refresh-rotated"}`,
+}
+
+func TestConnectorNeverGetsRotatedOutRefreshToken(t *testing.T) {
+	h := newHarness(t, harnessOptions{tokens: rotatingTokens})
+	h.connector.SetExecute(func(_ context.Context, req *connectorv1.ExecuteRequest) (*connectorv1.ExecuteResponse, error) {
+		if req.GetToken().GetAccessToken() == accessOne {
+			return &connectorv1.ExecuteResponse{Error: &connectorv1.ExecuteError{Code: connectorclient.CodeInvalidToken, Message: "revoked"}}, nil
+		}
+		return &connectorv1.ExecuteResponse{ResultJson: `{}`}, nil
+	})
+	for range 2 {
+		if text, isErr := h.call(t, "demo.list_items", `{}`); isErr {
+			t.Fatal(text)
+		}
+	}
+	for _, req := range h.connector.Requests() {
+		if got := req.GetCredentials(); len(got) != 1 || got["tenant"] != "contoso-tenant" {
+			t.Errorf("credentials = %v, want only tenant", got)
+		}
+	}
+}
+
+func TestConnectorErrorsScrubEncodedSecrets(t *testing.T) {
+	h := newHarness(t, harnessOptions{tokens: rotatingTokens})
+	h.connector.SetExecute(invalidUntilRefreshed)
+	h.call(t, "demo.list_items", `{}`)
+
+	const access = "fake/access+three"
+	leaks := []string{
+		base64.StdEncoding.EncodeToString([]byte("user:" + access)),
+		base64.URLEncoding.EncodeToString([]byte("x" + refreshValue)),
+		base64.RawStdEncoding.EncodeToString([]byte(clientValue)),
+		url.QueryEscape(access),
+		url.PathEscape(access),
+		access,
+		accessOne,
+		refreshValue,
+		"fake-refresh-rotated",
+	}
+	h.connector.SetExecute(func(context.Context, *connectorv1.ExecuteRequest) (*connectorv1.ExecuteResponse, error) {
+		return &connectorv1.ExecuteResponse{Error: &connectorv1.ExecuteError{
+			Code:    connectorclient.CodeUpstreamError,
+			Message: "upstream said: " + strings.Join(leaks, " | "),
+		}}, nil
+	})
+	text, isErr := h.call(t, "demo.list_items", `{}`)
+	if !isErr {
+		t.Fatal("call succeeded")
+	}
+	for _, leak := range leaks {
+		if strings.Contains(text, leak) {
+			t.Errorf("tool error carries %q: %s", leak, text)
+		}
+	}
+	if !strings.HasPrefix(text, connectorclient.CodeUpstreamError+": upstream said: ") {
+		t.Errorf("tool error = %q, want the rest of the message kept", text)
 	}
 }
 

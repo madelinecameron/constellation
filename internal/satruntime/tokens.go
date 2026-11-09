@@ -2,8 +2,11 @@ package satruntime
 
 import (
 	"context"
+	"encoding/base64"
 	"errors"
 	"net/http"
+	"net/url"
+	"slices"
 	"strings"
 	"sync"
 	"time"
@@ -36,7 +39,12 @@ type credentialSource struct {
 	mu       sync.Mutex
 	file     *credentials.File
 	inflight *refreshCall
-	secrets  []string
+	// secrets are the forms of every credential value held, as they may
+	// appear in connector messages.
+	secrets []string
+	// withheld are every refresh token and client secret held, which the
+	// connector must never get.
+	withheld map[string]bool
 }
 
 type refreshCall struct {
@@ -47,7 +55,7 @@ type refreshCall struct {
 // newCredentialSource copies f, which may be nil for a sat without
 // credentials. OAuth refreshes use httpClient, or oauth's default when nil.
 func newCredentialSource(f *credentials.File, httpClient *http.Client, now func() time.Time) (*credentialSource, error) {
-	s := &credentialSource{now: now}
+	s := &credentialSource{now: now, withheld: map[string]bool{}}
 	if f == nil {
 		return s, nil
 	}
@@ -68,16 +76,55 @@ func newCredentialSource(f *credentials.File, httpClient *http.Client, now func(
 		cfg.HTTPClient = httpClient
 		s.refresh = cfg.Refresh
 		s.addSecret(cp.OAuth.AccessToken)
-		s.addSecret(cp.OAuth.RefreshToken)
-		s.addSecret(cp.OAuth.ClientSecret)
+		s.withhold(cp.OAuth.RefreshToken)
+		s.withhold(cp.OAuth.ClientSecret)
 	}
 	return s, nil
 }
 
 func (s *credentialSource) addSecret(v string) {
-	if len(v) >= minSecretLen {
-		s.secrets = append(s.secrets, v)
+	if len(v) < minSecretLen {
+		return
 	}
+	s.secrets = append(s.secrets, encodedForms(v)...)
+	// Longest first, so a form containing another is replaced whole.
+	slices.SortFunc(s.secrets, func(a, b string) int {
+		if len(a) != len(b) {
+			return len(b) - len(a)
+		}
+		return strings.Compare(a, b)
+	})
+	s.secrets = slices.Compact(s.secrets)
+}
+
+func (s *credentialSource) withhold(v string) {
+	if v != "" {
+		s.withheld[v] = true
+	}
+	s.addSecret(v)
+}
+
+// encodedForms returns v, its URL encodings and the base64 runs that encode
+// it wherever it starts in base64-encoded data, such as a Basic
+// Authorization header.
+func encodedForms(v string) []string {
+	forms := []string{v, url.QueryEscape(v), url.PathEscape(v)}
+	for _, enc := range []*base64.Encoding{base64.StdEncoding, base64.URLEncoding} {
+		for offset := range 3 {
+			data := append(make([]byte, offset), v...)
+			encoded := enc.EncodeToString(data)
+			// Characters of the group holding the offset bytes, and of a
+			// trailing partial group, depend on bytes around v.
+			start, end := 0, len(data)/3*4
+			if offset > 0 {
+				start = 4
+			}
+			if end-start >= 8 {
+				forms = append(forms, encoded[start:end])
+			}
+		}
+	}
+	return forms
 }
 
 // current returns what the connector receives and the access token it
@@ -93,7 +140,7 @@ func (s *credentialSource) current() (connectorclient.Credentials, string) {
 		return c, ""
 	}
 	for k, v := range c.Values {
-		if refreshOnlyField[k] || v != "" && (v == s.file.OAuth.RefreshToken || v == s.file.OAuth.ClientSecret) {
+		if refreshOnlyField[k] || s.withheld[v] {
 			delete(c.Values, k)
 		}
 	}
@@ -153,7 +200,7 @@ func (s *credentialSource) runRefresh(ctx context.Context, call *refreshCall, to
 	if err == nil {
 		s.file.OAuth.SetToken(fresh)
 		s.addSecret(fresh.AccessToken)
-		s.addSecret(fresh.RefreshToken)
+		s.withhold(fresh.RefreshToken)
 	}
 	s.inflight = nil
 	s.mu.Unlock()
@@ -161,7 +208,8 @@ func (s *credentialSource) runRefresh(ctx context.Context, call *refreshCall, to
 	close(call.done)
 }
 
-// redact replaces every credential value the sat has held with [REDACTED].
+// redact replaces every credential value the sat has held, and its encoded
+// forms, with [REDACTED].
 func (s *credentialSource) redact(msg string) string {
 	s.mu.Lock()
 	defer s.mu.Unlock()
