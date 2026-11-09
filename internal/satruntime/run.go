@@ -196,8 +196,8 @@ func Run(ctx context.Context, cfg Config, signals <-chan os.Signal) error {
 	}
 
 	// Started as root, the runtime reads the credentials as RuntimeUID,
-	// starts the connector as ConnectorUID, which cannot read them, and
-	// drops to RuntimeUID before serving.
+	// checks ConnectorUID cannot read them, starts the connector as
+	// ConnectorUID and drops to RuntimeUID before serving.
 	root := os.Geteuid() == 0
 	var s *sat
 	load := func() (err error) {
@@ -208,6 +208,11 @@ func Run(ctx context.Context, cfg Config, signals <-chan os.Signal) error {
 	if root {
 		if err := asRuntimeUser(load); err != nil {
 			return err
+		}
+		if len(s.manifest.Credentials) > 0 {
+			if err := checkConnectorCannotRead(cfg.CredentialsPath); err != nil {
+				return err
+			}
 		}
 		cred = connectorCredential
 	} else {

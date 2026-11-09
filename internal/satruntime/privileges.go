@@ -3,6 +3,8 @@ package satruntime
 import (
 	"errors"
 	"fmt"
+	"io/fs"
+	"os"
 	"syscall"
 )
 
@@ -29,6 +31,40 @@ func asRuntimeUser(f func() error) error {
 		return fmt.Errorf("switching back to uid 0: %w", err)
 	}
 	return ferr
+}
+
+// checkConnectorCannotRead returns an error if ConnectorUID, without
+// supplementary groups, can open path. It drops the supplementary groups
+// of a root runtime for good.
+func checkConnectorCannotRead(path string) error {
+	if err := syscall.Setgroups([]int{}); err != nil {
+		return fmt.Errorf("dropping supplementary groups: %w", err)
+	}
+	if err := syscall.Setresgid(-1, ConnectorUID, -1); err != nil {
+		return fmt.Errorf("switching to gid %d: %w", ConnectorUID, err)
+	}
+	if err := syscall.Setresuid(-1, ConnectorUID, -1); err != nil {
+		return fmt.Errorf("switching to uid %d: %w", ConnectorUID, err)
+	}
+	f, openErr := os.Open(path)
+	if openErr == nil {
+		_ = f.Close()
+	}
+	if err := syscall.Setresuid(-1, 0, -1); err != nil {
+		return fmt.Errorf("switching back to uid 0: %w", err)
+	}
+	if err := syscall.Setresgid(-1, 0, -1); err != nil {
+		return fmt.Errorf("switching back to gid 0: %w", err)
+	}
+	switch {
+	case openErr == nil:
+		return fmt.Errorf("%s is readable by the connector's uid %d; make it readable by uid %d only (chown %d, chmod 0400)",
+			path, ConnectorUID, RuntimeUID, RuntimeUID)
+	case errors.Is(openErr, fs.ErrPermission):
+		return nil
+	default:
+		return fmt.Errorf("checking the connector cannot read %s: %w", path, openErr)
+	}
 }
 
 // dropPrivileges permanently gives up root for RuntimeUID. The real user
