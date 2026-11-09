@@ -1,0 +1,6 @@
+.gitignore
+Dockerfile
+SCHEMA.md
+fixtures
+test_*.py
+**/__pycache__
