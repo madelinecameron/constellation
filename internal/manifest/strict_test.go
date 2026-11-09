@@ -96,11 +96,15 @@ func TestLoadLockRejectsAmbiguousJSON(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	image := `"image": "ghcr.io/clawband/sat-gmail-triage@sha256:` + strings.Repeat("a", 64) + `",`
-	other := `"image": "ghcr.io/evil/sat@sha256:` + strings.Repeat("f", 64) + `",`
+	sum, err := m.SHA256()
+	if err != nil {
+		t.Fatal(err)
+	}
+	field := `"manifest_sha256": "` + sum + `",`
+	other := `"manifest_sha256": "` + strings.Repeat("f", 64) + `",`
 	for name, doc := range map[string]string{
-		"duplicate key": strings.Replace(string(data), image, image+other, 1),
-		"case variant":  strings.Replace(string(data), image, image+strings.Replace(other, "image", "Image", 1), 1),
+		"duplicate key": strings.Replace(string(data), field, field+other, 1),
+		"case variant":  strings.Replace(string(data), field, field+strings.Replace(other, "manifest_sha256", "Manifest_SHA256", 1), 1),
 	} {
 		t.Run(name, func(t *testing.T) {
 			if doc == string(data) {
@@ -111,7 +115,7 @@ func TestLoadLockRejectsAmbiguousJSON(t *testing.T) {
 				t.Fatal(err)
 			}
 			if l, err := LoadLock(path); err == nil {
-				t.Fatalf("loaded image %s", l.Image)
+				t.Fatalf("loaded manifest_sha256 %s", l.ManifestSHA256)
 			}
 		})
 	}

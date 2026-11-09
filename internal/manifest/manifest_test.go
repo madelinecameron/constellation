@@ -207,7 +207,6 @@ func testLock(t *testing.T, m *Manifest) *Lock {
 	}
 	l := &Lock{
 		LockfileVersion: LockfileVersion,
-		Image:           "ghcr.io/clawband/sat-gmail-triage@sha256:" + strings.Repeat("a", 64),
 		ManifestSHA256:  sum,
 	}
 	for i := len(m.Capabilities) - 1; i >= 0; i-- {
@@ -227,7 +226,7 @@ func TestLockRoundTrip(t *testing.T) {
 		t.Fatal(err)
 	}
 	data, _ := os.ReadFile(path)
-	if !strings.HasSuffix(string(data), "}\n") || !strings.Contains(string(data), "\n  \"image\"") {
+	if !strings.HasSuffix(string(data), "}\n") || !strings.Contains(string(data), "\n  \"manifest_sha256\"") {
 		t.Fatalf("unexpected format:\n%s", data)
 	}
 	got, err := LoadLock(path)
@@ -236,9 +235,6 @@ func TestLockRoundTrip(t *testing.T) {
 	}
 	if got.Capabilities[0].Name != "gmail.list_messages" {
 		t.Fatalf("capabilities not sorted: %+v", got.Capabilities)
-	}
-	if got.Digest() != "sha256:"+strings.Repeat("a", 64) {
-		t.Fatalf("digest = %s", got.Digest())
 	}
 	if err := got.Check(m); err != nil {
 		t.Fatal(err)
@@ -259,9 +255,8 @@ func TestLockValidate(t *testing.T) {
 		mutate func(*Lock)
 		field  string
 	}{
-		{"wrong version", func(l *Lock) { l.LockfileVersion = 2 }, "lockfile_version"},
-		{"tag instead of digest", func(l *Lock) { l.Image = "ghcr.io/x/y:latest" }, "image"},
-		{"short digest", func(l *Lock) { l.Image = "ghcr.io/x/y@sha256:abc" }, "image"},
+		{"old version", func(l *Lock) { l.LockfileVersion = 1 }, "lockfile_version"},
+		{"future version", func(l *Lock) { l.LockfileVersion = 3 }, "lockfile_version"},
 		{"bad manifest hash", func(l *Lock) { l.ManifestSHA256 = "xyz" }, "manifest_sha256"},
 		{"no capabilities", func(l *Lock) { l.Capabilities = nil }, "capabilities"},
 		{"duplicate capability", func(l *Lock) { l.Capabilities[1].Name = l.Capabilities[0].Name }, "capabilities[1].name"},
@@ -316,10 +311,29 @@ func TestLockCheck(t *testing.T) {
 
 func TestLoadLockRejectsUnknownFields(t *testing.T) {
 	path := filepath.Join(t.TempDir(), "sat.lock")
-	if err := os.WriteFile(path, []byte(`{"lockfile_version":1,"extra":true}`), 0o644); err != nil {
+	if err := os.WriteFile(path, []byte(`{"lockfile_version":2,"extra":true}`), 0o644); err != nil {
 		t.Fatal(err)
 	}
 	if _, err := LoadLock(path); err == nil || !strings.Contains(err.Error(), "extra") {
+		t.Fatalf("err = %v", err)
+	}
+}
+
+func TestLoadLockRejectsImageField(t *testing.T) {
+	m, err := Parse([]byte(validYAML))
+	if err != nil {
+		t.Fatal(err)
+	}
+	data, err := testLock(t, m).Marshal()
+	if err != nil {
+		t.Fatal(err)
+	}
+	doc := strings.Replace(string(data), "{\n", "{\n  \"image\": \"ghcr.io/x/y@sha256:"+strings.Repeat("a", 64)+"\",\n", 1)
+	path := filepath.Join(t.TempDir(), "sat.lock")
+	if err := os.WriteFile(path, []byte(doc), 0o644); err != nil {
+		t.Fatal(err)
+	}
+	if _, err := LoadLock(path); err == nil || !strings.Contains(err.Error(), "image") {
 		t.Fatalf("err = %v", err)
 	}
 }

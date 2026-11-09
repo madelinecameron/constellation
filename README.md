@@ -19,8 +19,9 @@ A sat is one OCI image that runs two processes:
 Each sat is described by a `sat.yaml` manifest: the connector it runs, the
 capabilities it exposes as tools (each marked `read`, `write` or
 `destructive`), argument pins, credentials and OAuth scopes, the hosts it may
-reach and its resource limits. A `sat.lock` pins the image digest, the
-manifest's SHA-256 and a hash of each capability's input schema.
+reach and its resource limits. A `sat.lock` pins the manifest's SHA-256 and a
+hash of each capability's input schema. The lock is baked into the image, so
+deploy config pins the image itself by digest (`image@sha256:…`).
 
 Tool calls are checked with [Cedar](https://www.cedarpolicy.com/) before they
 reach the connector. Any tool the manifest does not declare is denied.

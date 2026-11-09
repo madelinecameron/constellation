@@ -13,33 +13,24 @@ import (
 )
 
 // LockfileVersion is the sat.lock format this package reads and writes.
-const LockfileVersion = 1
+const LockfileVersion = 2
 
-var (
-	digestRefPattern = regexp.MustCompile(`^[^@\s]+@sha256:[0-9a-f]{64}$`)
-	sha256Pattern    = regexp.MustCompile(`^[0-9a-f]{64}$`)
-)
+var sha256Pattern = regexp.MustCompile(`^[0-9a-f]{64}$`)
 
 // Lock is the parsed form of a sat.lock file. It pins what a reviewed sat.yaml
-// resolved to, so a runtime can refuse to start when anything drifts.
+// resolved to, so a runtime can refuse to start when anything drifts. The lock
+// is baked into the sat image, so it cannot name that image's digest; deploy
+// config pins the image by digest instead.
 type Lock struct {
-	LockfileVersion int `json:"lockfile_version"`
-	// Image is the sat image pinned by digest, e.g. "ghcr.io/x/y@sha256:…".
-	Image          string             `json:"image"`
-	ManifestSHA256 string             `json:"manifest_sha256"`
-	Capabilities   []LockedCapability `json:"capabilities"`
+	LockfileVersion int                `json:"lockfile_version"`
+	ManifestSHA256  string             `json:"manifest_sha256"`
+	Capabilities    []LockedCapability `json:"capabilities"`
 }
 
 type LockedCapability struct {
 	Name string `json:"name"`
 	// SchemaSHA256 is SchemaHash of the capability's input schema.
 	SchemaSHA256 string `json:"schema_sha256"`
-}
-
-// Digest returns the "sha256:…" part of Image.
-func (l *Lock) Digest() string {
-	_, digest, _ := strings.Cut(l.Image, "@")
-	return digest
 }
 
 // SchemaSHA256 returns the locked schema hash for a capability.
@@ -102,7 +93,6 @@ func (l *Lock) Validate() error {
 	if l.LockfileVersion != LockfileVersion {
 		v.add("lockfile_version", "%d is not supported (want %d)", l.LockfileVersion, LockfileVersion)
 	}
-	v.match("image", l.Image, digestRefPattern, "an image reference pinned by sha256 digest")
 	v.match("manifest_sha256", l.ManifestSHA256, sha256Pattern, "a hex SHA-256")
 	if len(l.Capabilities) == 0 {
 		v.add("capabilities", "at least one capability is required")
