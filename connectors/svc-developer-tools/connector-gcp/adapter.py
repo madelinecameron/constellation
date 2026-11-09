@@ -759,7 +759,11 @@ class GCPAdapter:
         if params.get("page_token"):
             query["pageToken"] = params["page_token"]
         data = self._request(
-            "GET", "storage", f"/b/{bucket}/o", credentials, params=query
+            "GET",
+            "storage",
+            f"/b/{_seg(bucket, 'bucket')}/o",
+            credentials,
+            params=query,
         )
         return {
             "objects": [
@@ -786,7 +790,7 @@ class GCPAdapter:
         data = self._request(
             "GET",
             "storage",
-            f"/b/{bucket}/o/{_qs(obj)}",
+            f"/b/{_seg(bucket, 'bucket')}/o/{_qs(obj)}",
             credentials,
         )
         return {
@@ -808,13 +812,18 @@ class GCPAdapter:
         obj = params.get("object")
         if not bucket or not obj:
             raise ExecutionError(BAD_REQUEST, "bucket and object are required")
-        self._request("DELETE", "storage", f"/b/{bucket}/o/{_qs(obj)}", credentials)
+        self._request(
+            "DELETE",
+            "storage",
+            f"/b/{_seg(bucket, 'bucket')}/o/{_qs(obj)}",
+            credentials,
+        )
         return {"status": "deleted", "bucket": bucket, "object": obj}
 
     # --- Compute Engine -----------------------------------------------------
 
     def _compute_list_instances(self, params: dict, credentials: dict) -> dict:
-        project = self._require_project(credentials, params)
+        project = self._project(credentials, params)
         zone = params.get("zone")
         if not zone:
             raise ExecutionError(BAD_REQUEST, "zone is required")
@@ -828,7 +837,7 @@ class GCPAdapter:
         data = self._request(
             "GET",
             "compute",
-            f"/projects/{project}/zones/{zone}/instances",
+            f"/projects/{project}/zones/{_seg(zone, 'zone')}/instances",
             credentials,
             params=query,
         )
@@ -838,7 +847,7 @@ class GCPAdapter:
         }
 
     def _compute_get_instance(self, params: dict, credentials: dict) -> dict:
-        project = self._require_project(credentials, params)
+        project = self._project(credentials, params)
         zone = params.get("zone")
         name = params.get("name")
         if not zone or not name:
@@ -846,13 +855,13 @@ class GCPAdapter:
         data = self._request(
             "GET",
             "compute",
-            f"/projects/{project}/zones/{zone}/instances/{name}",
+            f"/projects/{project}/zones/{_seg(zone, 'zone')}/instances/{_seg(name, 'name')}",
             credentials,
         )
         return {"instance": _compute_instance(data)}
 
     def _compute_start_instance(self, params: dict, credentials: dict) -> dict:
-        project = self._require_project(credentials, params)
+        project = self._project(credentials, params)
         zone = params.get("zone")
         name = params.get("name")
         if not zone or not name:
@@ -860,7 +869,7 @@ class GCPAdapter:
         data = self._request(
             "POST",
             "compute",
-            f"/projects/{project}/zones/{zone}/instances/{name}/start",
+            f"/projects/{project}/zones/{_seg(zone, 'zone')}/instances/{_seg(name, 'name')}/start",
             credentials,
         )
         return {
@@ -870,7 +879,7 @@ class GCPAdapter:
         }
 
     def _compute_stop_instance(self, params: dict, credentials: dict) -> dict:
-        project = self._require_project(credentials, params)
+        project = self._project(credentials, params)
         zone = params.get("zone")
         name = params.get("name")
         if not zone or not name:
@@ -878,7 +887,7 @@ class GCPAdapter:
         data = self._request(
             "POST",
             "compute",
-            f"/projects/{project}/zones/{zone}/instances/{name}/stop",
+            f"/projects/{project}/zones/{_seg(zone, 'zone')}/instances/{_seg(name, 'name')}/stop",
             credentials,
         )
         return {
@@ -890,7 +899,7 @@ class GCPAdapter:
     # --- Cloud Functions (Gen 2) -------------------------------------------
 
     def _functions_list(self, params: dict, credentials: dict) -> dict:
-        project = self._require_project(credentials, params)
+        project = self._project(credentials, params)
         location = params.get("location", "-")
         query = {}
         if params.get("page_size"):
@@ -900,7 +909,7 @@ class GCPAdapter:
         data = self._request(
             "GET",
             "cloudfunctions",
-            f"/projects/{project}/locations/{location}/functions",
+            f"/projects/{project}/locations/{_seg(location, 'location')}/functions",
             credentials,
             params=query,
         )
@@ -923,7 +932,7 @@ class GCPAdapter:
         }
 
     def _functions_get(self, params: dict, credentials: dict) -> dict:
-        project = self._require_project(credentials, params)
+        project = self._project(credentials, params)
         location = params.get("location")
         name = params.get("name")
         if not location or not name:
@@ -931,7 +940,7 @@ class GCPAdapter:
         data = self._request(
             "GET",
             "cloudfunctions",
-            f"/projects/{project}/locations/{location}/functions/{name}",
+            f"/projects/{project}/locations/{_seg(location, 'location')}/functions/{_seg(name, 'name')}",
             credentials,
         )
         return {
@@ -1012,7 +1021,9 @@ class GCPAdapter:
         project = params.get("project_id") or credentials.get("project_id")
         if not project:
             raise ExecutionError(BAD_REQUEST, "project_id is required")
-        data = self._request("GET", "crm", f"/projects/{project}", credentials)
+        data = self._request(
+            "GET", "crm", f"/projects/{_seg(project, 'project_id')}", credentials
+        )
         return {
             "project": {
                 "name": data.get("name"),
@@ -1039,7 +1050,10 @@ class GCPAdapter:
         token = credentials.get("access_token")
         if not token:
             raise ExecutionError(INVALID_TOKEN, "credentials.access_token is required")
-        url = self.endpoints["storage"] + f"/b/{bucket}/o/{_qs(obj)}?alt=media"
+        url = (
+            self.endpoints["storage"]
+            + f"/b/{_seg(bucket, 'bucket')}/o/{_qs(obj)}?alt=media"
+        )
         req_headers = {"Authorization": f"Bearer {token}", **headers}
         resp = self.http.request("GET", url, headers=req_headers)
         body = resp.content or b""
@@ -1096,7 +1110,7 @@ class GCPAdapter:
             raise ExecutionError(INVALID_TOKEN, "credentials.access_token is required")
         url = (
             self.endpoints["storage_upload"]
-            + f"/b/{bucket}/o?uploadType=media&name={_qs(obj)}"
+            + f"/b/{_seg(bucket, 'bucket')}/o?uploadType=media&name={_qs(obj)}"
         )
         headers = {
             "Authorization": f"Bearer {token}",
@@ -1154,13 +1168,13 @@ class GCPAdapter:
         bucket = params.get("bucket")
         if not bucket:
             raise ExecutionError(BAD_REQUEST, "bucket is required")
-        self._request("DELETE", "storage", f"/b/{bucket}", credentials)
+        self._request("DELETE", "storage", f"/b/{_seg(bucket, 'bucket')}", credentials)
         return {"status": "deleted", "bucket": bucket}
 
     # --- Compute extras ----------------------------------------------------
 
     def _compute_reset_instance(self, params: dict, credentials: dict) -> dict:
-        project = self._require_project(credentials, params)
+        project = self._project(credentials, params)
         zone = params.get("zone")
         name = params.get("name")
         if not zone or not name:
@@ -1168,7 +1182,7 @@ class GCPAdapter:
         data = self._request(
             "POST",
             "compute",
-            f"/projects/{project}/zones/{zone}/instances/{name}/reset",
+            f"/projects/{project}/zones/{_seg(zone, 'zone')}/instances/{_seg(name, 'name')}/reset",
             credentials,
         )
         return {
@@ -1178,7 +1192,7 @@ class GCPAdapter:
         }
 
     def _compute_list_zones(self, params: dict, credentials: dict) -> dict:
-        project = self._require_project(credentials, params)
+        project = self._project(credentials, params)
         query = {}
         if params.get("filter"):
             query["filter"] = params["filter"]
@@ -1198,7 +1212,7 @@ class GCPAdapter:
         }
 
     def _compute_list_regions(self, params: dict, credentials: dict) -> dict:
-        project = self._require_project(credentials, params)
+        project = self._project(credentials, params)
         data = self._request(
             "GET", "compute", f"/projects/{project}/regions", credentials
         )
@@ -1214,7 +1228,7 @@ class GCPAdapter:
         }
 
     def _compute_list_disks(self, params: dict, credentials: dict) -> dict:
-        project = self._require_project(credentials, params)
+        project = self._project(credentials, params)
         zone = params.get("zone")
         if not zone:
             raise ExecutionError(BAD_REQUEST, "zone is required")
@@ -1224,7 +1238,7 @@ class GCPAdapter:
         data = self._request(
             "GET",
             "compute",
-            f"/projects/{project}/zones/{zone}/disks",
+            f"/projects/{project}/zones/{_seg(zone, 'zone')}/disks",
             credentials,
             params=query,
         )
@@ -1244,7 +1258,7 @@ class GCPAdapter:
         }
 
     def _compute_create_snapshot(self, params: dict, credentials: dict) -> dict:
-        project = self._require_project(credentials, params)
+        project = self._project(credentials, params)
         zone = params.get("zone")
         disk = params.get("disk")
         snapshot_name = params.get("snapshot_name")
@@ -1257,7 +1271,7 @@ class GCPAdapter:
         data = self._request(
             "POST",
             "compute",
-            f"/projects/{project}/zones/{zone}/disks/{disk}/createSnapshot",
+            f"/projects/{project}/zones/{_seg(zone, 'zone')}/disks/{_seg(disk, 'disk')}/createSnapshot",
             credentials,
             json=body,
         )
@@ -1294,7 +1308,7 @@ class GCPAdapter:
     # --- Cloud Run ---------------------------------------------------------
 
     def _run_list_services(self, params: dict, credentials: dict) -> dict:
-        project = self._require_project(credentials, params)
+        project = self._project(credentials, params)
         location = params.get("location")
         if not location:
             raise ExecutionError(BAD_REQUEST, "location is required")
@@ -1306,7 +1320,7 @@ class GCPAdapter:
         data = self._request(
             "GET",
             "run",
-            f"/projects/{project}/locations/{location}/services",
+            f"/projects/{project}/locations/{_seg(location, 'location')}/services",
             credentials,
             params=query,
         )
@@ -1327,7 +1341,7 @@ class GCPAdapter:
         }
 
     def _run_get_service(self, params: dict, credentials: dict) -> dict:
-        project = self._require_project(credentials, params)
+        project = self._project(credentials, params)
         location = params.get("location")
         name = params.get("name")
         if not location or not name:
@@ -1335,7 +1349,7 @@ class GCPAdapter:
         data = self._request(
             "GET",
             "run",
-            f"/projects/{project}/locations/{location}/services/{name}",
+            f"/projects/{project}/locations/{_seg(location, 'location')}/services/{_seg(name, 'name')}",
             credentials,
         )
         return {
@@ -1354,7 +1368,7 @@ class GCPAdapter:
     # --- BigQuery ----------------------------------------------------------
 
     def _bq_list_datasets(self, params: dict, credentials: dict) -> dict:
-        project = self._require_project(credentials, params)
+        project = self._project(credentials, params)
         query = {}
         if params.get("max_results"):
             query["maxResults"] = min(int(params["max_results"]), 1000)
@@ -1385,7 +1399,7 @@ class GCPAdapter:
         }
 
     def _bq_list_tables(self, params: dict, credentials: dict) -> dict:
-        project = self._require_project(credentials, params)
+        project = self._project(credentials, params)
         dataset_id = params.get("dataset_id")
         if not dataset_id:
             raise ExecutionError(BAD_REQUEST, "dataset_id is required")
@@ -1395,7 +1409,7 @@ class GCPAdapter:
         data = self._request(
             "GET",
             "bigquery",
-            f"/projects/{project}/datasets/{dataset_id}/tables",
+            f"/projects/{project}/datasets/{_seg(dataset_id, 'dataset_id')}/tables",
             credentials,
             params=query,
         )
@@ -1412,7 +1426,7 @@ class GCPAdapter:
         }
 
     def _bq_query(self, params: dict, credentials: dict) -> dict:
-        project = self._require_project(credentials, params)
+        project = self._project(credentials, params)
         query_text = params.get("query")
         if not query_text:
             raise ExecutionError(BAD_REQUEST, "query is required")
@@ -1443,7 +1457,7 @@ class GCPAdapter:
     # --- Pub/Sub -----------------------------------------------------------
 
     def _pubsub_list_topics(self, params: dict, credentials: dict) -> dict:
-        project = self._require_project(credentials, params)
+        project = self._project(credentials, params)
         query = {}
         if params.get("page_size"):
             query["pageSize"] = min(int(params["page_size"]), 1000)
@@ -1461,7 +1475,7 @@ class GCPAdapter:
         }
 
     def _pubsub_publish(self, params: dict, credentials: dict) -> dict:
-        project = self._require_project(credentials, params)
+        project = self._project(credentials, params)
         topic = params.get("topic")
         data_payload = params.get("data")
         if not topic:
@@ -1479,14 +1493,14 @@ class GCPAdapter:
         data = self._request(
             "POST",
             "pubsub",
-            f"/projects/{project}/topics/{topic}:publish",
+            f"/projects/{project}/topics/{_seg(topic, 'topic')}:publish",
             credentials,
             json=body,
         )
         return {"message_ids": data.get("messageIds", [])}
 
     def _pubsub_list_subs(self, params: dict, credentials: dict) -> dict:
-        project = self._require_project(credentials, params)
+        project = self._project(credentials, params)
         topic = params.get("topic")
         query = {}
         if params.get("page_size"):
@@ -1495,7 +1509,7 @@ class GCPAdapter:
             query["pageToken"] = params["page_token"]
 
         if topic:
-            path = f"/projects/{project}/topics/{topic}/subscriptions"
+            path = f"/projects/{project}/topics/{_seg(topic, 'topic')}/subscriptions"
         else:
             path = f"/projects/{project}/subscriptions"
         data = self._request("GET", "pubsub", path, credentials, params=query)
@@ -2860,7 +2874,7 @@ class GCPAdapter:
 
     def _iam_get_role(self, params: dict, credentials: dict) -> dict:
         role = params.get("role") or ""
-        if not _ROLE_NAME.match(role):
+        if not _ROLE_NAME.match(role) or role.rsplit("/", 1)[-1] in (".", ".."):
             raise ExecutionError(
                 BAD_REQUEST,
                 "role must look like roles/viewer or projects/{id}/roles/{role}",
@@ -10958,6 +10972,8 @@ def _err_msg(resp, fallback: str) -> str:
 
 def _qs(value: str) -> str:
     """URL-encode an object name for inclusion in a path segment."""
+    if value in ("", ".", ".."):
+        raise ExecutionError(BAD_REQUEST, f"invalid object name: {value!r}")
     return urllib.parse.quote(value, safe="")
 
 

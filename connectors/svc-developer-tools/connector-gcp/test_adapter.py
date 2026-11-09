@@ -796,11 +796,12 @@ class TestPubSub:
         mock_request.return_value = MockResponse(200, {"messageIds": ["mid-1"]})
         result = self.adapter.execute(
             "gcp.pubsub.publish",
-            {"topic": "projects/p/topics/t1", "data": "hello"},
+            {"topic": "projects/my-project/topics/t1", "data": "hello"},
             CREDS,
         )
         assert result["message_ids"] == ["mid-1"]
-        _, kwargs = mock_request.call_args
+        args, kwargs = mock_request.call_args
+        assert args[1].endswith("/projects/my-project/topics/t1:publish")
         # Body must have base64 data
         import base64 as _b64
 
@@ -819,7 +820,7 @@ class TestPubSub:
         )
         result = self.adapter.execute(
             "gcp.pubsub.list_subscriptions",
-            {"topic": "projects/p/topics/t1"},
+            {"topic": "projects/my-project/topics/t1"},
             CREDS,
         )
         assert result["subscriptions"][0]["name"] == "projects/p/subscriptions/s1"
@@ -10024,3 +10025,57 @@ def test_monitoring_updates_reject_bad_input(mock_request, cap, params):
         _make_adapter().execute(cap, params, CREDS)
     assert exc.value.code == BAD_REQUEST
     mock_request.assert_not_called()
+
+
+class TestPathTraversal:
+    def setup_method(self):
+        self.adapter = _make_adapter()
+
+    @pytest.mark.parametrize(
+        "capability,params",
+        [
+            ("gcp.compute.stop_instance", {"zone": "us-central1-a", "name": ".."}),
+            ("gcp.compute.reset_instance", {"zone": "..", "name": "vm-1"}),
+            ("gcp.storage.delete_object", {"bucket": "alpha", "object": ".."}),
+            ("gcp.storage.delete_bucket", {"bucket": ".."}),
+            ("gcp.pubsub.publish", {"topic": "t/..", "data": "x"}),
+            ("gcp.iam.get_role", {"role": "projects/my-project/roles/.."}),
+        ],
+    )
+    @patch("adapter.requests.Session.request")
+    def test_dot_segments_rejected(self, mock_request, capability, params):
+        with pytest.raises(ExecutionError) as exc:
+            self.adapter.execute(capability, params, CREDS)
+        assert exc.value.code == BAD_REQUEST
+        mock_request.assert_not_called()
+
+    @pytest.mark.parametrize(
+        "capability,params,expected",
+        [
+            (
+                "gcp.compute.stop_instance",
+                {
+                    "zone": "us-central1-a",
+                    "name": "vm-1/../../../../other/zones/z/instances/victim",
+                },
+                "/projects/my-project/zones/us-central1-a/instances/victim/stop",
+            ),
+            (
+                "gcp.compute.start_instance",
+                {"zone": "../../../other/zones/z", "name": "vm-1"},
+                "/projects/my-project/zones/z/instances/vm-1/start",
+            ),
+            (
+                "gcp.storage.delete_bucket",
+                {"bucket": "alpha/../../b/victim"},
+                "/b/victim",
+            ),
+        ],
+    )
+    @patch("adapter.requests.Session.request")
+    def test_traversal_stays_in_scope(self, mock_request, capability, params, expected):
+        mock_request.return_value = MockResponse(200, {"name": "op"})
+        self.adapter.execute(capability, params, CREDS)
+        url = mock_request.call_args[0][1]
+        assert urllib.parse.urlparse(url).path.endswith(expected)
+        assert ".." not in url
