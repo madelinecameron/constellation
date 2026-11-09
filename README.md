@@ -4,8 +4,7 @@ Constellation runs MCP connectors on their own, as **sats**, or together, as a
 **constellation**.
 
 > Status: pre-alpha. The manifest format, lock format and package APIs will
-> change. A sat's `egress` list is not enforced: sats can
-> reach any host. The connectors are Clawband's as imported plus path
+> change. The connectors are Clawband's as imported plus path
 > injection fixes; Clawband's own later connector fixes are not yet ported.
 
 ## What a sat is
@@ -135,7 +134,7 @@ all three.
 | `internal/connectortest` | In-process fake connector for tests |
 | `sats/` | Reference sats: `sat.yaml`, `sat.lock` and README per sat |
 | `e2e/` | End-to-end test of the reference sats, run by `make e2e` |
-| `docs/` | Operator documentation: the credentials file format and approvals |
+| `docs/` | Operator documentation: the credentials file format, approvals and egress enforcement |
 | `images/` | `sat-base` image (runtime, Python, SDK) and the Dockerfile that adds a connector and its `sat.yaml` |
 | `deploy/compose` | Compose example running the reference sats |
 
@@ -187,6 +186,7 @@ keeps MCP sessions. The connector's own output goes to stderr.
 | `SAT_MANIFEST` | `/sat/sat.yaml` | Manifest path |
 | `SAT_LOCK` | `/sat/sat.lock` | Lock path |
 | `SAT_CREDENTIALS_FILE` | `/run/secrets/sat-credentials` | Credentials file, read only when `sat.yaml` declares credentials |
+| `SAT_EGRESS_UNENFORCED` | unset | `1` starts without restricting the connector's egress, with a warning; for development only |
 
 The connector inherits the environment except `SAT_*` variables, with
 `HOME=/tmp`. SIGTERM and SIGINT are forwarded to it; if it exits on its own, the runtime exits
@@ -196,11 +196,18 @@ once it has dropped root.
 
 Started as root, as the images and `sat compose` do, the runtime reads the
 credentials file as UID 10001, starts the connector as UID 10002 with no
-supplementary groups, and drops to UID 10001 for good before serving, so the
-connector cannot read the credentials file (own it by 10001, mode 0400) or
-the runtime's memory. It needs only the `SETUID` and `SETGID` capabilities
-for this. Started as any other user, it runs the connector as that user and
-logs a warning that the connector can read the credentials file. `sat-runtime healthcheck` exits 0 when the runtime on
+supplementary groups and no capabilities, and drops to UID 10001 for good
+before serving, so the connector cannot read the credentials file (own it by
+10001, mode 0400) or the runtime's memory. Before starting the connector it
+installs nftables rules that let UID 10002 reach only the hosts in the
+`egress` list, on TCP port 443, and DNS; see [`docs/egress.md`](docs/egress.md).
+It needs the `SETUID`, `SETGID`, `SETPCAP` and `NET_ADMIN` capabilities for
+this, keeps only `NET_ADMIN` after dropping root, to follow the hosts'
+changing addresses, and refuses to start if it cannot install the rules.
+Started as any other user, it cannot restrict the connector and refuses to
+start unless `SAT_EGRESS_UNENFORCED=1`, in which case it runs the connector
+as that user and logs warnings that the connector can read the credentials
+file and reach any host. `sat-runtime healthcheck` exits 0 when the runtime on
 `SAT_LISTEN_ADDR` is ready, for image health checks without curl. Started as
 root, as `docker exec` and Docker health checks start it in these
 containers, it first drops to UID 10001.

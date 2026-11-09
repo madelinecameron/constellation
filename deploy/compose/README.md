@@ -31,9 +31,9 @@ so a file generated elsewhere does not replace this project's containers.
 
 Compose mounts each sat's credentials file
 at `/run/secrets/sat-credentials`. It keeps the host file's
-owner and mode. Each sat starts as root with only the `SETUID` and `SETGID`
-capabilities, reads the file as UID 10001, starts the connector as UID 10002
-and then drops to UID 10001. Make the file readable by UID 10001 only, so
+owner and mode. Each sat starts as root with only the `SETUID`, `SETGID`,
+`SETPCAP` and `NET_ADMIN` capabilities, reads the file as UID 10001, starts
+the connector as UID 10002 and then drops to UID 10001. Make the file readable by UID 10001 only, so
 the connector cannot read the refresh token or client secret in it. A sat
 whose connector could read the file refuses to start:
 
@@ -58,5 +58,12 @@ Agents send it as `Authorization: Bearer <token>`.
 
 ## Egress
 
-Compose does not restrict outbound traffic. Every sat here can reach any host,
-not only the hosts in its `sat.yaml` `egress` list.
+Each sat's runtime lets its connector reach only the hosts in its `sat.yaml`
+`egress` list, on TCP port 443, using `NET_ADMIN` to install nftables rules
+in the sat's own network namespace. A sat without `NET_ADMIN` refuses to
+start. [`docs/egress.md`](../../docs/egress.md) describes the rules and what
+they do not stop, DNS exfiltration among them. To see a sat's rules:
+
+```sh
+docker compose exec gmail-triage nft list table inet sat_egress
+```
