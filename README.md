@@ -100,12 +100,15 @@ SID=$(mcp initialize '{"protocolVersion":"2025-11-25","capabilities":{},"clientI
 mcp tools/list
 mcp tools/call '{"name":"github.list_issues","arguments":{"owner":"<owner>","repo":"<repo>"}}'
 mcp tools/call '{"name":"github.list_issues","arguments":{"owner":"someone-else","repo":"<repo>"}}'
+curl -s -X DELETE http://127.0.0.1:8090/mcp \
+  -H "Authorization: Bearer $SAT_GITHUB_ISSUES_AUTH_TOKEN" -H "Mcp-Session-Id: $SID"
 ```
 
 The second call is denied by the sat's policy and never reaches GitHub.
 `github.create_issue` needs approval, which curl cannot give, so it fails
 with `APPROVAL_REQUIRED`; an MCP client that supports elicitation asks you
-instead.
+instead. The last line closes the session, which would otherwise hold one
+of the sat's `SAT_MAX_SESSIONS` slots until it has been idle for 30 minutes.
 `docker compose logs` shows one JSON line per call, with argument names but
 no values. `docker compose down` stops the sat.
 
