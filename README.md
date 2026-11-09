@@ -67,24 +67,26 @@ sudo chmod 0400 ~/sat-quickstart/secrets/github-issues.json
 ```
 
 Generate a compose file and start the sat with a bearer token for agents.
-Compose names the project `sat-quickstart` after the file's directory, so it
-does not touch the `constellation` project of
-[`deploy/compose`](deploy/compose):
+Compose names the project `sat-quickstart` after the file's directory, and
+`--port-base 8090` publishes it on port 8090, so it runs alongside the
+`constellation` project of [`deploy/compose`](deploy/compose), which uses
+8081-8083:
 
 ```sh
-sat compose sats/github-issues --allow-unpinned > ~/sat-quickstart/docker-compose.yaml
+sat compose sats/github-issues --allow-unpinned --port-base 8090 \
+  > ~/sat-quickstart/docker-compose.yaml
 cd ~/sat-quickstart
 export SAT_GITHUB_ISSUES_AUTH_TOKEN=$(openssl rand -hex 32)
 docker compose up -d --wait
 ```
 
-The sat serves MCP at `http://127.0.0.1:8081/mcp`. Point an MCP client
+The sat serves MCP at `http://127.0.0.1:8090/mcp`. Point an MCP client
 there with `Authorization: Bearer $SAT_GITHUB_ISSUES_AUTH_TOKEN`, or call it
 with curl:
 
 ```sh
 mcp() {
-  curl -s http://127.0.0.1:8081/mcp \
+  curl -s http://127.0.0.1:8090/mcp \
     -H "Authorization: Bearer $SAT_GITHUB_ISSUES_AUTH_TOKEN" \
     -H 'Content-Type: application/json' \
     -H 'Accept: application/json, text/event-stream' \
