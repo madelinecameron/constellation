@@ -39,6 +39,7 @@ const approvalField = "approve"
 // Approver asks the human at the MCP client to approve a call.
 // *mcp.ServerSession implements it.
 type Approver interface {
+	ID() string
 	InitializeParams() *mcp.InitializeParams
 	Elicit(ctx context.Context, params *mcp.ElicitParams) (*mcp.ElicitResult, error)
 }
@@ -77,7 +78,8 @@ func (h *Handler) approve(ctx context.Context, a Approver, name string, effect s
 		rec.reject(DecisionApprovalRequired, CodeApprovalRequired)
 		return toolError(CodeApprovalRequired, fmt.Sprintf("%s requires approval, and this MCP client cannot be asked for it because it does not support form elicitation", name))
 	}
-	if !h.pending.take(a) {
+	closing, ok := h.pending.take(a)
+	if !ok {
 		rec.approval = "too_many_pending"
 		rec.reject(DecisionApprovalFailed, CodeTooManyApprovals)
 		return toolError(CodeTooManyApprovals, fmt.Sprintf("this session already has %d calls waiting for approval; answer those first", h.pending.max))
@@ -85,6 +87,7 @@ func (h *Handler) approve(ctx context.Context, a Approver, name string, effect s
 	defer h.pending.release(a)
 	waitCtx, cancel := context.WithTimeout(ctx, h.approvalTimeout)
 	defer cancel()
+	defer context.AfterFunc(closing, cancel)()
 	start := h.now()
 	res, err := a.Elicit(waitCtx, approvalRequest(name, effect, args))
 	rec.approvalWait = h.now().Sub(start)
@@ -104,6 +107,10 @@ func (h *Handler) approve(ctx context.Context, a Approver, name string, effect s
 		rec.approval = "canceled"
 		rec.reject(DecisionApprovalFailed, "CANCELED")
 		return toolError("CANCELED", "the call was canceled while waiting for approval")
+	case closing.Err() != nil:
+		rec.approval = "session_closed"
+		rec.reject(DecisionApprovalFailed, "CANCELED")
+		return toolError("CANCELED", "the session closed while the call was waiting for approval")
 	case errors.Is(waitCtx.Err(), context.DeadlineExceeded):
 		rec.approval = "timeout"
 		rec.reject(DecisionApprovalTimeout, CodeApprovalTimeout)
@@ -115,32 +122,61 @@ func (h *Handler) approve(ctx context.Context, a Approver, name string, effect s
 	}
 }
 
-// pendingApprovals counts the calls waiting for approval per session.
+// pendingApprovals tracks the calls waiting for approval per session.
 type pendingApprovals struct {
-	max int
-	mu  sync.Mutex
-	n   map[Approver]int
+	max      int
+	mu       sync.Mutex
+	sessions map[Approver]*sessionApprovals
+}
+
+// sessionApprovals are one session's waiting calls; closing them cancels
+// every one.
+type sessionApprovals struct {
+	n       int
+	closing context.Context
+	close   context.CancelFunc
 }
 
 func newPendingApprovals(max int) *pendingApprovals {
-	return &pendingApprovals{max: max, n: map[Approver]int{}}
+	return &pendingApprovals{max: max, sessions: map[Approver]*sessionApprovals{}}
 }
 
-func (p *pendingApprovals) take(a Approver) bool {
+// take counts a call waiting on a, unless a already has max waiting. The
+// context it returns is canceled when a's session is closed.
+func (p *pendingApprovals) take(a Approver) (context.Context, bool) {
 	p.mu.Lock()
 	defer p.mu.Unlock()
-	if p.n[a] >= p.max {
-		return false
+	s := p.sessions[a]
+	if s == nil {
+		s = &sessionApprovals{}
+		s.closing, s.close = context.WithCancel(context.Background())
+		p.sessions[a] = s
 	}
-	p.n[a]++
-	return true
+	if s.n >= p.max {
+		return nil, false
+	}
+	s.n++
+	return s.closing, true
 }
 
 func (p *pendingApprovals) release(a Approver) {
 	p.mu.Lock()
 	defer p.mu.Unlock()
-	if p.n[a]--; p.n[a] <= 0 {
-		delete(p.n, a)
+	s := p.sessions[a]
+	if s.n--; s.n == 0 {
+		s.close()
+		delete(p.sessions, a)
+	}
+}
+
+// closeSession stops the calls waiting on the session with this ID.
+func (p *pendingApprovals) closeSession(id string) {
+	p.mu.Lock()
+	defer p.mu.Unlock()
+	for a, s := range p.sessions {
+		if a.ID() == id {
+			s.close()
+		}
 	}
 }
 

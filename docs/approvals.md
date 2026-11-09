@@ -26,7 +26,7 @@ its effect and every argument, with one checkbox, "Run this call".
 | answers with an error | fails with `APPROVAL_FAILED` |
 | does not support form elicitation | fails with `APPROVAL_REQUIRED`; nothing is asked |
 | already has `SAT_MAX_PENDING_APPROVALS` (default 4) calls waiting in this session | fails with `TOO_MANY_PENDING_APPROVALS`; nothing is asked |
-| cancels the tool call while it waits | fails with `CANCELED` |
+| cancels the tool call, or closes its session, while it waits | fails with `CANCELED` |
 
 When it stops waiting, the runtime tells the client to withdraw the question.
 That notice is best-effort, so a client may keep showing it; an answer given
@@ -51,8 +51,8 @@ value in full should decline.
 ### What is logged
 
 The call's log line gains `approval` (`accept`, `decline`, `cancel`,
-`accept_unconfirmed`, `timeout`, `canceled`, `error`, `unsupported` or
-`too_many_pending`) and
+`accept_unconfirmed`, `timeout`, `canceled`, `session_closed`, `error`,
+`unsupported` or `too_many_pending`) and
 `approval_ms`, the time spent waiting. `decision` is `allow` for an approved
 call, or `approval_declined`, `approval_timeout`, `approval_failed` or
 `approval_required`. Like every call log line it lists argument names, never

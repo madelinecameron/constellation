@@ -113,8 +113,9 @@ func newHTTPServer(authToken string, maxBody int64, log *slog.Logger) *httpServe
 
 // mcpEndpoint is the MCP server and the HTTP handler serving it.
 type mcpEndpoint struct {
-	server  *mcp.Server
-	handler http.Handler
+	server    *mcp.Server
+	handler   http.Handler
+	approvals *pendingApprovals
 }
 
 // setReady starts serving h at /mcp and reporting ready.
@@ -125,7 +126,8 @@ type mcpEndpoint struct {
 func (s *httpServer) setReady(h *Handler) {
 	srv := h.MCPServer()
 	s.mcp.Store(&mcpEndpoint{
-		server: srv,
+		server:    srv,
+		approvals: h.pending,
 		handler: mcp.NewStreamableHTTPHandler(func(*http.Request) *mcp.Server { return srv }, &mcp.StreamableHTTPOptions{
 			MaxRequestBodyBytes: s.maxBody,
 			SessionTimeout:      s.sessionIdle,
@@ -200,6 +202,11 @@ func (s *httpServer) Handler() http.Handler {
 				http.Error(w, "too many open sessions", http.StatusServiceUnavailable)
 				return
 			}
+		}
+		if r.Method == http.MethodDelete {
+			// The SDK closes a session only once its calls return, so
+			// stop the ones waiting for an answer the client will not give.
+			e.approvals.closeSession(r.Header.Get("Mcp-Session-Id"))
 		}
 		e.handler.ServeHTTP(w, r)
 	})

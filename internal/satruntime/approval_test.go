@@ -4,6 +4,7 @@ import (
 	"context"
 	"fmt"
 	"log/slog"
+	"net/http"
 	"net/http/httptest"
 	"strings"
 	"sync"
@@ -278,5 +279,45 @@ func TestPendingApprovalsCappedPerSession(t *testing.T) {
 	}
 	if text, isErr := callDelete(t, session); !isErr || !strings.HasPrefix(text, CodeApprovalDeclined+": ") {
 		t.Errorf("call after the pending one finished = %q, want it asked again", text)
+	}
+}
+
+// Closing a session stops its calls waiting for approval, rather than
+// holding the client's DELETE until they time out.
+func TestSessionCloseStopsPendingApproval(t *testing.T) {
+	h, srv, url := serveApprovals(t, time.Minute)
+	asked := make(chan struct{}, 1)
+	client := &answering{answer: func(ctx context.Context) (*mcp.ElicitResult, error) {
+		asked <- struct{}{}
+		<-ctx.Done()
+		return nil, ctx.Err()
+	}}
+	session := connectWith(t, url, client.options())
+	go func() {
+		_, _ = session.CallTool(t.Context(), &mcp.CallToolParams{Name: "demo.delete_item", Arguments: map[string]any{"id": "m1"}})
+	}()
+	<-asked
+
+	// The SDK client closes only once its handlers return, so send the
+	// DELETE it would.
+	req, _ := http.NewRequest(http.MethodDelete, url+"/mcp", nil)
+	req.Header.Set("Mcp-Session-Id", session.ID())
+	start := time.Now()
+	resp, err := http.DefaultClient.Do(req)
+	if err != nil {
+		t.Fatal(err)
+	}
+	_ = resp.Body.Close()
+	if d := time.Since(start); d > 5*time.Second || resp.StatusCode != http.StatusNoContent {
+		t.Errorf("DELETE answered %d after %s", resp.StatusCode, d)
+	}
+	if n := srv.mcp.Load().sessions(); n != 0 {
+		t.Errorf("%d sessions open after close", n)
+	}
+	if rec := h.logs.lastCall(t); rec["approval"] != "session_closed" || rec["error_code"] != "CANCELED" {
+		t.Errorf("log record = %v", rec)
+	}
+	if n := len(h.connector.Requests()); n != 0 {
+		t.Errorf("connector got %d requests, want none", n)
 	}
 }
