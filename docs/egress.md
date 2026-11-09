@@ -27,15 +27,26 @@ reach Docker's resolver, the host's or any other directly.
   chain, every name in it must also be an egress host, or the proxy answers
   REFUSED.
 - The proxy drops any address the connector may not reach: loopback,
-  link-local, multicast, broadcast, unspecified, the cloud metadata services
-  (`169.254.169.254`, `fd00:ec2::254`, `100.100.100.200`), and private,
-  shared (`100.64.0.0/10`) and unique local addresses.
-  `SAT_EGRESS_ALLOW_PRIVATE=1` allows private, shared and unique local
-  addresses, for hosts such as a self-hosted GitLab on an internal network;
-  the others are never allowed.
+  link-local, multicast, broadcast, unspecified, shared (`100.64.0.0/10`),
+  the cloud metadata services (`169.254.169.254`, `fd00:ec2::254`,
+  `100.100.100.200`), and private (`10.0.0.0/8`, `172.16.0.0/12`,
+  `192.168.0.0/16`) and unique local (`fc00::/7`) addresses.
+- `SAT_EGRESS_ALLOW_PRIVATE=1`, set in the sat container's environment,
+  allows private and unique local addresses only, for hosts such as a
+  self-hosted GitLab on an internal network. It never allows metadata,
+  loopback or link-local addresses, nor any other address listed above. It
+  is off by default, and the runtime logs a warning at startup when it is
+  on.
 - It adds the remaining addresses to the allowed sets, and only then
   replies, with TTLs capped at 300 seconds. An address stays allowed until an
   hour after the proxy last answered with it.
+- The allowed sets hold at most 64 addresses of one host and 1024 in all.
+  An answer with more than 64 addresses is cut to its first 64. Beyond
+  either limit, the address the proxy answered with longest ago is removed,
+  so the connector may lose an address it still caches but never gains one
+  it should not have.
+- The query sent upstream is for the egress host itself, fully qualified,
+  so no `search` domain in `/etc/resolv.conf` applies to it.
 - Any other name gets NXDOMAIN, any other type an empty answer, and queries
   of other classes or opcodes, with more than one question or over 512 bytes
   get REFUSED or no answer. The proxy answers at most 50 queries a second,

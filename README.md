@@ -187,7 +187,7 @@ keeps MCP sessions. The connector's own output goes to stderr.
 | `SAT_LOCK` | `/sat/sat.lock` | Lock path |
 | `SAT_CREDENTIALS_FILE` | `/run/secrets/sat-credentials` | Credentials file, read only when `sat.yaml` declares credentials |
 | `SAT_EGRESS_UNENFORCED` | unset | `1` starts without restricting the connector's egress, with a warning; for development only |
-| `SAT_EGRESS_ALLOW_PRIVATE` | unset | `1` lets egress hosts resolve to private, shared and unique local addresses, for hosts on an internal network |
+| `SAT_EGRESS_ALLOW_PRIVATE` | unset | `1` lets egress hosts resolve to private and unique local addresses, never metadata, loopback or link-local ones, with a warning; for hosts on an internal network |
 
 The connector inherits the environment except `SAT_*` variables, with
 `HOME=/tmp`. SIGTERM and SIGINT are forwarded to it; if it exits on its own, the runtime exits
