@@ -105,7 +105,7 @@ func (p *Policy) checkLeaf(path string, value any, ops map[string]any) []string 
 		case "notIn":
 			list, _ := operand.([]any)
 			for _, v := range elements(value) {
-				if slices.ContainsFunc(list, func(blocked any) bool { return pinEqual(blocked, v) }) {
+				if slices.ContainsFunc(list, func(blocked any) bool { return pinEqual(blocked, v) || numericEqual(blocked, v) }) {
 					fail("value %v is in the blocked list", v)
 				}
 			}
@@ -179,4 +179,12 @@ func pinEqual(a, b any) bool {
 		}
 	}
 	return reflect.DeepEqual(a, b)
+}
+
+// numericEqual compares numbers whether they are written as JSON numbers or
+// decimal strings, since connectors commonly accept either.
+func numericEqual(a, b any) bool {
+	an, aok := parampolicy.Number(a)
+	bn, bok := parampolicy.Number(b)
+	return aok && bok && an.Cmp(bn) == 0
 }

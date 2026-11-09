@@ -5,9 +5,9 @@
 // top-level scalar arguments in the context as arg_<name>. Every declared
 // capability gets one permit; anything else is denied by Cedar's default.
 //
-// Cedar carries the eq, in and notIn pins on top-level arguments. Every other
-// pin (present, lte, gte, minLength, maxLength, matches, nested arguments) is
-// checked in Go after Cedar allows the call, as is any Cedar pin whose
+// Cedar carries the eq and in pins on top-level arguments. Every other pin
+// (notIn, present, lte, gte, minLength, maxLength, matches, nested arguments)
+// is checked in Go after Cedar allows the call, as is any Cedar pin whose
 // argument is not a string, boolean or integer at call time.
 package policy
 
@@ -49,7 +49,7 @@ type Policy struct {
 
 type tool struct {
 	capability manifest.Capability
-	// cedarPins are the top-level eq/in/notIn pins Cedar evaluates, keyed by
+	// cedarPins are the top-level eq/in pins Cedar evaluates, keyed by
 	// argument name.
 	cedarPins map[string]map[string]any
 	// goPins are the remaining pins in parampolicy form.

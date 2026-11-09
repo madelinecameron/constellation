@@ -44,12 +44,15 @@ func splitPins(c manifest.Capability) *tool {
 	return t
 }
 
+// cedarExpressible reports whether Cedar can evaluate a pin. Only the
+// allowlist operators qualify: Cedar compares types strictly, which denies a
+// "5" against in: [5] but would let "5" past notIn: [5].
 func cedarExpressible(op string, operand any) bool {
 	switch op {
 	case "eq":
 		_, ok := cedarValue(operand)
 		return ok
-	case "in", "notIn":
+	case "in":
 		list, ok := operand.([]any)
 		if !ok {
 			return false
@@ -107,8 +110,6 @@ func writePermit(b *strings.Builder, t *tool) {
 				cond = arg + " == " + valueLiteral(ops[op])
 			case "in":
 				cond = setLiteral(ops[op].([]any)) + ".contains(" + arg + ")"
-			case "notIn":
-				cond = "!" + setLiteral(ops[op].([]any)) + ".contains(" + arg + ")"
 			}
 			conds = append(conds, "(!(context has arg_"+name+") || "+cond+")")
 		}

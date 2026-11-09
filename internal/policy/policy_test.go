@@ -127,18 +127,16 @@ func TestCedarText(t *testing.T) {
 	text := p.Cedar()
 	for _, want := range []string{
 		"@id(\"gmail.modify_labels\")\n@effect(\"write\")\npermit (\n  principal,\n  action == Action::\"call_tool\",\n  resource == Tool::\"gmail.modify_labels\"\n)",
-		`(!(context has arg_add_labels) || !["TRASH", "SPAM"].contains(context.arg_add_labels))`,
 		`(!(context has arg_remove_labels) || ["INBOX"].contains(context.arg_remove_labels))`,
 		`(!(context has arg_label_id) || context.arg_label_id == "INBOX")`,
 		`(!(context has arg_count) || context.arg_count == 1)`,
-		`(!(context has arg_to) || !["boss@example.com"].contains(context.arg_to))`,
 		"@requireApproval(\"true\")",
 	} {
 		if !strings.Contains(text, want) {
 			t.Errorf("cedar text missing %s\n%s", want, text)
 		}
 	}
-	for _, unwanted := range []string{"max_results", "subject", "matches", "reply_to"} {
+	for _, unwanted := range []string{"max_results", "subject", "matches", "reply_to", "add_labels", "boss@example.com"} {
 		if strings.Contains(text, unwanted) {
 			t.Errorf("cedar text carries %s, which only Go checks:\n%s", unwanted, text)
 		}
@@ -184,6 +182,41 @@ func TestEvaluateRejectsDuplicateArgs(t *testing.T) {
 	} {
 		if d, err := p.Evaluate("gmail.list_messages", json.RawMessage(args)); err == nil {
 			t.Errorf("Evaluate(%s) = %+v, want error", args, d)
+		}
+	}
+}
+
+func TestNotInMatchesNumbersWrittenAsStrings(t *testing.T) {
+	p := compile(t, `
+name: demo
+version: 1.0.0
+connector: {svc: svc-a, name: connector-a, provider: a, image: i}
+capabilities:
+  - name: a.transfer
+    effect: write
+    pins:
+      account: {notIn: [5]}
+      code: {notIn: ['7']}
+`)
+	for _, args := range []string{
+		`{"account": "5"}`,
+		`{"account": "5.0"}`,
+		`{"account": 5e0}`,
+		`{"account": ["1", "5"]}`,
+		`{"code": 7}`,
+		`{"code": "7.00"}`,
+	} {
+		d, err := p.Evaluate("a.transfer", json.RawMessage(args))
+		if err != nil {
+			t.Fatal(err)
+		}
+		if d.Allowed {
+			t.Errorf("Evaluate(%s) allowed", args)
+		}
+	}
+	for _, args := range []string{`{"account": "6"}`, `{"account": "five"}`, `{"code": 8}`} {
+		if d, _ := p.Evaluate("a.transfer", json.RawMessage(args)); !d.Allowed {
+			t.Errorf("Evaluate(%s) = %+v, want allowed", args, d)
 		}
 	}
 }
