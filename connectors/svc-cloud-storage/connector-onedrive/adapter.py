@@ -69,8 +69,9 @@ Notes:
 
 import base64
 import os
+import re
 from typing import Any, Optional
-from urllib.parse import quote, urlsplit
+from urllib.parse import quote, unquote, urlsplit
 
 from clawband_connector import (
     BAD_REQUEST,
@@ -94,6 +95,7 @@ DRIVE_ITEM_SELECT = (
 # next_link and delta_link come back from callers, and GraphClient.get attaches
 # the bearer token to whatever URL it is given, so they must stay on Graph.
 GRAPH_HOST = "graph.microsoft.com"
+_LINK_UNSAFE = re.compile(r"%2e|%2f|%5c|\\")
 
 # Hosts Graph issues copy monitor URLs on. get_copy_status sends a GET there
 # with no bearer attached, so this list is what bounds the destination.
@@ -228,7 +230,7 @@ class OneDriveAdapter:
         graph = self._graph(credentials)
         next_link = params.get("next_link")
         if next_link:
-            page = graph.get(_graph_link(next_link, "next_link"))
+            page = graph.get(_graph_link(next_link, "next_link", _drive_base(params)))
         else:
             path = self._item_path(params, default="root", suffix="/children")
             query = {
@@ -253,7 +255,7 @@ class OneDriveAdapter:
         graph = self._graph(credentials)
         next_link = params.get("next_link")
         if next_link:
-            page = graph.get(_graph_link(next_link, "next_link"))
+            page = graph.get(_graph_link(next_link, "next_link", _drive_base(params)))
         else:
             query = _required(params, "query")
             path = self._item_path(
@@ -548,7 +550,7 @@ class OneDriveAdapter:
         graph = self._graph(credentials)
         delta_link = params.get("delta_link")
         if delta_link:
-            path = _graph_link(delta_link, "delta_link")
+            path = _graph_link(delta_link, "delta_link", _drive_base(params))
         else:
             # The first delta call on a folder returns every item beneath it.
             path = self._item_path(params, default="root", suffix="/delta")
@@ -567,7 +569,9 @@ class OneDriveAdapter:
         return {"drive": _strip_drive(drive)}
 
     def _list_drives(self, params: dict, credentials: dict) -> dict:
-        page = self._page(params, credentials, lambda: ("/me/drives", None))
+        page = self._page(
+            params, credentials, lambda: ("/me/drives", None), "/me/drives"
+        )
         return {
             "drives": [_strip_drive(d) for d in page.get("value", [])],
             "next_link": page.get("@odata.nextLink"),
@@ -1027,7 +1031,9 @@ class OneDriveAdapter:
         return {"subscription": _strip_subscription(created)}
 
     def _list_subscriptions(self, params: dict, credentials: dict) -> dict:
-        page = self._page(params, credentials, lambda: ("/subscriptions", None))
+        page = self._page(
+            params, credentials, lambda: ("/subscriptions", None), "/subscriptions"
+        )
         return {
             "subscriptions": [
                 _strip_subscription(sub)
@@ -1057,12 +1063,15 @@ class OneDriveAdapter:
 
     # -- Helpers --------------------------------------------------------------
 
-    def _page(self, params: dict, credentials: dict, build) -> dict:
+    def _page(
+        self, params: dict, credentials: dict, build, root: Optional[str] = None
+    ) -> dict:
         """Fetch one collection page: next_link when given, else build()."""
         graph = self._graph(credentials)
         next_link = params.get("next_link")
         if next_link:
-            return graph.get(_graph_link(next_link, "next_link"))
+            root = root or _drive_base(params)
+            return graph.get(_graph_link(next_link, "next_link", root))
         path, query = build()
         return graph.get(path, params=query)
 
@@ -1399,21 +1408,28 @@ def _drive_path(value: Any, name: str) -> str:
     return "/".join(quote(s, safe="") for s in segments)
 
 
-def _graph_link(url: Any, name: str) -> str:
-    """Accept only an https Graph URL, as returned in a prior response."""
+def _graph_link(url: Any, name: str, root: str) -> str:
+    """Accept only an https Graph URL under ``root``, as returned in a prior response."""
     text = url.strip() if isinstance(url, str) else ""
     parts = urlsplit(text)
     try:
         port = parts.port
     except ValueError:
         port = -1
+    path = parts.path.lower()
+    decoded = unquote(path)
+    prefix = unquote(f"/v1.0{root}").lower()
     if (
         parts.scheme != "https"
         or (parts.hostname or "").lower() != GRAPH_HOST
         or port not in (None, 443)
+        or _LINK_UNSAFE.search(path)
+        or any(seg in (".", "..") for seg in path.split("/"))
+        or not (decoded == prefix or decoded.startswith(prefix + "/"))
     ):
         raise ExecutionError(
             BAD_REQUEST,
-            f"{name} must be an https://{GRAPH_HOST} URL from a prior response",
+            f"{name} must be an https://{GRAPH_HOST}/v1.0{root} URL "
+            "from a prior response",
         )
     return text

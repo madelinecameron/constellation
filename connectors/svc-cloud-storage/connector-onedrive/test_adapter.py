@@ -1032,6 +1032,53 @@ class TestLinkAndPathHardening:
         adapter.execute("onedrive.list_children", {"next_link": link}, _credentials())
         assert session.request.call_args.args[1] == link
 
+    @pytest.mark.parametrize(
+        "cap,params,link",
+        [
+            (
+                "onedrive.list_children",
+                {"drive_id": "d1"},
+                "https://graph.microsoft.com/v1.0/drives/d2/root/children?$skiptoken=X",
+            ),
+            (
+                "onedrive.list_children",
+                {},
+                "https://graph.microsoft.com/v1.0/users/u2/drive/root/children",
+            ),
+            (
+                "onedrive.delta",
+                {},
+                "https://graph.microsoft.com/v1.0/me/drive/../../users/u2/drive/root/delta",
+            ),
+            (
+                "onedrive.list_versions",
+                {"drive_id": "d1"},
+                "https://graph.microsoft.com/v1.0/drives/d1%2F..%2Fd2/items/x/versions",
+            ),
+        ],
+    )
+    def test_link_outside_requested_drive_rejected(self, cap, params, link):
+        key = "delta_link" if cap == "onedrive.delta" else "next_link"
+        session = fake_session([])
+        adapter = _adapter_with(session)
+        with pytest.raises(ExecutionError) as exc:
+            adapter.execute(cap, {**params, key: link}, _credentials())
+        assert exc.value.code == BAD_REQUEST
+        session.request.assert_not_called()
+
+    def test_link_in_requested_drive_followed(self):
+        link = (
+            "https://graph.microsoft.com/v1.0/drives/b!abc/root/children?$skiptoken=X"
+        )
+        session = fake_session([FakeResponse(200, json_body={"value": []})])
+        adapter = _adapter_with(session)
+        adapter.execute(
+            "onedrive.list_children",
+            {"drive_id": "b!abc", "next_link": link},
+            _credentials(),
+        )
+        assert session.request.call_args.args[1] == link
+
     def test_item_id_is_escaped(self):
         session = fake_session([FakeResponse(200, json_body={"id": "x"})])
         adapter = _adapter_with(session)
