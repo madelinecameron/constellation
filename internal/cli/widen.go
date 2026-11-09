@@ -51,8 +51,7 @@ type Change struct {
 //     optional narrows. A missing present means optional.
 //   - A credential added widens, removed narrows, kind changed widens; a
 //     scope added widens, removed narrows.
-//   - An egress host added widens unless an old wildcard already covers it;
-//     removed narrows.
+//   - An egress host added widens, removed narrows.
 //   - A limit raised or unset widens; lowered or newly set narrows. A CPU
 //     limit of zero is unset.
 //   - A changed connector (image, svc, name, provider) widens: it is new code
@@ -302,12 +301,7 @@ func (d *differ) credentials(old, new []manifest.Credential) {
 
 func (d *differ) egress(old, new []string) {
 	for _, h := range new {
-		if slices.Contains(old, h) {
-			continue
-		}
-		if covered := coveringHost(old, h); covered != "" {
-			d.add(Narrows, "egress", nil, h, "egress host %s added, already covered by %s", h, covered)
-		} else {
+		if !slices.Contains(old, h) {
 			d.add(Widens, "egress", nil, h, "egress host %s added", h)
 		}
 	}
@@ -316,18 +310,6 @@ func (d *differ) egress(old, new []string) {
 			d.add(Narrows, "egress", h, nil, "egress host %s removed", h)
 		}
 	}
-}
-
-// coveringHost returns the wildcard in hosts that matches host. A wildcard
-// *.example.com matches any name under example.com but not example.com
-// itself.
-func coveringHost(hosts []string, host string) string {
-	for _, h := range hosts {
-		if suffix, ok := strings.CutPrefix(h, "*"); ok && strings.HasSuffix(host, suffix) && len(host) > len(suffix) {
-			return h
-		}
-	}
-	return ""
 }
 
 func (d *differ) limits(old, new manifest.Limits) {

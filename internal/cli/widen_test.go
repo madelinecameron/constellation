@@ -97,8 +97,6 @@ func TestDiffRules(t *testing.T) {
 		{"scope removed", parts{credentials: "credentials:\n  - {kind: oauth2, provider: demo, scopes: [read, write]}\n"}, parts{credentials: "credentials:\n  - {kind: oauth2, provider: demo, scopes: [read]}\n"}, Narrows, "credentials[demo].scopes"},
 
 		{"egress added", parts{egress: "egress: [api.demo.example]\n"}, parts{egress: "egress: [api.demo.example, uploads.demo.example]\n"}, Widens, "egress"},
-		{"egress covered by wildcard", parts{egress: "egress: ['*.demo.example']\n"}, parts{egress: "egress: ['*.demo.example', api.demo.example]\n"}, Narrows, "egress"},
-		{"egress wildcard does not cover apex", parts{egress: "egress: ['*.demo.example']\n"}, parts{egress: "egress: ['*.demo.example', demo.example]\n"}, Widens, "egress"},
 		{"egress removed", parts{egress: "egress: [api.demo.example]\n"}, parts{}, Narrows, "egress"},
 
 		{"rate raised", parts{limits: "limits: {ratePerMinute: 60}\n"}, parts{limits: "limits: {ratePerMinute: 120}\n"}, Widens, "limits.ratePerMinute"},

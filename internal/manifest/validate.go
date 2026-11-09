@@ -18,7 +18,7 @@ var (
 	providerPattern   = regexp.MustCompile(`^[a-z0-9]+(_[a-z0-9]+)*$`)
 	credentialPattern = regexp.MustCompile(`^[a-z][a-z0-9_]{0,63}$`)
 	capabilityPattern = regexp.MustCompile(`^[a-z0-9_]+(\.[a-z0-9_]+)+$`)
-	hostPattern       = regexp.MustCompile(`^(\*\.)?([a-z0-9]([a-z0-9-]{0,61}[a-z0-9])?\.)+[a-z]{2,63}$`)
+	hostPattern       = regexp.MustCompile(`^([a-z0-9]([a-z0-9-]{0,61}[a-z0-9])?\.)+[a-z]{2,63}$`)
 	memoryPattern     = regexp.MustCompile(`^[1-9][0-9]*(Ki|Mi|Gi)$`)
 	cpuPattern        = regexp.MustCompile(`^([1-9][0-9]*m|[0-9]+(\.[0-9]+)?)$`)
 )
@@ -133,7 +133,7 @@ func (m *Manifest) Validate() error {
 	hosts := map[string]bool{}
 	for i, h := range m.Egress {
 		field := fmt.Sprintf("egress[%d]", i)
-		v.match(field, h, hostPattern, "a lowercase hostname (optionally *.-prefixed) without scheme, port or path")
+		v.match(field, h, hostPattern, "a lowercase hostname without wildcard, scheme, port or path")
 		if hosts[h] {
 			v.add(field, "%q is listed more than once", h)
 		}

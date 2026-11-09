@@ -110,6 +110,7 @@ func TestValidate(t *testing.T) {
 		{"credential provider path", func(m *Manifest) { m.Credentials[0].Provider = "../google" }, "credentials[0].provider"},
 		{"egress url", func(m *Manifest) { m.Egress = []string{"https://gmail.googleapis.com"} }, "egress[0]"},
 		{"egress port", func(m *Manifest) { m.Egress = []string{"gmail.googleapis.com:443"} }, "egress[0]"},
+		{"egress wildcard", func(m *Manifest) { m.Egress = []string{"*.googleapis.com"} }, "egress[0]"},
 		{"duplicate egress", func(m *Manifest) { m.Egress = []string{"a.example.com", "a.example.com"} }, "egress[1]"},
 		{"negative rate", func(m *Manifest) { m.Limits.RatePerMinute = -1 }, "limits.ratePerMinute"},
 		{"bad memory", func(m *Manifest) { m.Limits.Memory = "256MB" }, "limits.memory"},
@@ -137,12 +138,11 @@ func TestValidate(t *testing.T) {
 	}
 }
 
-func TestValidateAcceptsWildcardEgressAndKeyCredential(t *testing.T) {
+func TestValidateAcceptsKeyCredential(t *testing.T) {
 	m, err := Parse([]byte(validYAML))
 	if err != nil {
 		t.Fatal(err)
 	}
-	m.Egress = []string{"*.googleapis.com"}
 	m.Credentials = []Credential{{Provider: "resend", Kind: CredentialAPIKey}}
 	m.Limits = Limits{}
 	if err := m.Validate(); err != nil {
