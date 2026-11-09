@@ -132,13 +132,9 @@ func (p *Policy) checkLeaf(path string, value any, ops map[string]any) []finding
 
 		case "notIn":
 			list, _ := operand.([]any)
-			blocked := make([]denyForm, len(list))
-			for i, b := range list {
-				blocked[i] = denyValue(b)
-			}
+			blocked := newDenySet(list)
 			for _, v := range leaves(value) {
-				key := denyValue(v)
-				if slices.ContainsFunc(blocked, func(b denyForm) bool { return denyEqual(b, key) }) {
+				if blocked.contains(v) {
 					fail("value in blocked list")
 					break
 				}
@@ -249,6 +245,50 @@ func denyEqual(a, b denyForm) bool {
 	return pinEqual(a.value, b.value) || a.isNumber && b.isNumber && a.number.equal(b.number)
 }
 
+// denySet holds notIn entries keyed the way denyEqual compares them, so
+// each value costs one lookup however long the list is. Arrays and objects
+// are left out, since leaves never yields one for them to equal.
+type denySet struct {
+	keys   map[string]bool
+	exact  map[string]bool
+	floats map[float64]bool
+	null   bool
+}
+
+func newDenySet(list []any) denySet {
+	set := denySet{keys: map[string]bool{}, exact: map[string]bool{}, floats: map[float64]bool{}}
+	for _, b := range list {
+		d := denyValue(b)
+		if d.isNumber {
+			if d.number.exact != "" {
+				set.exact[d.number.exact] = true
+			}
+			set.floats[d.number.float] = true
+		}
+		switch v := d.value.(type) {
+		case string:
+			set.keys[v] = true
+		case nil:
+			set.null = true
+		}
+	}
+	return set
+}
+
+func (s denySet) contains(v any) bool {
+	d := denyValue(v)
+	if d.isNumber && (s.exact[d.number.exact] || s.floats[d.number.float]) {
+		return true
+	}
+	switch v := d.value.(type) {
+	case string:
+		return s.keys[v]
+	case nil:
+		return s.null
+	}
+	return false
+}
+
 // denyForm is the form notIn compares values in. Strings become their
 // denyKeys, so a denylist also catches case, compatibility and
 // invisible-character variants of a blocked string, and a number written in
@@ -351,6 +391,9 @@ func pythonNumber(v any) (number, bool) {
 	case int64:
 		s = strconv.FormatInt(v, 10)
 	default:
+		return number{}, false
+	}
+	if s == "" || !strings.ContainsRune("+-.0123456789iI", rune(s[0])) {
 		return number{}, false
 	}
 	s = strings.ToLower(s)

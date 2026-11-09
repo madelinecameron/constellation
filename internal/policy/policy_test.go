@@ -47,7 +47,7 @@ capabilities:
       dry_run: {eq: true}
 `
 
-func compile(t *testing.T, yaml string) *Policy {
+func compile(t testing.TB, yaml string) *Policy {
 	t.Helper()
 	m, err := manifest.Parse([]byte(yaml))
 	if err != nil {
