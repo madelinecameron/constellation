@@ -1,12 +1,16 @@
 package policy
 
 import (
+	"encoding/json"
+	"errors"
 	"fmt"
 	"maps"
+	"math"
 	"math/big"
 	"reflect"
 	"regexp"
 	"slices"
+	"strconv"
 	"strings"
 	"unicode"
 	"unicode/utf8"
@@ -128,13 +132,13 @@ func (p *Policy) checkLeaf(path string, value any, ops map[string]any) []finding
 
 		case "notIn":
 			list, _ := operand.([]any)
-			blocked := make([]any, len(list))
+			blocked := make([]denyForm, len(list))
 			for i, b := range list {
 				blocked[i] = denyValue(b)
 			}
 			for _, v := range leaves(value) {
 				key := denyValue(v)
-				if slices.ContainsFunc(blocked, func(b any) bool { return denyEqual(b, key) }) {
+				if slices.ContainsFunc(blocked, func(b denyForm) bool { return denyEqual(b, key) }) {
 					fail("value in blocked list")
 					break
 				}
@@ -241,19 +245,27 @@ func NotInEqual(a, b any) bool {
 }
 
 // denyEqual compares values already in denyValue form.
-func denyEqual(a, b any) bool {
-	return pinEqual(a, b) || numericEqual(a, b)
+func denyEqual(a, b denyForm) bool {
+	return pinEqual(a.value, b.value) || a.isNumber && b.isNumber && a.number.equal(b.number)
 }
 
-// denyValue is the form notIn compares values in. Strings become their
+// denyForm is the form notIn compares values in. Strings become their
 // denyKeys, so a denylist also catches case, compatibility and
 // invisible-character variants of a blocked string, and a number written in
-// any script's decimal digits matches the number.
-func denyValue(v any) any {
+// any script's decimal digits matches the number. Anything a connector
+// could read as a number also carries that number.
+type denyForm struct {
+	value    any
+	number   number
+	isNumber bool
+}
+
+func denyValue(v any) denyForm {
 	if s, ok := v.(string); ok {
-		return denyKey(s)
+		v = denyKey(s)
 	}
-	return v
+	n, ok := pythonNumber(v)
+	return denyForm{value: v, number: n, isNumber: ok}
 }
 
 // denyKey approximates Unicode NFKC_Casefold: NFKC normalisation, full case
@@ -294,10 +306,93 @@ func digitValue(r rune) (rune, bool) {
 	return 0, false
 }
 
-// numericEqual compares numbers whether they are written as JSON numbers or
-// decimal strings, since connectors commonly accept either.
-func numericEqual(a, b any) bool {
-	an, aok := parampolicy.Number(a)
-	bn, bok := parampolicy.Number(b)
-	return aok && bok && an.Cmp(bn) == 0
+// number is a value as Python reads it. exact is its sign, significant
+// digits and exponent, so equal decimals have equal exact forms; it is
+// empty for infinities and exponents too large to hold.
+type number struct {
+	exact string
+	float float64
+}
+
+// equal reports whether a connector could read n and o as the same number:
+// they are equal decimals, or float rounds them to the same value.
+func (n number) equal(o number) bool {
+	return n.exact != "" && n.exact == o.exact || n.float == o.float
+}
+
+// pythonNumeral is the syntax Python's float and Decimal accept once
+// surrounding whitespace is gone, which covers everything int accepts.
+// Strings have been through denyKey, so their digits are ASCII and their
+// letters lower case.
+var (
+	pythonNumeral  = regexp.MustCompile(`^([+-]?)(?:(\d(?:_?\d)*)(?:\.(\d(?:_?\d)*)?)?|\.(\d(?:_?\d)*))(?:e([+-]?\d(?:_?\d)*))?$`)
+	pythonInfinity = regexp.MustCompile(`^[+-]?inf(?:inity)?$`)
+)
+
+// pythonNumber parses v in every form Python's int, float or Decimal
+// accepts.
+func pythonNumber(v any) (number, bool) {
+	var s string
+	switch v := v.(type) {
+	case string:
+		s = v
+	case json.Number:
+		s = string(v)
+	case float64:
+		s = strconv.FormatFloat(v, 'g', -1, 64)
+	case int:
+		s = strconv.Itoa(v)
+	case int64:
+		s = strconv.FormatInt(v, 10)
+	default:
+		return number{}, false
+	}
+	s = strings.ToLower(strings.TrimFunc(s, isPythonSpace))
+	if pythonInfinity.MatchString(s) {
+		f, _ := strconv.ParseFloat(s, 64)
+		return number{float: f}, true
+	}
+	m := pythonNumeral.FindStringSubmatch(s)
+	if m == nil {
+		return number{}, false
+	}
+	sign, whole, fraction, exponent := m[1], m[2], m[3]+m[4], m[5]
+	whole = strings.ReplaceAll(whole, "_", "")
+	fraction = strings.ReplaceAll(fraction, "_", "")
+	exponent = strings.ReplaceAll(exponent, "_", "")
+	if exponent == "" {
+		exponent = "0"
+	}
+	f, err := strconv.ParseFloat(sign+"0"+whole+"."+fraction+"0e"+exponent, 64)
+	if err != nil && !errors.Is(err, strconv.ErrRange) {
+		return number{}, false
+	}
+	return number{exact: exactDecimal(sign, whole+fraction, len(fraction), exponent), float: f}, true
+}
+
+// exactDecimal writes digits × 10^(exponent-scale) as its sign, digits
+// without leading or trailing zeros, and exponent, or returns "" if the
+// exponent does not fit in an int64.
+func exactDecimal(sign, digits string, scale int, exponent string) string {
+	e, err := strconv.ParseInt(exponent, 10, 64)
+	if err != nil || e > math.MaxInt64/2 || e < math.MinInt64/2 {
+		return ""
+	}
+	digits = strings.TrimLeft(digits, "0")
+	trimmed := strings.TrimRight(digits, "0")
+	if trimmed == "" {
+		return "0"
+	}
+	e += int64(len(digits)-len(trimmed)) - int64(scale)
+	if sign == "+" {
+		sign = ""
+	}
+	return sign + trimmed + "e" + strconv.FormatInt(e, 10)
+}
+
+// isPythonSpace reports whether Python's str.isspace holds for r. Decimal
+// strips all of these from both ends of a numeral, int and float all but
+// U+001C to U+001F.
+func isPythonSpace(r rune) bool {
+	return unicode.IsSpace(r) || 0x1c <= r && r <= 0x1f
 }

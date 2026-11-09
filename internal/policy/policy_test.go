@@ -302,6 +302,72 @@ capabilities:
 	}
 }
 
+func TestNotInMatchesNumbersAsPythonParsesThem(t *testing.T) {
+	p := compile(t, `
+name: demo
+version: 1.0.0
+connector: {svc: svc-a, name: connector-a, provider: a, image: i}
+capabilities:
+  - name: a.transfer
+    effect: write
+    pins:
+      account: {notIn: [5, -7, 0.5, 0, '12', 'inf']}
+`)
+	for _, tc := range []struct {
+		name, account string
+		allowed       bool
+	}{
+		{"leading space", `" 5"`, false},
+		{"tab and newline", `"\t5\n"`, false},
+		{"no-break space", `"\u00a05"`, false},
+		{"ideographic space", `"5\u3000"`, false},
+		{"ogham space", `"\u16805"`, false},
+		{"line separator", `"\u20285\u2029"`, false},
+		{"next line", `"\u00855"`, false},
+		{"information separator", `"\u001c5\u001f"`, false},
+		{"underscore", `"1_2"`, false},
+		{"plus", `"+5"`, false},
+		{"fullwidth plus", `"\uff0b5"`, false},
+		{"leading zeros", `"005"`, false},
+		{"negative leading zeros", `"-007"`, false},
+		{"trailing point", `"5."`, false},
+		{"float form", `"5.0"`, false},
+		{"exponent", `"5e0"`, false},
+		{"upper exponent", `"50E-1"`, false},
+		{"exponent with zeros", `"0.05e+002"`, false},
+		{"leading point", `".5"`, false},
+		{"underscores everywhere", `"0_0.0_5e0_2"`, false},
+		{"negative zero", `"-0"`, false},
+		{"zero float", `"0.000"`, false},
+		{"string operand from number", `"1_2.0"`, false},
+		{"infinity", `"  Infinity "`, false},
+		{"inf", `"inf"`, false},
+		{"rounds to float", `"5.0000000000000001"`, false},
+		{"long json number", "5." + strings.Repeat("0", 2000), false},
+		{"long string", `"5.` + strings.Repeat("0", 2000) + `"`, false},
+		{"exponent beyond bound", "5" + strings.Repeat("0", 1100) + "e-1100", false},
+		{"rounds to float json", "5.0000000000000001", false},
+		{"other number", `" 6 "`, true},
+		{"double underscore", `"5__0"`, true},
+		{"trailing underscore", `"5_"`, true},
+		{"underscore by point", `"5_.0"`, true},
+		{"hex", `"0x5"`, true},
+		{"inner space", `"5 0"`, true},
+		{"minus sign", `"\u22127"`, true},
+		{"nan", `"nan"`, true},
+		{"close but not equal", `"5.000000000001"`, true},
+	} {
+		args := []byte(`{"account": ` + tc.account + `}`)
+		d, err := p.Evaluate("a.transfer", args)
+		if err != nil {
+			t.Fatalf("%s: %v", tc.name, err)
+		}
+		if d.Allowed != tc.allowed {
+			t.Errorf("%s: Evaluate(%.80s) allowed = %v, want %v", tc.name, args, d.Allowed, tc.allowed)
+		}
+	}
+}
+
 func TestDecimalDigitRangesAreRunsOfTen(t *testing.T) {
 	for _, r := range unicode.Nd.R16 {
 		if r.Stride != 1 || (r.Hi-r.Lo+1)%10 != 0 {
