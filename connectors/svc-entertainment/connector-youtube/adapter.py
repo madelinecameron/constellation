@@ -1802,7 +1802,7 @@ def _section_content(params: dict) -> dict:
 
 def _path_id(value: Any, name: str) -> str:
     text = str(value)
-    if not _ID_SEGMENT.match(text):
+    if not _ID_SEGMENT.match(text) or text in (".", ".."):
         raise ExecutionError(BAD_REQUEST, f"invalid {name}: {text!r}")
     return quote(text, safe="")
 

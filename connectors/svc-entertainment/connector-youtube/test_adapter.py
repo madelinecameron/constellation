@@ -1481,6 +1481,17 @@ class TestCaptionWrites:
         assert exc.value.code == BAD_REQUEST
         assert session.request.call_count == 0
 
+    @pytest.mark.parametrize("caption_id", ["..", "."])
+    def test_download_rejects_dot_segment(self, caption_id):
+        session = fake_session([])
+        adapter = _adapter_with(session)
+        with pytest.raises(ExecutionError) as exc:
+            adapter.execute(
+                "youtube.download_caption", {"caption_id": caption_id}, _oauth_creds()
+            )
+        assert exc.value.code == BAD_REQUEST
+        assert session.request.call_count == 0
+
     def test_update_draft(self):
         session = fake_session([FakeResponse(200, json_body={"id": "cap1"})])
         adapter = _adapter_with(session)
