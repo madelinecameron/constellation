@@ -1860,7 +1860,7 @@ def _with_idempotency(headers: dict, params: dict) -> dict:
 
 def _seg(value: Any) -> str:
     text = str(value)
-    if text in (".", ".."):
+    if text in ("", ".", ".."):
         raise ExecutionError(BAD_REQUEST, f"invalid path segment: {text!r}")
     return quote(text, safe="")
 

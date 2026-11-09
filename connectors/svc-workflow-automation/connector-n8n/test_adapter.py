@@ -15,7 +15,7 @@ from clawband_connector import (
 )
 from clawband_connector.testing import FakeResponse, fake_session
 
-from adapter import N8nAdapter
+from adapter import N8nAdapter, _seg
 from capabilities import CAPABILITIES
 
 INSTANCE = "https://n8n.example.com"
@@ -149,6 +149,12 @@ class TestGetWorkflow:
         adapter = _adapter_with(fake_session([]))
         with pytest.raises(ExecutionError) as exc:
             adapter.execute("n8n.get_workflow", {"workflow_id": ".."}, CREDS)
+        assert exc.value.code == BAD_REQUEST
+
+    @pytest.mark.parametrize("value", ["", ".", ".."])
+    def test_seg_rejects_empty_and_dot_segments(self, value):
+        with pytest.raises(ExecutionError) as exc:
+            _seg(value)
         assert exc.value.code == BAD_REQUEST
 
 
