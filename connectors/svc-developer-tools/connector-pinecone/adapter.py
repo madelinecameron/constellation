@@ -301,7 +301,7 @@ class PineconeAdapter:
         )
         host = assistant.get("host") or ""
         hostname = urlparse(host if "://" in host else f"https://{host}").hostname
-        if not hostname or not _PINECONE_HOST.match(hostname):
+        if not hostname or not _PINECONE_HOST.fullmatch(hostname):
             raise ExecutionError(
                 UPSTREAM_ERROR,
                 f"no valid host returned for assistant '{assistant_name}'",
@@ -315,7 +315,12 @@ class PineconeAdapter:
             raise ExecutionError(
                 UPSTREAM_ERROR, f"no host returned for index '{index_name}'"
             )
-        return host
+        hostname = urlparse(host if "://" in host else f"https://{host}").hostname
+        if not hostname or not _PINECONE_HOST.fullmatch(hostname):
+            raise ExecutionError(
+                UPSTREAM_ERROR, f"no valid host returned for index '{index_name}'"
+            )
+        return hostname
 
     def _json(self, resp: Any) -> dict:
         if resp is None or not getattr(resp, "content", b""):
@@ -1405,7 +1410,7 @@ class PineconeAdapter:
         )
         host = workspace.get("host") or ""
         hostname = urlparse(host if "://" in host else f"https://{host}").hostname
-        if not hostname or not _PINECONE_HOST.match(hostname):
+        if not hostname or not _PINECONE_HOST.fullmatch(hostname):
             raise ExecutionError(
                 UPSTREAM_ERROR,
                 f"no valid host returned for workspace '{params['workspace_name']}'",

@@ -316,6 +316,21 @@ class TestHostResolution:
             )
         assert exc.value.code == UPSTREAM_ERROR
 
+    @pytest.mark.parametrize(
+        "host", ["evil.example.com", "https://evil.example.com", "169.254.169.254"]
+    )
+    def test_rejects_non_pinecone_index_host(self, host):
+        session = fake_session([_describe_response(host)])
+        adapter = _adapter_with(session)
+        with pytest.raises(ExecutionError) as exc:
+            adapter.execute(
+                "pinecone.describe_index_stats",
+                {"index_name": "test"},
+                _credentials(),
+            )
+        assert exc.value.code == UPSTREAM_ERROR
+        assert len(session.request.call_args_list) == 1
+
 
 # ---- data plane: vectors --------------------------------------------------
 
