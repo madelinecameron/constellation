@@ -1,0 +1,54 @@
+name: constellation
+
+x-sat: &sat
+  read_only: true
+  cap_drop: [ALL]
+  security_opt: [no-new-privileges:true]
+  tmpfs: [/tmp]
+  mem_limit: 256m
+  cpus: 0.5
+  restart: unless-stopped
+
+services:
+  gmail-triage:
+    <<: *sat
+    image: constellation/sat-gmail-triage:dev
+    ports: ["127.0.0.1:8081:8080"]
+    environment:
+      GOOGLE_CLIENT_ID: ${GOOGLE_CLIENT_ID:-}
+      GOOGLE_CLIENT_SECRET: ${GOOGLE_CLIENT_SECRET:-}
+    networks: [gmail-triage]
+    secrets:
+      - source: gmail-triage
+        target: sat-credentials
+
+  github-issues:
+    <<: *sat
+    image: constellation/sat-github-issues:dev
+    ports: ["127.0.0.1:8082:8080"]
+    networks: [github-issues]
+    secrets:
+      - source: github-issues
+        target: sat-credentials
+
+  calendar-scheduler:
+    <<: *sat
+    image: constellation/sat-calendar-scheduler:dev
+    ports: ["127.0.0.1:8083:8080"]
+    networks: [calendar-scheduler]
+    secrets:
+      - source: calendar-scheduler
+        target: sat-credentials
+
+networks:
+  gmail-triage:
+  github-issues:
+  calendar-scheduler:
+
+secrets:
+  gmail-triage:
+    file: ./secrets/gmail-triage.json
+  github-issues:
+    file: ./secrets/github-issues.json
+  calendar-scheduler:
+    file: ./secrets/calendar-scheduler.json

@@ -40,6 +40,7 @@ See [`sats/gmail-triage/sat.yaml`](sats/gmail-triage/sat.yaml).
 | `internal/parampolicy` | Argument pin operators shared with Clawband |
 | `sats/` | Reference sats: one `sat.yaml` and README per sat |
 | `images/` | `sat-base` image (runtime, Python, SDK) and the Dockerfile that adds a connector and its `sat.yaml` |
+| `deploy/compose` | Compose example running the reference sats |
 
 ## Development
 
