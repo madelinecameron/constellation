@@ -13,8 +13,9 @@ COPY --from=sdk . /tmp/sdk
 RUN pip install --no-cache-dir /tmp/sdk && rm -rf /tmp/sdk
 WORKDIR /app
 ENV PYTHONUNBUFFERED=1 \
+    BIND_HOST=127.0.0.1 \
     PORT=50051
-ENV SAT_CONNECTOR_ADDR=127.0.0.1:${PORT} \
+ENV SAT_CONNECTOR_ADDR=${BIND_HOST}:${PORT} \
     SAT_CONNECTOR_CMD="python main.py"
 USER appuser
 
