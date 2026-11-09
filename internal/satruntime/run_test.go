@@ -544,6 +544,22 @@ func TestRunRefusesUnenforcedEgressWhenNotRoot(t *testing.T) {
 	}
 }
 
+func TestConfigFromEnvEgressAllowPrivate(t *testing.T) {
+	env := map[string]string{EnvConnectorCmd: "python main.py", "PORT": "50051", EnvAuthToken: testBearer}
+	getenv := func(k string) string { return env[k] }
+	if cfg, err := ConfigFromEnv(getenv, nil); err != nil || cfg.EgressAllowPrivate {
+		t.Errorf("cfg = %+v, %v; want private addresses refused by default", cfg, err)
+	}
+	env[EnvEgressAllowPrivate] = "yes"
+	if _, err := ConfigFromEnv(getenv, nil); err == nil || !strings.Contains(err.Error(), EnvEgressAllowPrivate) {
+		t.Errorf("err = %v, want %s=yes rejected", err, EnvEgressAllowPrivate)
+	}
+	env[EnvEgressAllowPrivate] = "1"
+	if cfg, err := ConfigFromEnv(getenv, nil); err != nil || !cfg.EgressAllowPrivate {
+		t.Errorf("cfg = %+v, %v; want private addresses allowed", cfg, err)
+	}
+}
+
 func TestConfigFromEnvEgressUnenforced(t *testing.T) {
 	env := map[string]string{EnvConnectorCmd: "python main.py", "PORT": "50051", EnvAuthToken: testBearer}
 	getenv := func(k string) string { return env[k] }

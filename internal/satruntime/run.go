@@ -72,6 +72,9 @@ type Config struct {
 	// refuses to start unless it can restrict the connector to the
 	// manifest's egress hosts, which needs root and CAP_NET_ADMIN.
 	EgressUnenforced bool
+	// EgressAllowPrivate lets egress hosts resolve to private and unique
+	// local addresses.
+	EgressAllowPrivate bool
 	// MaxRequestBytes caps an /mcp request body.
 	MaxRequestBytes int64
 	// ApprovalTimeout bounds how long a call waits for the human to approve
@@ -141,6 +144,13 @@ func ConfigFromEnv(getenv func(string) string, environ []string) (Config, error)
 		cfg.EgressUnenforced = true
 	default:
 		problems = append(problems, fmt.Sprintf("%s must be 1 or unset, not %q", EnvEgressUnenforced, v))
+	}
+	switch v := getenv(EnvEgressAllowPrivate); v {
+	case "":
+	case "1":
+		cfg.EgressAllowPrivate = true
+	default:
+		problems = append(problems, fmt.Sprintf("%s must be 1 or unset, not %q", EnvEgressAllowPrivate, v))
 	}
 	addr, err := connectorAddr(getenv(EnvConnectorAddr), getenv("BIND_HOST"), getenv("PORT"))
 	if err != nil {
@@ -304,7 +314,7 @@ func Run(ctx context.Context, cfg Config, signals <-chan os.Signal) error {
 		}
 		if !cfg.EgressUnenforced {
 			var err error
-			if egress, err = enforceEgress(ctx, s.manifest.Egress, lookupHost, log, cfg.Now); err != nil {
+			if egress, err = enforceEgress(ctx, s.manifest.Egress, cfg.EgressAllowPrivate, log, cfg.Now); err != nil {
 				return fmt.Errorf("enforcing egress needs CAP_NET_ADMIN (set %s=1 to run without): %w", EnvEgressUnenforced, err)
 			}
 		}
@@ -346,9 +356,6 @@ func Run(ctx context.Context, cfg Config, signals <-chan os.Signal) error {
 			stopChild()
 			return err
 		}
-	}
-	if egress != nil {
-		go egress.run(ctx, egressRefreshEvery)
 	}
 	log.Info("connector started", slog.Int("pid", child.pid()), slog.String("command", cfg.ConnectorCmd[0]))
 

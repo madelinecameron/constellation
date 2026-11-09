@@ -2,8 +2,6 @@ package satruntime
 
 import (
 	"bytes"
-	"context"
-	"errors"
 	"fmt"
 	"net/netip"
 	"slices"
@@ -37,73 +35,26 @@ func TestResolvers(t *testing.T) {
 	}
 }
 
-func TestEgressAddrsRefresh(t *testing.T) {
-	answers := map[string][]string{
-		"api.example.com": {"192.0.2.1", "2001:db8::1"},
-		"cdn.example.com": {"::ffff:192.0.2.7"},
-	}
-	lookup := func(_ context.Context, host string) ([]netip.Addr, error) {
-		a, ok := answers[host]
-		if !ok {
-			return nil, errors.New("no such host")
-		}
-		var out []netip.Addr
-		for _, s := range a {
-			out = append(out, netip.MustParseAddr(s))
-		}
-		return out, nil
-	}
-	e := newEgressAddrs([]string{"api.example.com", "cdn.example.com"}, lookup, time.Hour)
+func TestEgressAddrsExpire(t *testing.T) {
+	e := newEgressAddrs(time.Hour)
 	start := time.Date(2026, 1, 1, 0, 0, 0, 0, time.UTC)
-	check := func(at time.Duration, want ...string) {
+	a, b, c := netip.MustParseAddr("192.0.2.1"), netip.MustParseAddr("192.0.2.2"), netip.MustParseAddr("2001:db8::1")
+	if fresh := e.add(start, []netip.Addr{a, c}); !slices.Equal(fresh, []netip.Addr{a, c}) {
+		t.Errorf("fresh = %v, want both", fresh)
+	}
+	if fresh := e.add(start.Add(30*time.Minute), []netip.Addr{a, b}); !slices.Equal(fresh, []netip.Addr{b}) {
+		t.Errorf("fresh = %v, want only %s", fresh, b)
+	}
+	check := func(at time.Duration, wantExpired bool, want ...netip.Addr) {
 		t.Helper()
-		got, err := e.refresh(t.Context(), start.Add(at))
-		var gotS []string
-		for _, a := range got {
-			gotS = append(gotS, a.String())
-		}
-		if !slices.Equal(gotS, want) {
-			t.Errorf("at %s: addresses = %v, want %v", at, gotS, want)
-		}
-		if _, resolves := answers["cdn.example.com"]; resolves == (err != nil) {
-			t.Errorf("at %s: err = %v", at, err)
+		left, expired := e.expire(start.Add(at))
+		if !slices.Equal(left, want) || expired != wantExpired {
+			t.Errorf("at %s: expire = %v, %v; want %v, %v", at, left, expired, want, wantExpired)
 		}
 	}
-	check(0, "192.0.2.1", "192.0.2.7", "2001:db8::1")
-
-	// A rotated answer adds an address and keeps the old one.
-	answers["api.example.com"] = []string{"192.0.2.2"}
-	check(30*time.Minute, "192.0.2.1", "192.0.2.2", "192.0.2.7", "2001:db8::1")
-
-	// A host that stops resolving keeps its addresses until they age out.
-	delete(answers, "cdn.example.com")
-	check(59*time.Minute, "192.0.2.1", "192.0.2.2", "192.0.2.7", "2001:db8::1")
-	check(61*time.Minute, "192.0.2.2", "192.0.2.7")
-	check(91*time.Minute, "192.0.2.2")
-}
-
-func TestEgressAddrsRefreshSkipsLocalAddresses(t *testing.T) {
-	lookup := func(context.Context, string) ([]netip.Addr, error) {
-		var out []netip.Addr
-		for _, s := range []string{
-			"127.0.0.1", "::1", "169.254.169.254", "fe80::1", "0.0.0.0", "::", "224.0.0.1", "ff02::1",
-			"255.255.255.255", "::ffff:127.0.0.1", "10.0.0.5", "fd00::5", "192.0.2.1",
-		} {
-			out = append(out, netip.MustParseAddr(s))
-		}
-		return out, nil
-	}
-	got, err := newEgressAddrs([]string{"api.example.com"}, lookup, time.Hour).refresh(t.Context(), time.Now())
-	var gotS []string
-	for _, a := range got {
-		gotS = append(gotS, a.String())
-	}
-	if want := []string{"10.0.0.5", "192.0.2.1", "fd00::5"}; !slices.Equal(gotS, want) {
-		t.Errorf("addresses = %v, want %v", gotS, want)
-	}
-	if err == nil {
-		t.Error("refresh did not report the skipped addresses")
-	}
+	check(59*time.Minute, false, a, b, c)
+	check(61*time.Minute, true, a, b)
+	check(91*time.Minute, true)
 }
 
 // packet is what the egress rules look at in an outgoing packet.
@@ -130,8 +81,8 @@ func (p packet) String() string {
 // TestEgressRules evaluates the installed rules against packets with a
 // small interpreter of the expressions they use.
 func TestEgressRules(t *testing.T) {
-	r := egressRules{uid: ConnectorUID, resolvers: []netip.Addr{netip.MustParseAddr("127.0.0.11"), netip.MustParseAddr("fd00::53")}}
-	_, set4, set6, _, _ := r.table()
+	r := egressRules{uid: ConnectorUID, proxyPort: 40053}
+	_, set4, set6, _, _, _ := r.table()
 	sets := map[string][]netip.Addr{
 		egressSet4: {netip.MustParseAddr("192.0.2.1")},
 		egressSet6: {netip.MustParseAddr("2001:db8::1")},
@@ -150,11 +101,15 @@ func TestEgressRules(t *testing.T) {
 		{packet{&connector, addr("192.0.2.1"), udp, 443, newConn, false, "eth0"}, "reject icmpx"},
 		{packet{&connector, addr("198.51.100.1"), tcp, 443, newConn, false, "eth0"}, "reject tcp"},
 		{packet{&connector, addr("2001:db8::2"), tcp, 443, newConn, false, "eth0"}, "reject tcp"},
-		{packet{&connector, addr("127.0.0.11"), udp, 53, newConn, false, "lo"}, "accept"},
-		{packet{&connector, addr("127.0.0.11"), tcp, 53, newConn, false, "lo"}, "accept"},
-		{packet{&connector, addr("fd00::53"), udp, 53, newConn, false, "eth0"}, "accept"},
+		{packet{&connector, addr("127.0.0.1"), udp, 40053, newConn, false, "lo"}, "accept"},
+		{packet{&connector, addr("127.0.0.1"), tcp, 40053, newConn, false, "lo"}, "accept"},
+		{packet{&connector, addr("::1"), udp, 40053, newConn, false, "lo"}, "accept"},
+		{packet{&connector, addr("::1"), tcp, 40053, newConn, false, "lo"}, "accept"},
+		{packet{&connector, addr("127.0.0.11"), udp, 53, newConn, false, "lo"}, "reject icmpx"},
+		{packet{&connector, addr("127.0.0.11"), tcp, 53, newConn, false, "lo"}, "reject tcp"},
+		{packet{&connector, addr("127.0.0.11"), udp, 41234, newConn, false, "lo"}, "reject icmpx"},
 		{packet{&connector, addr("198.51.100.1"), udp, 53, newConn, false, "eth0"}, "reject icmpx"},
-		{packet{&connector, addr("127.0.0.11"), udp, 5353, newConn, false, "lo"}, "reject icmpx"},
+		{packet{&connector, addr("198.51.100.1"), udp, 40053, newConn, false, "eth0"}, "reject icmpx"},
 		{packet{&connector, addr("127.0.0.1"), tcp, 8080, newConn, false, "lo"}, "reject tcp"},
 		{packet{&connector, addr("::1"), tcp, 8080, newConn, false, "lo"}, "reject tcp"},
 		{packet{&connector, addr("198.51.100.1"), icmp, 0, newConn, false, "eth0"}, "reject icmpx"},
@@ -171,6 +126,34 @@ func TestEgressRules(t *testing.T) {
 		chains := map[string][][]expr.Any{"output": {r.outputRule()}, "connector": r.connectorRules(set4, set6)}
 		if got := evalChain(t, chains, "output", tt.p, sets); got != tt.want {
 			t.Errorf("%v: %s, want %s", tt.p, got, tt.want)
+		}
+	}
+}
+
+// TestEgressNATRules checks that every DNS query from the connector, and
+// nothing else, is redirected to the proxy.
+func TestEgressNATRules(t *testing.T) {
+	r := egressRules{uid: ConnectorUID, proxyPort: 40053}
+	connector, runtime := uint32(ConnectorUID), uint32(RuntimeUID)
+	newConn := uint32(expr.CtStateBitNEW)
+	tcp, udp := byte(unix.IPPROTO_TCP), byte(unix.IPPROTO_UDP)
+	addr := netip.MustParseAddr
+	for _, tt := range []struct {
+		p    packet
+		want string
+	}{
+		{packet{&connector, addr("127.0.0.11"), udp, 53, newConn, false, "lo"}, "redirect 40053"},
+		{packet{&connector, addr("127.0.0.11"), tcp, 53, newConn, false, "lo"}, "redirect 40053"},
+		{packet{&connector, addr("8.8.8.8"), udp, 53, newConn, false, "eth0"}, "redirect 40053"},
+		{packet{&connector, addr("2001:4860:4860::8888"), tcp, 53, newConn, false, "eth0"}, "redirect 40053"},
+		{packet{&connector, addr("8.8.8.8"), tcp, 443, newConn, false, "eth0"}, ""},
+		{packet{&connector, addr("8.8.8.8"), udp, 5353, newConn, false, "eth0"}, ""},
+		{packet{&runtime, addr("127.0.0.11"), udp, 53, newConn, false, "lo"}, ""},
+		{packet{nil, addr("127.0.0.11"), udp, 53, newConn, false, "lo"}, ""},
+	} {
+		chains := map[string][][]expr.Any{"dns": r.natRules()}
+		if got := evalChain(t, chains, "dns", tt.p, nil); got != tt.want {
+			t.Errorf("%v: %q, want %q", tt.p, got, tt.want)
 		}
 	}
 }
@@ -254,6 +237,10 @@ rules:
 				default:
 					t.Fatalf("verdict %d", e.Kind)
 				}
+			case *expr.Immediate:
+				regs[e.Register] = e.Data
+			case *expr.Redir:
+				return fmt.Sprintf("redirect %d", binaryutil.BigEndian.Uint16(regs[e.RegisterProtoMin]))
 			case *expr.Reject:
 				if e.Type == unix.NFT_REJECT_TCP_RST {
 					return "reject tcp"

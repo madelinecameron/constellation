@@ -13,6 +13,7 @@ import (
 	"slices"
 	"strings"
 	"sync"
+	"syscall"
 	"time"
 
 	"github.com/google/nftables"
@@ -25,62 +26,92 @@ import (
 // the connector's outbound traffic, for development.
 const EnvEgressUnenforced = "SAT_EGRESS_UNENFORCED"
 
+// EnvEgressAllowPrivate set to 1 lets egress hosts resolve to private and
+// unique local addresses, for hosts on the deployment's own network.
+const EnvEgressAllowPrivate = "SAT_EGRESS_ALLOW_PRIVATE"
+
 const (
-	egressTable     = "sat_egress"
-	egressSet4      = "allowed4"
-	egressSet6      = "allowed6"
-	egressPort      = 443
-	dnsPort         = 53
-	resolvConfPath  = "/etc/resolv.conf"
-	egressLookupMax = 10 * time.Second
-	// The runtime resolves the egress hosts every egressRefreshEvery and
-	// keeps each address it saw in the allowed sets for egressRetain, so
-	// the connector, which resolves the hosts itself and may be handed
-	// other addresses of a rotating pool, finds most of them allowed.
-	egressRefreshEvery = 30 * time.Second
-	egressRetain       = time.Hour
+	egressTable    = "sat_egress"
+	egressSet4     = "allowed4"
+	egressSet6     = "allowed6"
+	egressPort     = 443
+	dnsPort        = 53
+	resolvConfPath = "/etc/resolv.conf"
+	// The DNS proxy allows each address it answers with until
+	// egressRetain after it last did, which outlasts the TTL it gives the
+	// connector. Expired addresses are removed every egressSweepEvery.
+	egressRetain     = time.Hour
+	egressSweepEvery = time.Minute
+	// The NAT chain runs before Docker's, at the NAT priority, so the
+	// connector's queries to Docker's embedded resolver reach the proxy.
+	egressNATPriority = -110
 )
 
 // egressRules are what a runtime started as root installs in the
-// container's network namespace before it starts the connector. Every new
-// connection from uid may go only to the resolvers on port 53 and to the
-// addresses in the allowed sets on TCP egressPort; everything else,
-// including the runtime's own listeners on loopback, is rejected. Replies
-// on connections opened to the connector are allowed only on loopback,
-// where the runtime opens them, so a peer that reaches the container's
-// address cannot give the connector a channel by connecting to it.
+// container's network namespace before it starts the connector. Every DNS
+// query from uid, to any address, is redirected to the runtime's DNS
+// proxy on proxyPort. Every new connection from uid may then go only to
+// the proxy and to the addresses in the allowed sets on TCP egressPort;
+// everything else, including the runtime's other listeners on loopback,
+// is rejected. Replies on connections opened to the connector are allowed
+// only on loopback, where the runtime opens them, so a peer that reaches
+// the container's address cannot give the connector a channel by
+// connecting to it.
 type egressRules struct {
 	uid       uint32
-	resolvers []netip.Addr
+	proxyPort uint16
 }
 
-// The rules hook output at the mangle priority, after conntrack and before
-// NAT, so they see a DNS query to Docker's embedded resolver at 127.0.0.11
-// before Docker's own rules rewrite its port.
-func (r egressRules) table() (*nftables.Table, *nftables.Set, *nftables.Set, *nftables.Chain, *nftables.Chain) {
-	t := &nftables.Table{Name: egressTable, Family: nftables.TableFamilyINet}
-	set4 := &nftables.Set{Table: t, Name: egressSet4, KeyType: nftables.TypeIPAddr}
-	set6 := &nftables.Set{Table: t, Name: egressSet6, KeyType: nftables.TypeIP6Addr}
-	output := &nftables.Chain{
+// The filter chain hooks output after NAT, so it sees a redirected query's
+// new destination; a query the redirect missed, or one Docker's rules
+// rewrote instead, is rejected rather than reaching a resolver.
+func (r egressRules) table() (t *nftables.Table, set4, set6 *nftables.Set, nat, output, connector *nftables.Chain) {
+	t = &nftables.Table{Name: egressTable, Family: nftables.TableFamilyINet}
+	set4 = &nftables.Set{Table: t, Name: egressSet4, KeyType: nftables.TypeIPAddr}
+	set6 = &nftables.Set{Table: t, Name: egressSet6, KeyType: nftables.TypeIP6Addr}
+	nat = &nftables.Chain{
+		Name:     "dns",
+		Table:    t,
+		Type:     nftables.ChainTypeNAT,
+		Hooknum:  nftables.ChainHookOutput,
+		Priority: nftables.ChainPriorityRef(egressNATPriority),
+	}
+	output = &nftables.Chain{
 		Name:     "output",
 		Table:    t,
 		Type:     nftables.ChainTypeFilter,
 		Hooknum:  nftables.ChainHookOutput,
-		Priority: nftables.ChainPriorityMangle,
+		Priority: nftables.ChainPriorityFilter,
 		Policy:   ptr(nftables.ChainPolicyAccept),
 	}
-	connector := &nftables.Chain{Name: "connector", Table: t}
-	return t, set4, set6, output, connector
+	connector = &nftables.Chain{Name: "connector", Table: t}
+	return t, set4, set6, nat, output, connector
+}
+
+// natRules redirect uid's DNS queries over UDP and TCP to the proxy, on
+// the loopback address of the query's family.
+func (r egressRules) natRules() [][]expr.Any {
+	var rules [][]expr.Any
+	for _, proto := range []byte{unix.IPPROTO_UDP, unix.IPPROTO_TCP} {
+		rules = append(rules, slices.Concat(owner(r.uid), dport(proto, dnsPort), []expr.Any{
+			&expr.Immediate{Register: 1, Data: binaryutil.BigEndian.PutUint16(r.proxyPort)},
+			&expr.Redir{RegisterProtoMin: 1},
+		}))
+	}
+	return rules
 }
 
 // outputRule sends packets from sockets owned by uid to the connector
 // chain. Packets without a socket, such as the kernel's resets, never
 // match it.
 func (r egressRules) outputRule() []expr.Any {
+	return append(owner(r.uid), &expr.Verdict{Kind: expr.VerdictJump, Chain: "connector"})
+}
+
+func owner(uid uint32) []expr.Any {
 	return []expr.Any{
 		&expr.Meta{Key: expr.MetaKeySKUID, Register: 1},
-		&expr.Cmp{Op: expr.CmpOpEq, Register: 1, Data: binaryutil.NativeEndian.PutUint32(r.uid)},
-		&expr.Verdict{Kind: expr.VerdictJump, Chain: "connector"},
+		&expr.Cmp{Op: expr.CmpOpEq, Register: 1, Data: binaryutil.NativeEndian.PutUint32(uid)},
 	}
 }
 
@@ -106,9 +137,9 @@ func (r egressRules) connectorRules(set4, set6 *nftables.Set) [][]expr.Any {
 		&expr.Cmp{Op: expr.CmpOpEq, Register: 1, Data: ifname("lo")},
 		accept,
 	}}
-	for _, addr := range r.resolvers {
+	for _, lo := range []netip.Addr{netip.MustParseAddr("127.0.0.1"), netip.IPv6Loopback()} {
 		for _, proto := range []byte{unix.IPPROTO_UDP, unix.IPPROTO_TCP} {
-			rule := slices.Concat(daddr(addr.Is4(), &expr.Cmp{Op: expr.CmpOpEq, Register: 1, Data: addr.AsSlice()}), dport(proto, dnsPort))
+			rule := slices.Concat(daddr(lo.Is4(), &expr.Cmp{Op: expr.CmpOpEq, Register: 1, Data: lo.AsSlice()}), dport(proto, r.proxyPort))
 			rules = append(rules, append(rule, accept))
 		}
 	}
@@ -166,28 +197,30 @@ func dport(proto byte, port uint16) []expr.Any {
 	}
 }
 
-// install replaces the sat_egress table with the rules and the allowed
-// sets holding addrs, in one transaction.
-func (r egressRules) install(addrs []netip.Addr) error {
+// install replaces the sat_egress table with the rules and empty allowed
+// sets, in one transaction.
+func (r egressRules) install() error {
 	c, err := nftables.New()
 	if err != nil {
 		return err
 	}
-	t, set4, set6, output, connector := r.table()
+	t, set4, set6, nat, output, connector := r.table()
 	// Adding the table before deleting it makes the delete succeed whether
 	// or not a previous run left it behind.
 	c.AddTable(t)
 	c.DelTable(t)
 	c.AddTable(t)
-	v4, v6 := setElements(addrs)
-	if err := c.AddSet(set4, v4); err != nil {
-		return err
+	for _, set := range []*nftables.Set{set4, set6} {
+		if err := c.AddSet(set, nil); err != nil {
+			return err
+		}
 	}
-	if err := c.AddSet(set6, v6); err != nil {
-		return err
-	}
+	c.AddChain(nat)
 	c.AddChain(output)
 	c.AddChain(connector)
+	for _, exprs := range r.natRules() {
+		c.AddRule(&nftables.Rule{Table: t, Chain: nat, Exprs: exprs})
+	}
 	c.AddRule(&nftables.Rule{Table: t, Chain: output, Exprs: r.outputRule()})
 	for _, exprs := range r.connectorRules(set4, set6) {
 		c.AddRule(&nftables.Rule{Table: t, Chain: connector, Exprs: exprs})
@@ -195,17 +228,28 @@ func (r egressRules) install(addrs []netip.Addr) error {
 	return c.Flush()
 }
 
+// addAllowed adds addrs to the allowed sets.
+func (r egressRules) addAllowed(addrs []netip.Addr) error {
+	return r.updateAllowed(addrs, false)
+}
+
 // setAllowed replaces the allowed sets' contents with addrs in one
 // transaction.
 func (r egressRules) setAllowed(addrs []netip.Addr) error {
+	return r.updateAllowed(addrs, true)
+}
+
+func (r egressRules) updateAllowed(addrs []netip.Addr, replace bool) error {
 	c, err := nftables.New()
 	if err != nil {
 		return err
 	}
-	_, set4, set6, _, _ := r.table()
+	_, set4, set6, _, _, _ := r.table()
 	v4, v6 := setElements(addrs)
 	for set, elems := range map[*nftables.Set][]nftables.SetElement{set4: v4, set6: v6} {
-		c.FlushSet(set)
+		if replace {
+			c.FlushSet(set)
+		}
 		if len(elems) == 0 {
 			continue
 		}
@@ -252,110 +296,78 @@ func resolvers(conf []byte) []netip.Addr {
 	return out
 }
 
-// lookupFunc resolves a host name to its addresses.
-type lookupFunc func(ctx context.Context, host string) ([]netip.Addr, error)
-
-func lookupHost(ctx context.Context, host string) ([]netip.Addr, error) {
-	return net.DefaultResolver.LookupNetIP(ctx, "ip", host)
-}
-
-// egressAddrs remembers when each address of the egress hosts was last
-// resolved.
+// egressAddrs remembers when the DNS proxy last answered with each
+// allowed address.
 type egressAddrs struct {
-	hosts  []string
-	lookup lookupFunc
 	retain time.Duration
 
 	mu   sync.Mutex
 	seen map[netip.Addr]time.Time
 }
 
-func newEgressAddrs(hosts []string, lookup lookupFunc, retain time.Duration) *egressAddrs {
-	return &egressAddrs{hosts: hosts, lookup: lookup, retain: retain, seen: map[netip.Addr]time.Time{}}
+func newEgressAddrs(retain time.Duration) *egressAddrs {
+	return &egressAddrs{retain: retain, seen: map[netip.Addr]time.Time{}}
 }
 
-// refresh resolves every host, records the addresses found at now and
-// returns, sorted, every address seen within retain of now. A host that
-// does not resolve keeps the addresses it last had until they age out.
-// Loopback, link-local, multicast and unspecified addresses, such as a
-// cloud metadata service at 169.254.169.254, are never allowed, whatever
-// a host's DNS answers.
-func (e *egressAddrs) refresh(ctx context.Context, now time.Time) ([]netip.Addr, error) {
-	var errs []error
-	found := map[netip.Addr]bool{}
-	for _, h := range e.hosts {
-		lctx, cancel := context.WithTimeout(ctx, egressLookupMax)
-		addrs, err := e.lookup(lctx, h)
-		cancel()
-		if err != nil {
-			errs = append(errs, fmt.Errorf("resolving %s: %w", h, err))
-			continue
-		}
-		for _, a := range addrs {
-			a = a.WithZone("").Unmap()
-			if !a.IsGlobalUnicast() {
-				errs = append(errs, fmt.Errorf("%s resolved to %s, which is not a unicast address on a network; ignoring it", h, a))
-				continue
-			}
-			found[a] = true
-		}
-	}
+// add records addrs as seen at now and returns those not already held.
+func (e *egressAddrs) add(now time.Time, addrs []netip.Addr) []netip.Addr {
 	e.mu.Lock()
 	defer e.mu.Unlock()
-	for a := range found {
+	var fresh []netip.Addr
+	for _, a := range addrs {
+		if _, ok := e.seen[a]; !ok {
+			fresh = append(fresh, a)
+		}
 		e.seen[a] = now
 	}
-	var out []netip.Addr
+	return fresh
+}
+
+// expire forgets addresses not seen within retain of now and returns,
+// sorted, the ones left and whether any were forgotten.
+func (e *egressAddrs) expire(now time.Time) ([]netip.Addr, bool) {
+	e.mu.Lock()
+	defer e.mu.Unlock()
+	var left []netip.Addr
+	expired := false
 	for a, at := range e.seen {
 		if now.Sub(at) > e.retain {
 			delete(e.seen, a)
+			expired = true
 			continue
 		}
-		out = append(out, a)
+		left = append(left, a)
 	}
-	slices.SortFunc(out, netip.Addr.Compare)
-	return out, errors.Join(errs...)
+	slices.SortFunc(left, netip.Addr.Compare)
+	return left, expired
 }
 
-// egressFilter keeps the installed rules' allowed sets in step with the
-// egress hosts' addresses.
+// egressFilter keeps the installed rules' allowed sets holding the
+// addresses the DNS proxy has answered with.
 type egressFilter struct {
 	rules egressRules
 	addrs *egressAddrs
 	log   *slog.Logger
 	now   func() time.Time
+	// mu orders updates to the allowed sets.
+	mu sync.Mutex
 }
 
-// enforceEgress installs rules that let ConnectorUID reach only hosts on
-// TCP egressPort, through the resolvers in resolv.conf. It needs
-// CAP_NET_ADMIN. A host that does not resolve yet is logged, not fatal: its
-// addresses are added once it does.
-func enforceEgress(ctx context.Context, hosts []string, lookup lookupFunc, log *slog.Logger, now func() time.Time) (*egressFilter, error) {
-	conf, err := os.ReadFile(resolvConfPath)
-	if err != nil && !errors.Is(err, os.ErrNotExist) {
-		return nil, err
+// allow adds addrs to the allowed sets, returning once the kernel has
+// them.
+func (f *egressFilter) allow(addrs []netip.Addr) error {
+	f.mu.Lock()
+	defer f.mu.Unlock()
+	fresh := f.addrs.add(f.now(), addrs)
+	if len(fresh) == 0 {
+		return nil
 	}
-	f := &egressFilter{
-		rules: egressRules{uid: ConnectorUID, resolvers: resolvers(conf)},
-		addrs: newEgressAddrs(hosts, lookup, egressRetain),
-		log:   log,
-		now:   now,
-	}
-	addrs, err := f.addrs.refresh(ctx, now())
-	if err != nil {
-		log.Warn("egress addresses not allowed; the connector cannot reach a host until one is", slog.String("error", err.Error()))
-	}
-	if err := f.rules.install(addrs); err != nil {
-		return nil, fmt.Errorf("installing nftables rules: %w", err)
-	}
-	log.Info("egress enforced",
-		slog.Any("hosts", hosts), slog.Int("port", egressPort),
-		slog.Any("resolvers", f.rules.resolvers), slog.Any("addresses", addrs))
-	return f, nil
+	return f.rules.addAllowed(fresh)
 }
 
-// run re-resolves the egress hosts every interval until ctx is done.
-func (f *egressFilter) run(ctx context.Context, interval time.Duration) {
+// sweep removes expired addresses from the allowed sets every interval
+// until ctx is done.
+func (f *egressFilter) sweep(ctx context.Context, interval time.Duration) {
 	tick := time.NewTicker(interval)
 	defer tick.Stop()
 	for {
@@ -364,13 +376,123 @@ func (f *egressFilter) run(ctx context.Context, interval time.Duration) {
 			return
 		case <-tick.C:
 		}
-		addrs, err := f.addrs.refresh(ctx, f.now())
-		if err != nil && ctx.Err() == nil {
-			f.log.Warn("egress addresses not allowed; keeping the last ones", slog.String("error", err.Error()))
+		f.mu.Lock()
+		left, expired := f.addrs.expire(f.now())
+		var err error
+		if expired {
+			err = f.rules.setAllowed(left)
 		}
-		if err := f.rules.setAllowed(addrs); err != nil {
-			f.log.Error("updating egress addresses", slog.String("error", err.Error()))
+		f.mu.Unlock()
+		if err != nil {
+			f.log.Error("removing expired egress addresses", slog.String("error", err.Error()))
 		}
+	}
+}
+
+// enforceEgress starts the DNS proxy for hosts and installs rules that
+// let ConnectorUID reach only the proxy and, on TCP egressPort, the
+// addresses it answers with. It needs CAP_NET_ADMIN. The proxy asks the
+// resolvers in resolv.conf and serves until ctx is done.
+func enforceEgress(ctx context.Context, hosts []string, private bool, log *slog.Logger, now func() time.Time) (*egressFilter, error) {
+	conf, err := os.ReadFile(resolvConfPath)
+	if err != nil && !errors.Is(err, os.ErrNotExist) {
+		return nil, err
+	}
+	upstream := resolvers(conf)
+	lis, err := listenDNSProxy()
+	if err != nil {
+		return nil, fmt.Errorf("starting the DNS proxy: %w", err)
+	}
+	f := &egressFilter{
+		rules: egressRules{uid: ConnectorUID, proxyPort: lis.port},
+		addrs: newEgressAddrs(egressRetain),
+		log:   log,
+		now:   now,
+	}
+	if err := f.rules.install(); err != nil {
+		lis.close()
+		return nil, fmt.Errorf("installing nftables rules: %w", err)
+	}
+	proxy := newDNSProxy(hosts, private, upstreamExchange(upstream), f.allow, log)
+	lis.serve(ctx, proxy)
+	go f.sweep(ctx, egressSweepEvery)
+	log.Info("egress enforced",
+		slog.Any("hosts", hosts), slog.Int("port", egressPort),
+		slog.Any("resolvers", upstream), slog.Int("dns_proxy_port", int(lis.port)),
+		slog.Bool("private_addresses", private))
+	return f, nil
+}
+
+// dnsListeners are the DNS proxy's sockets, all on one port: UDP and TCP
+// on 127.0.0.1, and on ::1 when the container has IPv6.
+type dnsListeners struct {
+	port uint16
+	udp  []*net.UDPConn
+	tcp  []net.Listener
+}
+
+// listenDNSProxy opens the proxy's sockets on a free port.
+func listenDNSProxy() (*dnsListeners, error) {
+	var lastErr error
+	for range 20 {
+		l, err := listenDNSPort()
+		if err == nil {
+			return l, nil
+		}
+		lastErr = err
+	}
+	return nil, lastErr
+}
+
+func listenDNSPort() (*dnsListeners, error) {
+	u4, err := net.ListenUDP("udp4", &net.UDPAddr{IP: net.IPv4(127, 0, 0, 1)})
+	if err != nil {
+		return nil, err
+	}
+	l := &dnsListeners{port: uint16(u4.LocalAddr().(*net.UDPAddr).Port), udp: []*net.UDPConn{u4}}
+	t4, err := net.Listen("tcp4", fmt.Sprintf("127.0.0.1:%d", l.port))
+	if err != nil {
+		l.close()
+		return nil, err
+	}
+	l.tcp = append(l.tcp, t4)
+	u6, err := net.ListenUDP("udp6", &net.UDPAddr{IP: net.IPv6loopback, Port: int(l.port)})
+	switch {
+	case errors.Is(err, syscall.EADDRNOTAVAIL) || errors.Is(err, syscall.EAFNOSUPPORT):
+		return l, nil
+	case err != nil:
+		l.close()
+		return nil, err
+	}
+	l.udp = append(l.udp, u6)
+	t6, err := net.Listen("tcp6", fmt.Sprintf("[::1]:%d", l.port))
+	if err != nil {
+		l.close()
+		return nil, err
+	}
+	l.tcp = append(l.tcp, t6)
+	return l, nil
+}
+
+func (l *dnsListeners) serve(ctx context.Context, p *dnsProxy) {
+	for _, u := range l.udp {
+		go p.serveUDP(ctx, u)
+	}
+	for _, t := range l.tcp {
+		go p.serveTCP(ctx, t)
+	}
+	go func() {
+		<-ctx.Done()
+		l.close()
+	}()
+}
+
+func (l *dnsListeners) close() {
+	for _, u := range l.udp {
+		_ = u.Close()
+	}
+	for _, t := range l.tcp {
+		_ = t.Close()
 	}
 }
 

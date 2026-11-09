@@ -8,11 +8,14 @@
 //	                 whether it can read this file
 //	FAKE_DIAL        comma-separated host:port addresses to dial over TCP,
 //	                 printing each result to stderr
+//	FAKE_LOOKUP      comma-separated name@server/network lookups to make
+//	                 with the given resolver, printing each result to stderr
 //	FAKE_CAPS        print the process's capabilities and whether it can
 //	                 ptrace its parent to stderr
 package main
 
 import (
+	"context"
 	"fmt"
 	"net"
 	"os"
@@ -45,6 +48,23 @@ func main() {
 		fmt.Fprintf(os.Stderr, "ptrace parent: %v\n", syscall.PtraceAttach(os.Getppid()))
 		_, err := os.ReadFile(fmt.Sprintf("/proc/%d/environ", os.Getppid()))
 		fmt.Fprintf(os.Stderr, "read parent environ: %v\n", err)
+	}
+	if lookups := os.Getenv("FAKE_LOOKUP"); lookups != "" {
+		for _, l := range strings.Split(lookups, ",") {
+			name, via, _ := strings.Cut(l, "@")
+			server, network, _ := strings.Cut(via, "/")
+			r := &net.Resolver{PreferGo: true, Dial: func(ctx context.Context, _, _ string) (net.Conn, error) {
+				return (&net.Dialer{}).DialContext(ctx, network, server)
+			}}
+			ctx, cancel := context.WithTimeout(context.Background(), 5*time.Second)
+			addrs, err := r.LookupNetIP(ctx, "ip", name)
+			cancel()
+			result := fmt.Sprint(addrs)
+			if err != nil {
+				result = err.Error()
+			}
+			fmt.Fprintf(os.Stderr, "lookup %s: %s\n", l, result)
+		}
 	}
 	if addrs := os.Getenv("FAKE_DIAL"); addrs != "" {
 		for _, addr := range strings.Split(addrs, ",") {

@@ -35,44 +35,75 @@ socket.create_connection((sys.argv[1], int(sys.argv[2])), timeout=5).close()
 
 // TestDockerEgress runs a sat whose manifest allows allowed.egress.test on
 // a dual-stack Docker network that also serves blocked.egress.test, and
-// checks that the connector reaches only the allowed host, over IPv4 and
-// IPv6, only on port 443, and not the runtime on loopback, that a peer
-// cannot connect to it, and that the runtime itself is not restricted. It
-// then starts late.egress.test, which did not resolve when the sat
-// started, and waits for the runtime to allow it.
+// checks that the connector resolves only the allowed host, through the
+// runtime's DNS proxy whichever resolver it asks, reaches it over IPv4 and
+// IPv6, only on port 443, and reaches neither the blocked host by address
+// nor the runtime on loopback; that a peer cannot connect to it; and that
+// the runtime itself is not restricted. It then starts late.egress.test
+// and checks the connector can reach it as soon as it resolves.
 func TestDockerEgress(t *testing.T) {
 	ctx, cancel := context.WithTimeout(t.Context(), 4*time.Minute)
 	defer cancel()
 	image := dockerTestImage(ctx, t)
 	network := dockerNetwork(ctx, t)
-	allowed6 := startListener(ctx, t, image, network, "allowed.egress.test")
-	blocked6 := startListener(ctx, t, image, network, "blocked.egress.test")
+	allowed4, allowed6 := startListener(ctx, t, image, network, "allowed.egress.test")
+	blocked4, blocked6 := startListener(ctx, t, image, network, "blocked.egress.test")
 
+	lookups := []string{
+		"allowed.egress.test@127.0.0.11:53/udp", "allowed.egress.test@127.0.0.11:53/tcp",
+		"blocked.egress.test@127.0.0.11:53/udp", "blocked.egress.test@127.0.0.11:53/tcp",
+		"blocked.egress.test@192.0.2.53:53/udp", "blocked.egress.test@[2001:db8::53]:53/tcp",
+	}
+	// The allowed host is dialed by name first, which allows its addresses.
 	probes := []string{
-		"allowed.egress.test:443", "[" + allowed6 + "]:443",
-		"allowed.egress.test:80", "blocked.egress.test:443", "[" + blocked6 + "]:443", "127.0.0.1:8080", "[::1]:8080",
+		"allowed.egress.test:443", "[" + allowed6 + "]:443", allowed4 + ":443",
+		"allowed.egress.test:80", blocked4 + ":443", "[" + blocked6 + "]:443", "127.0.0.1:8080", "[::1]:8080",
+		"blocked.egress.test:443",
 	}
 	name := startPrivsepContainer(ctx, t, privsep{
 		mode:   "0400",
 		egress: []string{"allowed.egress.test", "late.egress.test"},
-		args:   []string{"--network", network, "-e", "FAKE_DIAL=" + strings.Join(probes, ","), "-e", "FAKE_CAPS=1"},
+		args: []string{
+			"--network", network, "-e", EnvEgressAllowPrivate + "=1",
+			"-e", "FAKE_LOOKUP=" + strings.Join(lookups, ","), "-e", "FAKE_DIAL=" + strings.Join(probes, ","),
+		},
 	})
 	waitContainerReady(ctx, t, name)
 
-	// Every probed address has a listener, so a refusal is the rules'.
 	logs, _ := dockerCmd(ctx, "logs", name)
-	dials := map[string]string{}
+	results := map[string]string{}
 	for line := range strings.Lines(logs) {
-		if rest, ok := strings.CutPrefix(strings.TrimSpace(line), "dial "); ok {
-			probe, result, _ := strings.Cut(rest, ": ")
-			dials[probe] = result
+		for _, prefix := range []string{"dial ", "lookup "} {
+			if rest, ok := strings.CutPrefix(strings.TrimSpace(line), prefix); ok {
+				probe, result, _ := strings.Cut(rest, ": ")
+				results[prefix+probe] = result
+			}
 		}
 	}
+	for i, l := range lookups {
+		got := results["lookup "+l]
+		if allowed := i < 2; allowed && got != fmt.Sprintf("[%s %s]", allowed4, allowed6) {
+			t.Errorf("connector looking up %s: %q, want [%s %s]", l, got, allowed4, allowed6)
+		} else if !allowed && !strings.HasSuffix(got, "no such host") {
+			t.Errorf("connector looking up %s: %q, want no such host", l, got)
+		}
+	}
+	// Every probed address has a listener, so a refusal is the rules'.
 	for i, probe := range probes {
-		if allowed := i < 2; allowed && dials[probe] != "ok" {
-			t.Errorf("connector dialing %s: %q, want ok", probe, dials[probe])
-		} else if !allowed && !strings.HasSuffix(dials[probe], "connect: connection refused") {
-			t.Errorf("connector dialing %s: %q, want connection refused", probe, dials[probe])
+		got := results["dial "+probe]
+		switch {
+		case i < 3:
+			if got != "ok" {
+				t.Errorf("connector dialing %s: %q, want ok", probe, got)
+			}
+		case i < len(probes)-1:
+			if !strings.HasSuffix(got, "connect: connection refused") {
+				t.Errorf("connector dialing %s: %q, want connection refused", probe, got)
+			}
+		default:
+			if !strings.HasSuffix(got, "no such host") {
+				t.Errorf("connector dialing %s: %q, want no such host", probe, got)
+			}
 		}
 	}
 
@@ -117,11 +148,15 @@ func TestDockerEgress(t *testing.T) {
 	}
 	t.Logf("ruleset:\n%s", ruleset)
 	for _, want := range []string{
-		"type filter hook output priority mangle; policy accept;",
+		"type nat hook output priority dstnat - 10; policy accept;",
+		fmt.Sprintf("meta skuid %d udp dport 53 redirect to :", ConnectorUID),
+		fmt.Sprintf("meta skuid %d tcp dport 53 redirect to :", ConnectorUID),
+		"type filter hook output priority filter; policy accept;",
 		fmt.Sprintf("meta skuid %d jump connector", ConnectorUID),
 		"ct direction original ct state established,related accept",
 		`ct direction reply oifname "lo" accept`,
-		"ip daddr 127.0.0.11 udp dport 53 accept",
+		"ip daddr 127.0.0.1 udp dport ",
+		"ip6 daddr ::1 tcp dport ",
 		"ip daddr @allowed4 tcp dport 443 accept",
 		"ip6 daddr @allowed6 tcp dport 443 accept",
 		"elements = { " + allowed6 + " }",
@@ -131,22 +166,45 @@ func TestDockerEgress(t *testing.T) {
 			t.Errorf("ruleset lacks %q", want)
 		}
 	}
+	if strings.Contains(ruleset, "dport 53 accept") {
+		t.Error("ruleset lets the connector reach a resolver directly")
+	}
 
 	startListener(ctx, t, image, network, "late.egress.test")
-	deadline := time.Now().Add(2 * egressRefreshEvery)
-	for {
-		_, err := dockerCmd(ctx, "exec", "-u", "10002", name, "python", "-c", dialScript, "late.egress.test", "443")
-		if err == nil {
-			break
-		}
-		if time.Now().After(deadline) {
-			logs, _ := dockerCmd(ctx, "logs", name)
-			t.Fatalf("connector's user never reached late.egress.test: %v\n%s", err, logs)
-		}
-		time.Sleep(2 * time.Second)
+	if _, err := dockerCmd(ctx, "exec", "-u", "10002", name, "python", "-c", dialScript, "late.egress.test", "443"); err != nil {
+		logs, _ := dockerCmd(ctx, "logs", name)
+		t.Fatalf("connector's user did not reach late.egress.test: %v\n%s", err, logs)
 	}
-	if logs, _ := dockerCmd(ctx, "logs", name); strings.Contains(logs, "updating egress addresses") {
-		t.Errorf("runtime failed to update the allowed addresses:\n%s", logs)
+	if logs, _ := dockerCmd(ctx, "logs", name); strings.Contains(logs, "allowing egress addresses") {
+		t.Errorf("runtime failed to allow addresses:\n%s", logs)
+	}
+}
+
+// TestDockerEgressRefusesInternalAddresses checks that, without
+// SAT_EGRESS_ALLOW_PRIVATE, an egress host resolving to a private address
+// does not resolve for the connector, and the address is not allowed.
+func TestDockerEgressRefusesInternalAddresses(t *testing.T) {
+	ctx, cancel := context.WithTimeout(t.Context(), 3*time.Minute)
+	defer cancel()
+	image := dockerTestImage(ctx, t)
+	network := dockerNetwork(ctx, t)
+	internal4, _ := startListener(ctx, t, image, network, "internal.egress.test")
+	probes := []string{"internal.egress.test:443", internal4 + ":443"}
+	name := startPrivsepContainer(ctx, t, privsep{
+		mode:   "0400",
+		egress: []string{"internal.egress.test"},
+		args:   []string{"--network", network, "-e", "FAKE_DIAL=" + strings.Join(probes, ",")},
+	})
+	waitContainerReady(ctx, t, name)
+	logs, _ := dockerCmd(ctx, "logs", name)
+	for _, want := range []string{
+		"dial internal.egress.test:443: dial tcp: lookup internal.egress.test",
+		"dial " + internal4 + ":443: dial tcp " + internal4 + ":443: connect: connection refused",
+		`"msg":"egress host resolved to an address it may not use"`,
+	} {
+		if !strings.Contains(logs, want) {
+			t.Errorf("logs lack %q:\n%s", want, logs)
+		}
 	}
 }
 
@@ -255,8 +313,9 @@ func dockerNetwork(ctx context.Context, t *testing.T) string {
 }
 
 // startListener starts a container on network, reachable as alias, that
-// accepts connections on ports 443 and 80, and returns its IPv6 address.
-func startListener(ctx context.Context, t *testing.T, image, network, alias string) string {
+// accepts connections on ports 443 and 80, and returns its IPv4 and IPv6
+// addresses.
+func startListener(ctx context.Context, t *testing.T, image, network, alias string) (string, string) {
 	t.Helper()
 	name := fmt.Sprintf("listener-%d", time.Now().UnixNano())
 	out, err := dockerCmd(ctx, "run", "-d", "--name", name, "--network", network, "--network-alias", alias,
@@ -276,9 +335,10 @@ func startListener(ctx context.Context, t *testing.T, image, network, alias stri
 		}
 		time.Sleep(250 * time.Millisecond)
 	}
-	out, err = dockerCmd(ctx, "inspect", "-f", "{{range .NetworkSettings.Networks}}{{.GlobalIPv6Address}}{{end}}", name)
-	if err != nil || strings.TrimSpace(out) == "" {
-		t.Fatalf("no IPv6 address for %s: %v\n%s", alias, err, out)
+	out, err = dockerCmd(ctx, "inspect", "-f", "{{range .NetworkSettings.Networks}}{{.IPAddress}} {{.GlobalIPv6Address}}{{end}}", name)
+	addrs := strings.Fields(out)
+	if err != nil || len(addrs) != 2 {
+		t.Fatalf("no IPv4 and IPv6 address for %s: %v\n%s", alias, err, out)
 	}
-	return strings.TrimSpace(out)
+	return addrs[0], addrs[1]
 }
