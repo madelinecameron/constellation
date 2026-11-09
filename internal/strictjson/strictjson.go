@@ -10,6 +10,7 @@ import (
 	"io"
 	"reflect"
 	"strings"
+	"unicode"
 )
 
 // Decode decodes a single JSON value from data into v.
@@ -110,20 +111,122 @@ func checkFieldNames(value any, t reflect.Type, path string) error {
 	return nil
 }
 
+type field struct {
+	name   string
+	typ    reflect.Type
+	depth  int
+	tagged bool
+}
+
+// fieldTypes returns the JSON names of t's fields the way encoding/json
+// sees them: untagged embedded structs are flattened breadth first, and a
+// name promoted from several embedded structs goes to the shallowest field,
+// then to the only tagged one, or else to none.
 func fieldTypes(t reflect.Type) map[string]reflect.Type {
+	var all []field
+	var current []reflect.Type
+	next := []reflect.Type{t}
+	var count map[reflect.Type]int
+	nextCount := map[reflect.Type]int{t: 1}
+	visited := map[reflect.Type]bool{}
+	for depth := 0; len(next) > 0; depth++ {
+		current, next = next, current[:0]
+		count, nextCount = nextCount, map[reflect.Type]int{}
+		for _, st := range current {
+			if visited[st] {
+				continue
+			}
+			visited[st] = true
+			for sf := range st.Fields() {
+				if sf.Anonymous {
+					et := sf.Type
+					if et.Kind() == reflect.Pointer {
+						et = et.Elem()
+					}
+					if !sf.IsExported() && et.Kind() != reflect.Struct {
+						continue
+					}
+				} else if !sf.IsExported() {
+					continue
+				}
+				tag := sf.Tag.Get("json")
+				if tag == "-" {
+					continue
+				}
+				name, _, _ := strings.Cut(tag, ",")
+				if !isValidTag(name) {
+					name = ""
+				}
+				ft := sf.Type
+				if ft.Name() == "" && ft.Kind() == reflect.Pointer {
+					ft = ft.Elem()
+				}
+				if name != "" || !sf.Anonymous || ft.Kind() != reflect.Struct {
+					f := field{name: name, typ: sf.Type, depth: depth, tagged: name != ""}
+					if f.name == "" {
+						f.name = sf.Name
+					}
+					all = append(all, f)
+					if count[st] > 1 {
+						all = append(all, f)
+					}
+					continue
+				}
+				nextCount[ft]++
+				if nextCount[ft] == 1 {
+					next = append(next, ft)
+				}
+			}
+		}
+	}
+
+	byName := map[string][]field{}
+	for _, f := range all {
+		byName[f.name] = append(byName[f.name], f)
+	}
 	fields := map[string]reflect.Type{}
-	for f := range t.Fields() {
-		if !f.IsExported() {
-			continue
+	for name, candidates := range byName {
+		if f, ok := dominantField(candidates); ok {
+			fields[name] = f.typ
 		}
-		name, _, _ := strings.Cut(f.Tag.Get("json"), ",")
-		switch name {
-		case "-":
-			continue
-		case "":
-			name = f.Name
-		}
-		fields[name] = f.Type
 	}
 	return fields
+}
+
+func dominantField(fields []field) (field, bool) {
+	minDepth := fields[0].depth
+	for _, f := range fields {
+		minDepth = min(minDepth, f.depth)
+	}
+	var shallow, tagged []field
+	for _, f := range fields {
+		if f.depth != minDepth {
+			continue
+		}
+		shallow = append(shallow, f)
+		if f.tagged {
+			tagged = append(tagged, f)
+		}
+	}
+	switch {
+	case len(tagged) == 1:
+		return tagged[0], true
+	case len(tagged) == 0 && len(shallow) == 1:
+		return shallow[0], true
+	}
+	return field{}, false
+}
+
+func isValidTag(s string) bool {
+	if s == "" {
+		return false
+	}
+	for _, c := range s {
+		switch {
+		case strings.ContainsRune("!#$%&()*+-./:;<=>?@[]^_{|}~ ", c):
+		case !unicode.IsLetter(c) && !unicode.IsDigit(c):
+			return false
+		}
+	}
+	return true
 }

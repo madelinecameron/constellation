@@ -63,3 +63,85 @@ func TestDecodeMapRejectsDuplicates(t *testing.T) {
 		t.Fatalf("map keys differing in case: %v", err)
 	}
 }
+
+type Base struct {
+	ID   string `json:"id"`
+	Note string `json:"note"`
+}
+
+type Meta struct {
+	Owner string `json:"owner"`
+}
+
+type audit struct {
+	By string `json:"by"`
+}
+
+type embedded struct {
+	Base
+	*Meta
+	audit
+	Tagged Base   `json:"tagged"`
+	Note   string `json:"note"`
+}
+
+type Left struct {
+	Dup string
+}
+
+type Right struct {
+	Dup string
+}
+
+type conflicting struct {
+	Left
+	Right
+}
+
+type TaggedDup struct {
+	Dup string `json:"Dup"`
+}
+
+type PlainDup struct {
+	Dup string
+}
+
+type taggedWins struct {
+	TaggedDup
+	PlainDup
+}
+
+func TestDecodeEmbedded(t *testing.T) {
+	var v embedded
+	doc := `{"id":"1","owner":"o","by":"b","tagged":{"id":"2","note":"inner"},"note":"outer"}`
+	if err := Decode([]byte(doc), &v); err != nil {
+		t.Fatal(err)
+	}
+	if v.ID != "1" || v.Meta == nil || v.Owner != "o" || v.By != "b" || v.Tagged.ID != "2" || v.Tagged.Note != "inner" || v.Note != "outer" || v.Base.Note != "" {
+		t.Fatalf("decoded %+v", v)
+	}
+
+	for name, doc := range map[string]string{
+		"embedded struct name":     `{"Base":{"id":"1"}}`,
+		"case variant of promoted": `{"ID":"1"}`,
+		"unknown in tagged embed":  `{"tagged":{"owner":"o"}}`,
+	} {
+		t.Run(name, func(t *testing.T) {
+			var v embedded
+			if err := Decode([]byte(doc), &v); err == nil {
+				t.Fatalf("decoded %+v", v)
+			}
+		})
+	}
+}
+
+func TestDecodeEmbeddedConflicts(t *testing.T) {
+	var c conflicting
+	if err := Decode([]byte(`{"Dup":"x"}`), &c); err == nil {
+		t.Fatalf("ambiguous promoted field decoded: %+v", c)
+	}
+	var w taggedWins
+	if err := Decode([]byte(`{"Dup":"x"}`), &w); err != nil || w.TaggedDup.Dup != "x" {
+		t.Fatalf("tagged field should win: %+v, %v", w, err)
+	}
+}
