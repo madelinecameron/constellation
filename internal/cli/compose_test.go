@@ -27,7 +27,7 @@ func golden(t *testing.T, name string, got []byte) {
 	}
 }
 
-var referenceSats = []string{"testdata/sats/gmail-triage", "testdata/sats/github-issues", "testdata/sats/calendar-scheduler"}
+var referenceSats = []string{"../../sats/gmail-triage", "../../sats/github-issues", "../../sats/calendar-scheduler"}
 
 func TestComposeGolden(t *testing.T) {
 	ta := newTestApp(t)

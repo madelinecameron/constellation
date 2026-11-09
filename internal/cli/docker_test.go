@@ -27,7 +27,7 @@ func TestDockerLockMatchesGetCapabilities(t *testing.T) {
 		t.Skipf("%s is not present: %v", dockerTestImage, err)
 	}
 
-	src, err := os.ReadFile("testdata/sats/github-issues/sat.yaml")
+	src, err := os.ReadFile("../../sats/github-issues/sat.yaml")
 	if err != nil {
 		t.Fatal(err)
 	}
