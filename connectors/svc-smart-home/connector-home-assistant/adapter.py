@@ -21,6 +21,7 @@ HA REST docs: https://developers.home-assistant.io/docs/api/rest/
 from __future__ import annotations
 
 import ipaddress
+import re
 import socket
 from functools import partial
 from typing import Any
@@ -36,6 +37,9 @@ from clawband_connector import (
 )
 
 API_PATH = "/api"
+_DATETIME_RE = re.compile(
+    r"\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(\.\d+)?(Z|[+-]\d{2}:\d{2})"
+)
 
 # Hostnames that resolve to cloud-metadata or loopback services. The IP
 # deny-list catches resolved addresses; this catches direct hits and
@@ -419,7 +423,7 @@ class HomeAssistantAdapter:
             raise ExecutionError(
                 BAD_REQUEST, "entity_ids must be a non-empty array of strings"
             )
-        start = _required(params, "start")
+        start = _datetime(params, "start")
         query: dict[str, Any] = {
             "filter_entity_id": ",".join(str(e) for e in entity_ids),
         }
@@ -443,7 +447,7 @@ class HomeAssistantAdapter:
         return {"series": payload}
 
     def _get_logbook(self, params: dict, credentials: dict) -> dict:
-        start = _required(params, "start")
+        start = _datetime(params, "start")
         query: dict[str, Any] = {}
         if params.get("end") is not None:
             query["end_time"] = params["end"]
@@ -983,6 +987,13 @@ def _required(params: dict, name: str) -> Any:
     value = params.get(name)
     if name not in params or value is None or value == "":
         raise ExecutionError(BAD_REQUEST, f"missing required parameter: {name}")
+    return value
+
+
+def _datetime(params: dict, name: str) -> str:
+    value = _required(params, name)
+    if not isinstance(value, str) or not _DATETIME_RE.fullmatch(value):
+        raise ExecutionError(BAD_REQUEST, f"{name} must be an RFC 3339 date-time")
     return value
 
 

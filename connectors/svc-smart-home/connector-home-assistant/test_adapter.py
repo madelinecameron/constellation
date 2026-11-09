@@ -635,6 +635,22 @@ class TestHistory:
         assert params["filter_entity_id"] == "light.kitchen,switch.x"
         assert params["end_time"] == "2026-01-02T00:00:00Z"
 
+    @pytest.mark.parametrize("capability", ["get_history", "get_logbook"])
+    @pytest.mark.parametrize(
+        "start", ["..", "2026-01-01T00:00:00Z/../../states", "yesterday"]
+    )
+    def test_start_must_be_a_datetime(self, capability, start):
+        session = fake_session([])
+        adapter = _adapter_with(session)
+        with pytest.raises(ExecutionError) as exc:
+            adapter.execute(
+                f"home_assistant.{capability}",
+                {"entity_ids": ["light.kitchen"], "start": start},
+                CREDS,
+            )
+        assert exc.value.code == BAD_REQUEST
+        assert session.request.call_count == 0
+
     def test_get_history_requires_entity_ids(self):
         adapter = _adapter_with(fake_session([]))
         with pytest.raises(ExecutionError) as exc:
