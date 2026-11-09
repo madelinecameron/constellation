@@ -46,7 +46,12 @@ with `RATE_LIMITED`.
 Each argument is one line, `name: value`, with the value as JSON. Strings
 are quoted, and control characters and invisible Unicode (such as
 right-to-left overrides and zero-width spaces) are escaped as `\uXXXX`, so a
-value cannot add lines of its own or hide text. Values longer than 300 bytes
+value cannot add lines of its own or hide text. Clients may render the
+message as Markdown or HTML, so `<`, `>` and `&` are escaped as `\uXXXX` too,
+and the Markdown marks `` ` `` `*` `_` `~` `[` `]` `|` get a backslash: a
+value cannot open an HTML comment that hides the arguments after it, or
+show link text in place of where the link goes. A client showing plain
+text shows those backslashes. Values longer than 300 bytes
 and arguments past about 4 KB of message are cut short, and the message then
 says so; the call still sends them in full. A human who needs to see a long
 value in full should decline.

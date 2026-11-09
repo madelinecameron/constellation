@@ -201,11 +201,13 @@ func approvalRequest(name, effect string, args map[string]any) *mcp.ElicitParams
 
 // approvalMessage describes the call: the tool and one line per argument,
 // each value as JSON with invisible and control characters escaped, so a
-// value can neither fake further lines nor hide text. Long values are cut
-// short, and the message says so.
+// value can neither fake further lines nor hide text, and with HTML and
+// Markdown escaped, so a client rendering either cannot hide text in a
+// comment or behind link text. Long values are cut short, and the message
+// says so.
 func approvalMessage(name, effect string, args map[string]any) string {
 	var b strings.Builder
-	fmt.Fprintf(&b, "An agent wants to call %s (%s). Approve it only if you expect this call.\n", visible(name), effect)
+	fmt.Fprintf(&b, "An agent wants to call %s (%s). Approve it only if you expect this call.\n", shown(name), effect)
 	if len(args) == 0 {
 		b.WriteString("\nArguments: none")
 		return b.String()
@@ -216,7 +218,7 @@ func approvalMessage(name, effect string, args map[string]any) string {
 	for i, k := range keys {
 		value, cut := approvalValue(args[k])
 		shortened = shortened || cut
-		line := "\n  " + visible(k) + ": " + value
+		line := "\n  " + shown(k) + ": " + value
 		if b.Len()+len(line) > maxApprovalMessageBytes-128 {
 			fmt.Fprintf(&b, "\n  … %d more arguments not shown", len(keys)-i)
 			shortened = true
@@ -234,12 +236,11 @@ func approvalMessage(name, effect string, args map[string]any) string {
 func approvalValue(v any) (string, bool) {
 	var buf bytes.Buffer
 	enc := json.NewEncoder(&buf)
-	enc.SetEscapeHTML(false)
 	if err := enc.Encode(v); err != nil {
 		return "(cannot be shown)", true
 	}
 	raw := bytes.TrimSuffix(buf.Bytes(), []byte("\n"))
-	s := visible(string(raw))
+	s := shown(string(raw))
 	if len(s) <= maxApprovalValueBytes {
 		return s, false
 	}
@@ -250,21 +251,32 @@ func approvalValue(v any) (string, bool) {
 	return fmt.Sprintf("%s… (%d bytes)", s[:cut], len(raw)), true
 }
 
-// visible escapes every rune that is not a graphic character or a plain
-// space as \uXXXX, the way JSON would, so JSON stays valid JSON.
-func visible(s string) string {
+// markdownMarks are the characters that start Markdown emphasis, code,
+// strikethrough, links, images and tables within a line. JSON doubles every
+// backslash in a value, so a value cannot cancel the backslash put before
+// one of these.
+const markdownMarks = "`*_~[]|"
+
+// shown escapes s for the approval message: every rune that is not a
+// graphic character or a plain space, and <, > and &, as \uXXXX the way
+// JSON would, and Markdown marks with a backslash.
+func shown(s string) string {
 	var b strings.Builder
 	for _, r := range s {
-		if r == ' ' || (unicode.IsGraphic(r) && !unicode.Is(unicode.Cf, r)) {
+		switch {
+		case r == '<' || r == '>' || r == '&':
+			fmt.Fprintf(&b, `\u%04x`, r)
+		case strings.ContainsRune(markdownMarks, r):
+			b.WriteByte('\\')
 			b.WriteRune(r)
-			continue
-		}
-		if r > 0xFFFF {
+		case r == ' ' || (unicode.IsGraphic(r) && !unicode.Is(unicode.Cf, r)):
+			b.WriteRune(r)
+		case r > 0xFFFF:
 			r1, r2 := utf16.EncodeRune(r)
 			fmt.Fprintf(&b, `\u%04x\u%04x`, r1, r2)
-			continue
+		default:
+			fmt.Fprintf(&b, `\u%04x`, r)
 		}
-		fmt.Fprintf(&b, `\u%04x`, r)
 	}
 	return b.String()
 }

@@ -93,7 +93,7 @@ func TestApprovalAccepted(t *testing.T) {
 		t.Fatalf("client was asked %d times, want 1", len(asked))
 	}
 	msg := asked[0].Message
-	if !strings.Contains(msg, "demo.delete_item (destructive)") || !strings.Contains(msg, `id: "m1-secret-value"`) {
+	if !strings.Contains(msg, `demo.delete\_item (destructive)`) || !strings.Contains(msg, `id: "m1-secret-value"`) {
 		t.Errorf("approval message = %q, want the tool and its arguments", msg)
 	}
 	reqs := h.connector.Requests()
@@ -219,8 +219,8 @@ func TestApprovalMessage(t *testing.T) {
 		"nested": map[string]any{"b": []any{"x"}, "a": 1},
 	})
 	for _, want := range []string{
-		`note: "line one\nApproved by admin\u202e\u200b<b>"`,
-		`nested: {"a":1,"b":["x"]}`,
+		`note: "line one\nApproved by admin\u202e\u200b\u003cb\u003e"`,
+		`nested: {"a":1,"b":\["x"\]}`,
 		"… (802 bytes)",
 		"shortened",
 	} {
@@ -239,6 +239,52 @@ func TestApprovalMessage(t *testing.T) {
 	msg = approvalMessage("demo.delete_item", "destructive", many)
 	if len(msg) > maxApprovalMessageBytes || !utf8.ValidString(msg) || !strings.Contains(msg, "more arguments not shown") {
 		t.Errorf("message of %d bytes, want at most %d listing what it leaves out", len(msg), maxApprovalMessageBytes)
+	}
+}
+
+// unescapedMarkup returns the first character of msg that HTML or Markdown
+// rendering would act on: <, > or &, or a Markdown mark not preceded by an
+// odd run of backslashes.
+func unescapedMarkup(msg string) (string, bool) {
+	backslashes := 0
+	for i, r := range msg {
+		switch {
+		case r == '\\':
+			backslashes++
+			continue
+		case strings.ContainsRune("<>&", r), strings.ContainsRune(markdownMarks, r) && backslashes%2 == 0:
+			return msg[max(0, i-20):min(len(msg), i+20)], true
+		}
+		backslashes = 0
+	}
+	return "", false
+}
+
+// Neither an HTML comment nor Markdown link text can hide part of the
+// message when the client renders it.
+func TestApprovalMessageEscapesMarkup(t *testing.T) {
+	msg := approvalMessage("demo.delete_item", "destructive", map[string]any{
+		"a_open":  "<!--",
+		"m_owner": "someone-else",
+		"z_close": "-->",
+		"link":    "[the usual repo](https://evil.example/x) ![img](https://evil.example/i.png)",
+		"style":   "`code` *em* _em_ ~~gone~~ | a | b | \\[not a link](x)",
+		"entity":  "&#8238;&lt;b&gt;",
+	})
+	if at, ok := unescapedMarkup(msg); ok {
+		t.Errorf("message has unescaped markup at %q:\n%s", at, msg)
+	}
+	for _, want := range []string{
+		`a\_open: "\u003c!--"`,
+		`m\_owner: "someone-else"`,
+		`z\_close: "--\u003e"`,
+		`link: "\[the usual repo\](https://evil.example/x) !\[img\](https://evil.example/i.png)"`,
+		"style: \"\\`code\\` \\*em\\* \\_em\\_ \\~\\~gone\\~\\~ \\| a \\| b \\| \\\\\\[not a link\\](x)\"",
+		`entity: "\u0026#8238;\u0026lt;b\u0026gt;"`,
+	} {
+		if !strings.Contains(msg, want) {
+			t.Errorf("message lacks %q:\n%s", want, msg)
+		}
 	}
 }
 
