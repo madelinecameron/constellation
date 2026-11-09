@@ -44,9 +44,8 @@ func TestComposeGolden(t *testing.T) {
 	golden(t, "compose.golden.yaml", ta.stdout.Bytes())
 }
 
-// TestComposeMatchesReferenceDeployment checks that sat compose applies at
-// least the settings of deploy/compose to every reference sat. The reference
-// file may set more, such as connector environment variables.
+// TestComposeMatchesReferenceDeployment checks that sat compose applies every
+// setting of deploy/compose to every reference sat.
 func TestComposeMatchesReferenceDeployment(t *testing.T) {
 	data, err := os.ReadFile("../../deploy/compose/docker-compose.yaml")
 	if err != nil {
@@ -85,7 +84,6 @@ func TestComposeMatchesReferenceDeployment(t *testing.T) {
 		want := maps.Clone(reference.Sat)
 		maps.Copy(want, ref)
 		delete(want, "<<")
-		delete(want, "environment")
 		for key, value := range want {
 			if !reflect.DeepEqual(svc[key], value) {
 				t.Errorf("%s.%s = %v, reference has %v", name, key, svc[key], value)

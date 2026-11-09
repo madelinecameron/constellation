@@ -29,9 +29,6 @@ sudo chown 10001 secrets/*.json
 sudo chmod 0400 secrets/*.json
 ```
 
-For `gmail-triage` to refresh expired tokens, set `GOOGLE_CLIENT_ID` and
-`GOOGLE_CLIENT_SECRET` in the environment or in a `.env` file here.
-
 ```sh
 docker compose up -d
 ```
