@@ -27,8 +27,6 @@ import (
 	"github.com/clawband/constellation/internal/manifest"
 )
 
-const project = "e2e-constellation"
-
 // Every argument value the calls send contains marker, and no log line may.
 const marker = "e2e-marker"
 
@@ -99,6 +97,10 @@ func TestE2E(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
+	// A fresh project per run keeps concurrent runs, and the down before up,
+	// off each other's containers.
+	project := envOr("SAT_E2E_PROJECT", "e2e-constellation-"+randomHex(t)[:12])
+	t.Logf("compose project %s", project)
 	image := func(name string) string { return fmt.Sprintf("%s/sat-%s:%s", prefix, name, tag) }
 
 	dir := t.TempDir()
@@ -154,7 +156,8 @@ func TestE2E(t *testing.T) {
 			t.Errorf("docker compose down: %v", err)
 		}
 	})
-	// Remove what an interrupted run left behind.
+	// Remove what an interrupted run under the same SAT_E2E_PROJECT left
+	// behind.
 	compose(t, "down", "--timeout", "10")
 	compose(t, "up", "-d", "--wait", "--wait-timeout", "120")
 
