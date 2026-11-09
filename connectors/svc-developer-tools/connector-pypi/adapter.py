@@ -36,7 +36,10 @@ import socket
 import xmlrpc.client
 from email.parser import HeaderParser
 from typing import Any
-from urllib.parse import quote, urljoin, urlsplit
+from urllib.parse import quote, urljoin, urlsplit, urlunsplit
+
+import requests
+from requests.adapters import HTTPAdapter
 
 from clawband_connector import (
     BAD_REQUEST,
@@ -60,6 +63,7 @@ _DOWNLOAD_OS = ("windows", "linux", "darwin", "other")
 _DEFAULT_METADATA_VERSION = "2.1"
 _REDIRECT_STATUSES = (301, 302, 303, 307, 308)
 _MAX_REDIRECTS = 5
+_NAT64 = ipaddress.ip_network("64:ff9b::/96")
 _MULTI_USE_METADATA = {
     "Classifier",
     "Dynamic",
@@ -550,7 +554,7 @@ class PyPIAdapter:
             "source" if filetype == "sdist" else "py3"
         )
 
-        fetched = _fetch_public(self._http_factory(), file_url)
+        fetched = _fetch_public(self._http_factory, file_url)
         content = fetched.content or b""
         filename = _filename_from_url(file_url, name, version, filetype)
 
@@ -761,16 +765,30 @@ def _parse_token_scope(token: str) -> tuple[list, str]:
     return projects, "project"
 
 
-def _fetch_public(http: HTTPClient, url: str):
+def _fetch_public(http_factory, url: str):
     """GET an https URL whose host, and every redirect hop's host, is public.
 
-    The host is resolved here and again by requests when it connects, so a
-    DNS answer that changes between the two (rebinding) is not caught.
+    Each hop connects to the address that was checked, so a DNS answer that
+    changes between the check and the connection is never used.
     """
     for _ in range(_MAX_REDIRECTS + 1):
-        _require_public_url(url)
+        url = _prepared_url(url)
+        parts = urlsplit(url)
+        if parts.scheme != "https" or not parts.hostname:
+            raise ExecutionError(BAD_REQUEST, "file_url must be an https URL")
+        ip = _public_address(parts.hostname, parts.port or 443)
+        userinfo, _, host = parts.netloc.rpartition("@")
+        netloc = f"[{ip}]" if ip.version == 6 else str(ip)
+        if parts.port:
+            netloc = f"{netloc}:{parts.port}"
+        if userinfo:
+            netloc = f"{userinfo}@{netloc}"
+        http = http_factory(session=_pinned_session(parts.hostname))
         resp = http.get(
-            url, allow_redirects=False, extra_ok_statuses=list(_REDIRECT_STATUSES)
+            urlunsplit(parts._replace(netloc=netloc)),
+            headers={"Host": host},
+            allow_redirects=False,
+            extra_ok_statuses=list(_REDIRECT_STATUSES),
         )
         if resp.status_code not in _REDIRECT_STATUSES:
             return resp
@@ -778,22 +796,57 @@ def _fetch_public(http: HTTPClient, url: str):
     raise ExecutionError(BAD_REQUEST, "file_url redirected too many times")
 
 
-def _require_public_url(url: str) -> None:
-    parts = urlsplit(url)
-    if parts.scheme != "https" or not parts.hostname:
-        raise ExecutionError(BAD_REQUEST, "file_url must be an https URL")
+def _prepared_url(url: str) -> str:
+    """Normalise url the way requests would, including IDNA host encoding."""
     try:
-        infos = socket.getaddrinfo(parts.hostname, parts.port or 443)
+        return requests.Request("GET", url).prepare().url
+    except requests.RequestException as e:
+        raise ExecutionError(BAD_REQUEST, f"invalid file_url: {e}") from e
+
+
+def _public_address(host: str, port: int):
+    try:
+        infos = socket.getaddrinfo(host, port, type=socket.SOCK_STREAM)
     except (socket.gaierror, UnicodeError, ValueError) as e:
         raise ExecutionError(BAD_REQUEST, f"file_url host does not resolve: {e}") from e
-    for info in infos:
-        ip = ipaddress.ip_address(info[4][0].split("%", 1)[0])
-        if isinstance(ip, ipaddress.IPv6Address) and ip.ipv4_mapped:
+    addresses = [ipaddress.ip_address(info[4][0].split("%", 1)[0]) for info in infos]
+    if not addresses or not all(_is_public(ip) for ip in addresses):
+        raise ExecutionError(
+            BAD_REQUEST, "file_url must not point at a private or local address"
+        )
+    return addresses[0]
+
+
+def _is_public(ip) -> bool:
+    if isinstance(ip, ipaddress.IPv6Address):
+        if ip.ipv4_mapped:
             ip = ip.ipv4_mapped
-        if not ip.is_global:
-            raise ExecutionError(
-                BAD_REQUEST, "file_url must not point at a private or local address"
-            )
+        elif int(ip) >> 32 == 0 or ip in _NAT64:
+            ip = ipaddress.IPv4Address(int(ip) & 0xFFFFFFFF)
+    return ip.is_global
+
+
+class _PinnedHostAdapter(HTTPAdapter):
+    """Send SNI for, and verify the certificate against, ``hostname``.
+
+    The request URL carries the already-checked IP address instead.
+    """
+
+    def __init__(self, hostname: str):
+        self._tls_kw = {"server_hostname": hostname, "assert_hostname": hostname}
+        super().__init__()
+
+    def init_poolmanager(self, *args, **kwargs):
+        super().init_poolmanager(*args, **kwargs, **self._tls_kw)
+
+    def proxy_manager_for(self, proxy, **proxy_kwargs):
+        return super().proxy_manager_for(proxy, **proxy_kwargs, **self._tls_kw)
+
+
+def _pinned_session(hostname: str) -> requests.Session:
+    session = requests.Session()
+    session.mount("https://", _PinnedHostAdapter(hostname))
+    return session
 
 
 def _filename_from_url(url: str, name: str, version: str, filetype: str) -> str:

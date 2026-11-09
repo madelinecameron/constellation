@@ -17,7 +17,7 @@ from clawband_connector import (
 )
 from clawband_connector.testing import FakeResponse, fake_session
 
-from adapter import PyPIAdapter
+from adapter import PyPIAdapter, _pinned_session
 
 
 def _adapter_with(session) -> PyPIAdapter:
@@ -476,7 +476,8 @@ class TestUpload:
 
         fetch_call = _call(session, 0)
         assert fetch_call.args[0] == "GET"
-        assert fetch_call.args[1] == ("https://example.com/demo-1.0-py3-none-any.whl")
+        assert fetch_call.args[1] == ("https://93.184.215.14/demo-1.0-py3-none-any.whl")
+        assert fetch_call.kwargs["headers"]["Host"] == "example.com"
 
         upload_call = _call(session, 1)
         assert upload_call.args[1] == "https://upload.pypi.org/legacy/"
@@ -1067,6 +1068,8 @@ class TestUploadFileUrl:
             "https://100.100.100.200/demo.whl",
             "https://[::ffff:127.0.0.1]/demo.whl",
             "https://[fd00:ec2::254]/demo.whl",
+            "https://[::169.254.169.254]/demo.whl",
+            "https://[64:ff9b::a9fe:a9fe]/demo.whl",
         ],
     )
     def test_rejects_non_public_file_url(self, url):
@@ -1127,9 +1130,43 @@ class TestUploadFileUrl:
             {**_UPLOAD, "file_url": "https://example.com/demo.whl"},
             _creds(),
         )
-        assert _call(session, 1).args[1] == "https://cdn.example.net/demo.whl"
+        assert _call(session, 1).args[1] == "https://151.101.1.1/demo.whl"
+        assert _call(session, 1).kwargs["headers"]["Host"] == "cdn.example.net"
         assert _call(session, 0).kwargs["allow_redirects"] is False
         assert _call(session, 2).kwargs["files"]["content"][1] == b"WHEELBYTES"
+
+    def test_connects_to_the_checked_address(self):
+        session = fake_session(
+            [FakeResponse(200, content=b"WHEELBYTES"), FakeResponse(200, text="ok")]
+        )
+        adapter = _adapter_with(session)
+        adapter.execute(
+            "pypi.upload_release",
+            {**_UPLOAD, "file_url": "https://u:p@example.com:8443/a/demo.whl?x=1"},
+            _creds(),
+        )
+        call = _call(session, 0)
+        assert call.args[1] == "https://u:p@93.184.215.14:8443/a/demo.whl?x=1"
+        assert call.kwargs["headers"]["Host"] == "example.com:8443"
+
+    def test_resolves_the_idna_name_requests_sends(self, monkeypatch):
+        monkeypatch.setitem(_DNS, "xn--fa-hia.example", "10.0.0.1")
+        session = fake_session([])
+        adapter = _adapter_with(session)
+        with pytest.raises(ExecutionError) as exc:
+            adapter.execute(
+                "pypi.upload_release",
+                {**_UPLOAD, "file_url": "https://fa\u00df.example/demo.whl"},
+                _creds(),
+            )
+        assert exc.value.code == BAD_REQUEST
+        session.request.assert_not_called()
+
+    def test_pinned_session_verifies_the_original_hostname(self):
+        adapter = _pinned_session("files.example.com").get_adapter("https://1.2.3.4/")
+        pool_kw = adapter.poolmanager.connection_pool_kw
+        assert pool_kw["server_hostname"] == "files.example.com"
+        assert pool_kw["assert_hostname"] == "files.example.com"
 
 
 # ---- upload metadata fields -----------------------------------------------
