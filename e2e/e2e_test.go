@@ -180,7 +180,9 @@ func TestE2E(t *testing.T) {
 			checkUnauthorized(t, url)
 			checkCalls(t, s, url, bearers[s.name], root)
 			checkLogs(t, compose(t, "logs", "--no-log-prefix", "--no-color", s.name), s, slices.Collect(maps.Values(bearers)))
-			checkUsers(t, strings.TrimSpace(string(compose(t, "ps", "-q", s.name))))
+			container := strings.TrimSpace(string(compose(t, "ps", "-q", s.name)))
+			checkUsers(t, container)
+			checkEgress(t, container, filepath.Join(root, "sats", s.name, "sat.yaml"))
 		})
 	}
 }
@@ -322,6 +324,35 @@ func checkUsers(t *testing.T, container string) {
 	}
 	for args := range want {
 		t.Errorf("no %s process in:\n%s", args, out)
+	}
+}
+
+// checkEgress wants the connector's user to reach every host in the sat's
+// egress list on port 443 and neither another host nor the runtime on
+// loopback, which the runtime's user can.
+func checkEgress(t *testing.T, container, manifestPath string) {
+	m, err := manifest.Load(manifestPath)
+	if err != nil {
+		t.Fatal(err)
+	}
+	const dial = "import socket, sys; socket.create_connection((sys.argv[1], int(sys.argv[2])), timeout=10).close()"
+	type probe struct {
+		uid, host, port string
+		want            bool
+	}
+	probes := []probe{
+		{"10002", "example.com", "443", false},
+		{"10002", "127.0.0.1", "8080", false},
+		{"10001", "example.com", "443", true},
+	}
+	for _, h := range m.Egress {
+		probes = append(probes, probe{"10002", h, "443", true})
+	}
+	for _, tt := range probes {
+		_, err := command("", nil, "", "docker", "exec", "-u", tt.uid, container, "python", "-c", dial, tt.host, tt.port)
+		if (err == nil) != tt.want {
+			t.Errorf("uid %s dialing %s:%s: %v, want reached %v", tt.uid, tt.host, tt.port, err, tt.want)
+		}
 	}
 }
 
