@@ -896,6 +896,64 @@ class TestCancelUploadSession:
         assert url == _UPLOAD_URL
 
 
+class TestUploadUrlHosts:
+    @pytest.mark.parametrize(
+        "url",
+        [
+            "https://sn3302.up.1drv.com/up/fe6987415ace7X4e1eF866337",
+            "https://contoso-my.sharepoint.com/personal/a_contoso_com/_api/v2.0"
+            "/drive/items/01X/uploadSession?guid='1'&tempauth=t",
+            "https://contoso.sharepoint.com/sites/s/_api/v2.0/drives/b!d"
+            "/items/01X/uploadSession?guid='1'",
+            "https://api.onedrive.com/rup/12345/bdc:/upload.aspx?guid=abc",
+            "https://graph.microsoft.com/v1.0/uploads/abc",
+        ],
+    )
+    def test_accepts_onedrive_upload_hosts(self, url):
+        session = fake_session([FakeResponse(204, text="")])
+        adapter = _adapter_with(session)
+        adapter.execute(
+            "onedrive.cancel_upload_session", {"upload_url": url}, _credentials()
+        )
+        assert session.request.call_args.args[1] == url
+
+    @pytest.mark.parametrize(
+        "url",
+        [
+            "http://169.254.169.254/latest/meta-data/",
+            "https://169.254.169.254/latest/meta-data/",
+            "https://10.0.0.5/admin",
+            "https://[::1]/up/x",
+            "http://contoso.sharepoint.com/up/x",
+            "https://contoso.sharepoint.com:8443/up/x",
+            "https://attacker.example.com@contoso.sharepoint.com/up/x",
+            "https://contoso.sharepoint.com@attacker.example.com/up/x",
+            "https://evilsharepoint.com/up/x",
+            "https://contoso.sharepoint.com.attacker.example.com/up/x",
+            "https://contoso.sharepoint-df.com/up/x",
+            "/v1.0/me/drive/root",
+            "file:///etc/passwd",
+        ],
+    )
+    @pytest.mark.parametrize(
+        "capability,extra",
+        [
+            ("onedrive.cancel_upload_session", {}),
+            (
+                "onedrive.upload_chunk",
+                {"content_b64": "eA==", "start_offset": 0, "total_size": 1},
+            ),
+        ],
+    )
+    def test_rejects_other_destinations(self, url, capability, extra):
+        session = fake_session([])
+        adapter = _adapter_with(session)
+        with pytest.raises(ExecutionError) as exc:
+            adapter.execute(capability, {"upload_url": url, **extra}, _credentials())
+        assert exc.value.code == BAD_REQUEST
+        session.request.assert_not_called()
+
+
 # ---- verify -----------------------------------------------------------------
 
 

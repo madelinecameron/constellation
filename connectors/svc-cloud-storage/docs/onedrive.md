@@ -132,7 +132,7 @@ Items normalized via `_strip_item` (drive item shape: id, name, size, folder, fi
 - **Path segments are escaped.** IDs are percent-encoded as one segment; paths are encoded segment by segment and `.`/`..` segments are rejected.
 - **Small upload ceiling: 4 MiB.** PUT-to-content caps at 4 MiB. Larger needs `createUploadSession` → `PUT {upload_url}` chunks → final commit.
 - **Chunk alignment: 320 KiB.** Non-final chunks must be multiples of 327680 bytes. The adapter validates and returns `BAD_REQUEST` on misalignment.
-- **Resumable URL is pre-authorized.** Chunk PUTs and DELETE on the `uploadUrl` don't take bearer auth — the URL is a short-lived signed link. The adapter uses raw `graph.http` (no auth header) for these.
+- **Resumable URL is pre-authorized.** Chunk PUTs and DELETE on the `uploadUrl` don't take bearer auth — the URL is a short-lived signed link. The adapter uses raw `graph.http` (no auth header) for these, and only sends to https:443 on `*.up.1drv.com`, `api.onedrive.com`, `*.sharepoint.com` or `graph.microsoft.com`, with no userinfo.
 - **Download via CDN.** `GET /content` 302-redirects to a CDN host; `requests` follows automatically. The shared HTTPClient gets the bytes, not auto-decoded JSON.
 - **Search quoting.** `q` is passed inline into the OData function: `root/search(q='{query}')`. Single quotes inside the query are doubled (`'` → `''`) and the result is percent-encoded, so `#`, `?` and `/` stay inside the literal.
 - **Delta semantics.** First call returns the full drive contents (potentially huge); subsequent calls take the `next_delta_link` from prior responses. Deleted items have a `deleted` facet. Cache the delta link, not a timestamp.
@@ -152,7 +152,7 @@ Items normalized via `_strip_item` (drive item shape: id, name, size, folder, fi
 
 ## Not covered
 
-- **Upload session status and deferred commit** (`GET` / `POST` on `uploadUrl`). These need the upload host check from PR #31 before a caller-supplied `uploadUrl` can be fetched.
+- **Upload session status and deferred commit** (`GET` / `POST` on `uploadUrl`).
 - **Create permission** (`POST /items/{id}/permissions`). Application permission only (`FileStorageContainer.Selected`); delegated tokens are rejected.
 - **Subscription reauthorize.** It only applies to subscriptions with a `lifecycleNotificationUrl`, which `create_subscription` does not set; use `renew_subscription`.
 - **`recent` and `sharedWithMe`.** Deprecated; Graph stops returning data in November 2026. Use `search_all` to find files shared with the user (work or school accounts; the Search API does not support personal accounts).

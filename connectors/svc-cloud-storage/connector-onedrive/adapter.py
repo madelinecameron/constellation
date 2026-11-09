@@ -106,6 +106,17 @@ MONITOR_HOST_SUFFIXES = (
     "microsoftpersonalcontent.com",
 )
 
+# Hosts createUploadSession returns uploadUrl on: *.up.1drv.com and
+# api.onedrive.com for personal drives, {tenant}[-my].sharepoint.com for
+# business. upload_chunk and cancel_upload_session send to it without a
+# bearer, so this list is what bounds the destination.
+UPLOAD_HOST_SUFFIXES = (
+    "graph.microsoft.com",
+    "api.onedrive.com",
+    "up.1drv.com",
+    "sharepoint.com",
+)
+
 DOWNLOAD_FORMATS = ("pdf", "html", "jpg", "glb")
 ANALYTICS_PERIODS = {"all_time": "allTime", "last_seven_days": "lastSevenDays"}
 ACTIVITY_INTERVALS = ("day", "week", "month")
@@ -396,7 +407,7 @@ class OneDriveAdapter:
           - ``{"uploading": True, "next_expected_ranges": [...]}`` (202 Accepted) — send more chunks.
           - ``{"uploading": False, "item": {...}}`` (200/201 on final chunk) — upload complete.
         """
-        upload_url = _required(params, "upload_url")
+        upload_url = _validated_upload_url(_required(params, "upload_url"))
         content_b64 = _required(params, "content_b64")
         start = int(_required(params, "start_offset"))
         total = int(_required(params, "total_size"))
@@ -459,7 +470,7 @@ class OneDriveAdapter:
         """Abort a pending upload session. The pre-authorized URL is a simple
         DELETE target that doesn't need bearer auth.
         """
-        upload_url = _required(params, "upload_url")
+        upload_url = _validated_upload_url(_required(params, "upload_url"))
         graph = self._graph(credentials)
         graph.http.delete(upload_url)
         return {"cancelled": True}
@@ -1371,6 +1382,30 @@ def _validated_monitor_url(url: Any) -> str:
     ):
         raise ExecutionError(
             BAD_REQUEST, f"monitor_url host {host or '(none)'} is not a OneDrive host"
+        )
+    return text
+
+
+def _validated_upload_url(url: Any) -> str:
+    """Constrain a caller-supplied upload session URL to OneDrive upload hosts."""
+    text = url.strip() if isinstance(url, str) else ""
+    parts = urlsplit(text)
+    host = (parts.hostname or "").lower()
+    try:
+        port = parts.port
+    except ValueError:
+        port = -1
+    if (
+        parts.scheme != "https"
+        or port not in (None, 443)
+        or "@" in parts.netloc
+        or not any(
+            host == suffix or host.endswith(f".{suffix}")
+            for suffix in UPLOAD_HOST_SUFFIXES
+        )
+    ):
+        raise ExecutionError(
+            BAD_REQUEST, "upload_url must be an upload_url from create_upload_session"
         )
     return text
 
