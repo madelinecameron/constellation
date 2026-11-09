@@ -1478,19 +1478,23 @@ def _proxy_session() -> requests.Session:
 
 def _vehicle_tag(params: dict) -> str:
     """Tesla accepts either VIN or numeric id as the URL path tag."""
-    tag = (
-        params.get("vehicle_tag")
-        or params.get("vin")
-        or params.get("id")
-        or params.get("id_s")
-        or params.get("vehicle_id")
-    )
-    if not tag:
+    keys = ["vehicle_tag", "vin", "id_s", "vehicle_id"]
+    # Some commands use `id` for a schedule or Supercharger id, so it only
+    # names the vehicle when neither vehicle_tag nor vin is given.
+    if not (params.get("vehicle_tag") or params.get("vin")):
+        keys.append("id")
+    tags = {str(params[k]) for k in keys if params.get(k)}
+    if not tags:
         raise ExecutionError(
             BAD_REQUEST,
             "missing vehicle_tag (or vin / id / id_s / vehicle_id)",
         )
-    tag = str(tag)
+    if len(tags) > 1:
+        raise ExecutionError(
+            BAD_REQUEST,
+            "vehicle_tag, vin, id_s and vehicle_id name different vehicles",
+        )
+    tag = tags.pop()
     if not (tag.isascii() and tag.isalnum()):
         raise ExecutionError(BAD_REQUEST, "vehicle_tag must be a VIN or numeric id")
     return tag

@@ -952,6 +952,31 @@ class TestVehicleReadsExtra:
         assert exc.value.code == BAD_REQUEST
         session.request.assert_not_called()
 
+    @pytest.mark.parametrize(
+        "params",
+        [
+            {"vehicle_tag": "OTHERVIN", "vin": "5YJ3PINNED"},
+            {"vin": "5YJ3PINNED", "id_s": "123"},
+            {"id": "123", "vehicle_id": "999"},
+            {"vehicle_tag": "5YJ3PINNED", "vehicle_id": "999"},
+        ],
+    )
+    def test_conflicting_vehicle_identifiers_rejected(self, params):
+        session = fake_session([])
+        adapter = _adapter_with(session)
+        with pytest.raises(ExecutionError) as exc:
+            adapter.execute("tesla.get_vehicle", params, _credentials())
+        assert exc.value.code == BAD_REQUEST
+        session.request.assert_not_called()
+
+    def test_matching_vehicle_identifiers_accepted(self):
+        session = fake_session(
+            [FakeResponse(200, json_body={"response": {"id": 1, "vin": "5YJ3"}})]
+        )
+        adapter = _adapter_with(session)
+        adapter.execute("tesla.get_vehicle", {"id": 1, "id_s": "1"}, _credentials())
+        assert session.request.call_args.args[1].endswith("/vehicles/1")
+
 
 # ---- Extra vehicle commands ----------------------------------------------
 
