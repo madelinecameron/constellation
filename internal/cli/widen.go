@@ -55,7 +55,8 @@ type Change struct {
 //     limit of zero is unset.
 //   - A changed connector (image, svc, name, provider) widens: it is new code
 //     behind the same tools.
-//   - name, version and description changes are neutral.
+//   - A changed name widens: deployments mount credentials by sat name.
+//   - version and description changes are neutral.
 func Diff(old, new *manifest.Manifest) []Change {
 	d := &differ{}
 	d.metadata(old, new)
@@ -79,8 +80,10 @@ func (d *differ) add(class Class, path string, old, new any, format string, args
 }
 
 func (d *differ) metadata(old, new *manifest.Manifest) {
+	if old.Name != new.Name {
+		d.add(Widens, "name", old.Name, new.Name, "name changed from %s to %s, which selects the credentials it is deployed with", old.Name, new.Name)
+	}
 	for _, f := range []struct{ field, old, new string }{
-		{"name", old.Name, new.Name},
 		{"version", old.Version, new.Version},
 		{"description", old.Description, new.Description},
 	} {

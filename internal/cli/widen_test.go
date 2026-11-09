@@ -141,6 +141,17 @@ func TestDiffNumbersCompareByValue(t *testing.T) {
 	}
 }
 
+// The name picks the credentials a deployment mounts, so a renamed sat can
+// receive another sat's credentials.
+func TestDiffNameChangeWidens(t *testing.T) {
+	old := parseManifest(t, parts{}.yaml())
+	new := parseManifest(t, strings.Replace(parts{}.yaml(), "name: demo", "name: demo-admin", 1))
+	changes := Diff(old, new)
+	if len(changes) != 1 || changes[0].Class != Widens || changes[0].Path != "name" {
+		t.Fatalf("changes = %+v", changes)
+	}
+}
+
 func TestDiffLeafReplacedByNested(t *testing.T) {
 	old := parts{capabilities: pinned("      filter: {eq: x}\n")}
 	new := parts{capabilities: pinned("      filter:\n        owner: {eq: me}\n")}
