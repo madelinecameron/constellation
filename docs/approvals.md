@@ -51,10 +51,16 @@ message as Markdown or HTML, so `<`, `>` and `&` are escaped as `\uXXXX` too,
 and the Markdown marks `` ` `` `*` `_` `~` `[` `]` `|` get a backslash: a
 value cannot open an HTML comment that hides the arguments after it, or
 show link text in place of where the link goes. A client showing plain
-text shows those backslashes. Values longer than 300 bytes
-and arguments past about 4 KB of message are cut short, and the message then
-says so; the call still sends them in full. A human who needs to see a long
-value in full should decline.
+text shows those backslashes.
+
+The message is at most 4 KB. Values share that room: short values are shown
+whole, and what they leave goes to the long ones. A value that does not fit
+shows its start and its end with `… (N bytes not shown) …` between them, so
+neither end can be pushed out of sight. If there are so many arguments that
+each would get less than about 100 bytes, the last ones (by name) are left
+out and the message says how many. Whenever anything is shortened or left
+out, the message says so; the call still sends every argument in full. A
+human who needs to see a long value in full should decline.
 
 ### What is logged
 

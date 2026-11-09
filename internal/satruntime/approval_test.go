@@ -215,18 +215,22 @@ func TestApprovalNotAskedWhenDenied(t *testing.T) {
 func TestApprovalMessage(t *testing.T) {
 	msg := approvalMessage("demo.delete_item", "destructive", map[string]any{
 		"note":   "line one\nApproved by admin\u202e\u200b<b>",
-		"long":   strings.Repeat("é", 400),
+		"long":   "é-start " + strings.Repeat("é", 4000) + " end-é",
 		"nested": map[string]any{"b": []any{"x"}, "a": 1},
 	})
 	for _, want := range []string{
 		`note: "line one\nApproved by admin\u202e\u200b\u003cb\u003e"`,
 		`nested: {"a":1,"b":\["x"\]}`,
-		"… (802 bytes)",
+		`long: "é-start éé`,
+		`éé end-é"`,
 		"shortened",
 	} {
 		if !strings.Contains(msg, want) {
 			t.Errorf("message lacks %q:\n%s", want, msg)
 		}
+	}
+	if len(msg) > maxApprovalMessageBytes || !utf8.ValidString(msg) {
+		t.Errorf("message of %d bytes, want valid UTF-8 of at most %d", len(msg), maxApprovalMessageBytes)
 	}
 	if strings.Count(msg, "\n") != 7 {
 		t.Errorf("message has %d lines, want one per argument plus framing:\n%s", strings.Count(msg, "\n")+1, msg)
@@ -239,6 +243,64 @@ func TestApprovalMessage(t *testing.T) {
 	msg = approvalMessage("demo.delete_item", "destructive", many)
 	if len(msg) > maxApprovalMessageBytes || !utf8.ValidString(msg) || !strings.Contains(msg, "more arguments not shown") {
 		t.Errorf("message of %d bytes, want at most %d listing what it leaves out", len(msg), maxApprovalMessageBytes)
+	}
+}
+
+// A long value shows its start, its end and how much is left out between
+// them, and leaves the room it does not need to the others.
+func TestApprovalMessageSharesRoom(t *testing.T) {
+	body := "START " + strings.Repeat("x", 10000) + " the important end"
+	msg := approvalMessage("demo.create_issue", "write", map[string]any{
+		"body":  body,
+		"other": strings.Repeat("y", 10000),
+		"title": strings.Repeat("t", 600),
+	})
+	for _, want := range []string{
+		`body: "START xxx`,
+		`xxx the important end"`,
+		`title: "` + strings.Repeat("t", 600) + `"`,
+		"bytes not shown",
+		"showing their start and end",
+	} {
+		if !strings.Contains(msg, want) {
+			t.Errorf("message lacks %q:\n%s", want, msg)
+		}
+	}
+	if len(msg) > maxApprovalMessageBytes || len(msg) < maxApprovalMessageBytes-approvalFooterBytes-200 {
+		t.Errorf("message of %d bytes, want close to %d", len(msg), maxApprovalMessageBytes)
+	}
+	bodyLine, otherLine := "", ""
+	for line := range strings.SplitSeq(msg, "\n") {
+		switch {
+		case strings.HasPrefix(line, "  body: "):
+			bodyLine = line
+		case strings.HasPrefix(line, "  other: "):
+			otherLine = line
+		}
+	}
+	if d := len(bodyLine) - len(otherLine); d < -20 || d > 20 {
+		t.Errorf("long values got %d and %d bytes, want equal shares", len(bodyLine), len(otherLine))
+	}
+	elided := fmt.Sprintf("(%d bytes not shown)", len(body)+2-strings.Count(bodyLine, "x")-len(`"START `)-len(` the important end"`))
+	if !strings.Contains(bodyLine, elided) {
+		t.Errorf("body line %q lacks %q", bodyLine, elided)
+	}
+}
+
+// However a long value is cut, its end cannot start inside a run of
+// backslashes and so unescape a Markdown mark.
+func TestApprovalMessageCutKeepsEscapes(t *testing.T) {
+	for pad := range 64 {
+		for _, unit := range []string{`\[`, `\\[`, "\u202e[", "<!--"} {
+			v := strings.Repeat("p", pad) + strings.Repeat(unit, 3000) + strings.Repeat("p", pad)
+			msg := approvalMessage("demo.delete_item", "destructive", map[string]any{"a": v, "b": "q" + v})
+			if at, ok := unescapedMarkup(msg); ok {
+				t.Fatalf("pad %d, unit %q: unescaped markup at %q", pad, unit, at)
+			}
+			if len(msg) > maxApprovalMessageBytes || !utf8.ValidString(msg) {
+				t.Fatalf("pad %d, unit %q: message of %d bytes", pad, unit, len(msg))
+			}
+		}
 	}
 }
 

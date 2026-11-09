@@ -27,10 +27,13 @@ const DefaultApprovalTimeout = 5 * time.Minute
 const DefaultMaxPendingApprovals = 4
 
 // Bounds on the approval message, so a call with large arguments cannot
-// make it unreadable or the elicitation request large.
+// make it unreadable or the elicitation request large. Values share what
+// the message has room for; when that leaves a value less than
+// minApprovalValueBytes, the last arguments are left out instead.
 const (
-	maxApprovalValueBytes   = 300
 	maxApprovalMessageBytes = 4096
+	minApprovalValueBytes   = 96
+	approvalFooterBytes     = 160
 )
 
 // approvalField is the boolean the approval form asks the human to set.
@@ -203,8 +206,8 @@ func approvalRequest(name, effect string, args map[string]any) *mcp.ElicitParams
 // each value as JSON with invisible and control characters escaped, so a
 // value can neither fake further lines nor hide text, and with HTML and
 // Markdown escaped, so a client rendering either cannot hide text in a
-// comment or behind link text. Long values are cut short, and the message
-// says so.
+// comment or behind link text. A long value shows its start and its end
+// and how much is left out between them, and the message says so.
 func approvalMessage(name, effect string, args map[string]any) string {
 	var b strings.Builder
 	fmt.Fprintf(&b, "An agent wants to call %s (%s). Approve it only if you expect this call.\n", shown(name), effect)
@@ -213,42 +216,107 @@ func approvalMessage(name, effect string, args map[string]any) string {
 		return b.String()
 	}
 	b.WriteString("\nArguments:")
-	shortened := false
 	keys := slices.Sorted(maps.Keys(args))
+	prefixes := make([]string, len(keys))
+	values := make([]string, len(keys))
+	sizes := make([]int, len(keys))
+	shortened := false
 	for i, k := range keys {
-		value, cut := approvalValue(args[k])
-		shortened = shortened || cut
-		line := "\n  " + shown(k) + ": " + value
-		if b.Len()+len(line) > maxApprovalMessageBytes-128 {
-			fmt.Fprintf(&b, "\n  … %d more arguments not shown", len(keys)-i)
-			shortened = true
-			break
+		prefixes[i] = "\n  " + shown(k) + ": "
+		raw, err := encodeValue(args[k])
+		if err != nil {
+			raw, shortened = "(cannot be shown)", true
 		}
-		b.WriteString(line)
+		values[i], sizes[i] = raw, shownLen(raw)
+	}
+	room := func(n int) int {
+		r := maxApprovalMessageBytes - b.Len() - approvalFooterBytes
+		for _, p := range prefixes[:n] {
+			r -= len(p)
+		}
+		return r
+	}
+	n := len(keys)
+	for n > 0 && room(n) < n*minApprovalValueBytes {
+		n--
+	}
+	for i, share := range shareBudget(sizes[:n], room(n)) {
+		value, cut := cutValue(values[i], share)
+		shortened = shortened || cut
+		b.WriteString(prefixes[i] + value)
+	}
+	if n < len(keys) {
+		fmt.Fprintf(&b, "\n  … %d more arguments not shown", len(keys)-n)
+		shortened = true
 	}
 	if shortened {
-		b.WriteString("\n\nSome arguments are shortened here; the call sends them in full.")
+		b.WriteString("\n\nSome arguments are shortened here, showing their start and end; the call sends them in full.")
 	}
 	return b.String()
 }
 
-// approvalValue renders v as JSON, cut to maxApprovalValueBytes.
-func approvalValue(v any) (string, bool) {
+func encodeValue(v any) (string, error) {
 	var buf bytes.Buffer
 	enc := json.NewEncoder(&buf)
+	enc.SetEscapeHTML(true)
 	if err := enc.Encode(v); err != nil {
-		return "(cannot be shown)", true
+		return "", err
 	}
-	raw := bytes.TrimSuffix(buf.Bytes(), []byte("\n"))
-	s := shown(string(raw))
-	if len(s) <= maxApprovalValueBytes {
-		return s, false
+	return strings.TrimSuffix(buf.String(), "\n"), nil
+}
+
+// shareBudget splits total across values of the given sizes: each gets an
+// equal share at most, and what smaller values leave over goes to larger
+// ones.
+func shareBudget(sizes []int, total int) []int {
+	order := make([]int, len(sizes))
+	for i := range order {
+		order[i] = i
 	}
-	cut := maxApprovalValueBytes
-	for cut > 0 && !utf8.RuneStart(s[cut]) {
-		cut--
+	slices.SortStableFunc(order, func(a, b int) int { return sizes[a] - sizes[b] })
+	shares := make([]int, len(sizes))
+	for n, i := range order {
+		shares[i] = min(sizes[i], total/(len(order)-n))
+		total -= shares[i]
 	}
-	return fmt.Sprintf("%s… (%d bytes)", s[:cut], len(raw)), true
+	return shares
+}
+
+// cutValue shows the JSON raw in at most budget bytes: whole if it fits,
+// or else its start, the number of bytes left out, and its end.
+func cutValue(raw string, budget int) (string, bool) {
+	if shownLen(raw) <= budget {
+		return shown(raw), false
+	}
+	avail := budget - len(elision(len(raw)))
+	head, used := 0, 0
+	for head < len(raw) {
+		r, size := utf8.DecodeRuneInString(raw[head:])
+		if used+shownRuneLen(r) > avail-avail/2 {
+			break
+		}
+		used += shownRuneLen(r)
+		head += size
+	}
+	tail, used := len(raw), 0
+	for tail > head {
+		r, size := utf8.DecodeLastRuneInString(raw[:tail])
+		if used+shownRuneLen(r) > avail/2 {
+			break
+		}
+		used += shownRuneLen(r)
+		tail -= size
+	}
+	// The end must not start inside a run of backslashes: the rest of
+	// the run would then escape the backslash put before a Markdown mark.
+	for tail < len(raw) && raw[tail] == '\\' {
+		tail++
+	}
+	return shown(raw[:head]) + elision(tail-head) + shown(raw[tail:]), true
+}
+
+func elision(n int) string {
+	return fmt.Sprintf(" … (%d bytes not shown) … ", n)
 }
 
 // markdownMarks are the characters that start Markdown emphasis, code,
@@ -263,20 +331,43 @@ const markdownMarks = "`*_~[]|"
 func shown(s string) string {
 	var b strings.Builder
 	for _, r := range s {
-		switch {
-		case r == '<' || r == '>' || r == '&':
-			fmt.Fprintf(&b, `\u%04x`, r)
-		case strings.ContainsRune(markdownMarks, r):
-			b.WriteByte('\\')
+		if e := escapeRune(r); e != "" {
+			b.WriteString(e)
+		} else {
 			b.WriteRune(r)
-		case r == ' ' || (unicode.IsGraphic(r) && !unicode.Is(unicode.Cf, r)):
-			b.WriteRune(r)
-		case r > 0xFFFF:
-			r1, r2 := utf16.EncodeRune(r)
-			fmt.Fprintf(&b, `\u%04x\u%04x`, r1, r2)
-		default:
-			fmt.Fprintf(&b, `\u%04x`, r)
 		}
 	}
 	return b.String()
+}
+
+// escapeRune returns how shown writes r, or "" if it writes r as it is.
+func escapeRune(r rune) string {
+	switch {
+	case r == '<' || r == '>' || r == '&':
+		return fmt.Sprintf(`\u%04x`, r)
+	case strings.ContainsRune(markdownMarks, r):
+		return `\` + string(r)
+	case r == ' ' || (unicode.IsGraphic(r) && !unicode.Is(unicode.Cf, r)):
+		return ""
+	case r > 0xFFFF:
+		r1, r2 := utf16.EncodeRune(r)
+		return fmt.Sprintf(`\u%04x\u%04x`, r1, r2)
+	default:
+		return fmt.Sprintf(`\u%04x`, r)
+	}
+}
+
+func shownRuneLen(r rune) int {
+	if e := escapeRune(r); e != "" {
+		return len(e)
+	}
+	return utf8.RuneLen(r)
+}
+
+func shownLen(s string) int {
+	n := 0
+	for _, r := range s {
+		n += shownRuneLen(r)
+	}
+	return n
 }
