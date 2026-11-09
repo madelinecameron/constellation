@@ -7,6 +7,7 @@ import (
 	"flag"
 	"fmt"
 	"io"
+	"net/http"
 	"os"
 	"path/filepath"
 	"strings"
@@ -27,15 +28,26 @@ type App struct {
 	Stdout io.Writer
 	Stderr io.Writer
 	Runner Runner
+	// ReadSecret reads one secret value without echoing it.
+	ReadSecret func(prompt string) (string, error)
+	// OpenBrowser opens a URL. Failures are reported but not fatal.
+	OpenBrowser func(url string) error
+	Getenv      func(string) string
+	// HTTPClient is used for OAuth token requests. Nil uses the oauth
+	// package's default.
+	HTTPClient *http.Client
 }
 
 // New returns an App wired to the process's stdio, environment and real
 // commands.
 func New() *App {
 	return &App{
-		Stdout: os.Stdout,
-		Stderr: os.Stderr,
-		Runner: ExecRunner{},
+		Stdout:      os.Stdout,
+		Stderr:      os.Stderr,
+		Runner:      ExecRunner{},
+		ReadSecret:  terminalSecretReader(os.Stdin, os.Stderr),
+		OpenBrowser: openBrowser,
+		Getenv:      os.Getenv,
 	}
 }
 
@@ -49,6 +61,7 @@ func commands() []command {
 	return []command{
 		{"lock", "write or check sat.lock from the connector's capabilities", (*App).lock},
 		{"diff", "compare two sat.yaml files and flag widening changes", (*App).diff},
+		{"auth", "obtain credentials and write them for the sat", (*App).auth},
 		{"policy", "print the compiled Cedar policy", (*App).policy},
 		{"compose", "emit a hardened docker-compose.yaml for sats", (*App).compose},
 		{"version", "print the sat version", (*App).version},

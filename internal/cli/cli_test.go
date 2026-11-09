@@ -41,6 +41,17 @@ func (f *fakeRunner) Run(_ context.Context, dir, name string, args ...string) ([
 	return nil, fmt.Errorf("unexpected command %q", line)
 }
 
+func (f *fakeRunner) ran(prefix string) bool {
+	f.mu.Lock()
+	defer f.mu.Unlock()
+	for _, c := range f.calls {
+		if strings.HasPrefix(c.String(), prefix) {
+			return true
+		}
+	}
+	return false
+}
+
 type testApp struct {
 	*App
 	stdout, stderr *bytes.Buffer
@@ -54,6 +65,15 @@ func newTestApp(t *testing.T) *testApp {
 		Stdout: ta.stdout,
 		Stderr: ta.stderr,
 		Runner: ta.runner,
+		ReadSecret: func(string) (string, error) {
+			t.Fatal("unexpected secret prompt")
+			return "", nil
+		},
+		OpenBrowser: func(string) error {
+			t.Fatal("unexpected browser")
+			return nil
+		},
+		Getenv: func(string) string { return "" },
 	}
 	return ta
 }
@@ -104,7 +124,7 @@ func TestRunNoArgsPrintsUsage(t *testing.T) {
 	if code := ta.run(); code != ExitError {
 		t.Fatalf("exit = %d", code)
 	}
-	for _, name := range []string{"lock", "diff", "policy", "compose", "version"} {
+	for _, name := range []string{"lock", "diff", "auth", "policy", "compose", "version"} {
 		if !strings.Contains(ta.stderr.String(), name) {
 			t.Errorf("usage does not mention %s", name)
 		}

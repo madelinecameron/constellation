@@ -3,9 +3,12 @@ package cli
 import (
 	"bytes"
 	"context"
+	"errors"
 	"fmt"
+	"net"
 	"os/exec"
 	"strings"
+	"time"
 )
 
 // Runner runs an external command in dir and returns its standard output.
@@ -40,6 +43,10 @@ func lastLines(s string, n int) string {
 	return strings.Join(lines, "\n")
 }
 
+// connectorPort is the port the connector listens on inside sat and
+// connector images.
+const connectorPort = "50051"
+
 // printCapabilitiesFromImage runs the connector in image with no network and
 // returns its --print-capabilities output.
 func printCapabilitiesFromImage(ctx context.Context, r Runner, image string) ([]byte, error) {
@@ -50,4 +57,50 @@ func printCapabilitiesFromImage(ctx context.Context, r Runner, image string) ([]
 // returns its --print-capabilities output.
 func printCapabilitiesFromDir(ctx context.Context, r Runner, python, dir string) ([]byte, error) {
 	return r.Run(ctx, dir, python, "main.py", "--print-capabilities")
+}
+
+// startConnector runs the connector in image in the background, publishes
+// its gRPC port on a random localhost port and returns that address. stop
+// removes the container. The container keeps network access so the
+// connector can reach its upstream API.
+func startConnector(ctx context.Context, r Runner, image string) (addr string, stop func(), err error) {
+	out, err := r.Run(ctx, "", "docker", "run", "--detach", "--rm",
+		"--read-only", "--tmpfs", "/tmp", "--cap-drop", "ALL", "--security-opt", "no-new-privileges:true",
+		"--env", "PORT="+connectorPort, "--env", "BIND_HOST=0.0.0.0",
+		"--publish", "127.0.0.1::"+connectorPort,
+		"--entrypoint", "python", image, "main.py")
+	if err != nil {
+		return "", nil, err
+	}
+	id := strings.TrimSpace(string(out))
+	if id == "" {
+		return "", nil, errors.New("docker run printed no container ID")
+	}
+	stop = func() {
+		stopCtx, cancel := context.WithTimeout(context.WithoutCancel(ctx), 30*time.Second)
+		defer cancel()
+		_, _ = r.Run(stopCtx, "", "docker", "rm", "--force", id)
+	}
+	out, err = r.Run(ctx, "", "docker", "port", id, connectorPort+"/tcp")
+	if err != nil {
+		stop()
+		return "", nil, err
+	}
+	addr, err = publishedAddr(string(out))
+	if err != nil {
+		stop()
+		return "", nil, err
+	}
+	return addr, stop, nil
+}
+
+// publishedAddr picks the IPv4 loopback mapping from `docker port` output.
+func publishedAddr(out string) (string, error) {
+	for _, line := range strings.Split(strings.TrimSpace(out), "\n") {
+		host, port, err := net.SplitHostPort(strings.TrimSpace(line))
+		if err == nil && host == "127.0.0.1" && port != "" {
+			return net.JoinHostPort(host, port), nil
+		}
+	}
+	return "", fmt.Errorf("docker port printed no 127.0.0.1 mapping: %q", strings.TrimSpace(out))
 }
