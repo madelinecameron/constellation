@@ -88,10 +88,11 @@ func ConfigFromEnv(getenv func(string) string, environ []string) (Config, error)
 	if len(cfg.ConnectorCmd) == 0 {
 		problems = append(problems, EnvConnectorCmd+" must be set")
 	}
-	cfg.ConnectorAddr = getenv(EnvConnectorAddr)
-	if cfg.ConnectorAddr == "" {
-		problems = append(problems, EnvConnectorAddr+" must be set")
+	addr, err := connectorAddr(getenv(EnvConnectorAddr), getenv("BIND_HOST"), getenv("PORT"))
+	if err != nil {
+		problems = append(problems, err.Error())
 	}
+	cfg.ConnectorAddr = addr
 	if v := getenv(EnvMaxRequest); v != "" {
 		n, err := strconv.ParseInt(v, 10, 64)
 		if err != nil || n <= 0 {
@@ -103,6 +104,38 @@ func ConfigFromEnv(getenv func(string) string, environ []string) (Config, error)
 		return Config{}, errors.New(strings.Join(problems, "; "))
 	}
 	return cfg, nil
+}
+
+// connectorAddr is the address to dial the connector on. The connector
+// listens on BIND_HOST and PORT, so without SAT_CONNECTOR_ADDR the address
+// is derived from them, and an address that disagrees with them is an
+// error rather than a connector that is never reached.
+func connectorAddr(addr, bindHost, port string) (string, error) {
+	dialHost := bindHost
+	switch bindHost {
+	case "", "0.0.0.0":
+		dialHost = "127.0.0.1"
+	case "::":
+		dialHost = "::1"
+	}
+	if addr == "" {
+		if port == "" {
+			return "", fmt.Errorf("%s or PORT must be set", EnvConnectorAddr)
+		}
+		return net.JoinHostPort(dialHost, port), nil
+	}
+	host, addrPort, err := net.SplitHostPort(addr)
+	if err != nil {
+		return "", fmt.Errorf("%s: %w", EnvConnectorAddr, err)
+	}
+	if port != "" && addrPort != port {
+		return "", fmt.Errorf("%s is %s but the connector listens on PORT %s; set %s=%s or unset it",
+			EnvConnectorAddr, addr, port, EnvConnectorAddr, net.JoinHostPort(dialHost, port))
+	}
+	if bindHost != "" && dialHost == bindHost && host != bindHost {
+		return "", fmt.Errorf("%s is %s but the connector listens on BIND_HOST %s", EnvConnectorAddr, addr, bindHost)
+	}
+	return addr, nil
 }
 
 func orDefault(v, def string) string {

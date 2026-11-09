@@ -302,6 +302,35 @@ func TestConfigFromEnv(t *testing.T) {
 	}
 }
 
+func TestConnectorAddr(t *testing.T) {
+	tests := []struct {
+		addr, bindHost, port string
+		want                 string
+		err                  string
+	}{
+		{addr: "127.0.0.1:50051", want: "127.0.0.1:50051"},
+		{addr: "127.0.0.1:50051", bindHost: "127.0.0.1", port: "50051", want: "127.0.0.1:50051"},
+		{addr: "127.0.0.1:50051", bindHost: "0.0.0.0", port: "50051", want: "127.0.0.1:50051"},
+		{bindHost: "127.0.0.1", port: "6000", want: "127.0.0.1:6000"},
+		{port: "6000", want: "127.0.0.1:6000"},
+		{bindHost: "0.0.0.0", port: "6000", want: "127.0.0.1:6000"},
+		{bindHost: "::", port: "6000", want: "[::1]:6000"},
+		{addr: "127.0.0.1:50051", bindHost: "127.0.0.1", port: "6000", err: "SAT_CONNECTOR_ADDR=127.0.0.1:6000"},
+		{addr: "127.0.0.1:50051", bindHost: "10.0.0.5", port: "50051", err: "BIND_HOST 10.0.0.5"},
+		{addr: "localhost", err: "SAT_CONNECTOR_ADDR"},
+		{err: "SAT_CONNECTOR_ADDR or PORT must be set"},
+	}
+	for _, tt := range tests {
+		got, err := connectorAddr(tt.addr, tt.bindHost, tt.port)
+		switch {
+		case tt.err != "" && (err == nil || !strings.Contains(err.Error(), tt.err)):
+			t.Errorf("connectorAddr(%q, %q, %q) error = %v, want %q", tt.addr, tt.bindHost, tt.port, err, tt.err)
+		case tt.err == "" && (err != nil || got != tt.want):
+			t.Errorf("connectorAddr(%q, %q, %q) = %q, %v; want %q", tt.addr, tt.bindHost, tt.port, got, err, tt.want)
+		}
+	}
+}
+
 func TestRunContextCanceled(t *testing.T) {
 	ctx, cancel := context.WithCancel(t.Context())
 	cancel()
