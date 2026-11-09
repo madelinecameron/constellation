@@ -7,7 +7,12 @@ import (
 	"reflect"
 	"regexp"
 	"slices"
+	"strings"
+	"unicode"
 	"unicode/utf8"
+
+	"golang.org/x/text/cases"
+	"golang.org/x/text/unicode/norm"
 
 	"github.com/clawband/constellation/internal/parampolicy"
 )
@@ -105,7 +110,7 @@ func (p *Policy) checkLeaf(path string, value any, ops map[string]any) []string 
 		case "notIn":
 			list, _ := operand.([]any)
 			for _, v := range elements(value) {
-				if slices.ContainsFunc(list, func(blocked any) bool { return pinEqual(blocked, v) || numericEqual(blocked, v) }) {
+				if slices.ContainsFunc(list, func(blocked any) bool { return blockedEqual(blocked, v) }) {
 					fail("value %v is in the blocked list", v)
 				}
 			}
@@ -179,6 +184,30 @@ func pinEqual(a, b any) bool {
 		}
 	}
 	return reflect.DeepEqual(a, b)
+}
+
+// blockedEqual matches a value against a notIn entry. Strings match when
+// their denyKeys are equal, so a denylist also catches case, compatibility
+// and invisible-character variants of a blocked string.
+func blockedEqual(blocked, v any) bool {
+	bs, bok := blocked.(string)
+	vs, vok := v.(string)
+	if bok && vok && denyKey(bs) == denyKey(vs) {
+		return true
+	}
+	return pinEqual(blocked, v) || numericEqual(blocked, v)
+}
+
+// denyKey approximates Unicode NFKC_Casefold: NFKC normalisation, full case
+// folding and removal of default-ignorable code points.
+func denyKey(s string) string {
+	s = strings.Map(func(r rune) rune {
+		if unicode.In(r, unicode.Cf, unicode.Variation_Selector, unicode.Other_Default_Ignorable_Code_Point) {
+			return -1
+		}
+		return r
+	}, norm.NFKC.String(s))
+	return norm.NFKC.String(cases.Fold().String(s))
 }
 
 // numericEqual compares numbers whether they are written as JSON numbers or

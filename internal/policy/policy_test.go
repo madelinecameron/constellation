@@ -273,3 +273,73 @@ func TestCedarPinsSurviveQuoting(t *testing.T) {
 		}
 	}
 }
+
+func TestNotInComparesStringsByNFKCCaseFold(t *testing.T) {
+	p := compile(t, satYAML)
+	for _, label := range []string{
+		"trash",
+		"Spam",
+		"tRaSh",
+		"ＴＲＡＳＨ",
+		"ｓｐａｍ",
+		"TR\u200bASH",
+		"\ufeffSPAM",
+	} {
+		args, _ := json.Marshal(map[string]any{"add_labels": []string{label}})
+		d, err := p.Evaluate("gmail.modify_labels", args)
+		if err != nil {
+			t.Fatal(err)
+		}
+		if d.Allowed {
+			t.Errorf("add_labels %q allowed", label)
+		}
+	}
+	for _, label := range []string{"TRASHED", "Label_1", "SPAMMY"} {
+		args, _ := json.Marshal(map[string]any{"add_labels": []string{label}})
+		if d, _ := p.Evaluate("gmail.modify_labels", args); !d.Allowed {
+			t.Errorf("add_labels %q = %+v, want allowed", label, d)
+		}
+	}
+}
+
+func TestEqAndInStayExactAndCaseSensitive(t *testing.T) {
+	p := compile(t, satYAML)
+	for _, tc := range []struct{ tool, args string }{
+		{"gmail.list_messages", `{"label_id": "inbox"}`},
+		{"gmail.list_messages", `{"label_id": "ＩＮＢＯＸ"}`},
+		{"gmail.modify_labels", `{"remove_labels": ["inbox"]}`},
+		{"gmail.modify_labels", `{"remove_labels": "Inbox"}`},
+		{"gmail.modify_labels", `{"remove_labels": ["ＩＮＢＯＸ"]}`},
+	} {
+		d, err := p.Evaluate(tc.tool, json.RawMessage(tc.args))
+		if err != nil {
+			t.Fatal(err)
+		}
+		if d.Allowed {
+			t.Errorf("%s %s allowed", tc.tool, tc.args)
+		}
+	}
+}
+
+func TestGmailTriageDeniesTrashInAnyCase(t *testing.T) {
+	m, err := manifest.Load(filepath.Join("..", "..", "sats", "gmail-triage", "sat.yaml"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	p, err := Compile(m)
+	if err != nil {
+		t.Fatal(err)
+	}
+	for _, args := range []string{
+		`{"message_id":"m1","add_labels":["trash"]}`,
+		`{"message_id":"m1","add_labels":["Spam"]}`,
+	} {
+		d, err := p.Evaluate("gmail.modify_labels", json.RawMessage(args))
+		if err != nil {
+			t.Fatal(err)
+		}
+		if d.Allowed {
+			t.Errorf("Evaluate(%s) allowed", args)
+		}
+	}
+}
