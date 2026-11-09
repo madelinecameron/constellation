@@ -8,6 +8,7 @@ x-sat: &sat
   tmpfs: [/tmp]
   mem_limit: 256m
   cpus: 0.5
+  pids_limit: 512
   restart: unless-stopped
 
 services:

@@ -17,9 +17,11 @@ import (
 // satUID is the user the sat images run as.
 const satUID = "10001"
 
-// Limits for containers whose sat.yaml sets none.
+// Limits for containers whose sat.yaml sets none. Sat manifests cannot set a
+// PID limit, so every container gets defaultPidsLimit.
 const (
 	defaultMemory    = "256m"
+	defaultCPUs      = 0.5
 	defaultPidsLimit = 512
 )
 
@@ -38,8 +40,9 @@ type composeService struct {
 	CapDrop     []string             `yaml:"cap_drop,flow"`
 	SecurityOpt []string             `yaml:"security_opt,flow"`
 	Tmpfs       []string             `yaml:"tmpfs,flow"`
-	MemLimit    string               `yaml:"mem_limit,omitempty"`
-	CPUs        float64              `yaml:"cpus,omitempty"`
+	MemLimit    string               `yaml:"mem_limit"`
+	CPUs        float64              `yaml:"cpus"`
+	PidsLimit   int                  `yaml:"pids_limit"`
 	Restart     string               `yaml:"restart"`
 	Ports       []string             `yaml:"ports,omitempty,flow"`
 	Networks    []string             `yaml:"networks,flow"`
@@ -70,9 +73,10 @@ type ComposeOptions struct {
 }
 
 // Compose renders a docker-compose.yaml that runs each sat under an init
-// process in its own network, read-only, without capabilities or privilege escalation, as the image's
-// unprivileged user, with the manifest's memory and CPU limits and its
-// credentials mounted at credentials.DefaultPath.
+// process in its own network, read-only, without capabilities or privilege
+// escalation, as the image's unprivileged user, with the manifest's memory
+// and CPU limits (or defaults), a PID limit and its credentials mounted at
+// credentials.DefaultPath.
 func Compose(sats []*manifest.Manifest, opts ComposeOptions) ([]byte, error) {
 	f := composeFile{
 		Name:     opts.Project,
@@ -96,6 +100,7 @@ func Compose(sats []*manifest.Manifest, opts ComposeOptions) ([]byte, error) {
 			CapDrop:     []string{"ALL"},
 			SecurityOpt: []string{"no-new-privileges:true"},
 			Tmpfs:       []string{"/tmp"},
+			PidsLimit:   defaultPidsLimit,
 			Restart:     "unless-stopped",
 			Networks:    []string{m.Name},
 		}
@@ -150,10 +155,10 @@ func secretFile(dir, name string) string {
 var composeMemoryUnits = map[string]string{"Ki": "k", "Mi": "m", "Gi": "g"}
 
 // composeMemory turns a Kubernetes quantity such as 256Mi into Compose's
-// binary-unit form, 256m.
+// binary-unit form, 256m. An unset quantity is defaultMemory.
 func composeMemory(q string) (string, error) {
 	if q == "" {
-		return "", nil
+		return defaultMemory, nil
 	}
 	if len(q) > 2 {
 		if unit, ok := composeMemoryUnits[q[len(q)-2:]]; ok {
@@ -164,11 +169,12 @@ func composeMemory(q string) (string, error) {
 }
 
 // composeCPUs turns a Kubernetes CPU quantity such as 500m into a number of
-// CPUs, 0.5. Compose truncates CPUs to whole nanoCPUs and zero is unlimited,
-// so smaller limits are rejected.
+// CPUs, 0.5. An unset or zero quantity is defaultCPUs. Compose truncates
+// CPUs to whole nanoCPUs and zero is unlimited, so smaller limits are
+// rejected.
 func composeCPUs(q string) (float64, error) {
 	if q == "" {
-		return 0, nil
+		return defaultCPUs, nil
 	}
 	n, ok := new(big.Rat).SetString(strings.TrimSuffix(q, "m"))
 	if !ok {
@@ -177,7 +183,10 @@ func composeCPUs(q string) (float64, error) {
 	if strings.HasSuffix(q, "m") {
 		n.Quo(n, big.NewRat(1000, 1))
 	}
-	if n.Sign() > 0 && n.Cmp(big.NewRat(1, 1e9)) < 0 {
+	if n.Sign() == 0 {
+		return defaultCPUs, nil
+	}
+	if n.Cmp(big.NewRat(1, 1e9)) < 0 {
 		return 0, fmt.Errorf("cpu limit %q is below one nanoCPU, which Compose treats as unlimited", q)
 	}
 	cpus, _ := n.Float64()

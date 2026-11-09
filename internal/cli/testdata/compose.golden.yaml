@@ -12,6 +12,7 @@ services:
     tmpfs: [/tmp]
     mem_limit: 256m
     cpus: 0.5
+    pids_limit: 512
     restart: unless-stopped
     ports: ['127.0.0.1:8083:8080']
     networks: [calendar-scheduler]
@@ -28,6 +29,7 @@ services:
     tmpfs: [/tmp]
     mem_limit: 256m
     cpus: 0.5
+    pids_limit: 512
     restart: unless-stopped
     ports: ['127.0.0.1:8082:8080']
     networks: [github-issues]
@@ -44,6 +46,7 @@ services:
     tmpfs: [/tmp]
     mem_limit: 256m
     cpus: 0.5
+    pids_limit: 512
     restart: unless-stopped
     ports: ['127.0.0.1:8081:8080']
     networks: [gmail-triage]

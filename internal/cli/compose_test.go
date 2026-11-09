@@ -10,6 +10,8 @@ import (
 	"testing"
 
 	"go.yaml.in/yaml/v3"
+
+	"github.com/clawband/constellation/internal/manifest"
 )
 
 var update = flag.Bool("update", false, "rewrite golden files")
@@ -110,6 +112,26 @@ func TestComposeSingleSatOptions(t *testing.T) {
 	golden(t, "compose-single.golden.yaml", ta.stdout.Bytes())
 }
 
+func TestComposeDefaultLimits(t *testing.T) {
+	noLimits := strings.Replace(demoSat, "limits: {memory: 128Mi, cpu: 250m}\n", "", 1)
+	out, err := Compose([]*manifest.Manifest{parseManifest(t, noLimits)}, ComposeOptions{Project: "p", ImagePrefix: "i", Tag: "t"})
+	if err != nil {
+		t.Fatal(err)
+	}
+	var got struct {
+		Services map[string]map[string]any `yaml:"services"`
+	}
+	if err := yaml.Unmarshal(out, &got); err != nil {
+		t.Fatal(err)
+	}
+	svc := got.Services["demo"]
+	for key, want := range map[string]any{"mem_limit": "256m", "cpus": 0.5, "pids_limit": 512} {
+		if svc[key] != want {
+			t.Errorf("%s = %v, want %v", key, svc[key], want)
+		}
+	}
+}
+
 func TestComposeBareImageForOneSat(t *testing.T) {
 	ta := newTestApp(t)
 	if code := ta.run("compose", satDir(t, demoSat), "--image", "example.com/sat-demo@sha256:"+strings.Repeat("b", 64)); code != ExitOK {
@@ -139,12 +161,12 @@ func TestComposeErrors(t *testing.T) {
 }
 
 func TestComposeQuantities(t *testing.T) {
-	for in, want := range map[string]string{"256Mi": "256m", "1Gi": "1g", "512Ki": "512k", "": ""} {
+	for in, want := range map[string]string{"256Mi": "256m", "1Gi": "1g", "512Ki": "512k", "": "256m"} {
 		if got, err := composeMemory(in); err != nil || got != want {
 			t.Errorf("composeMemory(%q) = %q, %v; want %q", in, got, err, want)
 		}
 	}
-	for in, want := range map[string]float64{"500m": 0.5, "1": 1, "1.5": 1.5, "250m": 0.25, "": 0} {
+	for in, want := range map[string]float64{"500m": 0.5, "1": 1, "1.5": 1.5, "250m": 0.25, "": 0.5, "0": 0.5} {
 		if got, err := composeCPUs(in); err != nil || got != want {
 			t.Errorf("composeCPUs(%q) = %v, %v; want %v", in, got, err, want)
 		}
