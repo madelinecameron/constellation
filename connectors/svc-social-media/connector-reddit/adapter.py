@@ -3356,7 +3356,7 @@ _WIKI_PAGE_RE = re.compile(r"^[A-Za-z0-9_-]{1,128}(/[A-Za-z0-9_-]{1,128}){0,8}$"
 
 def _segment(params: dict, name: str, pattern: re.Pattern = _NAME_RE) -> str:
     value = _required(params, name)
-    if not isinstance(value, str) or not pattern.match(value):
+    if not isinstance(value, str) or not pattern.fullmatch(value):
         raise ExecutionError(BAD_REQUEST, f"invalid {name}: {value!r}")
     return value
 

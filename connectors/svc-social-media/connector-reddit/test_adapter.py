@@ -211,6 +211,7 @@ class TestReadPathParams:
             ("reddit.list_user_posts", {"username": "../me"}),
             ("reddit.get_subreddit_about", {"subreddit": ".."}),
             ("reddit.get_subreddit_rules", {"subreddit": "a/../b"}),
+            ("reddit.get_subreddit_about", {"subreddit": "python\n"}),
         ],
     )
     def test_traversal_is_rejected(self, capability, params):
