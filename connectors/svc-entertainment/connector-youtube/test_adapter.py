@@ -1481,7 +1481,7 @@ class TestCaptionWrites:
         assert exc.value.code == BAD_REQUEST
         assert session.request.call_count == 0
 
-    @pytest.mark.parametrize("caption_id", ["..", "."])
+    @pytest.mark.parametrize("caption_id", ["..", ".", "abc\n"])
     def test_download_rejects_dot_segment(self, caption_id):
         session = fake_session([])
         adapter = _adapter_with(session)
