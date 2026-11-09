@@ -23,7 +23,7 @@ its effect and every argument, with one checkbox, "Run this call".
 | accepts with the box checked | continues: rate limit, then the connector |
 | declines, cancels, or accepts without the box checked | fails with `APPROVAL_DECLINED` |
 | does not answer within `SAT_APPROVAL_TIMEOUT` (default `5m`) | fails with `APPROVAL_TIMEOUT` |
-| answers with an error | fails with `APPROVAL_FAILED` |
+| answers with an error, or with an answer that does not fit the form (such as `"approve": "true"`) | fails with `APPROVAL_FAILED` |
 | does not support form elicitation | fails with `APPROVAL_REQUIRED`; nothing is asked |
 | already has `SAT_MAX_PENDING_APPROVALS` (default 4) calls waiting in this session | fails with `TOO_MANY_PENDING_APPROVALS`; nothing is asked |
 | cancels the tool call, or closes its session, while it waits | fails with `CANCELED` |

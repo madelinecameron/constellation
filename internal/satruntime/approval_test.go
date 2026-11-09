@@ -120,6 +120,10 @@ func TestApprovalRejected(t *testing.T) {
 		{"declined", answer("decline", nil), CodeApprovalDeclined, DecisionApprovalDeclined, "decline"},
 		{"canceled", answer("cancel", nil), CodeApprovalDeclined, DecisionApprovalDeclined, "cancel"},
 		{"accepted unconfirmed", answer("accept", map[string]any{approvalField: false}), CodeApprovalDeclined, DecisionApprovalDeclined, "accept_unconfirmed"},
+		{"accepted without content", answer("accept", nil), CodeApprovalDeclined, DecisionApprovalDeclined, "accept_unconfirmed"},
+		{"accepted with string", answer("accept", map[string]any{approvalField: "true"}), CodeApprovalFailed, DecisionApprovalFailed, "error"},
+		{"accepted with number", answer("accept", map[string]any{approvalField: 1}), CodeApprovalFailed, DecisionApprovalFailed, "error"},
+		{"accepted without field", answer("accept", map[string]any{"other": true}), CodeApprovalFailed, DecisionApprovalFailed, "error"},
 		{"client error", func(context.Context) (*mcp.ElicitResult, error) { return nil, fmt.Errorf("no human") }, CodeApprovalFailed, DecisionApprovalFailed, "error"},
 		{"timeout", nil, CodeApprovalTimeout, DecisionApprovalTimeout, "timeout"},
 	}
