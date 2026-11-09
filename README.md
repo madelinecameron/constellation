@@ -79,16 +79,19 @@ argument names but no values. The connector's own output goes to stderr.
 | Variable | Default | Meaning |
 | --- | --- | --- |
 | `SAT_CONNECTOR_CMD` | required | Connector command, split on whitespace and run without a shell |
-| `SAT_CONNECTOR_ADDR` | required | Address the connector serves gRPC on, e.g. `127.0.0.1:50051` |
+| `SAT_CONNECTOR_ADDR` | `BIND_HOST:PORT` | Address the connector serves gRPC on; startup fails if it disagrees with `BIND_HOST` or `PORT` |
 | `SAT_LISTEN_ADDR` | `:8080` | MCP listener: `/mcp`, `/healthz`, `/readyz` |
 | `SAT_AUTH_TOKEN` | unset | Bearer token `/mcp` requires when set |
+| `SAT_MAX_REQUEST_BYTES` | `1048576` | Largest `/mcp` request body; tool arguments may also nest at most 64 levels |
 | `SAT_MANIFEST` | `/sat/sat.yaml` | Manifest path |
 | `SAT_LOCK` | `/sat/sat.lock` | Lock path |
 | `SAT_CREDENTIALS_FILE` | `/run/secrets/sat-credentials` | Credentials file, read only when `sat.yaml` declares credentials |
 
 The connector inherits the environment except `SAT_*` variables. SIGTERM and
 SIGINT are forwarded to it; if it exits on its own, the runtime exits
-non-zero.
+non-zero. Run as PID 1, the runtime also reaps the connector's orphaned
+processes. `sat-runtime healthcheck` exits 0 when the runtime on
+`SAT_LISTEN_ADDR` is ready, for image health checks without curl.
 
 ## Development
 
@@ -118,9 +121,10 @@ make image-github-issues    # sat-base and one sat
 ```
 
 A sat image runs `/usr/local/bin/sat-runtime`, which starts the connector with
-`SAT_CONNECTOR_CMD` and dials it at `SAT_CONNECTOR_ADDR`. The connector listens
-on `BIND_HOST` and `PORT` (`127.0.0.1:50051`). `SAT_CONNECTOR_ADDR` is set from
-them when the image is built, so set it too if you override either at run time.
+`SAT_CONNECTOR_CMD`. The connector listens on `BIND_HOST` and `PORT`
+(`127.0.0.1:50051`), and the runtime dials that address, so overriding either
+at run time needs nothing else. The image's `HEALTHCHECK` runs
+`sat-runtime healthcheck`, which exits 0 once `/readyz` reports ready.
 
 ## License
 

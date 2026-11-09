@@ -15,11 +15,12 @@ WORKDIR /app
 ENV PYTHONUNBUFFERED=1 \
     BIND_HOST=127.0.0.1 \
     PORT=50051
-ENV SAT_CONNECTOR_ADDR=${BIND_HOST}:${PORT} \
-    SAT_CONNECTOR_CMD="python main.py"
+ENV SAT_CONNECTOR_CMD="python main.py"
 USER appuser
 
 FROM python
 COPY --from=runtime /out/sat-runtime /usr/local/bin/sat-runtime
 EXPOSE 8080
+HEALTHCHECK --interval=15s --timeout=5s --start-period=60s --retries=3 \
+    CMD ["/usr/local/bin/sat-runtime", "healthcheck"]
 ENTRYPOINT ["/usr/local/bin/sat-runtime"]
