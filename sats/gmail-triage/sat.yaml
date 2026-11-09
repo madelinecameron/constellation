@@ -47,6 +47,7 @@ credentials:
 
 egress:
   - gmail.googleapis.com
+  - oauth2.googleapis.com
 
 limits:
   ratePerMinute: 60
