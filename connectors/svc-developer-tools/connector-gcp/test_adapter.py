@@ -10040,6 +10040,7 @@ class TestPathTraversal:
             ("gcp.storage.delete_bucket", {"bucket": ".."}),
             ("gcp.pubsub.publish", {"topic": "t/..", "data": "x"}),
             ("gcp.iam.get_role", {"role": "projects/my-project/roles/.."}),
+            ("gcp.iam.get_role", {"role": "roles/viewer\n"}),
         ],
     )
     @patch("adapter.requests.Session.request")

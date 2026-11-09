@@ -2874,7 +2874,7 @@ class GCPAdapter:
 
     def _iam_get_role(self, params: dict, credentials: dict) -> dict:
         role = params.get("role") or ""
-        if not _ROLE_NAME.match(role) or role.rsplit("/", 1)[-1] in (".", ".."):
+        if not _ROLE_NAME.fullmatch(role) or role.rsplit("/", 1)[-1] in (".", ".."):
             raise ExecutionError(
                 BAD_REQUEST,
                 "role must look like roles/viewer or projects/{id}/roles/{role}",
