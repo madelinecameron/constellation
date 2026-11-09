@@ -19,7 +19,7 @@ opens every iCloud calendar over CalDAV on per-account hosts.
 | `calendly.list_scheduled_events` | read | `user` required, `organization` and `group` forbidden |
 | `calendly.get_scheduled_event` | read | |
 | `calendly.list_event_invitees` | read | |
-| `calendly.create_single_use_scheduling_link` | write | `owner` must be an `https://api.calendly.com/event_types/...` URI |
+| `calendly.create_single_use_scheduling_link` | write | `owner` must be an `https://api.calendly.com/event_types/...` URI; `max_event_count` only 1 |
 
 Start with `calendly.get_current_user` to get the user URI the list tools need.
 

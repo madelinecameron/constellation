@@ -41,6 +41,8 @@ capabilities:
     pins:
       owner:
         matches: ^https://api\.calendly\.com/event_types/[A-Za-z0-9_-]+$
+      max_event_count:
+        in: [1]
 
 credentials:
   - kind: api_key
