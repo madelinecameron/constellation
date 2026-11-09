@@ -81,6 +81,12 @@ seconds and keeps each address it has seen in the allowed sets for an hour
 after it last saw it. A host that does not resolve at startup is logged and
 added when it does.
 
+Loopback, link-local, multicast and unspecified addresses are never allowed,
+whatever a host's DNS answers, so a host whose records point at
+`127.0.0.1` or at a cloud metadata service on `169.254.169.254` does not
+open those to the connector. Private addresses are allowed, for hosts such
+as a self-hosted GitLab on an internal network.
+
 To do this the runtime keeps `CAP_NET_ADMIN` after it drops root, and no other
 capability. It is in the runtime's permitted and effective sets only, never
 inheritable or ambient. The connector starts with no capabilities, an

@@ -82,6 +82,30 @@ func TestEgressAddrsRefresh(t *testing.T) {
 	check(91*time.Minute, "192.0.2.2")
 }
 
+func TestEgressAddrsRefreshSkipsLocalAddresses(t *testing.T) {
+	lookup := func(context.Context, string) ([]netip.Addr, error) {
+		var out []netip.Addr
+		for _, s := range []string{
+			"127.0.0.1", "::1", "169.254.169.254", "fe80::1", "0.0.0.0", "::", "224.0.0.1", "ff02::1",
+			"255.255.255.255", "::ffff:127.0.0.1", "10.0.0.5", "fd00::5", "192.0.2.1",
+		} {
+			out = append(out, netip.MustParseAddr(s))
+		}
+		return out, nil
+	}
+	got, err := newEgressAddrs([]string{"api.example.com"}, lookup, time.Hour).refresh(t.Context(), time.Now())
+	var gotS []string
+	for _, a := range got {
+		gotS = append(gotS, a.String())
+	}
+	if want := []string{"10.0.0.5", "192.0.2.1", "fd00::5"}; !slices.Equal(gotS, want) {
+		t.Errorf("addresses = %v, want %v", gotS, want)
+	}
+	if err == nil {
+		t.Error("refresh did not report the skipped addresses")
+	}
+}
+
 // packet is what the egress rules look at in an outgoing packet.
 type packet struct {
 	// uid owns the packet's socket; nil is a packet without one.

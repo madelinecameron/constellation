@@ -277,6 +277,9 @@ func newEgressAddrs(hosts []string, lookup lookupFunc, retain time.Duration) *eg
 // refresh resolves every host, records the addresses found at now and
 // returns, sorted, every address seen within retain of now. A host that
 // does not resolve keeps the addresses it last had until they age out.
+// Loopback, link-local, multicast and unspecified addresses, such as a
+// cloud metadata service at 169.254.169.254, are never allowed, whatever
+// a host's DNS answers.
 func (e *egressAddrs) refresh(ctx context.Context, now time.Time) ([]netip.Addr, error) {
 	var errs []error
 	found := map[netip.Addr]bool{}
@@ -289,7 +292,12 @@ func (e *egressAddrs) refresh(ctx context.Context, now time.Time) ([]netip.Addr,
 			continue
 		}
 		for _, a := range addrs {
-			found[a.WithZone("").Unmap()] = true
+			a = a.WithZone("").Unmap()
+			if !a.IsGlobalUnicast() {
+				errs = append(errs, fmt.Errorf("%s resolved to %s, which is not a unicast address on a network; ignoring it", h, a))
+				continue
+			}
+			found[a] = true
 		}
 	}
 	e.mu.Lock()
@@ -335,7 +343,7 @@ func enforceEgress(ctx context.Context, hosts []string, lookup lookupFunc, log *
 	}
 	addrs, err := f.addrs.refresh(ctx, now())
 	if err != nil {
-		log.Warn("egress host not resolved; the connector cannot reach it until it is", slog.String("error", err.Error()))
+		log.Warn("egress addresses not allowed; the connector cannot reach a host until one is", slog.String("error", err.Error()))
 	}
 	if err := f.rules.install(addrs); err != nil {
 		return nil, fmt.Errorf("installing nftables rules: %w", err)
@@ -358,7 +366,7 @@ func (f *egressFilter) run(ctx context.Context, interval time.Duration) {
 		}
 		addrs, err := f.addrs.refresh(ctx, f.now())
 		if err != nil && ctx.Err() == nil {
-			f.log.Warn("egress host not resolved; keeping its last addresses", slog.String("error", err.Error()))
+			f.log.Warn("egress addresses not allowed; keeping the last ones", slog.String("error", err.Error()))
 		}
 		if err := f.rules.setAllowed(addrs); err != nil {
 			f.log.Error("updating egress addresses", slog.String("error", err.Error()))
