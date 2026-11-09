@@ -250,6 +250,28 @@ class TestReservedDomains:
         assert result == {"ok": True}
         assert session.request.call_args.args[0] == "DELETE"
 
+    @pytest.mark.parametrize("domain_id", [".", ".."])
+    def test_delete_reserved_domain_rejects_dot_segments(self, domain_id):
+        session = fake_session([])
+        adapter = _adapter_with(session)
+        with pytest.raises(ExecutionError) as exc:
+            adapter.execute(
+                "ngrok.delete_reserved_domain", {"domain_id": domain_id}, _credentials()
+            )
+        assert exc.value.code == BAD_REQUEST
+        session.request.assert_not_called()
+
+    def test_delete_reserved_domain_escapes_slashes(self):
+        session = fake_session([FakeResponse(204)])
+        adapter = _adapter_with(session)
+        adapter.execute(
+            "ngrok.delete_reserved_domain",
+            {"domain_id": "rd_1/../../api_keys/ak_1"},
+            _credentials(),
+        )
+        url = session.request.call_args.args[1]
+        assert url.endswith("/reserved_domains/rd_1%2F..%2F..%2Fapi_keys%2Fak_1")
+
 
 # ----------------------------------------------------------------------------
 # Reserved addresses

@@ -493,6 +493,8 @@ def _validate_edge_type(edge_type: str) -> None:
 
 
 def _quote(value: Any) -> str:
+    if str(value) in ("", ".", ".."):
+        raise ExecutionError(BAD_REQUEST, "invalid path segment")
     return quote(str(value), safe="")
 
 
