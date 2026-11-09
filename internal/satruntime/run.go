@@ -14,6 +14,7 @@ import (
 	"net/http"
 	"os"
 	"slices"
+	"strconv"
 	"strings"
 	"syscall"
 	"time"
@@ -31,10 +32,12 @@ const (
 	EnvConnectorAddr = "SAT_CONNECTOR_ADDR"
 	EnvListenAddr    = "SAT_LISTEN_ADDR"
 	EnvAuthToken     = "SAT_AUTH_TOKEN"
+	EnvMaxRequest    = "SAT_MAX_REQUEST_BYTES"
 
 	DefaultManifestPath = "/sat/sat.yaml"
 	DefaultLockPath     = "/sat/sat.lock"
 	DefaultListenAddr   = ":8080"
+	DefaultMaxRequest   = 1 << 20
 )
 
 // Config is how the runtime is started.
@@ -49,6 +52,8 @@ type Config struct {
 	ListenAddr    string
 	// AuthToken, when set, is the bearer token /mcp requires.
 	AuthToken string
+	// MaxRequestBytes caps an /mcp request body.
+	MaxRequestBytes int64
 
 	// DialTimeout bounds how long the connector has to start serving.
 	DialTimeout time.Duration
@@ -75,19 +80,27 @@ func ConfigFromEnv(getenv func(string) string, environ []string) (Config, error)
 		CredentialsPath: orDefault(getenv(credentials.PathEnv), credentials.DefaultPath),
 		ConnectorCmd:    strings.Fields(getenv(EnvConnectorCmd)),
 		ConnectorEnv:    childEnv(environ),
-		ConnectorAddr:   getenv(EnvConnectorAddr),
 		ListenAddr:      orDefault(getenv(EnvListenAddr), DefaultListenAddr),
 		AuthToken:       getenv(EnvAuthToken),
+		MaxRequestBytes: DefaultMaxRequest,
 	}
-	var missing []string
+	var problems []string
 	if len(cfg.ConnectorCmd) == 0 {
-		missing = append(missing, EnvConnectorCmd)
+		problems = append(problems, EnvConnectorCmd+" must be set")
 	}
+	cfg.ConnectorAddr = getenv(EnvConnectorAddr)
 	if cfg.ConnectorAddr == "" {
-		missing = append(missing, EnvConnectorAddr)
+		problems = append(problems, EnvConnectorAddr+" must be set")
 	}
-	if len(missing) > 0 {
-		return Config{}, fmt.Errorf("%s must be set", strings.Join(missing, " and "))
+	if v := getenv(EnvMaxRequest); v != "" {
+		n, err := strconv.ParseInt(v, 10, 64)
+		if err != nil || n <= 0 {
+			problems = append(problems, fmt.Sprintf("%s must be a positive number of bytes, not %q", EnvMaxRequest, v))
+		}
+		cfg.MaxRequestBytes = n
+	}
+	if len(problems) > 0 {
+		return Config{}, errors.New(strings.Join(problems, "; "))
 	}
 	return cfg, nil
 }
@@ -100,6 +113,9 @@ func orDefault(v, def string) string {
 }
 
 func (c *Config) setDefaults() {
+	if c.MaxRequestBytes == 0 {
+		c.MaxRequestBytes = DefaultMaxRequest
+	}
 	if c.DialTimeout == 0 {
 		c.DialTimeout = 2 * time.Minute
 	}
@@ -136,7 +152,7 @@ func Run(ctx context.Context, cfg Config, signals <-chan os.Signal) error {
 	if err != nil {
 		return err
 	}
-	httpSrv := newHTTPServer(cfg.AuthToken, log)
+	httpSrv := newHTTPServer(cfg.AuthToken, cfg.MaxRequestBytes, log)
 	server := &http.Server{Handler: httpSrv.Handler(), ReadHeaderTimeout: 10 * time.Second}
 	serveErr := make(chan error, 1)
 	go func() { serveErr <- server.Serve(lis) }()

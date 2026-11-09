@@ -39,6 +39,11 @@ const (
 	CodeConnectorError   = "CONNECTOR_ERROR"
 )
 
+// MaxArgumentDepth bounds how deeply tool arguments may nest objects and
+// arrays, so a small but deep document cannot make decoding, schema
+// validation and policy evaluation expensive.
+const MaxArgumentDepth = 64
+
 // Executor runs a capability on the connector.
 type Executor interface {
 	Execute(ctx context.Context, capability, paramsJSON string, creds connectorclient.Credentials) (string, error)
@@ -80,6 +85,10 @@ func (h *Handler) Call(ctx context.Context, name string, args json.RawMessage) *
 func (h *Handler) call(ctx context.Context, name string, raw json.RawMessage, rec *callRecord) *mcp.CallToolResult {
 	if len(bytes.TrimSpace(raw)) == 0 || bytes.Equal(bytes.TrimSpace(raw), []byte("null")) {
 		raw = json.RawMessage("{}")
+	}
+	if nestingExceeds(raw, MaxArgumentDepth) {
+		rec.reject(DecisionInvalid, CodeInvalidArguments, "arguments nest too deeply")
+		return toolError(CodeInvalidArguments, fmt.Sprintf("arguments must not nest more than %d levels deep", MaxArgumentDepth))
 	}
 	var args map[string]any
 	if err := strictjson.Decode(raw, &args); err != nil || args == nil {
@@ -161,6 +170,36 @@ func (h *Handler) execute(ctx context.Context, name, params string, rec *callRec
 		rec.fail(CodeConnectorError)
 		return toolError(CodeConnectorError, "the connector call failed")
 	}
+}
+
+// nestingExceeds reports whether raw nests objects and arrays more than max
+// levels deep. It scans bytes without parsing, skipping string contents.
+func nestingExceeds(raw []byte, max int) bool {
+	depth := 0
+	inString, escaped := false, false
+	for _, b := range raw {
+		switch {
+		case inString:
+			switch {
+			case escaped:
+				escaped = false
+			case b == '\\':
+				escaped = true
+			case b == '"':
+				inString = false
+			}
+		case b == '"':
+			inString = true
+		case b == '{' || b == '[':
+			depth++
+			if depth > max {
+				return true
+			}
+		case b == '}' || b == ']':
+			depth--
+		}
+	}
+	return false
 }
 
 func toolError(code, msg string) *mcp.CallToolResult {

@@ -304,3 +304,57 @@ func TestCredentialsNeverLogged(t *testing.T) {
 		}
 	}
 }
+
+func nested(depth int) string {
+	return strings.Repeat(`{"a":`, depth-1) + `{}` + strings.Repeat("}", depth-1)
+}
+
+func TestCallArgumentDepth(t *testing.T) {
+	h := newHarness(t, harnessOptions{})
+	text, isErr := h.call(t, "demo.list_items", nested(MaxArgumentDepth))
+	if strings.Contains(text, "nest") {
+		t.Errorf("depth %d rejected for nesting: %s", MaxArgumentDepth, text)
+	}
+	if !isErr {
+		t.Error("nested arguments passed the schema")
+	}
+
+	text, isErr = h.call(t, "demo.list_items", nested(MaxArgumentDepth+1))
+	if !isErr || !strings.HasPrefix(text, CodeInvalidArguments+": ") || !strings.Contains(text, "nest") {
+		t.Errorf("depth %d = %q, want a nesting error", MaxArgumentDepth+1, text)
+	}
+
+	deep := `{"query":"{{{{[[[[\\\"","x":` + strings.Repeat("[", 400_000) + strings.Repeat("]", 400_000) + `}`
+	start := time.Now()
+	text, isErr = h.call(t, "demo.list_items", deep)
+	if !isErr || !strings.Contains(text, "nest") {
+		t.Errorf("deep arguments = %.80q, want a nesting error", text)
+	}
+	if d := time.Since(start); d > time.Second {
+		t.Errorf("rejecting %d bytes of nesting took %s", len(deep), d)
+	}
+	if n := len(h.connector.Requests()); n != 0 {
+		t.Errorf("connector got %d requests, want none", n)
+	}
+}
+
+func TestNestingExceeds(t *testing.T) {
+	tests := []struct {
+		raw  string
+		max  int
+		want bool
+	}{
+		{`{}`, 1, false},
+		{`{"a":[]}`, 1, true},
+		{`{"a":"[[[[{{{{"}`, 1, false},
+		{`{"a":"\\\"[[["}`, 1, false},
+		{`{"a":"\\"}`, 1, false},
+		{`[[["]]]"]]]`, 3, false},
+		{`[[[[]]]]`, 3, true},
+	}
+	for _, tt := range tests {
+		if got := nestingExceeds([]byte(tt.raw), tt.max); got != tt.want {
+			t.Errorf("nestingExceeds(%s, %d) = %v, want %v", tt.raw, tt.max, got, tt.want)
+		}
+	}
+}

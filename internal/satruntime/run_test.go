@@ -288,6 +288,18 @@ func TestConfigFromEnv(t *testing.T) {
 		!strings.Contains(err.Error(), EnvConnectorCmd) || !strings.Contains(err.Error(), EnvConnectorAddr) {
 		t.Errorf("err = %v, want both required variables named", err)
 	}
+
+	if cfg.MaxRequestBytes != DefaultMaxRequest {
+		t.Errorf("MaxRequestBytes = %d, want %d", cfg.MaxRequestBytes, DefaultMaxRequest)
+	}
+	env[EnvMaxRequest] = "2048"
+	if cfg, err := ConfigFromEnv(func(k string) string { return env[k] }, nil); err != nil || cfg.MaxRequestBytes != 2048 {
+		t.Errorf("MaxRequestBytes = %d, %v; want 2048", cfg.MaxRequestBytes, err)
+	}
+	env[EnvMaxRequest] = "-1"
+	if _, err := ConfigFromEnv(func(k string) string { return env[k] }, nil); err == nil || !strings.Contains(err.Error(), EnvMaxRequest) {
+		t.Errorf("err = %v, want %s rejected", err, EnvMaxRequest)
+	}
 }
 
 func TestRunContextCanceled(t *testing.T) {

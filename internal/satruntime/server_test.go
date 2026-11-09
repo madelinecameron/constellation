@@ -24,7 +24,7 @@ func (b bearerTransport) RoundTrip(r *http.Request) (*http.Response, error) {
 func serveMCP(t *testing.T, bearer string) (*harness, string) {
 	t.Helper()
 	h := newHarness(t, harnessOptions{})
-	srv := newHTTPServer(bearer, slog.New(slog.DiscardHandler))
+	srv := newHTTPServer(bearer, DefaultMaxRequest, slog.New(slog.DiscardHandler))
 	srv.setReady(h.handler)
 	ts := httptest.NewServer(srv.Handler())
 	t.Cleanup(ts.Close)
@@ -165,5 +165,46 @@ func TestMCPBearerAuth(t *testing.T) {
 	_ = resp.Body.Close()
 	if resp.StatusCode != http.StatusUnauthorized || !strings.HasPrefix(resp.Header.Get("WWW-Authenticate"), "Bearer") {
 		t.Errorf("/mcp without a bearer = %d %q, want 401 with a Bearer challenge", resp.StatusCode, resp.Header.Get("WWW-Authenticate"))
+	}
+}
+
+func TestMCPRequestBodyCap(t *testing.T) {
+	h := newHarness(t, harnessOptions{})
+	srv := newHTTPServer("", 4096, slog.New(slog.DiscardHandler))
+	srv.setReady(h.handler)
+	ts := httptest.NewServer(srv.Handler())
+	t.Cleanup(ts.Close)
+
+	session, err := connectMCP(t, ts.URL, "")
+	if err != nil {
+		t.Fatal(err)
+	}
+	if _, err := session.CallTool(t.Context(), &mcp.CallToolParams{Name: "demo.list_items", Arguments: map[string]any{"query": "small"}}); err != nil {
+		t.Errorf("small call: %v", err)
+	}
+	_, err = session.CallTool(t.Context(), &mcp.CallToolParams{Name: "demo.list_items", Arguments: map[string]any{"query": strings.Repeat("x", 8192)}})
+	if err == nil {
+		t.Error("oversized call succeeded")
+	}
+
+	body := `{"jsonrpc":"2.0","id":1,"method":"tools/list","params":{"pad":"` + strings.Repeat("x", 8192) + `"}}`
+	for _, chunked := range []bool{false, true} {
+		req, _ := http.NewRequest(http.MethodPost, ts.URL+"/mcp", strings.NewReader(body))
+		if chunked {
+			req.ContentLength = -1
+		}
+		req.Header.Set("Content-Type", "application/json")
+		req.Header.Set("Accept", "application/json, text/event-stream")
+		resp, err := http.DefaultClient.Do(req)
+		if err != nil {
+			t.Fatal(err)
+		}
+		_ = resp.Body.Close()
+		if resp.StatusCode != http.StatusRequestEntityTooLarge {
+			t.Errorf("chunked=%v: status %d, want 413", chunked, resp.StatusCode)
+		}
+	}
+	if n := len(h.connector.Requests()); n != 1 {
+		t.Errorf("connector got %d requests, want only the small call", n)
 	}
 }

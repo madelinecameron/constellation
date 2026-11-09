@@ -59,11 +59,12 @@ func annotations(e manifest.Effect) *mcp.ToolAnnotations {
 type httpServer struct {
 	mcp       atomic.Pointer[http.Handler]
 	tokenHash []byte
+	maxBody   int64
 	log       *slog.Logger
 }
 
-func newHTTPServer(authToken string, log *slog.Logger) *httpServer {
-	s := &httpServer{log: log}
+func newHTTPServer(authToken string, maxBody int64, log *slog.Logger) *httpServer {
+	s := &httpServer{maxBody: maxBody, log: log}
 	if authToken != "" {
 		sum := sha256.Sum256([]byte(authToken))
 		s.tokenHash = sum[:]
@@ -74,7 +75,10 @@ func newHTTPServer(authToken string, log *slog.Logger) *httpServer {
 // setReady starts serving h at /mcp and reporting ready.
 func (s *httpServer) setReady(h *Handler) {
 	srv := h.MCPServer()
-	var mh http.Handler = mcp.NewStreamableHTTPHandler(func(*http.Request) *mcp.Server { return srv }, &mcp.StreamableHTTPOptions{Stateless: true})
+	var mh http.Handler = mcp.NewStreamableHTTPHandler(func(*http.Request) *mcp.Server { return srv }, &mcp.StreamableHTTPOptions{
+		Stateless:           true,
+		MaxRequestBodyBytes: s.maxBody,
+	})
 	s.mcp.Store(&mh)
 }
 
@@ -104,6 +108,11 @@ func (s *httpServer) Handler() http.Handler {
 			http.Error(w, "not ready", http.StatusServiceUnavailable)
 			return
 		}
+		if r.ContentLength > s.maxBody {
+			http.Error(w, "request body too large", http.StatusRequestEntityTooLarge)
+			return
+		}
+		r.Body = http.MaxBytesReader(w, r.Body, s.maxBody)
 		(*h).ServeHTTP(w, r)
 	})
 	return mux
