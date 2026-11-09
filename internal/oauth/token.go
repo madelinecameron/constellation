@@ -39,7 +39,9 @@ type Config struct {
 	Scopes       []string
 	// Vars fills the provider's URL placeholders.
 	Vars map[string]string
-	// HTTPClient defaults to a client with a 30 second timeout.
+	// HTTPClient defaults to a client with a 30 second timeout. Redirects
+	// are never followed, since they would resend the client secret and
+	// grant to another URL.
 	HTTPClient *http.Client
 }
 
@@ -64,10 +66,12 @@ func (e *TokenError) Error() string {
 var defaultHTTPClient = &http.Client{Timeout: 30 * time.Second}
 
 func (c Config) httpClient() *http.Client {
+	client := *defaultHTTPClient
 	if c.HTTPClient != nil {
-		return c.HTTPClient
+		client = *c.HTTPClient
 	}
-	return defaultHTTPClient
+	client.CheckRedirect = func(*http.Request, []*http.Request) error { return http.ErrUseLastResponse }
+	return &client
 }
 
 // AuthCodeURL builds the authorize URL. A non-empty verifier adds an S256

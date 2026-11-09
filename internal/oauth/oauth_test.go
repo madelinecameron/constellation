@@ -398,3 +398,29 @@ func TestLoopbackErrors(t *testing.T) {
 		t.Fatal("non-loopback listener accepted")
 	}
 }
+
+func TestTokenRequestsDoNotFollowRedirects(t *testing.T) {
+	elsewhere := newEndpoint(t, func(url.Values) (int, any) {
+		return 200, map[string]string{"access_token": "at", "client_id": "minted"}
+	})
+	redirect := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		http.Redirect(w, r, elsewhere.URL, http.StatusTemporaryRedirect)
+	}))
+	t.Cleanup(redirect.Close)
+
+	p := Provider{ID: "test", TokenURL: redirect.URL, PerInstanceApp: true, RegistrationURL: redirect.URL}
+	cfg := Config{Provider: p, ClientID: "cid", ClientSecret: "cs"}
+	ctx := context.Background()
+	if _, err := cfg.Refresh(ctx, Token{RefreshToken: "rt"}); err == nil {
+		t.Error("refresh through a redirect succeeded")
+	}
+	if _, err := cfg.Exchange(ctx, "code", "http://127.0.0.1/cb", "verifier"); err == nil {
+		t.Error("exchange through a redirect succeeded")
+	}
+	if _, _, err := cfg.RegisterClient(ctx, "sat", "http://127.0.0.1/cb"); err == nil {
+		t.Error("registration through a redirect succeeded")
+	}
+	if len(elsewhere.forms) != 0 {
+		t.Fatalf("redirect target received %v", elsewhere.forms)
+	}
+}
