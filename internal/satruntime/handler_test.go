@@ -333,6 +333,79 @@ func TestProactiveRefreshFailureUsesCurrentToken(t *testing.T) {
 	}
 }
 
+func TestRefreshBacksOffAfterFailure(t *testing.T) {
+	h := newHarness(t, harnessOptions{tokens: &tokenEndpoint{
+		status: 400,
+		body:   `{"error":"invalid_grant"}`,
+	}})
+	h.connector.SetExecute(invalidUntilRefreshed)
+	call := func(wantHits int32) {
+		t.Helper()
+		text, isErr := h.call(t, "demo.list_items", `{}`)
+		if !isErr || !strings.HasPrefix(text, CodeRefreshFailed+": ") {
+			t.Errorf("call = %q, want %s", text, CodeRefreshFailed)
+		}
+		if n := h.tokens.calls.Load(); n != wantHits {
+			t.Errorf("token endpoint called %d times, want %d", n, wantHits)
+		}
+	}
+	call(1)
+	call(1)
+	if text, _ := h.call(t, "demo.list_items", `{}`); !strings.Contains(text, "retry in 5s") {
+		t.Errorf("call during backoff = %q, want when to retry", text)
+	}
+	if rec := h.logs.lastCall(t); rec["refresh_error"] != "backoff" {
+		t.Errorf("log record = %v, want refresh_error backoff", rec)
+	}
+	h.clock.advance(5 * time.Second)
+	call(2)
+	h.clock.advance(5 * time.Second)
+	call(2)
+	h.clock.advance(5 * time.Second)
+	call(3)
+	for range 10 {
+		h.clock.advance(refreshBackoffMax)
+		h.call(t, "demo.list_items", `{}`)
+	}
+	hits := h.tokens.calls.Load()
+	h.clock.advance(refreshBackoffMax)
+	call(hits + 1)
+
+	h.tokens.status = 0
+	h.clock.advance(refreshBackoffMax)
+	if text, isErr := h.call(t, "demo.list_items", `{}`); isErr {
+		t.Errorf("call after the endpoint recovered = %q", text)
+	}
+}
+
+func TestAtMostOneRefreshPerCall(t *testing.T) {
+	expiring := time.Date(2026, 11, 8, 12, 0, 30, 0, time.UTC)
+	t.Run("proactive refresh succeeded", func(t *testing.T) {
+		h := newHarness(t, harnessOptions{expiry: expiring})
+		h.connector.SetExecute(func(context.Context, *connectorv1.ExecuteRequest) (*connectorv1.ExecuteResponse, error) {
+			return &connectorv1.ExecuteResponse{Error: &connectorv1.ExecuteError{Code: connectorclient.CodeInvalidToken, Message: "still invalid"}}, nil
+		})
+		text, isErr := h.call(t, "demo.list_items", `{}`)
+		if !isErr || !strings.HasPrefix(text, connectorclient.CodeInvalidToken+": ") {
+			t.Errorf("call = %q, want the connector's %s", text, connectorclient.CodeInvalidToken)
+		}
+		if n := h.tokens.calls.Load(); n != 1 {
+			t.Errorf("token endpoint called %d times, want 1", n)
+		}
+	})
+	t.Run("proactive refresh failed", func(t *testing.T) {
+		h := newHarness(t, harnessOptions{expiry: expiring, tokens: &tokenEndpoint{status: 503, body: "unavailable"}})
+		h.connector.SetExecute(invalidUntilRefreshed)
+		text, isErr := h.call(t, "demo.list_items", `{}`)
+		if !isErr || !strings.HasPrefix(text, CodeRefreshFailed+": ") {
+			t.Errorf("call = %q, want %s", text, CodeRefreshFailed)
+		}
+		if n := h.tokens.calls.Load(); n != 1 {
+			t.Errorf("token endpoint called %d times, want 1", n)
+		}
+	})
+}
+
 func TestConcurrentRefreshIsSingleFlight(t *testing.T) {
 	h := newHarness(t, harnessOptions{tokens: &tokenEndpoint{delay: 50 * time.Millisecond}})
 	h.connector.SetExecute(invalidUntilRefreshed)

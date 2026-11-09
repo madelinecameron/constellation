@@ -139,11 +139,15 @@ func (h *Handler) call(ctx context.Context, name string, raw json.RawMessage, re
 }
 
 func (h *Handler) execute(ctx context.Context, name, params string, rec *callRecord) *mcp.CallToolResult {
-	if expiring, token := h.creds.expiring(); expiring {
-		if err := h.creds.refreshFrom(ctx, token); err != nil {
+	// A call refreshes the token at most once: before calling the connector
+	// if the token is about to expire, or else after the connector rejects it.
+	var refreshErr error
+	expiring, token := h.creds.expiring()
+	if expiring {
+		if refreshErr = h.creds.refreshFrom(ctx, token); refreshErr != nil {
 			h.log.LogAttrs(ctx, slog.LevelWarn, "proactive token refresh failed",
 				slog.String("request_id", rec.requestID),
-				slog.String("error_code", h.creds.redact(refreshErrorCode(err))))
+				slog.String("error_code", h.creds.redact(refreshErrorCode(refreshErr))))
 		} else {
 			rec.refreshed = true
 		}
@@ -152,11 +156,19 @@ func (h *Handler) execute(ctx context.Context, name, params string, rec *callRec
 	creds, token := h.creds.current()
 	result, err := h.exec.Execute(ctx, name, params, creds)
 	var execErr *connectorclient.ExecuteError
-	if errors.As(err, &execErr) && execErr.Code == connectorclient.CodeInvalidToken && h.creds.refreshable() {
-		if rerr := h.creds.refreshFrom(ctx, token); rerr != nil {
+	if errors.As(err, &execErr) && execErr.Code == connectorclient.CodeInvalidToken && h.creds.refreshable() && !rec.refreshed {
+		if !expiring {
+			refreshErr = h.creds.refreshFrom(ctx, token)
+		}
+		if refreshErr != nil {
 			rec.fail(CodeRefreshFailed)
-			rec.refreshError = h.creds.redact(refreshErrorCode(rerr))
-			return toolError(CodeRefreshFailed, "the connector rejected the access token and refreshing it failed")
+			rec.refreshError = h.creds.redact(refreshErrorCode(refreshErr))
+			msg := "the connector rejected the access token and refreshing it failed"
+			var be *backoffError
+			if errors.As(refreshErr, &be) {
+				msg = "the connector rejected the access token and " + be.Error()
+			}
+			return toolError(CodeRefreshFailed, msg)
 		}
 		rec.refreshed = true
 		creds, _ = h.creds.current()

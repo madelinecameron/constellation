@@ -4,6 +4,7 @@ import (
 	"context"
 	"encoding/base64"
 	"errors"
+	"fmt"
 	"net/http"
 	"net/url"
 	"slices"
@@ -21,12 +22,23 @@ const (
 	// refreshMargin is how long before expiry a token is refreshed.
 	refreshMargin  = time.Minute
 	refreshTimeout = 30 * time.Second
+	// After a failed refresh no other is tried for refreshBackoffMin,
+	// doubling with each further failure up to refreshBackoffMax.
+	refreshBackoffMin = 5 * time.Second
+	refreshBackoffMax = 5 * time.Minute
 	// minSecretLen keeps short, likely non-secret credential fields such as
 	// a region code from being redacted out of every message.
 	minSecretLen = 6
 )
 
 var errRefreshUnavailable = errors.New("credentials cannot be refreshed")
+
+// backoffError is a refresh not tried because the last one failed.
+type backoffError struct{ wait time.Duration }
+
+func (e *backoffError) Error() string {
+	return fmt.Sprintf("token refresh is backing off after a failure; retry in %s", e.wait)
+}
 
 type refreshFunc func(ctx context.Context, tok oauth.Token) (oauth.Token, error)
 
@@ -39,6 +51,8 @@ type credentialSource struct {
 	mu       sync.Mutex
 	file     *credentials.File
 	inflight *refreshCall
+	failures int
+	retryAt  time.Time
 	// secrets are the forms of every credential value held, as they may
 	// appear in connector messages.
 	secrets []string
@@ -154,11 +168,12 @@ var refreshOnlyField = map[string]bool{"refresh_token": true, "client_secret": t
 
 func (s *credentialSource) refreshable() bool { return s.refresh != nil }
 
-// expiring reports whether the OAuth token expires within refreshMargin.
+// expiring reports whether the OAuth token expires within refreshMargin
+// and may be refreshed now.
 func (s *credentialSource) expiring() (bool, string) {
 	s.mu.Lock()
 	defer s.mu.Unlock()
-	if s.refresh == nil {
+	if s.refresh == nil || s.now().Before(s.retryAt) {
 		return false, ""
 	}
 	return s.file.OAuth.Token().ExpiresWithin(s.now(), refreshMargin), s.file.OAuth.AccessToken
@@ -166,7 +181,8 @@ func (s *credentialSource) expiring() (bool, string) {
 
 // refreshFrom replaces the access token stale with a refreshed one.
 // Concurrent callers share one refresh, and a caller whose stale token was
-// already replaced returns at once.
+// already replaced returns at once. Within the backoff after a failed
+// refresh it returns a *backoffError without trying.
 func (s *credentialSource) refreshFrom(ctx context.Context, stale string) error {
 	if s.refresh == nil {
 		return errRefreshUnavailable
@@ -178,6 +194,10 @@ func (s *credentialSource) refreshFrom(ctx context.Context, stale string) error 
 	}
 	call := s.inflight
 	if call == nil {
+		if now := s.now(); now.Before(s.retryAt) {
+			s.mu.Unlock()
+			return &backoffError{wait: s.retryAt.Sub(now).Round(time.Second)}
+		}
 		call = &refreshCall{done: make(chan struct{})}
 		s.inflight = call
 		tok := s.file.OAuth.Token()
@@ -201,11 +221,23 @@ func (s *credentialSource) runRefresh(ctx context.Context, call *refreshCall, to
 		s.file.OAuth.SetToken(fresh)
 		s.addSecret(fresh.AccessToken)
 		s.withhold(fresh.RefreshToken)
+		s.failures, s.retryAt = 0, time.Time{}
+	} else {
+		s.failures++
+		s.retryAt = s.now().Add(refreshBackoff(s.failures))
 	}
 	s.inflight = nil
 	s.mu.Unlock()
 	call.err = err
 	close(call.done)
+}
+
+func refreshBackoff(failures int) time.Duration {
+	d := refreshBackoffMin
+	for i := 1; i < failures && d < refreshBackoffMax; i++ {
+		d *= 2
+	}
+	return min(d, refreshBackoffMax)
 }
 
 // redact replaces every credential value the sat has held, and its encoded
@@ -223,7 +255,10 @@ func (s *credentialSource) redact(msg string) string {
 // endpoint's response.
 func refreshErrorCode(err error) string {
 	var te *oauth.TokenError
+	var be *backoffError
 	switch {
+	case errors.As(err, &be):
+		return "backoff"
 	case errors.As(err, &te) && te.Code != "":
 		return "token_endpoint:" + te.Code
 	case errors.As(err, &te):
