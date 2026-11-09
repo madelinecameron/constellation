@@ -29,17 +29,44 @@ func Decode(data []byte, v any) error {
 	// without limit.
 	tokens := json.NewDecoder(bytes.NewReader(data))
 	tokens.UseNumber()
-	if err := checkDuplicates(tokens, "$"); err != nil {
+	if err := checkDuplicates(tokens, &path{}); err != nil {
 		return err
 	}
 	var generic any
 	if err := json.Unmarshal(data, &generic); err != nil {
 		return err
 	}
-	return checkFieldNames(generic, reflect.TypeOf(v), "$")
+	return checkFieldNames(generic, reflect.TypeOf(v), &path{})
 }
 
-func checkDuplicates(dec *json.Decoder, path string) error {
+// path is the location of the value being checked, kept as a stack of
+// steps and only formatted when an error is reported, so the walks cost
+// the same however deep the document nests.
+type path []step
+
+type step struct {
+	key   string
+	index int
+}
+
+func (p *path) pushKey(key string) { *p = append(*p, step{key: key, index: -1}) }
+func (p *path) pushIndex(i int)    { *p = append(*p, step{index: i}) }
+func (p *path) pop()               { *p = (*p)[:len(*p)-1] }
+
+func (p *path) String() string {
+	var b strings.Builder
+	b.WriteString("$")
+	for _, s := range *p {
+		if s.index < 0 {
+			b.WriteString("." + s.key)
+		} else {
+			fmt.Fprintf(&b, "[%d]", s.index)
+		}
+	}
+	return b.String()
+}
+
+func checkDuplicates(dec *json.Decoder, at *path) error {
 	tok, err := dec.Token()
 	if err != nil {
 		return err
@@ -54,18 +81,22 @@ func checkDuplicates(dec *json.Decoder, path string) error {
 			}
 			key := tok.(string)
 			if seen[key] {
-				return fmt.Errorf("%s: duplicate key %q", path, key)
+				return fmt.Errorf("%s: duplicate key %q", at, key)
 			}
 			seen[key] = true
-			if err := checkDuplicates(dec, path+"."+key); err != nil {
+			at.pushKey(key)
+			if err := checkDuplicates(dec, at); err != nil {
 				return err
 			}
+			at.pop()
 		}
 	case json.Delim('['):
 		for i := 0; dec.More(); i++ {
-			if err := checkDuplicates(dec, fmt.Sprintf("%s[%d]", path, i)); err != nil {
+			at.pushIndex(i)
+			if err := checkDuplicates(dec, at); err != nil {
 				return err
 			}
+			at.pop()
 		}
 	default:
 		return nil
@@ -78,7 +109,7 @@ var unmarshalerType = reflect.TypeFor[json.Unmarshaler]()
 
 // checkFieldNames rejects object keys that encoding/json matched to a struct
 // field case-insensitively. Types that decode themselves are not checked.
-func checkFieldNames(value any, t reflect.Type, path string) error {
+func checkFieldNames(value any, t reflect.Type, at *path) error {
 	for t.Kind() == reflect.Pointer {
 		t = t.Elem()
 	}
@@ -92,25 +123,31 @@ func checkFieldNames(value any, t reflect.Type, path string) error {
 		for key, v := range obj {
 			ft, ok := fields[key]
 			if !ok {
-				return fmt.Errorf("%s: unknown field %q", path, key)
+				return fmt.Errorf("%s: unknown field %q", at, key)
 			}
-			if err := checkFieldNames(v, ft, path+"."+key); err != nil {
+			at.pushKey(key)
+			if err := checkFieldNames(v, ft, at); err != nil {
 				return err
 			}
+			at.pop()
 		}
 	case reflect.Slice, reflect.Array:
 		list, _ := value.([]any)
 		for i, v := range list {
-			if err := checkFieldNames(v, t.Elem(), fmt.Sprintf("%s[%d]", path, i)); err != nil {
+			at.pushIndex(i)
+			if err := checkFieldNames(v, t.Elem(), at); err != nil {
 				return err
 			}
+			at.pop()
 		}
 	case reflect.Map:
 		obj, _ := value.(map[string]any)
 		for key, v := range obj {
-			if err := checkFieldNames(v, t.Elem(), path+"."+key); err != nil {
+			at.pushKey(key)
+			if err := checkFieldNames(v, t.Elem(), at); err != nil {
 				return err
 			}
+			at.pop()
 		}
 	}
 	return nil

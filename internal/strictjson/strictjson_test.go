@@ -2,6 +2,7 @@ package strictjson
 
 import (
 	"encoding/json"
+	"runtime"
 	"strings"
 	"testing"
 )
@@ -160,5 +161,33 @@ func TestDecodeLeavesUnmarshalersAlone(t *testing.T) {
 	}
 	if err := Decode([]byte(`{"custom":{"anything":"x"}}`), &v); err != nil || v.Custom.Fields["anything"] != "x" {
 		t.Fatalf("decoded %+v, %v", v, err)
+	}
+}
+
+func TestDecodeErrorsNameThePath(t *testing.T) {
+	tests := map[string]string{
+		`{"extra":{"x":[1,{"a":1,"a":2}]}}`:     `$.extra.x[1]: duplicate key "a"`,
+		`{"items":[{"kind":"x"},{"Kind":"y"}]}`: `$.items[1]: unknown field "Kind"`,
+	}
+	for doc, want := range tests {
+		var v outer
+		if err := Decode([]byte(doc), &v); err == nil || err.Error() != want {
+			t.Errorf("Decode(%s) = %v, want %s", doc, err, want)
+		}
+	}
+}
+
+func TestDecodeBytesStayLinearInDepth(t *testing.T) {
+	const depth, leaves = 5000, 20000
+	doc := []byte(`{"a":` + strings.Repeat("[", depth) + strings.Repeat("1,", leaves) + "1" + strings.Repeat("]", depth) + "}")
+	var before, after runtime.MemStats
+	runtime.ReadMemStats(&before)
+	var v map[string]any
+	if err := Decode(doc, &v); err != nil {
+		t.Fatal(err)
+	}
+	runtime.ReadMemStats(&after)
+	if allocated := after.TotalAlloc - before.TotalAlloc; allocated > 1000*uint64(len(doc)) {
+		t.Errorf("decoding %d bytes nested %d deep allocated %d bytes", len(doc), depth, allocated)
 	}
 }
