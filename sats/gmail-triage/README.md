@@ -16,15 +16,15 @@ Reads a Gmail mailbox and labels messages, using
 | `gmail.list_labels` | read | |
 | `gmail.get_label` | read | |
 | `gmail.get_profile` | read | |
-| `gmail.modify_labels` | write | `remove_labels` may only contain `INBOX` |
+| `gmail.modify_labels` | write | `add_labels` may not contain `TRASH` or `SPAM`; `remove_labels` may only contain `INBOX` |
 
-Removing `INBOX` archives a message. `add_labels` is not pinned, so any label
-can be added, including the system labels `TRASH` and `SPAM`.
+Removing `INBOX` archives a message. Any label other than `TRASH` and `SPAM`
+can be added.
 
 ## What it can't do
 
 - Send, draft or forward mail.
-- Delete messages or threads, or call the trash tools.
+- Move messages or threads to the trash or to spam, or delete them.
 - Remove any label other than `INBOX`.
 - Create, edit or delete labels, filters or settings.
 

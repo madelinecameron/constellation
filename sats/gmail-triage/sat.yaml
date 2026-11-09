@@ -33,6 +33,8 @@ capabilities:
   - name: gmail.modify_labels
     effect: write
     pins:
+      add_labels:
+        notIn: [TRASH, SPAM]
       remove_labels:
         in: [INBOX]
 
