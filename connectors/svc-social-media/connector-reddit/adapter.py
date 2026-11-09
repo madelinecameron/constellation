@@ -381,7 +381,7 @@ class RedditAdapter:
         return _format_listing(listing, key="posts")
 
     def _read_subreddit(self, params: dict, credentials: dict) -> dict:
-        subreddit = _required(params, "subreddit")
+        subreddit = _segment(params, "subreddit", _MOD_SR_RE)
         sort = params.get("sort", "hot")
         _ensure_enum("sort", sort, ["hot", "new", "top", "rising", "controversial"])
         http, headers = self._http(credentials)
@@ -390,7 +390,7 @@ class RedditAdapter:
         return _format_listing(listing, key="posts")
 
     def _read_post(self, params: dict, credentials: dict) -> dict:
-        post_id = _required(params, "post_id")
+        post_id = _segment(params, "post_id", _BASE36_RE)
         http, headers = self._http(credentials)
         query: dict[str, Any] = {
             "depth": _clamp(params.get("depth", 5), 1, 10),
@@ -425,6 +425,7 @@ class RedditAdapter:
             query["t"] = params["time"]
         subreddit = params.get("subreddit")
         if subreddit:
+            subreddit = _segment(params, "subreddit", _MOD_SR_RE)
             query["restrict_sr"] = "true"
             path = f"/r/{subreddit}/search"
         else:
@@ -493,7 +494,7 @@ class RedditAdapter:
         return scrub.drop(payload, ["modhash", "features"])
 
     def _list_user_posts(self, params: dict, credentials: dict) -> dict:
-        username = _required(params, "username")
+        username = _segment(params, "username")
         filt = params.get("filter", "overview")
         _ensure_enum(
             "filter",
@@ -707,13 +708,13 @@ class RedditAdapter:
         return _format_listing(listing, key="items")
 
     def _get_subreddit_about(self, params: dict, credentials: dict) -> dict:
-        subreddit = _required(params, "subreddit")
+        subreddit = _segment(params, "subreddit")
         http, headers = self._http(credentials)
         payload = http.get_json(f"/r/{subreddit}/about", headers=headers) or {}
         return {"data": payload.get("data") or {}}
 
     def _get_subreddit_rules(self, params: dict, credentials: dict) -> dict:
-        subreddit = _required(params, "subreddit")
+        subreddit = _segment(params, "subreddit")
         http, headers = self._http(credentials)
         payload = http.get_json(f"/r/{subreddit}/about/rules", headers=headers) or {}
         return {

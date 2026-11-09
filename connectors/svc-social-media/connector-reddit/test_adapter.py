@@ -201,6 +201,33 @@ class TestReadSubreddit:
         assert exc.value.code == BAD_REQUEST
 
 
+class TestReadPathParams:
+    @pytest.mark.parametrize(
+        "capability,params",
+        [
+            ("reddit.read_subreddit", {"subreddit": "python/../../api/v1/me"}),
+            ("reddit.read_post", {"post_id": "abc/../../api/v1/me"}),
+            ("reddit.search", {"q": "x", "subreddit": ".."}),
+            ("reddit.list_user_posts", {"username": "../me"}),
+            ("reddit.get_subreddit_about", {"subreddit": ".."}),
+            ("reddit.get_subreddit_rules", {"subreddit": "a/../b"}),
+        ],
+    )
+    def test_traversal_is_rejected(self, capability, params):
+        session = fake_session([])
+        adapter = _adapter_with(session)
+        with pytest.raises(ExecutionError) as exc:
+            adapter.execute(capability, params, CREDS)
+        assert exc.value.code == BAD_REQUEST
+        assert session.request.call_count == 0
+
+    def test_multi_subreddit_listing_still_works(self):
+        session = fake_session([FakeResponse(200, json_body=LISTING_POSTS)])
+        adapter = _adapter_with(session)
+        adapter.execute("reddit.read_subreddit", {"subreddit": "python+rust"}, CREDS)
+        assert session.request.call_args.args[1] == f"{API_BASE}/r/python+rust/hot"
+
+
 # --- read_post --------------------------------------------------------------
 
 
