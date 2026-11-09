@@ -615,7 +615,7 @@ class NetlifyAdapter:
         build_hook_url = params.get("build_hook_url")
         if not build_hook_url:
             raise ExecutionError(BAD_REQUEST, "build_hook_url is required")
-        if not _BUILD_HOOK_URL_RE.match(str(build_hook_url)):
+        if not _BUILD_HOOK_URL_RE.fullmatch(str(build_hook_url)):
             raise ExecutionError(
                 BAD_REQUEST,
                 "build_hook_url must be https://api.netlify.com/build_hooks/<id>",

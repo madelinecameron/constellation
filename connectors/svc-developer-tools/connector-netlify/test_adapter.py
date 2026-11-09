@@ -3217,6 +3217,7 @@ class TestPathSegmentEscaping:
             "https://api.netlify.com.evil.example/build_hooks/abc",
             "https://api.netlify.com/build_hooks/abc/../../api/v1/sites",
             "http://169.254.169.254/latest/meta-data",
+            "https://api.netlify.com/build_hooks/abc\n",
         ],
     )
     def test_trigger_build_rejects_foreign_url(self, url):
