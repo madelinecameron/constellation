@@ -8,6 +8,7 @@ import (
 	"slices"
 	"strings"
 	"testing"
+	"time"
 
 	"github.com/modelcontextprotocol/go-sdk/mcp"
 )
@@ -218,5 +219,38 @@ func TestHTTPServerTimeouts(t *testing.T) {
 	}
 	if srv.WriteTimeout != 0 {
 		t.Errorf("write timeout %s would cut off slow tool calls", srv.WriteTimeout)
+	}
+}
+
+// Anyone who can reach the port can send unauthorized requests, so they
+// must not be able to flood the log.
+func TestUnauthorizedLogRateLimited(t *testing.T) {
+	logs := &syncBuffer{}
+	clock := &fakeClock{t: time.Date(2026, 11, 8, 12, 0, 0, 0, time.UTC)}
+	srv := newHTTPServer("fake-bearer", DefaultMaxRequest, slog.New(slog.NewJSONHandler(logs, nil)))
+	srv.now = clock.now
+	ts := httptest.NewServer(srv.Handler())
+	t.Cleanup(ts.Close)
+	post := func() {
+		resp, err := http.Post(ts.URL+"/mcp", "application/json", strings.NewReader(`{}`))
+		if err != nil {
+			t.Fatal(err)
+		}
+		_ = resp.Body.Close()
+		if resp.StatusCode != http.StatusUnauthorized {
+			t.Fatalf("status %d, want 401", resp.StatusCode)
+		}
+	}
+	for range 20 {
+		post()
+	}
+	if n := len(logs.records(t, "unauthorized mcp request")); n != 1 {
+		t.Fatalf("logged %d unauthorized requests in one window, want 1", n)
+	}
+	clock.advance(unauthorizedLogEvery)
+	post()
+	recs := logs.records(t, "unauthorized mcp request")
+	if len(recs) != 2 || recs[1]["suppressed"] != float64(19) {
+		t.Errorf("records = %v, want a second one reporting 19 suppressed", recs)
 	}
 }

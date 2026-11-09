@@ -7,7 +7,9 @@ import (
 	"log/slog"
 	"net/http"
 	"strings"
+	"sync"
 	"sync/atomic"
+	"time"
 
 	"github.com/modelcontextprotocol/go-sdk/mcp"
 
@@ -55,16 +57,25 @@ func annotations(e manifest.Effect) *mcp.ToolAnnotations {
 	}
 }
 
+// unauthorizedLogEvery is how often at most an unauthorized request is
+// logged. Anyone who can reach the port can send them.
+const unauthorizedLogEvery = 10 * time.Second
+
 // httpServer serves /healthz, /readyz and, once a handler is set, /mcp.
 type httpServer struct {
 	mcp       atomic.Pointer[http.Handler]
 	tokenHash []byte
 	maxBody   int64
 	log       *slog.Logger
+	now       func() time.Time
+
+	mu             sync.Mutex
+	lastRejectLog  time.Time
+	rejectsSkipped int
 }
 
 func newHTTPServer(authToken string, maxBody int64, log *slog.Logger) *httpServer {
-	s := &httpServer{maxBody: maxBody, log: log}
+	s := &httpServer{maxBody: maxBody, log: log, now: time.Now}
 	if authToken != "" {
 		sum := sha256.Sum256([]byte(authToken))
 		s.tokenHash = sum[:]
@@ -98,7 +109,7 @@ func (s *httpServer) Handler() http.Handler {
 	})
 	mux.HandleFunc("/mcp", func(w http.ResponseWriter, r *http.Request) {
 		if !s.authorized(r) {
-			s.log.LogAttrs(r.Context(), slog.LevelWarn, "unauthorized mcp request", slog.String("remote_addr", r.RemoteAddr))
+			s.logUnauthorized(r)
 			w.Header().Set("WWW-Authenticate", `Bearer realm="sat"`)
 			http.Error(w, "unauthorized", http.StatusUnauthorized)
 			return
@@ -116,6 +127,23 @@ func (s *httpServer) Handler() http.Handler {
 		(*h).ServeHTTP(w, r)
 	})
 	return mux
+}
+
+// logUnauthorized logs r unless another unauthorized request was logged
+// within unauthorizedLogEvery, and counts the ones it skips.
+func (s *httpServer) logUnauthorized(r *http.Request) {
+	s.mu.Lock()
+	now := s.now()
+	if !s.lastRejectLog.IsZero() && now.Sub(s.lastRejectLog) < unauthorizedLogEvery {
+		s.rejectsSkipped++
+		s.mu.Unlock()
+		return
+	}
+	skipped := s.rejectsSkipped
+	s.lastRejectLog, s.rejectsSkipped = now, 0
+	s.mu.Unlock()
+	s.log.LogAttrs(r.Context(), slog.LevelWarn, "unauthorized mcp request",
+		slog.String("remote_addr", r.RemoteAddr), slog.Int("suppressed", skipped))
 }
 
 // authorized compares SHA-256 digests in constant time, so neither the
