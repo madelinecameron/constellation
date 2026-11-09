@@ -6,6 +6,7 @@ import (
 	"os"
 	"path/filepath"
 	"reflect"
+	"slices"
 	"strings"
 	"testing"
 
@@ -99,6 +100,33 @@ func TestComposeMatchesReferenceDeployment(t *testing.T) {
 	}
 	if !reflect.DeepEqual(got.Secrets, reference.Secrets) {
 		t.Errorf("secrets = %v, reference has %v", got.Secrets, reference.Secrets)
+	}
+}
+
+func TestComposePortsFollowNames(t *testing.T) {
+	reversed := slices.Clone(referenceSats)
+	slices.Reverse(reversed)
+	var outs []string
+	for _, sats := range [][]string{referenceSats, reversed} {
+		ta := newTestApp(t)
+		if code := ta.run(append([]string{"compose", "--allow-unpinned"}, sats...)...); code != ExitOK {
+			t.Fatalf("exit = %d: %s", code, ta.stderr)
+		}
+		outs = append(outs, ta.stdout.String())
+	}
+	if outs[0] != outs[1] {
+		t.Errorf("output depends on argument order:\n--- %v\n%s\n--- %v\n%s", referenceSats, outs[0], reversed, outs[1])
+	}
+	var got struct {
+		Services map[string]struct{ Ports []string } `yaml:"services"`
+	}
+	if err := yaml.Unmarshal([]byte(outs[0]), &got); err != nil {
+		t.Fatal(err)
+	}
+	for name, port := range map[string]string{"calendar-scheduler": "8081", "github-issues": "8082", "gmail-triage": "8083"} {
+		if want := []string{"127.0.0.1:" + port + ":8080"}; !slices.Equal(got.Services[name].Ports, want) {
+			t.Errorf("%s ports = %v, want %v", name, got.Services[name].Ports, want)
+		}
 	}
 }
 

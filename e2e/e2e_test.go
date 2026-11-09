@@ -151,9 +151,9 @@ func TestE2E(t *testing.T) {
 	})
 	compose("up", "-d", "--wait", "--wait-timeout", "120")
 
-	for i, s := range sats {
+	for _, s := range sats {
 		t.Run(s.name, func(t *testing.T) {
-			url := fmt.Sprintf("http://127.0.0.1:%d/mcp", portBase+i)
+			url := fmt.Sprintf("http://%s/mcp", strings.TrimSpace(string(compose("port", s.name, "8080"))))
 			checkUnauthorized(t, url)
 			checkCalls(t, s, url, bearers[s.name], root)
 			checkLogs(t, compose("logs", "--no-log-prefix", "--no-color", s.name), s, slices.Collect(maps.Values(bearers)))

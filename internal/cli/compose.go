@@ -2,10 +2,12 @@ package cli
 
 import (
 	"bytes"
+	"cmp"
 	"context"
 	"fmt"
 	"math/big"
 	"path"
+	"slices"
 	"strings"
 
 	"github.com/distribution/reference"
@@ -73,8 +75,9 @@ type ComposeOptions struct {
 	// ImagePrefix/sat-<name>:Tag. Pin these by digest for deployment.
 	Images     map[string]string
 	SecretsDir string
-	// PortBase publishes the first sat's MCP port on 127.0.0.1:PortBase, the
-	// next on PortBase+1 and so on. Zero publishes nothing.
+	// PortBase publishes the MCP port of the sat whose name sorts first on
+	// 127.0.0.1:PortBase, the next on PortBase+1 and so on, whatever order
+	// the sats are given in. Zero publishes nothing.
 	PortBase int
 	// AllowUnpinned accepts images not pinned by digest, for dev builds.
 	AllowUnpinned bool
@@ -94,6 +97,7 @@ func Compose(sats []*manifest.Manifest, opts ComposeOptions) ([]byte, error) {
 		Networks: map[string]struct{}{},
 		Secrets:  map[string]composeSecret{},
 	}
+	sats = slices.SortedStableFunc(slices.Values(sats), func(a, b *manifest.Manifest) int { return cmp.Compare(a.Name, b.Name) })
 	for i, m := range sats {
 		if _, dup := f.Services[m.Name]; dup {
 			return nil, fmt.Errorf("two sats are named %s", m.Name)
@@ -236,7 +240,7 @@ func (a *App) compose(_ context.Context, args []string) (int, error) {
 	fs.StringVar(&opts.ImagePrefix, "image-prefix", "constellation", "image name prefix; images default to <prefix>/sat-<name>:<tag>")
 	fs.StringVar(&opts.Tag, "tag", "dev", "image tag for images not given with --image")
 	fs.StringVar(&opts.SecretsDir, "secrets-dir", "./secrets", "directory holding <sat>.json credentials files")
-	fs.IntVar(&opts.PortBase, "port-base", 8081, "first localhost port to publish MCP on; 0 publishes nothing")
+	fs.IntVar(&opts.PortBase, "port-base", 8081, "first localhost port to publish MCP on, assigned to sats in name order; 0 publishes nothing")
 	fs.BoolVar(&opts.AllowUnpinned, "allow-unpinned", false, "accept images not pinned by @sha256 digest, for dev builds")
 	var images stringList
 	fs.Var(&images, "image", "image for one sat as <sat>=<ref>, e.g. github-issues=ghcr.io/x/sat-github-issues@sha256:…; a bare <ref> applies to a single sat")

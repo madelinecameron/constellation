@@ -5,9 +5,9 @@ publishes MCP on localhost only:
 
 | Sat | MCP endpoint |
 | --- | --- |
-| `gmail-triage` | `http://127.0.0.1:8081` |
+| `calendar-scheduler` | `http://127.0.0.1:8081` |
 | `github-issues` | `http://127.0.0.1:8082` |
-| `calendar-scheduler` | `http://127.0.0.1:8083` |
+| `gmail-triage` | `http://127.0.0.1:8083` |
 
 ## Run
 
@@ -22,9 +22,8 @@ Write each sat's credentials to `secrets/<sat>.json` next to this file with
 generate this file for other sats, use `sat compose`, pinning each image with
 `--image <sat>=<ref>@sha256:…` (or `--allow-unpinned` for local
 `make images` builds). It publishes the sats on consecutive ports from
-`--port-base` (8081) in the order the sat directories are given, so
-`sat compose sats/gmail-triage sats/github-issues sats/calendar-scheduler`
-matches the table above. Compose mounts the file
+`--port-base` (8081) in order of sat name, whatever order the sat
+directories are given in, so `sat compose sats/*` matches the table above. Compose mounts the file
 at `/run/secrets/sat-credentials`. It keeps the host file's
 owner and mode. Each sat starts as root with only the `SETUID` and `SETGID`
 capabilities, reads the file as UID 10001, starts the connector as UID 10002
