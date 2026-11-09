@@ -723,6 +723,15 @@ class TestEvents:
             )
         assert exc.value.code == BAD_REQUEST
 
+    def test_fire_event_escapes_event_type(self):
+        session = fake_session([FakeResponse(200, json_body={})])
+        _adapter_with(session).execute(
+            "home_assistant.fire_event", {"event_type": "%2e%2e?x=1#y"}, CREDS
+        )
+        assert session.request.call_args.args[1] == (
+            f"{API_BASE}/events/%252e%252e%3Fx%3D1%23y"
+        )
+
 
 # ---- Templates / Config ----------------------------------------------------
 
@@ -993,6 +1002,17 @@ class TestAdditiveParams:
             CREDS,
         )
         assert "params" not in session.request.call_args.kwargs
+
+    def test_call_service_escapes_domain_and_service(self):
+        session = fake_session([FakeResponse(200, json_body=[])])
+        _adapter_with(session).execute(
+            "home_assistant.call_service",
+            {"domain": "%2e%2e", "service": "template?x=1"},
+            CREDS,
+        )
+        assert session.request.call_args.args[1] == (
+            f"{API_BASE}/services/%252e%252e/template%3Fx%3D1"
+        )
 
     def test_history_significant_changes_and_skip_initial(self):
         session = fake_session([FakeResponse(200, json_body=[])])

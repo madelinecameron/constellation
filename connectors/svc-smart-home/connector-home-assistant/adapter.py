@@ -334,10 +334,8 @@ class HomeAssistantAdapter:
         return {"domains": payload}
 
     def _call_service(self, params: dict, credentials: dict) -> dict:
-        domain = _required(params, "domain")
-        service = _required(params, "service")
-        _safe_segment("domain", domain)
-        _safe_segment("service", service)
+        domain = _path_id(params, "domain")
+        service = _path_id(params, "service")
         body: dict[str, Any] = {}
         target = params.get("target")
         if target is not None:
@@ -475,8 +473,7 @@ class HomeAssistantAdapter:
         return {"events": payload}
 
     def _fire_event(self, params: dict, credentials: dict) -> dict:
-        event_type = _required(params, "event_type")
-        _safe_segment("event_type", event_type)
+        event_type = _path_id(params, "event_type")
         event_data = params.get("event_data") or {}
         if not isinstance(event_data, dict):
             raise ExecutionError(BAD_REQUEST, "event_data must be an object")
