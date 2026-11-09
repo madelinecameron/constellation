@@ -1096,8 +1096,6 @@ class GitLabAdapter:
     def _get_merge_request(self, params: dict, credentials: dict) -> dict:
         pid = _require_project_id(params)
         iid = _seg(params.get("iid"), "iid")
-        if not iid:
-            raise ExecutionError(BAD_REQUEST, "iid is required")
         data = self._request(
             "GET", f"/projects/{pid}/merge_requests/{iid}", credentials
         )
@@ -1107,8 +1105,6 @@ class GitLabAdapter:
         pid = _require_project_id(params)
         iid = _seg(params.get("iid"), "iid")
         body = params.get("body")
-        if not iid:
-            raise ExecutionError(BAD_REQUEST, "iid is required")
         if not body:
             raise ExecutionError(BAD_REQUEST, "body is required")
         data = self._request(
@@ -1147,8 +1143,6 @@ class GitLabAdapter:
     def _get_issue(self, params: dict, credentials: dict) -> dict:
         pid = _require_project_id(params)
         iid = _seg(params.get("iid"), "iid")
-        if not iid:
-            raise ExecutionError(BAD_REQUEST, "iid is required")
         data = self._request("GET", f"/projects/{pid}/issues/{iid}", credentials)
         return {"issue": _issue_summary(data, include_body=True)}
 
@@ -1174,8 +1168,6 @@ class GitLabAdapter:
         pid = _require_project_id(params)
         iid = _seg(params.get("iid"), "iid")
         body = params.get("body")
-        if not iid:
-            raise ExecutionError(BAD_REQUEST, "iid is required")
         if not body:
             raise ExecutionError(BAD_REQUEST, "body is required")
         data = self._request(
@@ -1259,8 +1251,6 @@ class GitLabAdapter:
     def _get_merge_request_changes(self, params: dict, credentials: dict) -> dict:
         pid = _require_project_id(params)
         iid = _seg(params.get("iid"), "iid")
-        if not iid:
-            raise ExecutionError(BAD_REQUEST, "iid is required")
         query = {}
         if params.get("access_raw_diffs") is not None:
             query["access_raw_diffs"] = (
@@ -1288,8 +1278,6 @@ class GitLabAdapter:
     def _merge_merge_request(self, params: dict, credentials: dict) -> dict:
         pid = _require_project_id(params)
         iid = _seg(params.get("iid"), "iid")
-        if not iid:
-            raise ExecutionError(BAD_REQUEST, "iid is required")
         body: dict = {}
         if params.get("merge_commit_message"):
             body["merge_commit_message"] = params["merge_commit_message"]
@@ -1312,8 +1300,6 @@ class GitLabAdapter:
     def _approve_merge_request(self, params: dict, credentials: dict) -> dict:
         pid = _require_project_id(params)
         iid = _seg(params.get("iid"), "iid")
-        if not iid:
-            raise ExecutionError(BAD_REQUEST, "iid is required")
         body: dict = {}
         if params.get("sha"):
             body["sha"] = params["sha"]
@@ -1337,8 +1323,6 @@ class GitLabAdapter:
     def _unapprove_merge_request(self, params: dict, credentials: dict) -> dict:
         pid = _require_project_id(params)
         iid = _seg(params.get("iid"), "iid")
-        if not iid:
-            raise ExecutionError(BAD_REQUEST, "iid is required")
         self._request(
             "POST",
             f"/projects/{pid}/merge_requests/{iid}/unapprove",
@@ -1381,8 +1365,6 @@ class GitLabAdapter:
     def _get_commit(self, params: dict, credentials: dict) -> dict:
         pid = _require_project_id(params)
         sha = _seg(params.get("sha"), "sha")
-        if not sha:
-            raise ExecutionError(BAD_REQUEST, "sha is required")
         query = {}
         if params.get("stats") is not None:
             query["stats"] = "true" if params["stats"] else "false"
@@ -1445,8 +1427,6 @@ class GitLabAdapter:
     def _get_pipeline(self, params: dict, credentials: dict) -> dict:
         pid = _require_project_id(params)
         pipeline_id = _seg(params.get("pipeline_id"), "pipeline_id")
-        if not pipeline_id:
-            raise ExecutionError(BAD_REQUEST, "pipeline_id is required")
         data = self._request(
             "GET", f"/projects/{pid}/pipelines/{pipeline_id}", credentials
         )
@@ -1468,8 +1448,6 @@ class GitLabAdapter:
     def _cancel_pipeline(self, params: dict, credentials: dict) -> dict:
         pid = _require_project_id(params)
         pipeline_id = _seg(params.get("pipeline_id"), "pipeline_id")
-        if not pipeline_id:
-            raise ExecutionError(BAD_REQUEST, "pipeline_id is required")
         data = self._request(
             "POST", f"/projects/{pid}/pipelines/{pipeline_id}/cancel", credentials
         )
@@ -1478,8 +1456,6 @@ class GitLabAdapter:
     def _retry_pipeline(self, params: dict, credentials: dict) -> dict:
         pid = _require_project_id(params)
         pipeline_id = _seg(params.get("pipeline_id"), "pipeline_id")
-        if not pipeline_id:
-            raise ExecutionError(BAD_REQUEST, "pipeline_id is required")
         data = self._request(
             "POST", f"/projects/{pid}/pipelines/{pipeline_id}/retry", credentials
         )
@@ -1490,8 +1466,6 @@ class GitLabAdapter:
     def _list_pipeline_jobs(self, params: dict, credentials: dict) -> dict:
         pid = _require_project_id(params)
         pipeline_id = _seg(params.get("pipeline_id"), "pipeline_id")
-        if not pipeline_id:
-            raise ExecutionError(BAD_REQUEST, "pipeline_id is required")
         query = {}
         if params.get("scope"):
             query["scope[]"] = params["scope"]
@@ -1510,16 +1484,12 @@ class GitLabAdapter:
     def _get_job(self, params: dict, credentials: dict) -> dict:
         pid = _require_project_id(params)
         job_id = _seg(params.get("job_id"), "job_id")
-        if not job_id:
-            raise ExecutionError(BAD_REQUEST, "job_id is required")
         data = self._request("GET", f"/projects/{pid}/jobs/{job_id}", credentials)
         return {"job": _job_summary(data, include_detail=True)}
 
     def _get_job_trace(self, params: dict, credentials: dict) -> dict:
         pid = _require_project_id(params)
         job_id = _seg(params.get("job_id"), "job_id")
-        if not job_id:
-            raise ExecutionError(BAD_REQUEST, "job_id is required")
         text = self._request_text(
             "GET", f"/projects/{pid}/jobs/{job_id}/trace", credentials
         )
@@ -1528,8 +1498,6 @@ class GitLabAdapter:
     def _retry_job(self, params: dict, credentials: dict) -> dict:
         pid = _require_project_id(params)
         job_id = _seg(params.get("job_id"), "job_id")
-        if not job_id:
-            raise ExecutionError(BAD_REQUEST, "job_id is required")
         data = self._request(
             "POST", f"/projects/{pid}/jobs/{job_id}/retry", credentials
         )
@@ -1538,8 +1506,6 @@ class GitLabAdapter:
     def _play_job(self, params: dict, credentials: dict) -> dict:
         pid = _require_project_id(params)
         job_id = _seg(params.get("job_id"), "job_id")
-        if not job_id:
-            raise ExecutionError(BAD_REQUEST, "job_id is required")
         body: dict = {}
         if params.get("job_variables_attributes"):
             body["job_variables_attributes"] = params["job_variables_attributes"]
@@ -1551,8 +1517,6 @@ class GitLabAdapter:
     def _cancel_job(self, params: dict, credentials: dict) -> dict:
         pid = _require_project_id(params)
         job_id = _seg(params.get("job_id"), "job_id")
-        if not job_id:
-            raise ExecutionError(BAD_REQUEST, "job_id is required")
         data = self._request(
             "POST", f"/projects/{pid}/jobs/{job_id}/cancel", credentials
         )
@@ -1656,8 +1620,6 @@ class GitLabAdapter:
 
     def _get_snippet(self, params: dict, credentials: dict) -> dict:
         snippet_id = _seg(params.get("snippet_id"), "snippet_id")
-        if not snippet_id:
-            raise ExecutionError(BAD_REQUEST, "snippet_id is required")
         data = self._request("GET", f"/snippets/{snippet_id}", credentials)
         return {"snippet": _snippet_summary(data, include_body=True)}
 
@@ -1678,8 +1640,6 @@ class GitLabAdapter:
 
     def _delete_snippet(self, params: dict, credentials: dict) -> dict:
         snippet_id = _seg(params.get("snippet_id"), "snippet_id")
-        if not snippet_id:
-            raise ExecutionError(BAD_REQUEST, "snippet_id is required")
         self._request("DELETE", f"/snippets/{snippet_id}", credentials)
         return {"deleted": True, "snippet_id": snippet_id}
 
