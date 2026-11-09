@@ -94,15 +94,31 @@ func TestDockerRefusesCredentialsTheConnectorCanRead(t *testing.T) {
 	}
 }
 
+// TestDockerImageHasNoSetuidFiles checks that a connector in a container
+// run without no-new-privileges finds no setuid or setgid program to
+// regain privileges through.
+func TestDockerImageHasNoSetuidFiles(t *testing.T) {
+	ctx, cancel := context.WithTimeout(t.Context(), time.Minute)
+	defer cancel()
+	image := dockerTestImage(ctx, t)
+	out, err := dockerCmd(ctx, "run", "--rm", "--name", fmt.Sprintf("privsep-%d", time.Now().UnixNano()),
+		"--entrypoint", "find", image, "/", "-xdev", "-perm", "/6000", "-type", "f")
+	if err != nil {
+		t.Fatalf("find: %v\n%s", err, out)
+	}
+	if out != "" {
+		t.Errorf("setuid or setgid files in %s:\n%s", image, out)
+	}
+}
+
 func dockerCmd(ctx context.Context, args ...string) (string, error) {
 	out, err := exec.CommandContext(ctx, "docker", args...).CombinedOutput()
 	return string(out), err
 }
 
-// startPrivsepContainer starts the runtime as root in a container locked
-// down the way sat compose does it, with a credentials file owned by
-// RuntimeUID with mode, and returns the container's name.
-func startPrivsepContainer(ctx context.Context, t *testing.T, mode string) string {
+// dockerTestImage returns the sat base image to test, skipping t unless
+// Docker tests are enabled and the image is present.
+func dockerTestImage(ctx context.Context, t *testing.T) string {
 	t.Helper()
 	if os.Getenv("SAT_DOCKER_TESTS") == "" {
 		t.Skip("set SAT_DOCKER_TESTS=1 to run tests that use Docker")
@@ -114,6 +130,15 @@ func startPrivsepContainer(ctx context.Context, t *testing.T, mode string) strin
 	if out, err := dockerCmd(ctx, "image", "inspect", image); err != nil {
 		t.Skipf("%s is not present: %s", image, out)
 	}
+	return image
+}
+
+// startPrivsepContainer starts the runtime as root in a container locked
+// down the way sat compose does it, with a credentials file owned by
+// RuntimeUID with mode, and returns the container's name.
+func startPrivsepContainer(ctx context.Context, t *testing.T, mode string) string {
+	t.Helper()
+	image := dockerTestImage(ctx, t)
 
 	bin := t.TempDir()
 	for name, pkg := range map[string]string{"sat-runtime": "../../cmd/sat-runtime", "fakeconnector": "./testdata/fakeconnector"} {
