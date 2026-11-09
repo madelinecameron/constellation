@@ -4,10 +4,10 @@ name: acme
 services:
   demo:
     image: ghcr.io/acme/sat-demo:1.2.3
-    init: true
-    user: "10001"
+    user: "0"
     read_only: true
     cap_drop: [ALL]
+    cap_add: [SETUID, SETGID]
     security_opt: ['no-new-privileges:true']
     tmpfs: [/tmp]
     mem_limit: 128m

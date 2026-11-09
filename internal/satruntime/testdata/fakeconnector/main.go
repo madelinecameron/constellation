@@ -4,9 +4,12 @@
 //	FAKE_EXIT_AFTER  exit with status 3 after this duration
 //	FAKE_SIGNAL_FILE write the name of the first SIGTERM or SIGINT here, then exit 0
 //	FAKE_ENV_FILE    write the environment here at startup
+//	FAKE_READ_FILE   print the process's identity to stderr and whether it
+//	                 can read this file
 package main
 
 import (
+	"fmt"
 	"net"
 	"os"
 	"os/signal"
@@ -22,6 +25,11 @@ func main() {
 		if err := os.WriteFile(path, []byte(strings.Join(os.Environ(), "\n")), 0o600); err != nil {
 			panic(err)
 		}
+	}
+	if path := os.Getenv("FAKE_READ_FILE"); path != "" {
+		groups, _ := os.Getgroups()
+		_, err := os.ReadFile(path)
+		fmt.Fprintf(os.Stderr, "identity uid=%d gid=%d groups=%v read=%v\n", os.Getuid(), os.Getgid(), groups, err)
 	}
 	lis, err := net.Listen("tcp", "127.0.0.1:"+os.Getenv("PORT"))
 	if err != nil {

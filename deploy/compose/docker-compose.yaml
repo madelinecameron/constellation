@@ -1,9 +1,10 @@
 name: constellation
 
 x-sat: &sat
-  init: true
+  user: "0"
   read_only: true
   cap_drop: [ALL]
+  cap_add: [SETUID, SETGID]
   security_opt: [no-new-privileges:true]
   tmpfs: [/tmp]
   mem_limit: 256m

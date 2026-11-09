@@ -1,0 +1,53 @@
+package satruntime
+
+import (
+	"errors"
+	"fmt"
+	"syscall"
+)
+
+// Users a runtime started as root runs itself and the connector as. Each
+// user's group has the same ID.
+const (
+	RuntimeUID   = 10001
+	ConnectorUID = 10002
+)
+
+// connectorCredential is the identity a runtime started as root gives the
+// connector: its own user and group and no supplementary groups.
+var connectorCredential = &syscall.Credential{Uid: ConnectorUID, Gid: ConnectorUID, Groups: []uint32{}}
+
+// asRuntimeUser runs f with the effective user ID RuntimeUID, so a root
+// runtime without CAP_DAC_OVERRIDE can read a credentials file that only
+// RuntimeUID may read.
+func asRuntimeUser(f func() error) error {
+	if err := syscall.Setresuid(-1, RuntimeUID, -1); err != nil {
+		return fmt.Errorf("switching to uid %d: %w", RuntimeUID, err)
+	}
+	ferr := f()
+	if err := syscall.Setresuid(-1, 0, -1); err != nil {
+		return fmt.Errorf("switching back to uid 0: %w", err)
+	}
+	return ferr
+}
+
+// dropPrivileges permanently gives up root for RuntimeUID. The real user
+// ID becomes ConnectorUID, which lets the runtime signal the connector;
+// with the effective and saved IDs RuntimeUID, the connector can neither
+// trace nor read the runtime, nor become RuntimeUID. Go applies these
+// calls to every thread.
+func dropPrivileges() error {
+	if err := syscall.Setgroups([]int{}); err != nil {
+		return fmt.Errorf("dropping supplementary groups: %w", err)
+	}
+	if err := syscall.Setresgid(RuntimeUID, RuntimeUID, RuntimeUID); err != nil {
+		return fmt.Errorf("switching to gid %d: %w", RuntimeUID, err)
+	}
+	if err := syscall.Setresuid(ConnectorUID, RuntimeUID, RuntimeUID); err != nil {
+		return fmt.Errorf("switching to uid %d: %w", RuntimeUID, err)
+	}
+	if syscall.Setuid(0) == nil {
+		return errors.New("could become root again after dropping privileges")
+	}
+	return nil
+}

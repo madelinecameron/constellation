@@ -19,13 +19,13 @@ type supervisor struct {
 }
 
 // startChild starts argv in its own process group, so a terminal's signals
-// reach it only through the runtime, with env and both output streams sent
-// to out.
+// reach it only through the runtime, with env, both output streams sent to
+// out and, if cred is not nil, cred's identity.
 //
 // With reap set the supervisor waits for any child rather than only argv,
 // which a PID 1 must do: orphaned descendants of the connector are
 // reparented to it and stay zombies unless it reaps them.
-func startChild(argv, env []string, out io.Writer, reap bool) (*supervisor, error) {
+func startChild(argv, env []string, out io.Writer, reap bool, cred *syscall.Credential) (*supervisor, error) {
 	if len(argv) == 0 {
 		return nil, errors.New("connector command is empty")
 	}
@@ -33,7 +33,7 @@ func startChild(argv, env []string, out io.Writer, reap bool) (*supervisor, erro
 	cmd.Env = env
 	cmd.Stdout = out
 	cmd.Stderr = out
-	cmd.SysProcAttr = &syscall.SysProcAttr{Setpgid: true}
+	cmd.SysProcAttr = &syscall.SysProcAttr{Setpgid: true, Credential: cred}
 	if err := cmd.Start(); err != nil {
 		return nil, fmt.Errorf("starting connector: %w", err)
 	}

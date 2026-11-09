@@ -4,10 +4,10 @@ name: constellation
 services:
   calendar-scheduler:
     image: constellation/sat-calendar-scheduler:dev
-    init: true
-    user: "10001"
+    user: "0"
     read_only: true
     cap_drop: [ALL]
+    cap_add: [SETUID, SETGID]
     security_opt: ['no-new-privileges:true']
     tmpfs: [/tmp]
     mem_limit: 256m
@@ -23,10 +23,10 @@ services:
         target: sat-credentials
   github-issues:
     image: ghcr.io/clawband/sat-github-issues@sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
-    init: true
-    user: "10001"
+    user: "0"
     read_only: true
     cap_drop: [ALL]
+    cap_add: [SETUID, SETGID]
     security_opt: ['no-new-privileges:true']
     tmpfs: [/tmp]
     mem_limit: 256m
@@ -42,10 +42,10 @@ services:
         target: sat-credentials
   gmail-triage:
     image: constellation/sat-gmail-triage:dev
-    init: true
-    user: "10001"
+    user: "0"
     read_only: true
     cap_drop: [ALL]
+    cap_add: [SETUID, SETGID]
     security_opt: ['no-new-privileges:true']
     tmpfs: [/tmp]
     mem_limit: 256m

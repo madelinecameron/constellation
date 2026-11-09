@@ -195,15 +195,55 @@ func Run(ctx context.Context, cfg Config, signals <-chan os.Signal) error {
 		log.Warn("serving /mcp without authentication", slog.String("reason", EnvAllowUnauthenticated+"=1"))
 	}
 
-	s, err := loadSat(cfg.ManifestPath, cfg.LockPath, cfg.CredentialsPath, cfg.HTTPClient, cfg.Now)
-	if err != nil {
+	// Started as root, the runtime reads the credentials as RuntimeUID,
+	// starts the connector as ConnectorUID, which cannot read them, and
+	// drops to RuntimeUID before serving.
+	root := os.Geteuid() == 0
+	var s *sat
+	load := func() (err error) {
+		s, err = loadSat(cfg.ManifestPath, cfg.LockPath, cfg.CredentialsPath, cfg.HTTPClient, cfg.Now)
 		return err
+	}
+	var cred *syscall.Credential
+	if root {
+		if err := asRuntimeUser(load); err != nil {
+			return err
+		}
+		cred = connectorCredential
+	} else {
+		if err := load(); err != nil {
+			return err
+		}
+		log.Warn("runtime is not root, so the connector runs as the same user and can read the credentials file")
 	}
 
 	lis, err := net.Listen("tcp", cfg.ListenAddr)
 	if err != nil {
 		return err
 	}
+	if cfg.Listening != nil {
+		cfg.Listening(lis.Addr())
+	}
+
+	child, err := startChild(cfg.ConnectorCmd, cfg.ConnectorEnv, cfg.ConnectorOutput, cfg.Reap, cred)
+	if err != nil {
+		_ = lis.Close()
+		return err
+	}
+	stopChild := func() {
+		if err := child.stop(syscall.SIGTERM, cfg.ShutdownTimeout); err != nil {
+			log.Warn("stopping connector", slog.String("error", err.Error()))
+		}
+	}
+	if root {
+		if err := dropPrivileges(); err != nil {
+			_ = lis.Close()
+			stopChild()
+			return err
+		}
+	}
+	log.Info("connector started", slog.Int("pid", child.pid()), slog.String("command", cfg.ConnectorCmd[0]))
+
 	httpSrv := newHTTPServer(cfg.AuthToken, cfg.MaxRequestBytes, log)
 	server := newServer(httpSrv.Handler())
 	serveErr := make(chan error, 1)
@@ -213,20 +253,6 @@ func Run(ctx context.Context, cfg Config, signals <-chan os.Signal) error {
 		defer cancel()
 		_ = server.Shutdown(shutdownCtx)
 	}()
-	if cfg.Listening != nil {
-		cfg.Listening(lis.Addr())
-	}
-
-	child, err := startChild(cfg.ConnectorCmd, cfg.ConnectorEnv, cfg.ConnectorOutput, cfg.Reap)
-	if err != nil {
-		return err
-	}
-	log.Info("connector started", slog.Int("pid", child.pid()), slog.String("command", cfg.ConnectorCmd[0]))
-	stopChild := func() {
-		if err := child.stop(syscall.SIGTERM, cfg.ShutdownTimeout); err != nil {
-			log.Warn("stopping connector", slog.String("error", err.Error()))
-		}
-	}
 
 	type dialed struct {
 		client *connectorclient.Client

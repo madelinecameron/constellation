@@ -15,8 +15,12 @@ import (
 	"github.com/clawband/constellation/internal/manifest"
 )
 
-// satUID is the user the sat images run as.
-const satUID = "10001"
+// satUser is the user sat containers start as. The runtime needs root only
+// to start the connector as connectorUser, then drops it.
+const satUser = "0"
+
+// connectorUser is the user sat images run connectors as.
+const connectorUser = "10002"
 
 // Limits for containers whose sat.yaml sets none. Sat manifests cannot set a
 // PID limit, so every container gets defaultPidsLimit.
@@ -35,10 +39,10 @@ type composeFile struct {
 
 type composeService struct {
 	Image       string               `yaml:"image"`
-	Init        bool                 `yaml:"init"`
 	User        string               `yaml:"user"`
 	ReadOnly    bool                 `yaml:"read_only"`
 	CapDrop     []string             `yaml:"cap_drop,flow"`
+	CapAdd      []string             `yaml:"cap_add,flow"`
 	SecurityOpt []string             `yaml:"security_opt,flow"`
 	Tmpfs       []string             `yaml:"tmpfs,flow"`
 	MemLimit    string               `yaml:"mem_limit"`
@@ -76,11 +80,13 @@ type ComposeOptions struct {
 	AllowUnpinned bool
 }
 
-// Compose renders a docker-compose.yaml that runs each sat under an init
-// process in its own network, read-only, without capabilities or privilege
-// escalation, as the image's unprivileged user, with the manifest's memory
-// and CPU limits (or defaults), a PID limit and its credentials mounted at
-// credentials.DefaultPath.
+// Compose renders a docker-compose.yaml that runs each sat in its own
+// network, read-only, without privilege escalation and with only the
+// capabilities the runtime needs to start the connector as another user
+// before it drops root, with the manifest's memory and CPU limits (or
+// defaults), a PID limit and its credentials mounted at
+// credentials.DefaultPath. The runtime is PID 1 and reaps orphans itself:
+// an init would lack the CAP_KILL it needs to signal the runtime.
 func Compose(sats []*manifest.Manifest, opts ComposeOptions) ([]byte, error) {
 	f := composeFile{
 		Name:     opts.Project,
@@ -101,10 +107,10 @@ func Compose(sats []*manifest.Manifest, opts ComposeOptions) ([]byte, error) {
 		}
 		svc := composeService{
 			Image:       image,
-			Init:        true,
-			User:        satUID,
+			User:        satUser,
 			ReadOnly:    true,
 			CapDrop:     []string{"ALL"},
+			CapAdd:      []string{"SETUID", "SETGID"},
 			SecurityOpt: []string{"no-new-privileges:true"},
 			Tmpfs:       []string{"/tmp"},
 			PidsLimit:   defaultPidsLimit,

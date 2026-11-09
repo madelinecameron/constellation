@@ -170,7 +170,7 @@ func TestAuthVerifiesWithDockerImage(t *testing.T) {
 		t.Fatalf("exit = %d: %s", code, ta.stderr)
 	}
 	run := ta.runner.calls[0].String()
-	for _, want := range []string{"--publish 127.0.0.1::50051", "--cap-drop ALL", "--memory 256m", "--pids-limit 512", "--user 10001", "--entrypoint python example.com/connector-demo:1 main.py"} {
+	for _, want := range []string{"--publish 127.0.0.1::50051", "--cap-drop ALL", "--memory 256m", "--pids-limit 512", "--user 10002", "--entrypoint python example.com/connector-demo:1 main.py"} {
 		if !strings.Contains(run, want) {
 			t.Errorf("docker run lacks %q: %s", want, run)
 		}

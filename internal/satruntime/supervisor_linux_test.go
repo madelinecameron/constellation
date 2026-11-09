@@ -19,7 +19,7 @@ func TestReapOrphans(t *testing.T) {
 		t.Skipf("cannot become a subreaper: %v", err)
 	}
 	pidFile := filepath.Join(t.TempDir(), "orphan")
-	child, err := startChild([]string{"sh", "-c", `(sleep 0.1 & echo $! > "$1"); exec sleep 30`, "sh", pidFile}, os.Environ(), os.Stderr, true)
+	child, err := startChild([]string{"sh", "-c", `(sleep 0.1 & echo $! > "$1"); exec sleep 30`, "sh", pidFile}, os.Environ(), os.Stderr, true, nil)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -58,7 +58,7 @@ func TestReapOrphans(t *testing.T) {
 }
 
 func TestReapConnectorExitStatus(t *testing.T) {
-	child, err := startChild([]string{"sh", "-c", "exit 3"}, os.Environ(), os.Stderr, true)
+	child, err := startChild([]string{"sh", "-c", "exit 3"}, os.Environ(), os.Stderr, true, nil)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -76,7 +76,7 @@ func TestReapConnectorExitStatus(t *testing.T) {
 // too rather than leave them running after the runtime exits.
 func TestStopSignalsProcessGroup(t *testing.T) {
 	pidFile := filepath.Join(t.TempDir(), "helper")
-	child, err := startChild([]string{"sh", "-c", `sleep 30 & echo $! > "$1"; wait`, "sh", pidFile}, os.Environ(), os.Stderr, false)
+	child, err := startChild([]string{"sh", "-c", `sleep 30 & echo $! > "$1"; wait`, "sh", pidFile}, os.Environ(), os.Stderr, false, nil)
 	if err != nil {
 		t.Fatal(err)
 	}

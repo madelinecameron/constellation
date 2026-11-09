@@ -458,3 +458,18 @@ func TestRunRequiresAuthToken(t *testing.T) {
 		t.Errorf("records = %v, want one WARN", recs)
 	}
 }
+
+func TestRunWarnsWhenNotRoot(t *testing.T) {
+	if os.Geteuid() == 0 {
+		t.Skip("running as root")
+	}
+	signals, done, addr, logs := startRun(t, false)
+	waitReady(t, addr, done)
+	signals <- syscall.SIGTERM
+	if err := waitDone(t, done); err != nil {
+		t.Fatal(err)
+	}
+	if recs := logs.records(t, "runtime is not root, so the connector runs as the same user and can read the credentials file"); len(recs) != 1 || recs[0]["level"] != "WARN" {
+		t.Errorf("records = %v, want one WARN", recs)
+	}
+}

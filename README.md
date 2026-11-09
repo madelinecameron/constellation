@@ -91,7 +91,16 @@ argument names but no values. The connector's own output goes to stderr.
 The connector inherits the environment except `SAT_*` variables. SIGTERM and
 SIGINT are forwarded to it; if it exits on its own, the runtime exits
 non-zero. Run as PID 1, the runtime also reaps the connector's orphaned
-processes. `sat-runtime healthcheck` exits 0 when the runtime on
+processes; run it without `docker run --init`, whose init cannot signal it
+once it has dropped root.
+
+Started as root, as the images and `sat compose` do, the runtime reads the
+credentials file as UID 10001, starts the connector as UID 10002 with no
+supplementary groups, and drops to UID 10001 for good before serving, so the
+connector cannot read the credentials file (own it by 10001, mode 0400) or
+the runtime's memory. It needs only the `SETUID` and `SETGID` capabilities
+for this. Started as any other user, it runs the connector as that user and
+logs a warning that the connector can read the credentials file. `sat-runtime healthcheck` exits 0 when the runtime on
 `SAT_LISTEN_ADDR` is ready, for image health checks without curl.
 
 ## Development

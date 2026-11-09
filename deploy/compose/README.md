@@ -23,8 +23,10 @@ generate this file for other sats, use `sat compose`, pinning each image with
 `--image <sat>=<ref>@sha256:…` (or `--allow-unpinned` for local
 `make images` builds). Compose mounts the file
 at `/run/secrets/sat-credentials`. It keeps the host file's
-owner and mode, and the sats run as UID 10001, so make the file readable by
-that UID:
+owner and mode. Each sat starts as root with only the `SETUID` and `SETGID`
+capabilities, reads the file as UID 10001, starts the connector as UID 10002
+and then drops to UID 10001. Make the file readable by UID 10001 only, so
+the connector cannot read the refresh token or client secret in it:
 
 ```sh
 sudo chown 10001 secrets/*.json
