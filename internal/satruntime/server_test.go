@@ -208,3 +208,15 @@ func TestMCPRequestBodyCap(t *testing.T) {
 		t.Errorf("connector got %d requests, want only the small call", n)
 	}
 }
+
+// A connection that never finishes its body, or idles between requests,
+// must not hold a goroutine and a descriptor forever.
+func TestHTTPServerTimeouts(t *testing.T) {
+	srv := newServer(http.NotFoundHandler())
+	if srv.ReadHeaderTimeout <= 0 || srv.ReadTimeout <= 0 || srv.IdleTimeout <= 0 {
+		t.Errorf("timeouts: header %s, read %s, idle %s; want all set", srv.ReadHeaderTimeout, srv.ReadTimeout, srv.IdleTimeout)
+	}
+	if srv.WriteTimeout != 0 {
+		t.Errorf("write timeout %s would cut off slow tool calls", srv.WriteTimeout)
+	}
+}

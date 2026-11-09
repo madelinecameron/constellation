@@ -184,7 +184,7 @@ func Run(ctx context.Context, cfg Config, signals <-chan os.Signal) error {
 		return err
 	}
 	httpSrv := newHTTPServer(cfg.AuthToken, cfg.MaxRequestBytes, log)
-	server := &http.Server{Handler: httpSrv.Handler(), ReadHeaderTimeout: 10 * time.Second}
+	server := newServer(httpSrv.Handler())
 	serveErr := make(chan error, 1)
 	go func() { serveErr <- server.Serve(lis) }()
 	defer func() {
@@ -259,6 +259,17 @@ func Run(ctx context.Context, cfg Config, signals <-chan os.Signal) error {
 	case <-ctx.Done():
 		stopChild()
 		return ctx.Err()
+	}
+}
+
+// newServer serves h with timeouts on reading requests and on idle
+// connections, but none on writing, which would cut off slow tool calls.
+func newServer(h http.Handler) *http.Server {
+	return &http.Server{
+		Handler:           h,
+		ReadHeaderTimeout: 10 * time.Second,
+		ReadTimeout:       time.Minute,
+		IdleTimeout:       2 * time.Minute,
 	}
 }
 
