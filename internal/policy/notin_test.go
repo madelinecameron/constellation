@@ -116,3 +116,41 @@ func TestNotInSetMatchesPairwise(t *testing.T) {
 		}
 	}
 }
+
+func TestNotInKeepsLongDigitStringsApart(t *testing.T) {
+	p := compile(t, `
+name: demo
+version: 1.0.0
+connector: {svc: svc-a, name: connector-a, provider: a, image: i}
+capabilities:
+  - name: a.call
+    effect: write
+    pins:
+      id: {notIn: ['1234567890123456789', 5, '7']}
+`)
+	for _, tc := range []struct {
+		name, id string
+		allowed  bool
+	}{
+		{"same snowflake", `"1234567890123456789"`, false},
+		{"snowflake with leading zero", `"01234567890123456789"`, false},
+		{"snowflake rounding to the same float", `"1234567890123456800"`, true},
+		{"neighbouring snowflake", `"1234567890123456788"`, true},
+		{"snowflake as a JSON number", `1234567890123456800`, false},
+		{"snowflake with a fraction", `"1234567890123456800.0"`, false},
+		{"snowflake with an exponent", `"12345678901234568e2"`, false},
+		{"long fraction rounding to 5", `"5.0000000000000001"`, false},
+		{"long fraction rounding to 5 as a JSON number", `5.0000000000000001`, false},
+		{"long fraction rounding to 7", `"7.0000000000000001"`, false},
+		{"long digit string near 5", `"5000000000000000100e-18"`, false},
+		{"long integer", `"50000000000000001"`, true},
+	} {
+		d, err := p.Evaluate("a.call", json.RawMessage(`{"id": `+tc.id+`}`))
+		if err != nil {
+			t.Fatal(err)
+		}
+		if d.Allowed != tc.allowed {
+			t.Errorf("%s: Evaluate(%s) allowed = %v, want %v", tc.name, tc.id, d.Allowed, tc.allowed)
+		}
+	}
+}

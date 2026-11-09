@@ -251,19 +251,19 @@ func denyEqual(a, b denyForm) bool {
 type denySet struct {
 	keys   map[string]bool
 	exact  map[string]bool
-	floats map[float64]bool
+	floats map[float64]floatReach
 	null   bool
 }
 
 func newDenySet(list []any) denySet {
-	set := denySet{keys: map[string]bool{}, exact: map[string]bool{}, floats: map[float64]bool{}}
+	set := denySet{keys: map[string]bool{}, exact: map[string]bool{}, floats: map[float64]floatReach{}}
 	for _, b := range list {
 		d := denyValue(b)
 		if d.isNumber {
 			if d.number.exact != "" {
 				set.exact[d.number.exact] = true
 			}
-			set.floats[d.number.float] = true
+			set.floats[d.number.float] = max(set.floats[d.number.float], d.number.reach())
 		}
 		switch v := d.value.(type) {
 		case string:
@@ -277,7 +277,7 @@ func newDenySet(list []any) denySet {
 
 func (s denySet) contains(v any) bool {
 	d := denyValue(v)
-	if d.isNumber && (s.exact[d.number.exact] || s.floats[d.number.float]) {
+	if d.isNumber && (s.exact[d.number.exact] || d.number.floatComparable(s.floats[d.number.float])) {
 		return true
 	}
 	switch v := d.value.(type) {
@@ -349,16 +349,49 @@ func digitValue(r rune) (rune, bool) {
 
 // number is a value as Python reads it. exact is its sign, significant
 // digits and exponent, so equal decimals have equal exact forms; it is
-// empty for infinities and exponents too large to hold.
+// empty for infinities and exponents too large to hold. inexact marks a
+// JSON number or a numeral with a fraction, exponent or infinity, which a
+// connector may only ever hold as a float. long marks more than 15
+// significant digits, more than float64 keeps distinct.
 type number struct {
-	exact string
-	float float64
+	exact   string
+	float   float64
+	inexact bool
+	long    bool
 }
 
 // equal reports whether a connector could read n and o as the same number:
-// they are equal decimals, or float rounds them to the same value.
+// they are equal decimals, or float rounds them to the same value and one
+// of them may be read as a float. Two long digit strings that only round
+// to the same float, such as Snowflake IDs, are different numbers.
 func (n number) equal(o number) bool {
-	return n.exact != "" && n.exact == o.exact || n.float == o.float
+	return n.exact != "" && n.exact == o.exact || n.float == o.float && n.floatComparable(o.reach())
+}
+
+// floatReach says which numbers may match a number through its float64
+// alone.
+type floatReach int
+
+const (
+	reachInexact floatReach = iota + 1
+	reachShort
+	reachAll
+)
+
+func (n number) reach() floatReach {
+	switch {
+	case n.inexact:
+		return reachAll
+	case n.long:
+		return reachInexact
+	}
+	return reachShort
+}
+
+// floatComparable reports whether n may match, through its float64, a
+// number with the given reach. A zero reach matches nothing.
+func (n number) floatComparable(reach floatReach) bool {
+	return reach != 0 && (n.inexact || reach == reachAll || reach == reachShort && !n.long)
 }
 
 // pythonNumeral is the syntax Python's float and Decimal accept once
@@ -374,14 +407,17 @@ var (
 // accepts. Booleans are numbers too, since True == 1 in Python.
 func pythonNumber(v any) (number, bool) {
 	var s string
+	inexact := true
 	switch v := v.(type) {
 	case bool:
+		inexact = false
 		s = "0"
 		if v {
 			s = "1"
 		}
 	case string:
 		s = v
+		inexact = strings.ContainsAny(s, ".eE")
 	case json.Number:
 		s = string(v)
 	case float64:
@@ -399,7 +435,7 @@ func pythonNumber(v any) (number, bool) {
 	s = strings.ToLower(s)
 	if pythonInfinity.MatchString(s) {
 		f, _ := strconv.ParseFloat(s, 64)
-		return number{float: f}, true
+		return number{float: f, inexact: true}, true
 	}
 	m := pythonNumeral.FindStringSubmatch(s)
 	if m == nil {
@@ -416,7 +452,12 @@ func pythonNumber(v any) (number, bool) {
 	if err != nil && !errors.Is(err, strconv.ErrRange) {
 		return number{}, false
 	}
-	return number{exact: exactDecimal(sign, whole+fraction, len(fraction), exponent), float: f}, true
+	return number{
+		exact:   exactDecimal(sign, whole+fraction, len(fraction), exponent),
+		float:   f,
+		inexact: inexact,
+		long:    len(strings.Trim(whole+fraction, "0")) > 15,
+	}, true
 }
 
 // exactDecimal writes digits × 10^(exponent-scale) as its sign, digits
