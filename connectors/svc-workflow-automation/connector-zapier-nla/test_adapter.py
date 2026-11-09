@@ -113,6 +113,28 @@ class TestExecuteAction:
             )
         assert exc.value.code == BAD_REQUEST
 
+    def test_execute_action_id_cannot_traverse(self):
+        session = fake_session([FakeResponse(200, json_body={"status": "success"})])
+        _adapter_with(session).execute(
+            "zapier_nla.execute_action",
+            {"action_id": "allowed/../other", "instructions": "go"},
+            CREDS,
+        )
+        url = session.request.call_args.args[1]
+        assert url == f"{API_BASE}/exposed/allowed%2F..%2Fother/execute/"
+
+    @pytest.mark.parametrize("action_id", ["..", "."])
+    def test_execute_action_rejects_dot_segment(self, action_id):
+        session = fake_session([])
+        with pytest.raises(ExecutionError) as exc:
+            _adapter_with(session).execute(
+                "zapier_nla.execute_action",
+                {"action_id": action_id, "instructions": "go"},
+                CREDS,
+            )
+        assert exc.value.code == BAD_REQUEST
+        session.request.assert_not_called()
+
     def test_execute_missing_instructions(self):
         adapter = _adapter_with(fake_session([]))
         with pytest.raises(ExecutionError) as exc:

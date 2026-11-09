@@ -10,6 +10,7 @@ from clawband_connector import (
     HTTPClient,
     INVALID_TOKEN,
     UPSTREAM_ERROR,
+    path_segment,
     probe_verify,
 )
 
@@ -113,7 +114,11 @@ class ZapierNLAAdapter:
 
         http, headers = self._http(credentials)
         resp = (
-            http.post_json(f"/exposed/{action_id}/execute/", json=body, headers=headers)
+            http.post_json(
+                f"/exposed/{path_segment(action_id)}/execute/",
+                json=body,
+                headers=headers,
+            )
             or {}
         )
         return {
@@ -142,7 +147,11 @@ class ZapierNLAAdapter:
 
         http, headers = self._http(credentials)
         resp = (
-            http.post_json(f"/exposed/{action_id}/execute/", json=body, headers=headers)
+            http.post_json(
+                f"/exposed/{path_segment(action_id)}/execute/",
+                json=body,
+                headers=headers,
+            )
             or {}
         )
         return {
@@ -160,7 +169,9 @@ class ZapierNLAAdapter:
             raise ExecutionError(BAD_REQUEST, "execution_log_id is required")
 
         http, headers = self._http(credentials)
-        resp = http.get_json(f"/execution-log/{execution_log_id}/", headers=headers)
+        resp = http.get_json(
+            f"/execution-log/{path_segment(execution_log_id)}/", headers=headers
+        )
         return {
             "id": resp.get("id", ""),
             "action_used": resp.get("action_used", ""),
