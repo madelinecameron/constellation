@@ -78,20 +78,21 @@ func startRun(t *testing.T, reap bool, env ...string) (chan<- os.Signal, <-chan 
 	logs := &syncBuffer{}
 	listening := make(chan string, 1)
 	cfg := Config{
-		ManifestPath:    files.manifest,
-		LockPath:        files.lock,
-		CredentialsPath: files.credentials,
-		ConnectorCmd:    []string{fakeConnectorBin},
-		ConnectorEnv:    append(childEnv(os.Environ()), append([]string{"PORT=" + port}, env...)...),
-		ConnectorAddr:   "127.0.0.1:" + port,
-		ListenAddr:      "127.0.0.1:0",
-		AuthToken:       testBearer,
-		DialTimeout:     10 * time.Second,
-		ShutdownTimeout: 5 * time.Second,
-		Logger:          slog.New(slog.NewJSONHandler(logs, nil)),
-		ConnectorOutput: io.Discard,
-		Reap:            reap,
-		Listening:       func(a net.Addr) { listening <- a.String() },
+		ManifestPath:     files.manifest,
+		LockPath:         files.lock,
+		CredentialsPath:  files.credentials,
+		ConnectorCmd:     []string{fakeConnectorBin},
+		ConnectorEnv:     append(childEnv(os.Environ()), append([]string{"PORT=" + port}, env...)...),
+		ConnectorAddr:    "127.0.0.1:" + port,
+		ListenAddr:       "127.0.0.1:0",
+		AuthToken:        testBearer,
+		EgressUnenforced: true,
+		DialTimeout:      10 * time.Second,
+		ShutdownTimeout:  5 * time.Second,
+		Logger:           slog.New(slog.NewJSONHandler(logs, nil)),
+		ConnectorOutput:  io.Discard,
+		Reap:             reap,
+		Listening:        func(a net.Addr) { listening <- a.String() },
 	}
 	if reap {
 		cfg.ConnectorOutput = os.Stderr
@@ -221,17 +222,18 @@ func TestRunFailsStartupCheck(t *testing.T) {
 	port := freePort(t)
 	signalFile := filepath.Join(t.TempDir(), "signal")
 	cfg := Config{
-		ManifestPath:    files.manifest,
-		LockPath:        files.lock,
-		ConnectorCmd:    []string{fakeConnectorBin},
-		ConnectorEnv:    append(childEnv(os.Environ()), "PORT="+port, "FAKE_SIGNAL_FILE="+signalFile),
-		ConnectorAddr:   "127.0.0.1:" + port,
-		ListenAddr:      "127.0.0.1:0",
-		AuthToken:       testBearer,
-		DialTimeout:     10 * time.Second,
-		ShutdownTimeout: 5 * time.Second,
-		Logger:          slog.New(slog.DiscardHandler),
-		ConnectorOutput: io.Discard,
+		ManifestPath:     files.manifest,
+		LockPath:         files.lock,
+		ConnectorCmd:     []string{fakeConnectorBin},
+		ConnectorEnv:     append(childEnv(os.Environ()), "PORT="+port, "FAKE_SIGNAL_FILE="+signalFile),
+		ConnectorAddr:    "127.0.0.1:" + port,
+		ListenAddr:       "127.0.0.1:0",
+		AuthToken:        testBearer,
+		EgressUnenforced: true,
+		DialTimeout:      10 * time.Second,
+		ShutdownTimeout:  5 * time.Second,
+		Logger:           slog.New(slog.DiscardHandler),
+		ConnectorOutput:  io.Discard,
 	}
 	err := Run(t.Context(), cfg, make(chan os.Signal))
 	if err == nil || !strings.Contains(err.Error(), "demo.list_items: schema sha256 is") {
@@ -248,18 +250,19 @@ func TestRunNotReadyUntilConnectorServes(t *testing.T) {
 	}, time.Time{})
 	listening := make(chan string, 1)
 	cfg := Config{
-		ManifestPath:    files.manifest,
-		LockPath:        files.lock,
-		ConnectorCmd:    []string{"sleep", "30"},
-		ConnectorEnv:    os.Environ(),
-		ConnectorAddr:   "127.0.0.1:" + freePort(t),
-		ListenAddr:      "127.0.0.1:0",
-		AuthToken:       testBearer,
-		DialTimeout:     10 * time.Second,
-		ShutdownTimeout: 5 * time.Second,
-		Logger:          slog.New(slog.DiscardHandler),
-		ConnectorOutput: io.Discard,
-		Listening:       func(a net.Addr) { listening <- a.String() },
+		ManifestPath:     files.manifest,
+		LockPath:         files.lock,
+		ConnectorCmd:     []string{"sleep", "30"},
+		ConnectorEnv:     os.Environ(),
+		ConnectorAddr:    "127.0.0.1:" + freePort(t),
+		ListenAddr:       "127.0.0.1:0",
+		AuthToken:        testBearer,
+		EgressUnenforced: true,
+		DialTimeout:      10 * time.Second,
+		ShutdownTimeout:  5 * time.Second,
+		Logger:           slog.New(slog.DiscardHandler),
+		ConnectorOutput:  io.Discard,
+		Listening:        func(a net.Addr) { listening <- a.String() },
 	}
 	signals := make(chan os.Signal, 1)
 	done := make(chan error, 1)
@@ -382,13 +385,14 @@ func TestRunContextCanceled(t *testing.T) {
 		connectortest.Capability("demo.list_items", "List items.", `{}`),
 	}, time.Time{})
 	cfg := Config{
-		ManifestPath:  files.manifest,
-		LockPath:      files.lock,
-		ConnectorCmd:  []string{"sleep", "30"},
-		ConnectorAddr: "127.0.0.1:" + freePort(t),
-		ListenAddr:    "127.0.0.1:0",
-		AuthToken:     testBearer,
-		Logger:        slog.New(slog.DiscardHandler),
+		ManifestPath:     files.manifest,
+		LockPath:         files.lock,
+		ConnectorCmd:     []string{"sleep", "30"},
+		ConnectorAddr:    "127.0.0.1:" + freePort(t),
+		ListenAddr:       "127.0.0.1:0",
+		AuthToken:        testBearer,
+		EgressUnenforced: true,
+		Logger:           slog.New(slog.DiscardHandler),
 	}
 	if err := Run(ctx, cfg, nil); !errors.Is(err, context.Canceled) {
 		t.Errorf("Run = %v, want context.Canceled", err)
@@ -472,12 +476,13 @@ func TestRunRequiresAuthToken(t *testing.T) {
 	}, time.Time{})
 	logs := &syncBuffer{}
 	cfg := Config{
-		ManifestPath:  files.manifest,
-		LockPath:      files.lock,
-		ConnectorCmd:  []string{"sleep", "30"},
-		ConnectorAddr: "127.0.0.1:" + freePort(t),
-		ListenAddr:    "127.0.0.1:0",
-		Logger:        slog.New(slog.NewJSONHandler(logs, nil)),
+		ManifestPath:     files.manifest,
+		LockPath:         files.lock,
+		ConnectorCmd:     []string{"sleep", "30"},
+		ConnectorAddr:    "127.0.0.1:" + freePort(t),
+		ListenAddr:       "127.0.0.1:0",
+		EgressUnenforced: true,
+		Logger:           slog.New(slog.NewJSONHandler(logs, nil)),
 	}
 	if err := Run(t.Context(), cfg, nil); err == nil || !strings.Contains(err.Error(), EnvAuthToken) {
 		t.Fatalf("Run = %v, want %s required", err, EnvAuthToken)
@@ -504,7 +509,53 @@ func TestRunWarnsWhenNotRoot(t *testing.T) {
 	if err := waitDone(t, done); err != nil {
 		t.Fatal(err)
 	}
-	if recs := logs.records(t, "runtime is not root, so the connector runs as the same user and can read the credentials file"); len(recs) != 1 || recs[0]["level"] != "WARN" {
-		t.Errorf("records = %v, want one WARN", recs)
+	for _, msg := range []string{
+		"runtime is not root, so the connector runs as the same user and can read the credentials file",
+		"egress is not enforced: the connector can reach any host",
+	} {
+		if recs := logs.records(t, msg); len(recs) != 1 || recs[0]["level"] != "WARN" {
+			t.Errorf("records for %q = %v, want one WARN", msg, recs)
+		}
+	}
+}
+
+func TestRunRefusesUnenforcedEgressWhenNotRoot(t *testing.T) {
+	if os.Geteuid() == 0 {
+		t.Skip("running as root")
+	}
+	files := writeSat(t, processManifest, []*connectorv1.CapabilityDeclaration{
+		connectortest.Capability("demo.list_items", "List items.", `{}`),
+	}, time.Time{})
+	pidFile := filepath.Join(t.TempDir(), "started")
+	cfg := Config{
+		ManifestPath:  files.manifest,
+		LockPath:      files.lock,
+		ConnectorCmd:  []string{"sh", "-c", `echo $$ > "$0"`, pidFile},
+		ConnectorAddr: "127.0.0.1:" + freePort(t),
+		ListenAddr:    "127.0.0.1:0",
+		AuthToken:     testBearer,
+		Logger:        slog.New(slog.DiscardHandler),
+	}
+	if err := Run(t.Context(), cfg, nil); err == nil || !strings.Contains(err.Error(), EnvEgressUnenforced) {
+		t.Errorf("Run = %v, want it refused without %s", err, EnvEgressUnenforced)
+	}
+	if _, err := os.Stat(pidFile); err == nil {
+		t.Error("connector started")
+	}
+}
+
+func TestConfigFromEnvEgressUnenforced(t *testing.T) {
+	env := map[string]string{EnvConnectorCmd: "python main.py", "PORT": "50051", EnvAuthToken: testBearer}
+	getenv := func(k string) string { return env[k] }
+	if cfg, err := ConfigFromEnv(getenv, nil); err != nil || cfg.EgressUnenforced {
+		t.Errorf("cfg = %+v, %v; want egress enforced by default", cfg, err)
+	}
+	env[EnvEgressUnenforced] = "true"
+	if _, err := ConfigFromEnv(getenv, nil); err == nil || !strings.Contains(err.Error(), EnvEgressUnenforced) {
+		t.Errorf("err = %v, want %s=true rejected", err, EnvEgressUnenforced)
+	}
+	env[EnvEgressUnenforced] = "1"
+	if cfg, err := ConfigFromEnv(getenv, nil); err != nil || !cfg.EgressUnenforced {
+		t.Errorf("cfg = %+v, %v; want egress unenforced", cfg, err)
 	}
 }

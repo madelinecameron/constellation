@@ -68,6 +68,10 @@ type Config struct {
 	// without one unless AllowUnauthenticated is set.
 	AuthToken            string
 	AllowUnauthenticated bool
+	// EgressUnenforced lets the connector reach any host. Without it Run
+	// refuses to start unless it can restrict the connector to the
+	// manifest's egress hosts, which needs root and CAP_NET_ADMIN.
+	EgressUnenforced bool
 	// MaxRequestBytes caps an /mcp request body.
 	MaxRequestBytes int64
 	// ApprovalTimeout bounds how long a call waits for the human to approve
@@ -130,6 +134,13 @@ func ConfigFromEnv(getenv func(string) string, environ []string) (Config, error)
 	}
 	if err := checkAuthToken(cfg.AuthToken); err != nil {
 		problems = append(problems, err.Error())
+	}
+	switch v := getenv(EnvEgressUnenforced); v {
+	case "":
+	case "1":
+		cfg.EgressUnenforced = true
+	default:
+		problems = append(problems, fmt.Sprintf("%s must be 1 or unset, not %q", EnvEgressUnenforced, v))
 	}
 	addr, err := connectorAddr(getenv(EnvConnectorAddr), getenv("BIND_HOST"), getenv("PORT"))
 	if err != nil {
@@ -262,11 +273,20 @@ func Run(ctx context.Context, cfg Config, signals <-chan os.Signal) error {
 	if err := checkAuthToken(cfg.AuthToken); err != nil {
 		return err
 	}
+	root := os.Geteuid() == 0
+	if cfg.EgressUnenforced {
+		log.Warn("egress is not enforced: the connector can reach any host", slog.String("reason", EnvEgressUnenforced+"=1"))
+	} else if !root {
+		return fmt.Errorf("enforcing egress needs the runtime started as root, to tell the connector's traffic apart by its uid %d; set %s=1 to run without", ConnectorUID, EnvEgressUnenforced)
+	}
+	ctx, cancel := context.WithCancel(ctx)
+	defer cancel()
 
 	// Started as root, the runtime reads the credentials as RuntimeUID,
-	// checks ConnectorUID cannot read them, starts the connector as
-	// ConnectorUID and drops to RuntimeUID before serving.
-	root := os.Geteuid() == 0
+	// checks ConnectorUID cannot read them, restricts ConnectorUID's
+	// egress, starts the connector as ConnectorUID with an empty bounding
+	// set and drops to RuntimeUID before serving.
+	var egress *egressFilter
 	var s *sat
 	load := func() (err error) {
 		s, err = loadSat(cfg.ManifestPath, cfg.LockPath, cfg.CredentialsPath, cfg.HTTPClient, cfg.Now)
@@ -281,6 +301,15 @@ func Run(ctx context.Context, cfg Config, signals <-chan os.Signal) error {
 			if err := checkConnectorCannotRead(cfg.CredentialsPath); err != nil {
 				return err
 			}
+		}
+		if !cfg.EgressUnenforced {
+			var err error
+			if egress, err = enforceEgress(ctx, s.manifest.Egress, lookupHost, log, cfg.Now); err != nil {
+				return fmt.Errorf("enforcing egress needs CAP_NET_ADMIN (set %s=1 to run without): %w", EnvEgressUnenforced, err)
+			}
+		}
+		if err := dropBoundingSet(); err != nil {
+			return err
 		}
 		cred = connectorCredential
 	} else {
@@ -309,11 +338,14 @@ func Run(ctx context.Context, cfg Config, signals <-chan os.Signal) error {
 		}
 	}
 	if root {
-		if err := dropPrivileges(); err != nil {
+		if err := dropPrivileges(egress != nil); err != nil {
 			_ = lis.Close()
 			stopChild()
 			return err
 		}
+	}
+	if egress != nil {
+		go egress.run(ctx, egressRefreshEvery)
 	}
 	log.Info("connector started", slog.Int("pid", child.pid()), slog.String("command", cfg.ConnectorCmd[0]))
 

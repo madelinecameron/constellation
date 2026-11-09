@@ -29,7 +29,7 @@ const credentialedManifest = processManifest + `credentials:
 func TestDockerPrivilegeSeparation(t *testing.T) {
 	ctx, cancel := context.WithTimeout(t.Context(), 3*time.Minute)
 	defer cancel()
-	name := startPrivsepContainer(ctx, t, "0400")
+	name := startPrivsepContainer(ctx, t, privsep{mode: "0400"})
 	waitContainerReady(ctx, t, name)
 
 	logs, _ := dockerCmd(ctx, "logs", name)
@@ -69,7 +69,7 @@ func TestDockerPrivilegeSeparation(t *testing.T) {
 func TestDockerHealthcheckDropsRoot(t *testing.T) {
 	ctx, cancel := context.WithTimeout(t.Context(), 3*time.Minute)
 	defer cancel()
-	name := startPrivsepContainer(ctx, t, "0400")
+	name := startPrivsepContainer(ctx, t, privsep{mode: "0400"})
 	waitContainerReady(ctx, t, name)
 
 	const silent = "127.0.0.1:8099"
@@ -114,7 +114,7 @@ while True:
 func TestDockerRefusesCredentialsTheConnectorCanRead(t *testing.T) {
 	ctx, cancel := context.WithTimeout(t.Context(), 3*time.Minute)
 	defer cancel()
-	name := startPrivsepContainer(ctx, t, "0444")
+	name := startPrivsepContainer(ctx, t, privsep{mode: "0444"})
 
 	if out, err := dockerCmd(ctx, "wait", name); err != nil || strings.TrimSpace(out) == "0" {
 		logs, _ := dockerCmd(ctx, "logs", name)
@@ -184,10 +184,25 @@ func dockerTestImage(ctx context.Context, t *testing.T) string {
 	return image
 }
 
+// satCaps are the capabilities sat compose gives a sat container.
+var satCaps = []string{"SETUID", "SETGID", "SETPCAP", "NET_ADMIN"}
+
+// privsep is how startPrivsepContainer starts a container.
+type privsep struct {
+	// mode is the credentials file's mode.
+	mode string
+	// egress is the manifest's egress hosts.
+	egress []string
+	// caps replaces satCaps when not nil.
+	caps []string
+	// args are extra docker run arguments, such as -e or --network.
+	args []string
+}
+
 // startPrivsepContainer starts the runtime as root in a container locked
 // down the way sat compose does it, with a credentials file owned by
-// RuntimeUID with mode, and returns the container's name.
-func startPrivsepContainer(ctx context.Context, t *testing.T, mode string) string {
+// RuntimeUID with p.mode, and returns the container's name.
+func startPrivsepContainer(ctx context.Context, t *testing.T, p privsep) string {
 	t.Helper()
 	image := dockerTestImage(ctx, t)
 
@@ -199,7 +214,11 @@ func startPrivsepContainer(ctx context.Context, t *testing.T, mode string) strin
 			t.Fatalf("building %s: %v\n%s", pkg, err, out)
 		}
 	}
-	files := writeSat(t, credentialedManifest, []*connectorv1.CapabilityDeclaration{
+	yaml := credentialedManifest
+	if len(p.egress) > 0 {
+		yaml += "egress: [" + strings.Join(p.egress, ", ") + "]\n"
+	}
+	files := writeSat(t, yaml, []*connectorv1.CapabilityDeclaration{
 		connectortest.Capability("demo.list_items", "List items.", `{"type":"object","properties":{"query":{"type":"string"}}}`),
 	}, time.Now().Add(time.Hour))
 	dir := filepath.Dir(files.manifest)
@@ -209,19 +228,27 @@ func startPrivsepContainer(ctx context.Context, t *testing.T, mode string) strin
 		}
 	}
 	if out, err := dockerCmd(ctx, "run", "--rm", "--user", "0", "-v", dir+":/s", "--entrypoint", "sh", image,
-		"-c", fmt.Sprintf("chown %d:%d /s/sat-credentials && chmod %s /s/sat-credentials", RuntimeUID, RuntimeUID, mode)); err != nil {
+		"-c", fmt.Sprintf("chown %d:%d /s/sat-credentials && chmod %s /s/sat-credentials", RuntimeUID, RuntimeUID, p.mode)); err != nil {
 		t.Fatalf("chown credentials: %v\n%s", err, out)
 	}
 
+	caps := p.caps
+	if caps == nil {
+		caps = satCaps
+	}
 	name := fmt.Sprintf("privsep-%d", time.Now().UnixNano())
-	out, err := dockerCmd(ctx, "run", "-d", "--name", name,
-		"--user", "0", "--cap-drop", "ALL", "--cap-add", "SETUID", "--cap-add", "SETGID",
+	args := []string{"run", "-d", "--name", name, "--user", "0", "--cap-drop", "ALL"}
+	for _, c := range caps {
+		args = append(args, "--cap-add", c)
+	}
+	args = append(args,
 		"--security-opt", "no-new-privileges:true", "--read-only",
 		"-v", bin+":/t:ro", "-v", dir+":/s:ro",
 		"-e", "SAT_MANIFEST=/s/sat.yaml", "-e", "SAT_LOCK=/s/sat.lock",
 		"-e", "SAT_CREDENTIALS_FILE=/s/sat-credentials", "-e", "SAT_CONNECTOR_CMD=/t/fakeconnector",
-		"-e", "SAT_AUTH_TOKEN="+testBearer, "-e", "FAKE_READ_FILE=/s/sat-credentials",
-		"--entrypoint", "/t/sat-runtime", image)
+		"-e", "SAT_AUTH_TOKEN="+testBearer, "-e", "FAKE_READ_FILE=/s/sat-credentials")
+	args = append(append(args, p.args...), "--entrypoint", "/t/sat-runtime", image)
+	out, err := dockerCmd(ctx, args...)
 	if err != nil {
 		t.Fatalf("docker run: %v\n%s", err, out)
 	}

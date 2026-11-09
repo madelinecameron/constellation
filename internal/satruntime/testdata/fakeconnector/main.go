@@ -6,6 +6,10 @@
 //	FAKE_ENV_FILE    write the environment here at startup
 //	FAKE_READ_FILE   print the process's identity and HOME to stderr and
 //	                 whether it can read this file
+//	FAKE_DIAL        comma-separated host:port addresses to dial over TCP,
+//	                 printing each result to stderr
+//	FAKE_CAPS        print the process's capabilities and whether it can
+//	                 ptrace its parent to stderr
 package main
 
 import (
@@ -30,6 +34,29 @@ func main() {
 		groups, _ := os.Getgroups()
 		_, err := os.ReadFile(path)
 		fmt.Fprintf(os.Stderr, "identity uid=%d gid=%d groups=%v home=%s read=%v\n", os.Getuid(), os.Getgid(), groups, os.Getenv("HOME"), err)
+	}
+	if os.Getenv("FAKE_CAPS") != "" {
+		status, _ := os.ReadFile("/proc/self/status")
+		for line := range strings.Lines(string(status)) {
+			if strings.HasPrefix(line, "Cap") || strings.HasPrefix(line, "NoNewPrivs") {
+				fmt.Fprintf(os.Stderr, "status %s", line)
+			}
+		}
+		fmt.Fprintf(os.Stderr, "ptrace parent: %v\n", syscall.PtraceAttach(os.Getppid()))
+		_, err := os.ReadFile(fmt.Sprintf("/proc/%d/environ", os.Getppid()))
+		fmt.Fprintf(os.Stderr, "read parent environ: %v\n", err)
+	}
+	if addrs := os.Getenv("FAKE_DIAL"); addrs != "" {
+		for _, addr := range strings.Split(addrs, ",") {
+			result := "ok"
+			conn, err := net.DialTimeout("tcp", addr, 5*time.Second)
+			if err != nil {
+				result = err.Error()
+			} else {
+				_ = conn.Close()
+			}
+			fmt.Fprintf(os.Stderr, "dial %s: %s\n", addr, result)
+		}
 	}
 	lis, err := net.Listen("tcp", "127.0.0.1:"+os.Getenv("PORT"))
 	if err != nil {

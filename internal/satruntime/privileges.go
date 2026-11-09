@@ -5,7 +5,13 @@ import (
 	"fmt"
 	"io/fs"
 	"os"
+	"runtime"
+	"strconv"
+	"strings"
 	"syscall"
+	"unsafe"
+
+	"golang.org/x/sys/unix"
 )
 
 // Users a runtime started as root runs itself and the connector as. Each
@@ -72,18 +78,79 @@ func checkConnectorCannotRead(path string) error {
 // with the effective and saved IDs RuntimeUID, the connector can neither
 // trace nor read the runtime, nor become RuntimeUID. Go applies these
 // calls to every thread.
-func dropPrivileges() error {
+//
+// With keepNetAdmin the runtime keeps CAP_NET_ADMIN, and no other
+// capability, in its permitted and effective sets, to update the egress
+// rules. It never makes it inheritable or ambient, so nothing it starts
+// gets it.
+func dropPrivileges(keepNetAdmin bool) error {
 	if err := syscall.Setgroups([]int{}); err != nil {
 		return fmt.Errorf("dropping supplementary groups: %w", err)
 	}
 	if err := syscall.Setresgid(RuntimeUID, RuntimeUID, RuntimeUID); err != nil {
 		return fmt.Errorf("switching to gid %d: %w", RuntimeUID, err)
 	}
+	if keepNetAdmin {
+		if err := allThreadsPrctl(unix.PR_SET_KEEPCAPS, 1); err != nil {
+			return fmt.Errorf("keeping capabilities across the switch to uid %d: %w", RuntimeUID, err)
+		}
+	}
 	if err := syscall.Setresuid(ConnectorUID, RuntimeUID, RuntimeUID); err != nil {
 		return fmt.Errorf("switching to uid %d: %w", RuntimeUID, err)
 	}
+	if keepNetAdmin {
+		if err := allThreadsCapset(1 << unix.CAP_NET_ADMIN); err != nil {
+			return fmt.Errorf("limiting capabilities to CAP_NET_ADMIN: %w", err)
+		}
+		if err := allThreadsPrctl(unix.PR_SET_KEEPCAPS, 0); err != nil {
+			return err
+		}
+	}
 	if syscall.Setuid(0) == nil {
 		return errors.New("could become root again after dropping privileges")
+	}
+	return nil
+}
+
+// dropBoundingSet empties the capability bounding set, which the connector
+// inherits, so that no program it runs can gain a capability, even in a
+// container started without no-new-privileges. It needs CAP_SETPCAP and
+// leaves the runtime's own permitted capabilities as they are.
+func dropBoundingSet() error {
+	last := unix.CAP_LAST_CAP
+	if data, err := os.ReadFile("/proc/sys/kernel/cap_last_cap"); err == nil {
+		if n, err := strconv.Atoi(strings.TrimSpace(string(data))); err == nil {
+			last = n
+		}
+	}
+	for c := 0; c <= last; c++ {
+		if err := allThreadsPrctl(unix.PR_CAPBSET_DROP, uintptr(c)); err != nil {
+			return fmt.Errorf("dropping capability %d from the bounding set (needs CAP_SETPCAP): %w", c, err)
+		}
+	}
+	return nil
+}
+
+// allThreadsPrctl and allThreadsCapset change per-thread state on every
+// thread, as Go does for setuid. They fail with ENOTSUP in a binary built
+// with cgo.
+func allThreadsPrctl(option int, arg uintptr) error {
+	if _, _, errno := syscall.AllThreadsSyscall(unix.SYS_PRCTL, uintptr(option), arg, 0); errno != 0 {
+		return errno
+	}
+	return nil
+}
+
+// allThreadsCapset sets the permitted and effective capabilities to the
+// lower 32 capabilities in mask and clears the inheritable ones.
+func allThreadsCapset(mask uint32) error {
+	hdr := unix.CapUserHeader{Version: unix.LINUX_CAPABILITY_VERSION_3}
+	data := [2]unix.CapUserData{{Effective: mask, Permitted: mask}}
+	_, _, errno := syscall.AllThreadsSyscall(unix.SYS_CAPSET, uintptr(unsafe.Pointer(&hdr)), uintptr(unsafe.Pointer(&data[0])), 0)
+	runtime.KeepAlive(&hdr)
+	runtime.KeepAlive(&data)
+	if errno != 0 {
+		return errno
 	}
 	return nil
 }

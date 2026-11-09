@@ -1,0 +1,239 @@
+package satruntime
+
+import (
+	"context"
+	"fmt"
+	"os/exec"
+	"strings"
+	"testing"
+	"time"
+)
+
+// listenScript accepts and closes TCP connections on ports 443 and 80
+// over IPv4 and IPv6.
+const listenScript = `import socket, threading
+def serve(port):
+    s = socket.create_server(("", port), family=socket.AF_INET6, dualstack_ipv6=True)
+    while True:
+        s.accept()[0].close()
+for port in (443, 80):
+    threading.Thread(target=serve, args=(port,)).start()
+`
+
+// dialScript exits 0 if it can open a TCP connection to argv[1]:argv[2].
+const dialScript = `import socket, sys
+socket.create_connection((sys.argv[1], int(sys.argv[2])), timeout=5).close()
+`
+
+// TestDockerEgress runs a sat whose manifest allows allowed.egress.test on
+// a dual-stack Docker network that also serves blocked.egress.test, and
+// checks that the connector reaches only the allowed host, over IPv4 and
+// IPv6, only on port 443, and not the runtime on loopback, while the
+// runtime itself is not restricted. It
+// then starts late.egress.test, which did not resolve when the sat
+// started, and waits for the runtime to allow it.
+func TestDockerEgress(t *testing.T) {
+	ctx, cancel := context.WithTimeout(t.Context(), 4*time.Minute)
+	defer cancel()
+	image := dockerTestImage(ctx, t)
+	network := dockerNetwork(ctx, t)
+	allowed6 := startListener(ctx, t, image, network, "allowed.egress.test")
+	blocked6 := startListener(ctx, t, image, network, "blocked.egress.test")
+
+	probes := []string{
+		"allowed.egress.test:443", "[" + allowed6 + "]:443",
+		"allowed.egress.test:80", "blocked.egress.test:443", "[" + blocked6 + "]:443", "127.0.0.1:8080", "[::1]:8080",
+	}
+	name := startPrivsepContainer(ctx, t, privsep{
+		mode:   "0400",
+		egress: []string{"allowed.egress.test", "late.egress.test"},
+		args:   []string{"--network", network, "-e", "FAKE_DIAL=" + strings.Join(probes, ","), "-e", "FAKE_CAPS=1"},
+	})
+	waitContainerReady(ctx, t, name)
+
+	// Every probed address has a listener, so a refusal is the rules'.
+	logs, _ := dockerCmd(ctx, "logs", name)
+	dials := map[string]string{}
+	for line := range strings.Lines(logs) {
+		if rest, ok := strings.CutPrefix(strings.TrimSpace(line), "dial "); ok {
+			probe, result, _ := strings.Cut(rest, ": ")
+			dials[probe] = result
+		}
+	}
+	for i, probe := range probes {
+		if allowed := i < 2; allowed && dials[probe] != "ok" {
+			t.Errorf("connector dialing %s: %q, want ok", probe, dials[probe])
+		} else if !allowed && !strings.HasSuffix(dials[probe], "connect: connection refused") {
+			t.Errorf("connector dialing %s: %q, want connection refused", probe, dials[probe])
+		}
+	}
+
+	// Any process of the connector's user is restricted, and only it: the
+	// runtime's user and root reach the blocked host.
+	for user, want := range map[string]bool{"10002": false, "10001": true, "0": true} {
+		_, err := dockerCmd(ctx, "exec", "-u", user, name, "python", "-c", dialScript, "blocked.egress.test", "443")
+		if (err == nil) != want {
+			t.Errorf("uid %s dialing blocked.egress.test:443: %v, want reached %v", user, err, want)
+		}
+	}
+
+	ruleset, err := dockerCmd(ctx, "exec", name, "nft", "list", "table", "inet", egressTable)
+	if err != nil {
+		t.Fatalf("nft list: %v\n%s", err, ruleset)
+	}
+	t.Logf("ruleset:\n%s", ruleset)
+	for _, want := range []string{
+		"type filter hook output priority mangle; policy accept;",
+		fmt.Sprintf("meta skuid %d jump connector", ConnectorUID),
+		"ip daddr 127.0.0.11 udp dport 53 accept",
+		"ip daddr @allowed4 tcp dport 443 accept",
+		"ip6 daddr @allowed6 tcp dport 443 accept",
+		"elements = { " + allowed6 + " }",
+		"reject with icmpx admin-prohibited",
+	} {
+		if !strings.Contains(ruleset, want) {
+			t.Errorf("ruleset lacks %q", want)
+		}
+	}
+
+	startListener(ctx, t, image, network, "late.egress.test")
+	deadline := time.Now().Add(2 * egressRefreshEvery)
+	for {
+		_, err := dockerCmd(ctx, "exec", "-u", "10002", name, "python", "-c", dialScript, "late.egress.test", "443")
+		if err == nil {
+			break
+		}
+		if time.Now().After(deadline) {
+			logs, _ := dockerCmd(ctx, "logs", name)
+			t.Fatalf("connector's user never reached late.egress.test: %v\n%s", err, logs)
+		}
+		time.Sleep(2 * time.Second)
+	}
+	if logs, _ := dockerCmd(ctx, "logs", name); strings.Contains(logs, "updating egress addresses") {
+		t.Errorf("runtime failed to update the allowed addresses:\n%s", logs)
+	}
+}
+
+// TestDockerConnectorHasNoCapabilities checks that the connector has no
+// capabilities, not even in its bounding set, and cannot trace the runtime,
+// which keeps only CAP_NET_ADMIN.
+func TestDockerConnectorHasNoCapabilities(t *testing.T) {
+	ctx, cancel := context.WithTimeout(t.Context(), 3*time.Minute)
+	defer cancel()
+	name := startPrivsepContainer(ctx, t, privsep{mode: "0400", args: []string{"-e", "FAKE_CAPS=1"}})
+	waitContainerReady(ctx, t, name)
+
+	none := "0000000000000000"
+	netAdmin := "0000000000001000"
+	logs, _ := dockerCmd(ctx, "logs", name)
+	for _, want := range []string{
+		"status CapInh:\t" + none, "status CapPrm:\t" + none, "status CapEff:\t" + none,
+		"status CapBnd:\t" + none, "status CapAmb:\t" + none, "status NoNewPrivs:\t1",
+		"ptrace parent: operation not permitted",
+		"read parent environ: open /proc/1/environ: permission denied",
+	} {
+		if !strings.Contains(logs, want+"\n") {
+			t.Errorf("connector logs lack %q:\n%s", want, logs)
+		}
+	}
+
+	status, err := dockerCmd(ctx, "exec", name, "cat", "/proc/1/status")
+	if err != nil {
+		t.Fatalf("reading the runtime's status: %v\n%s", err, status)
+	}
+	for _, want := range []string{
+		fmt.Sprintf("Uid:\t%d\t%d\t%d\t%d", ConnectorUID, RuntimeUID, RuntimeUID, RuntimeUID),
+		"CapInh:\t" + none, "CapPrm:\t" + netAdmin, "CapEff:\t" + netAdmin,
+		"CapBnd:\t" + none, "CapAmb:\t" + none,
+	} {
+		if !strings.Contains(status, want+"\n") {
+			t.Errorf("runtime status lacks %q:\n%s", want, status)
+		}
+	}
+}
+
+// TestDockerEgressFailsClosed checks that a runtime that cannot restrict
+// the connector does not start it, unless told to run without egress
+// enforcement.
+func TestDockerEgressFailsClosed(t *testing.T) {
+	for _, tt := range []struct {
+		name string
+		caps []string
+		want string
+	}{
+		{"no NET_ADMIN", []string{"SETUID", "SETGID", "SETPCAP"}, "enforcing egress needs CAP_NET_ADMIN"},
+		{"no SETPCAP", []string{"SETUID", "SETGID", "NET_ADMIN"}, "needs CAP_SETPCAP"},
+	} {
+		t.Run(tt.name, func(t *testing.T) {
+			ctx, cancel := context.WithTimeout(t.Context(), 3*time.Minute)
+			defer cancel()
+			name := startPrivsepContainer(ctx, t, privsep{mode: "0400", caps: tt.caps})
+			if out, err := dockerCmd(ctx, "wait", name); err != nil || strings.TrimSpace(out) == "0" {
+				logs, _ := dockerCmd(ctx, "logs", name)
+				t.Fatalf("runtime exited with %s (%v), want a failure:\n%s", out, err, logs)
+			}
+			logs, _ := dockerCmd(ctx, "logs", name)
+			if !strings.Contains(logs, tt.want) {
+				t.Errorf("logs lack %q:\n%s", tt.want, logs)
+			}
+			if strings.Contains(logs, "identity uid=") {
+				t.Errorf("connector started:\n%s", logs)
+			}
+		})
+	}
+
+	t.Run("unenforced", func(t *testing.T) {
+		ctx, cancel := context.WithTimeout(t.Context(), 3*time.Minute)
+		defer cancel()
+		name := startPrivsepContainer(ctx, t, privsep{
+			mode: "0400",
+			caps: []string{"SETUID", "SETGID", "SETPCAP"},
+			args: []string{"-e", EnvEgressUnenforced + "=1"},
+		})
+		waitContainerReady(ctx, t, name)
+		logs, _ := dockerCmd(ctx, "logs", name)
+		if !strings.Contains(logs, "egress is not enforced: the connector can reach any host") {
+			t.Errorf("logs lack the warning:\n%s", logs)
+		}
+	})
+}
+
+// dockerNetwork creates a network for one test.
+func dockerNetwork(ctx context.Context, t *testing.T) string {
+	t.Helper()
+	name := fmt.Sprintf("egress-%d", time.Now().UnixNano())
+	if out, err := dockerCmd(ctx, "network", "create", "--ipv6", name); err != nil {
+		t.Fatalf("docker network create: %v\n%s", err, out)
+	}
+	t.Cleanup(func() { _, _ = exec.Command("docker", "network", "rm", name).CombinedOutput() })
+	return name
+}
+
+// startListener starts a container on network, reachable as alias, that
+// accepts connections on ports 443 and 80, and returns its IPv6 address.
+func startListener(ctx context.Context, t *testing.T, image, network, alias string) string {
+	t.Helper()
+	name := fmt.Sprintf("listener-%d", time.Now().UnixNano())
+	out, err := dockerCmd(ctx, "run", "-d", "--name", name, "--network", network, "--network-alias", alias,
+		"--user", "0", "--entrypoint", "python", image, "-c", listenScript)
+	if err != nil {
+		t.Fatalf("starting %s: %v\n%s", alias, err, out)
+	}
+	t.Cleanup(func() { _, _ = exec.Command("docker", "rm", "--force", name).CombinedOutput() })
+	deadline := time.Now().Add(30 * time.Second)
+	for {
+		_, err := dockerCmd(ctx, "exec", name, "python", "-c", dialScript, "127.0.0.1", "443")
+		if err == nil {
+			break
+		}
+		if time.Now().After(deadline) {
+			t.Fatalf("%s never listened: %v", alias, err)
+		}
+		time.Sleep(250 * time.Millisecond)
+	}
+	out, err = dockerCmd(ctx, "inspect", "-f", "{{range .NetworkSettings.Networks}}{{.GlobalIPv6Address}}{{end}}", name)
+	if err != nil || strings.TrimSpace(out) == "" {
+		t.Fatalf("no IPv6 address for %s: %v\n%s", alias, err, out)
+	}
+	return strings.TrimSpace(out)
+}
