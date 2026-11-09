@@ -187,6 +187,32 @@ func TestParseToken(t *testing.T) {
 	}
 }
 
+func TestParseTokenExpiresIn(t *testing.T) {
+	now := time.Unix(1000, 0)
+	for raw, want := range map[string]time.Time{
+		`3600`:                now.Add(time.Hour),
+		`"3600"`:              now.Add(time.Hour),
+		`3600.0`:              now.Add(time.Hour),
+		`"3599.5"`:            now.Add(3599*time.Second + 500*time.Millisecond),
+		`9223372036854775807`: now.Add(maxExpiresIn),
+		`"1e300"`:             now.Add(maxExpiresIn),
+		`"Infinity"`:          now.Add(maxExpiresIn),
+		`0`:                   {},
+		`-60`:                 {},
+		`"NaN"`:               {},
+		`"soon"`:              {},
+		`null`:                {},
+	} {
+		got, err := parseToken(200, []byte(`{"access_token":"at","expires_in":`+raw+`}`), Token{}, now)
+		if err != nil {
+			t.Fatalf("%s: %v", raw, err)
+		}
+		if !got.Expiry.Equal(want) {
+			t.Errorf("expires_in %s: expiry = %v, want %v", raw, got.Expiry, want)
+		}
+	}
+}
+
 func TestExpired(t *testing.T) {
 	now := time.Now()
 	check(t, "no expiry", Token{}.Expired(now), false)

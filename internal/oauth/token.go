@@ -15,6 +15,10 @@ import (
 
 const maxResponseBytes = 1 << 20
 
+// maxExpiresIn caps a token's lifetime so a bogus expires_in cannot
+// overflow the expiry.
+const maxExpiresIn = 365 * 24 * time.Hour
+
 // Token is an OAuth access token and what is needed to refresh it.
 type Token struct {
 	AccessToken  string    `json:"access_token"`
@@ -210,8 +214,12 @@ func parseToken(status int, body []byte, prev Token, now time.Time) (Token, erro
 	if len(tok.Scopes) == 0 {
 		tok.Scopes = prev.Scopes
 	}
-	if secs, err := strconv.ParseInt(strings.Trim(string(r.ExpiresIn), `"`), 10, 64); err == nil && secs > 0 {
-		tok.Expiry = now.Add(time.Duration(secs) * time.Second)
+	if secs, err := strconv.ParseFloat(strings.Trim(string(r.ExpiresIn), `"`), 64); err == nil && secs > 0 {
+		lifetime := maxExpiresIn
+		if secs < maxExpiresIn.Seconds() {
+			lifetime = time.Duration(secs * float64(time.Second))
+		}
+		tok.Expiry = now.Add(lifetime)
 	}
 	return tok, nil
 }
