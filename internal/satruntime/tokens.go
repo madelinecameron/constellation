@@ -15,8 +15,8 @@ import (
 )
 
 const (
-	// refreshSkew is how long before expiry a token is refreshed.
-	refreshSkew    = 2 * time.Minute
+	// refreshMargin is how long before expiry a token is refreshed.
+	refreshMargin  = time.Minute
 	refreshTimeout = 30 * time.Second
 	// minSecretLen keeps short, likely non-secret credential fields such as
 	// a region code from being redacted out of every message.
@@ -97,14 +97,14 @@ func (s *credentialSource) current() (connectorclient.Credentials, string) {
 
 func (s *credentialSource) refreshable() bool { return s.refresh != nil }
 
-// expiring reports whether the OAuth token expires within refreshSkew.
+// expiring reports whether the OAuth token expires within refreshMargin.
 func (s *credentialSource) expiring() (bool, string) {
 	s.mu.Lock()
 	defer s.mu.Unlock()
-	if s.refresh == nil || s.file.OAuth.Expiry.IsZero() {
+	if s.refresh == nil {
 		return false, ""
 	}
-	return !s.now().Add(refreshSkew).Before(s.file.OAuth.Expiry), s.file.OAuth.AccessToken
+	return s.file.OAuth.Token().ExpiresWithin(s.now(), refreshMargin), s.file.OAuth.AccessToken
 }
 
 // refreshFrom replaces the access token stale with a refreshed one.

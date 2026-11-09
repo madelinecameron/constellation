@@ -224,7 +224,7 @@ func TestCallRefreshFailure(t *testing.T) {
 }
 
 func TestCallRefreshesBeforeExpiry(t *testing.T) {
-	h := newHarness(t, harnessOptions{expiry: time.Date(2026, 11, 8, 12, 1, 0, 0, time.UTC)})
+	h := newHarness(t, harnessOptions{expiry: time.Date(2026, 11, 8, 12, 0, 30, 0, time.UTC)})
 	h.connector.SetExecute(invalidUntilRefreshed)
 	if text, isErr := h.call(t, "demo.list_items", `{}`); isErr {
 		t.Fatalf("call failed: %s", text)
@@ -237,7 +237,7 @@ func TestCallRefreshesBeforeExpiry(t *testing.T) {
 
 func TestProactiveRefreshFailureUsesCurrentToken(t *testing.T) {
 	h := newHarness(t, harnessOptions{
-		expiry: time.Date(2026, 11, 8, 12, 1, 0, 0, time.UTC),
+		expiry: time.Date(2026, 11, 8, 12, 0, 30, 0, time.UTC),
 		tokens: &tokenEndpoint{status: 503, body: "unavailable"},
 	})
 	if text, isErr := h.call(t, "demo.list_items", `{}`); isErr {
