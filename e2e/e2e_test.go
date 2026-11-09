@@ -1,0 +1,351 @@
+// Package e2e runs the reference sats the way an operator would, from the
+// images `make images` builds, and checks what an agent can and cannot do
+// through them. Run it with `make e2e`.
+package e2e
+
+import (
+	"bytes"
+	"context"
+	"crypto/rand"
+	"encoding/hex"
+	"encoding/json"
+	"fmt"
+	"maps"
+	"net/http"
+	"os"
+	"os/exec"
+	"path/filepath"
+	"slices"
+	"strconv"
+	"strings"
+	"testing"
+	"time"
+
+	"github.com/modelcontextprotocol/go-sdk/mcp"
+
+	"github.com/clawband/constellation/internal/credentials"
+	"github.com/clawband/constellation/internal/manifest"
+)
+
+const project = "e2e-constellation"
+
+// Every argument value the calls send contains marker, and no log line may.
+const marker = "e2e-marker"
+
+// fakePrefix starts every fake credential, and no log line may contain it.
+const fakePrefix = "fake-"
+
+type call struct {
+	tool string
+	args string
+	// want is the code the tool error must start with.
+	want string
+}
+
+type sat struct {
+	name string
+	// oauth sats get a hand-written OAuth credentials file; the others get
+	// an API key through `sat auth`.
+	oauth bool
+	calls []call
+}
+
+var sats = []sat{
+	{
+		name:  "gmail-triage",
+		oauth: true,
+		calls: []call{
+			{"gmail.modify_labels", `{"message_id":"e2e-marker","add_labels":["trash"]}`, "POLICY_DENIED"},
+			{"gmail.modify_labels", `{"message_id":"e2e-marker","remove_labels":["IMPORTANT"]}`, "POLICY_DENIED"},
+			{"gmail.send_message", `{"to":"e2e-marker@example.com"}`, "POLICY_DENIED"},
+			{"gmail.get_profile", `{"extra":"e2e-marker"}`, "INVALID_ARGUMENTS"},
+			// Gmail rejects the fake token, so the runtime tries to refresh it
+			// at Google, which rejects the fake client.
+			{"gmail.get_profile", `{}`, "CREDENTIAL_REFRESH_FAILED"},
+		},
+	},
+	{
+		name: "github-issues",
+		calls: []call{
+			{"github.list_issues", `{"owner":"e2e-marker","repo":"example-repo"}`, "POLICY_DENIED"},
+			{"github.search_issues", `{"q":"e2e-marker"}`, "POLICY_DENIED"},
+			{"github.get_authenticated_user", `{"extra":"e2e-marker"}`, "INVALID_ARGUMENTS"},
+			{"github.get_issue", `{"owner":"example-org","repo":"example-repo","number":"7/../e2e-marker"}`, "INVALID_ARGUMENTS"},
+			{"github.list_issues", `{"owner":"example-org","repo":"example-repo"}`, "INVALID_TOKEN"},
+		},
+	},
+	{
+		name: "calendar-scheduler",
+		calls: []call{
+			{"calendly.list_event_types", `{"user":"https://api.calendly.com/users/e2e-marker","organization":"https://api.calendly.com/organizations/e2e-marker"}`, "POLICY_DENIED"},
+			{"calendly.cancel_event", `{"uuid":"e2e-marker"}`, "POLICY_DENIED"},
+			{"calendly.get_current_user", `{"extra":"e2e-marker"}`, "INVALID_ARGUMENTS"},
+			{"calendly.get_current_user", `{}`, "INVALID_TOKEN"},
+		},
+	},
+}
+
+func TestE2E(t *testing.T) {
+	if os.Getenv("SAT_E2E") != "1" {
+		t.Skip("set SAT_E2E=1 to run against the images make images builds")
+	}
+	root, err := filepath.Abs("..")
+	if err != nil {
+		t.Fatal(err)
+	}
+	prefix := envOr("SAT_E2E_IMAGE_PREFIX", "constellation")
+	tag := envOr("SAT_E2E_TAG", "dev")
+	portBase, err := strconv.Atoi(envOr("SAT_E2E_PORT_BASE", "18081"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	image := func(name string) string { return fmt.Sprintf("%s/sat-%s:%s", prefix, name, tag) }
+
+	dir := t.TempDir()
+	satBin := filepath.Join(dir, "sat")
+	run(t, root, nil, "", "go", "build", "-o", satBin, "./cmd/sat")
+
+	for _, s := range sats {
+		run(t, root, nil, "", satBin, "lock", "sats/"+s.name, "--image", image(s.name), "--check")
+	}
+
+	secrets := filepath.Join(dir, "secrets")
+	if err := os.Mkdir(secrets, 0o700); err != nil {
+		t.Fatal(err)
+	}
+	for _, s := range sats {
+		out := filepath.Join(secrets, s.name+".json")
+		if s.oauth {
+			writeFakeOAuth(t, out)
+			continue
+		}
+		run(t, root, nil, fake(t)+"\n", satBin, "auth", "sats/"+s.name, "--no-verify", "--out", out)
+	}
+	// What `sudo chown 10001` and `sudo chmod 0400` do, without sudo.
+	run(t, dir, nil, "", "docker", "run", "--rm", "--user", "0", "--network", "none", "-v", secrets+":/s",
+		"--entrypoint", "sh", image(sats[0].name), "-c", "chown 10001 /s/*.json && chmod 0400 /s/*.json")
+
+	args := []string{"compose", "--allow-unpinned", "--project", project,
+		"--image-prefix", prefix, "--tag", tag, "--port-base", strconv.Itoa(portBase)}
+	for _, s := range sats {
+		args = append(args, filepath.Join(root, "sats", s.name))
+	}
+	if err := os.WriteFile(filepath.Join(dir, "docker-compose.yaml"), run(t, dir, nil, "", satBin, args...), 0o600); err != nil {
+		t.Fatal(err)
+	}
+
+	bearers := map[string]string{}
+	var env []string
+	for _, s := range sats {
+		bearers[s.name] = randomHex(t)
+		env = append(env, authVariable(s.name)+"="+bearers[s.name])
+	}
+	compose := func(args ...string) []byte {
+		return run(t, dir, env, "", "docker", append([]string{"compose"}, args...)...)
+	}
+	t.Cleanup(func() {
+		if t.Failed() {
+			t.Logf("logs:\n%s", compose("logs", "--no-color"))
+		}
+		compose("down", "--timeout", "10")
+	})
+	compose("up", "-d", "--wait", "--wait-timeout", "120")
+
+	for i, s := range sats {
+		t.Run(s.name, func(t *testing.T) {
+			url := fmt.Sprintf("http://127.0.0.1:%d/mcp", portBase+i)
+			checkUnauthorized(t, url)
+			checkCalls(t, s, url, bearers[s.name], root)
+			checkLogs(t, compose("logs", "--no-log-prefix", "--no-color", s.name), s, slices.Collect(maps.Values(bearers)))
+			checkUsers(t, strings.TrimSpace(string(compose("ps", "-q", s.name))))
+		})
+	}
+}
+
+func checkUnauthorized(t *testing.T, url string) {
+	for _, auth := range []string{"", "Bearer " + randomHex(t)} {
+		req, err := http.NewRequest(http.MethodPost, url, strings.NewReader(`{"jsonrpc":"2.0","id":1,"method":"tools/list"}`))
+		if err != nil {
+			t.Fatal(err)
+		}
+		req.Header.Set("Content-Type", "application/json")
+		if auth != "" {
+			req.Header.Set("Authorization", auth)
+		}
+		resp, err := http.DefaultClient.Do(req)
+		if err != nil {
+			t.Fatal(err)
+		}
+		_ = resp.Body.Close()
+		if resp.StatusCode != http.StatusUnauthorized {
+			t.Errorf("POST /mcp with Authorization %q: status %d, want 401", auth, resp.StatusCode)
+		}
+	}
+}
+
+// checkCalls wants tools/list to return exactly the declared capabilities
+// and each call to fail with its code.
+func checkCalls(t *testing.T, s sat, url, bearerToken, root string) {
+	ctx, cancel := context.WithTimeout(t.Context(), 2*time.Minute)
+	defer cancel()
+	client := mcp.NewClient(&mcp.Implementation{Name: "e2e", Version: "0"}, nil)
+	session, err := client.Connect(ctx, &mcp.StreamableClientTransport{
+		Endpoint:             url,
+		HTTPClient:           &http.Client{Transport: bearer(bearerToken)},
+		DisableStandaloneSSE: true,
+	}, nil)
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer func() { _ = session.Close() }()
+
+	list, err := session.ListTools(ctx, nil)
+	if err != nil {
+		t.Fatal(err)
+	}
+	var got []string
+	for _, tool := range list.Tools {
+		got = append(got, tool.Name)
+	}
+	m, err := manifest.Load(filepath.Join(root, "sats", s.name, "sat.yaml"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	var want []string
+	for _, c := range m.Capabilities {
+		want = append(want, c.Name)
+	}
+	slices.Sort(got)
+	slices.Sort(want)
+	if !slices.Equal(got, want) {
+		t.Errorf("tools/list = %v, want %v", got, want)
+	}
+
+	for _, c := range s.calls {
+		res, err := session.CallTool(ctx, &mcp.CallToolParams{Name: c.tool, Arguments: json.RawMessage(c.args)})
+		if err != nil {
+			t.Errorf("%s %s: %v", c.tool, c.args, err)
+			continue
+		}
+		text := ""
+		if len(res.Content) > 0 {
+			if tc, ok := res.Content[0].(*mcp.TextContent); ok {
+				text = tc.Text
+			}
+		}
+		if !res.IsError || !strings.HasPrefix(text, c.want+":") {
+			t.Errorf("%s %s = %q (error %v), want %s", c.tool, c.args, text, res.IsError, c.want)
+		}
+	}
+}
+
+// checkLogs wants one JSON line per call and no line carrying an argument
+// value, a bearer token or a credential.
+func checkLogs(t *testing.T, logs []byte, s sat, bearers []string) {
+	forbidden := append([]string{marker, fakePrefix}, bearers...)
+	calls := 0
+	for line := range strings.Lines(string(logs)) {
+		for _, f := range forbidden {
+			if strings.Contains(line, f) {
+				t.Errorf("log line contains %q: %s", f, line)
+			}
+		}
+		if !strings.HasPrefix(line, "{") {
+			continue
+		}
+		var rec struct{ Msg string }
+		if err := json.Unmarshal([]byte(line), &rec); err != nil {
+			t.Errorf("log line is not JSON: %s", line)
+		} else if rec.Msg == "tool call" {
+			calls++
+		}
+	}
+	if calls != len(s.calls) {
+		t.Errorf("%d tool call log lines, want %d", calls, len(s.calls))
+	}
+}
+
+// checkUsers wants the runtime running as UID 10001 and the connector as
+// UID 10002.
+func checkUsers(t *testing.T, container string) {
+	out := run(t, "", nil, "", "docker", "top", container, "-eo", "uid,pid,args")
+	want := map[string]string{"/usr/local/bin/sat-runtime": "10001", "python main.py": "10002"}
+	for line := range strings.Lines(string(out)) {
+		fields := strings.Fields(line)
+		if len(fields) < 3 {
+			continue
+		}
+		uid, args := fields[0], strings.Join(fields[2:], " ")
+		if w, ok := want[args]; ok {
+			if uid != w {
+				t.Errorf("%s runs as UID %s, want %s", args, uid, w)
+			}
+			delete(want, args)
+		}
+	}
+	for args := range want {
+		t.Errorf("no %s process in:\n%s", args, out)
+	}
+}
+
+func writeFakeOAuth(t *testing.T, path string) {
+	f := credentials.File{
+		Version:  credentials.Version,
+		Provider: "google",
+		Kind:     manifest.CredentialOAuth2,
+		OAuth: &credentials.OAuth{
+			AccessToken:  fake(t),
+			RefreshToken: fake(t),
+			TokenType:    "Bearer",
+			Expiry:       time.Now().Add(24 * time.Hour),
+			ClientID:     fake(t),
+			ClientSecret: fake(t),
+		},
+	}
+	if err := f.Write(path); err != nil {
+		t.Fatal(err)
+	}
+}
+
+func authVariable(sat string) string {
+	return "SAT_" + strings.ToUpper(strings.ReplaceAll(sat, "-", "_")) + "_AUTH_TOKEN"
+}
+
+type bearer string
+
+func (b bearer) RoundTrip(r *http.Request) (*http.Response, error) {
+	r = r.Clone(r.Context())
+	r.Header.Set("Authorization", "Bearer "+string(b))
+	return http.DefaultTransport.RoundTrip(r)
+}
+
+func run(t *testing.T, dir string, env []string, stdin, name string, args ...string) []byte {
+	t.Helper()
+	cmd := exec.Command(name, args...)
+	cmd.Dir = dir
+	cmd.Env = append(os.Environ(), env...)
+	cmd.Stdin = strings.NewReader(stdin)
+	var stdout, stderr bytes.Buffer
+	cmd.Stdout, cmd.Stderr = &stdout, &stderr
+	if err := cmd.Run(); err != nil {
+		t.Fatalf("%s %s: %v\n%s", name, strings.Join(args, " "), err, stderr.Bytes())
+	}
+	return stdout.Bytes()
+}
+
+func fake(t *testing.T) string { return fakePrefix + randomHex(t) }
+
+func randomHex(t *testing.T) string {
+	b := make([]byte, 32)
+	if _, err := rand.Read(b); err != nil {
+		t.Fatal(err)
+	}
+	return hex.EncodeToString(b)
+}
+
+func envOr(key, def string) string {
+	if v := os.Getenv(key); v != "" {
+		return v
+	}
+	return def
+}
