@@ -13,14 +13,15 @@ capabilities:
 ## How it works
 
 The runtime checks the call as it checks any other: arguments against the
-input schema, then the Cedar policy. A call that fails either is refused and
-the human is never asked. A call the policy allows is held, and the runtime
+input schema, the Cedar policy, then the rate limit. A call that fails any
+of them is refused and the human is never asked. A call that passes takes
+its rate-limit token and is held, and the runtime
 sends the client an MCP [elicitation] request: a form that names the tool,
 its effect and every argument, with one checkbox, "Run this call".
 
 | The client | The call |
 | --- | --- |
-| accepts with the box checked | continues: rate limit, then the connector |
+| accepts with the box checked | continues to the connector |
 | declines, cancels, or accepts without the box checked | fails with `APPROVAL_DECLINED` |
 | does not answer within `SAT_APPROVAL_TIMEOUT` (default `5m`) | fails with `APPROVAL_TIMEOUT` |
 | answers with an error, or with an answer that does not fit the form (such as `"approve": "true"`) | fails with `APPROVAL_FAILED` |
@@ -35,8 +36,10 @@ after the call failed is ignored.
 The runtime forwards exactly the arguments it showed. It decodes the
 arguments once, checks them, shows them and sends the connector their
 re-encoding, all from the same decoded value, so nothing the client sends
-after the question can change what runs. A call that was declined or timed
-out never reaches the connector and does not count against the rate limit.
+after the question can change what runs. A call that is not approved, for
+whatever reason, never reaches the connector and gets its rate-limit token
+back; a call that is approved already holds one, so it is not then refused
+with `RATE_LIMITED`.
 
 ### What the human sees
 

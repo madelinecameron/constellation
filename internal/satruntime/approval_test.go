@@ -325,3 +325,54 @@ func TestSessionCloseStopsPendingApproval(t *testing.T) {
 		t.Errorf("connector got %d requests, want none", n)
 	}
 }
+
+// The rate-limit token is taken before asking, so an approved call is not
+// then refused, and is given back when the call is not approved.
+func TestApprovalHoldsRateLimitToken(t *testing.T) {
+	h := newHarness(t, harnessOptions{manifest: strings.Replace(demoManifest, "ratePerMinute: 60", "ratePerMinute: 1", 1)})
+	srv := newHTTPServer("", DefaultMaxRequest, slog.New(slog.DiscardHandler))
+	srv.setReady(h.handler)
+	ts := httptest.NewServer(srv.Handler())
+	t.Cleanup(ts.Close)
+
+	decliner := connectWith(t, ts.URL, (&answering{answer: answer("decline", nil)}).options())
+	for range 3 {
+		if text, _ := callDelete(t, decliner); !strings.HasPrefix(text, CodeApprovalDeclined+": ") {
+			t.Fatalf("declined call = %q, want %s", text, CodeApprovalDeclined)
+		}
+	}
+
+	release := make(chan struct{})
+	asked := make(chan struct{}, 1)
+	slow := connectWith(t, ts.URL, (&answering{answer: func(context.Context) (*mcp.ElicitResult, error) {
+		asked <- struct{}{}
+		<-release
+		return &mcp.ElicitResult{Action: "accept", Content: map[string]any{approvalField: true}}, nil
+	}}).options())
+	approved := make(chan string)
+	go func() {
+		res, err := slow.CallTool(t.Context(), &mcp.CallToolParams{Name: "demo.delete_item", Arguments: map[string]any{"id": "m1"}})
+		if err != nil {
+			approved <- err.Error()
+			return
+		}
+		approved <- res.Content[0].(*mcp.TextContent).Text
+	}()
+	<-asked
+
+	other := &answering{answer: answer("accept", map[string]any{approvalField: true})}
+	if text, _ := callDelete(t, connectWith(t, ts.URL, other.options())); !strings.HasPrefix(text, CodeRateLimited+": ") {
+		t.Errorf("call while the token is held = %q, want %s", text, CodeRateLimited)
+	}
+	if n := len(other.asked()); n != 0 {
+		t.Errorf("a rate-limited call asked the client %d times, want 0", n)
+	}
+
+	close(release)
+	if text := <-approved; strings.Contains(text, CodeRateLimited) || strings.Contains(text, "APPROVAL") {
+		t.Errorf("approved call = %q, want it run", text)
+	}
+	if n := len(h.connector.Requests()); n != 1 {
+		t.Errorf("connector got %d requests, want 1", n)
+	}
+}

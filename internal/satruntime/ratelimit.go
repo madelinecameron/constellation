@@ -43,3 +43,10 @@ func (l *rateLimiter) take() (bool, time.Duration) {
 	wait := time.Duration((1 - l.tokens) / l.perSec * float64(time.Second))
 	return false, wait
 }
+
+// refund returns a token taken for a call that did not run.
+func (l *rateLimiter) refund() {
+	l.mu.Lock()
+	defer l.mu.Unlock()
+	l.tokens = min(l.capacity, l.tokens+1)
+}

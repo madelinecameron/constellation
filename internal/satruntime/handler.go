@@ -64,7 +64,7 @@ type tool struct {
 }
 
 // Handler runs the tools/call pipeline: decode, validate, authorize,
-// approve, rate limit, execute.
+// rate limit, approve, execute.
 type Handler struct {
 	name, version   string
 	tools           map[string]*tool
@@ -134,6 +134,14 @@ func (h *Handler) call(ctx context.Context, a Approver, name string, raw json.Ra
 		rec.violations = decision.Violations
 		return toolError(CodePolicyDenied, "denied by sat policy: "+strings.Join(decision.Reasons, "; "))
 	}
+	// The token is taken before asking, so a call the human approves is
+	// not then refused, and given back if the call is not approved.
+	if h.limiter != nil {
+		if ok, wait := h.limiter.take(); !ok {
+			rec.reject(DecisionRateLimited, CodeRateLimited)
+			return toolError(CodeRateLimited, fmt.Sprintf("rate limit of %d calls per minute exceeded; retry in %s", int(h.limiter.capacity), wait.Round(time.Second)))
+		}
+	}
 	// The human approves args, and raw, which is forwarded, is their
 	// encoding; neither changes after this point.
 	if decision.RequireApproval {
@@ -142,13 +150,10 @@ func (h *Handler) call(ctx context.Context, a Approver, name string, raw json.Ra
 			effect = string(t.capability.Effect)
 		}
 		if res := h.approve(ctx, a, name, effect, args, rec); res != nil {
+			if h.limiter != nil {
+				h.limiter.refund()
+			}
 			return res
-		}
-	}
-	if h.limiter != nil {
-		if ok, wait := h.limiter.take(); !ok {
-			rec.reject(DecisionRateLimited, CodeRateLimited)
-			return toolError(CodeRateLimited, fmt.Sprintf("rate limit of %d calls per minute exceeded; retry in %s", int(h.limiter.capacity), wait.Round(time.Second)))
 		}
 	}
 	rec.decision = DecisionAllow
