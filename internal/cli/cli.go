@@ -47,6 +47,7 @@ type command struct {
 func commands() []command {
 	return []command{
 		{"lock", "write or check sat.lock from the connector's capabilities", (*App).lock},
+		{"diff", "compare two sat.yaml files and flag widening changes", (*App).diff},
 		{"version", "print the sat version", (*App).version},
 	}
 }
@@ -97,6 +98,8 @@ func (a *App) usage() {
 }
 
 func (a *App) printf(format string, args ...any) { _, _ = fmt.Fprintf(a.Stdout, format, args...) }
+
+func (a *App) println(args ...any) { _, _ = fmt.Fprintln(a.Stdout, args...) }
 
 func (a *App) logf(format string, args ...any) { _, _ = fmt.Fprintf(a.Stderr, format, args...) }
 

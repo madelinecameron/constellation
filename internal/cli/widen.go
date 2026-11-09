@@ -1,0 +1,446 @@
+package cli
+
+import (
+	"encoding/json"
+	"fmt"
+	"maps"
+	"math/big"
+	"slices"
+	"strings"
+
+	"github.com/clawband/constellation/internal/manifest"
+	"github.com/clawband/constellation/internal/parampolicy"
+)
+
+// Class says which way a change moves what a sat may do.
+type Class string
+
+const (
+	// Widens lets the sat do something it could not do before.
+	Widens Class = "widens"
+	// Narrows only takes abilities away.
+	Narrows Class = "narrows"
+	// Neutral changes nothing the sat may do, e.g. its description.
+	Neutral Class = "neutral"
+)
+
+// Change is one difference between two manifests.
+type Change struct {
+	Class Class `json:"class"`
+	// Path locates the change, e.g. "capabilities[github.get_repo].pins.repo.in".
+	Path    string `json:"path"`
+	Message string `json:"message"`
+	Old     any    `json:"old,omitempty"`
+	New     any    `json:"new,omitempty"`
+}
+
+// Diff lists the changes from old to new in manifest order. The rules:
+//
+//   - A capability added widens; removed narrows.
+//   - An effect moving up read < write < destructive widens; down narrows.
+//   - requireApproval turned off widens; turned on narrows.
+//   - A pin operator added narrows and removed widens, applied to arguments
+//     and nested arguments alike. Changed operators:
+//     eq to another value widens; in gaining any value widens, only losing
+//     values narrows; notIn losing any value widens, only gaining narrows;
+//     lte or maxLength raised widens, lowered narrows; gte or minLength
+//     lowered widens, raised narrows; matches changed widens; present moving
+//     towards optional or between required and forbidden widens, from
+//     optional narrows. A missing present means optional.
+//   - A credential added widens, removed narrows, kind changed widens; a
+//     scope added widens, removed narrows.
+//   - An egress host added widens unless an old wildcard already covers it;
+//     removed narrows.
+//   - A limit raised or unset widens; lowered or newly set narrows.
+//   - A changed connector (image, svc, name, provider) widens: it is new code
+//     behind the same tools.
+//   - name, version and description changes are neutral.
+func Diff(old, new *manifest.Manifest) []Change {
+	d := &differ{}
+	d.metadata(old, new)
+	d.connector(old.Connector, new.Connector)
+	d.capabilities(old.Capabilities, new.Capabilities)
+	d.credentials(old.Credentials, new.Credentials)
+	d.egress(old.Egress, new.Egress)
+	d.limits(old.Limits, new.Limits)
+	return d.changes
+}
+
+// Widening reports whether any change widens.
+func Widening(changes []Change) bool {
+	return slices.ContainsFunc(changes, func(c Change) bool { return c.Class == Widens })
+}
+
+type differ struct{ changes []Change }
+
+func (d *differ) add(class Class, path string, old, new any, format string, args ...any) {
+	d.changes = append(d.changes, Change{Class: class, Path: path, Message: fmt.Sprintf(format, args...), Old: old, New: new})
+}
+
+func (d *differ) metadata(old, new *manifest.Manifest) {
+	for _, f := range []struct{ field, old, new string }{
+		{"name", old.Name, new.Name},
+		{"version", old.Version, new.Version},
+		{"description", old.Description, new.Description},
+	} {
+		if f.old != f.new {
+			d.add(Neutral, f.field, f.old, f.new, "%s changed", f.field)
+		}
+	}
+}
+
+func (d *differ) connector(old, new manifest.Connector) {
+	for _, f := range []struct{ field, old, new string }{
+		{"svc", old.Svc, new.Svc},
+		{"name", old.Name, new.Name},
+		{"provider", old.Provider, new.Provider},
+		{"image", old.Image, new.Image},
+	} {
+		if f.old != f.new {
+			d.add(Widens, "connector."+f.field, f.old, f.new, "connector %s changed from %s to %s", f.field, f.old, f.new)
+		}
+	}
+}
+
+var effectRank = map[manifest.Effect]int{manifest.EffectRead: 0, manifest.EffectWrite: 1, manifest.EffectDestructive: 2}
+
+func (d *differ) capabilities(old, new []manifest.Capability) {
+	oldByName := map[string]manifest.Capability{}
+	for _, c := range old {
+		oldByName[c.Name] = c
+	}
+	newNames := map[string]bool{}
+	for _, c := range new {
+		newNames[c.Name] = true
+		path := "capabilities[" + c.Name + "]"
+		o, ok := oldByName[c.Name]
+		if !ok {
+			d.add(Widens, path, nil, c.Effect, "capability %s added (%s)", c.Name, c.Effect)
+			continue
+		}
+		if o.Effect != c.Effect {
+			class := Narrows
+			if effectRank[c.Effect] > effectRank[o.Effect] {
+				class = Widens
+			}
+			d.add(class, path+".effect", o.Effect, c.Effect, "effect changed from %s to %s", o.Effect, c.Effect)
+		}
+		if o.RequireApproval != c.RequireApproval {
+			if c.RequireApproval {
+				d.add(Narrows, path+".requireApproval", false, true, "approval now required")
+			} else {
+				d.add(Widens, path+".requireApproval", true, false, "approval no longer required")
+			}
+		}
+		d.pins(path+".pins", o.Pins, c.Pins)
+	}
+	for _, c := range old {
+		if !newNames[c.Name] {
+			d.add(Narrows, "capabilities["+c.Name+"]", c.Effect, nil, "capability %s removed", c.Name)
+		}
+	}
+}
+
+// pins compares two pin trees keyed by argument name.
+func (d *differ) pins(path string, old, new map[string]any) {
+	for _, arg := range slices.Sorted(maps.Keys(union(old, new))) {
+		argPath := path + "." + arg
+		o, inOld := old[arg].(map[string]any)
+		n, inNew := new[arg].(map[string]any)
+		switch {
+		case !inOld:
+			d.add(Narrows, argPath, nil, n, "pin on %s added", arg)
+		case !inNew:
+			d.add(Widens, argPath, o, nil, "pin on %s removed", arg)
+		case parampolicy.IsLeaf(o) != parampolicy.IsLeaf(n):
+			d.add(Widens, argPath, o, nil, "pin on %s replaced", arg)
+			d.add(Narrows, argPath, nil, n, "pin on %s replaced", arg)
+		case parampolicy.IsLeaf(o):
+			d.leaf(argPath, o, n)
+		default:
+			d.pins(argPath, o, n)
+		}
+	}
+}
+
+func (d *differ) leaf(path string, old, new map[string]any) {
+	for _, op := range slices.Sorted(maps.Keys(union(old, new))) {
+		if op == "present" {
+			d.present(path+".present", presence(old), presence(new))
+			continue
+		}
+		opPath := path + "." + op
+		o, inOld := old[op]
+		n, inNew := new[op]
+		switch {
+		case !inOld:
+			d.add(Narrows, opPath, nil, n, "%s %s added", op, show(n))
+		case !inNew:
+			d.add(Widens, opPath, o, nil, "%s %s removed", op, show(o))
+		case op == "in":
+			d.set(opPath, o, n, Widens, Narrows)
+		case op == "notIn":
+			d.set(opPath, o, n, Narrows, Widens)
+		case op == "lte", op == "maxLength":
+			d.bound(opPath, op, o, n, Widens)
+		case op == "gte", op == "minLength":
+			d.bound(opPath, op, o, n, Narrows)
+		default:
+			if !sameValue(o, n) {
+				d.add(Widens, opPath, o, n, "%s changed from %s to %s", op, show(o), show(n))
+			}
+		}
+	}
+}
+
+// set compares in or notIn operands. Gaining values is classed gained and
+// losing values lost; a change that both gains and loses is the wider of the
+// two.
+func (d *differ) set(path string, old, new any, gained, lost Class) {
+	oldList, _ := old.([]any)
+	newList, _ := new.([]any)
+	added := difference(newList, oldList)
+	removed := difference(oldList, newList)
+	if len(added) == 0 && len(removed) == 0 {
+		return
+	}
+	class := gained
+	if len(added) == 0 {
+		class = lost
+	} else if len(removed) > 0 && lost == Widens {
+		class = Widens
+	}
+	var parts []string
+	if len(added) > 0 {
+		parts = append(parts, "added "+show(added))
+	}
+	if len(removed) > 0 {
+		parts = append(parts, "removed "+show(removed))
+	}
+	d.add(class, path, old, new, "%s", strings.Join(parts, ", "))
+}
+
+// bound compares numeric bounds. raised is the class of a higher value.
+func (d *differ) bound(path, op string, old, new any, raised Class) {
+	o, okOld := parampolicy.Number(old)
+	n, okNew := parampolicy.Number(new)
+	if !okOld || !okNew {
+		if !sameValue(old, new) {
+			d.add(Widens, path, old, new, "%s changed from %s to %s", op, show(old), show(new))
+		}
+		return
+	}
+	switch n.Cmp(o) {
+	case 1:
+		d.add(raised, path, old, new, "%s raised from %s to %s", op, show(old), show(new))
+	case -1:
+		d.add(opposite(raised), path, old, new, "%s lowered from %s to %s", op, show(old), show(new))
+	}
+}
+
+func (d *differ) present(path, old, new string) {
+	if old == new {
+		return
+	}
+	class := Widens
+	if old == "optional" {
+		class = Narrows
+	}
+	d.add(class, path, old, new, "present changed from %s to %s", old, new)
+}
+
+func presence(leaf map[string]any) string {
+	if s, ok := leaf["present"].(string); ok {
+		return s
+	}
+	return "optional"
+}
+
+func (d *differ) credentials(old, new []manifest.Credential) {
+	oldByProvider := map[string]manifest.Credential{}
+	for _, c := range old {
+		oldByProvider[c.Provider] = c
+	}
+	newProviders := map[string]bool{}
+	for _, c := range new {
+		newProviders[c.Provider] = true
+		path := "credentials[" + c.Provider + "]"
+		o, ok := oldByProvider[c.Provider]
+		if !ok {
+			d.add(Widens, path, nil, c.Kind, "%s credential for %s added", c.Kind, c.Provider)
+			for _, s := range c.Scopes {
+				d.add(Widens, path+".scopes", nil, s, "scope %s added", s)
+			}
+			continue
+		}
+		if o.Kind != c.Kind {
+			d.add(Widens, path+".kind", o.Kind, c.Kind, "kind changed from %s to %s", o.Kind, c.Kind)
+		}
+		for _, s := range c.Scopes {
+			if !slices.Contains(o.Scopes, s) {
+				d.add(Widens, path+".scopes", nil, s, "scope %s added", s)
+			}
+		}
+		for _, s := range o.Scopes {
+			if !slices.Contains(c.Scopes, s) {
+				d.add(Narrows, path+".scopes", s, nil, "scope %s removed", s)
+			}
+		}
+	}
+	for _, c := range old {
+		if !newProviders[c.Provider] {
+			d.add(Narrows, "credentials["+c.Provider+"]", c.Kind, nil, "%s credential for %s removed", c.Kind, c.Provider)
+		}
+	}
+}
+
+func (d *differ) egress(old, new []string) {
+	for _, h := range new {
+		if slices.Contains(old, h) {
+			continue
+		}
+		if covered := coveringHost(old, h); covered != "" {
+			d.add(Narrows, "egress", nil, h, "egress host %s added, already covered by %s", h, covered)
+		} else {
+			d.add(Widens, "egress", nil, h, "egress host %s added", h)
+		}
+	}
+	for _, h := range old {
+		if !slices.Contains(new, h) {
+			d.add(Narrows, "egress", h, nil, "egress host %s removed", h)
+		}
+	}
+}
+
+// coveringHost returns the wildcard in hosts that matches host. A wildcard
+// *.example.com matches any name under example.com but not example.com
+// itself.
+func coveringHost(hosts []string, host string) string {
+	for _, h := range hosts {
+		if suffix, ok := strings.CutPrefix(h, "*"); ok && strings.HasSuffix(host, suffix) && len(host) > len(suffix) {
+			return h
+		}
+	}
+	return ""
+}
+
+func (d *differ) limits(old, new manifest.Limits) {
+	d.limit("limits.ratePerMinute", "ratePerMinute", intQuantity(old.RatePerMinute), intQuantity(new.RatePerMinute))
+	d.limit("limits.memory", "memory", memoryQuantity(old.Memory), memoryQuantity(new.Memory))
+	d.limit("limits.cpu", "cpu", cpuQuantity(old.CPU), cpuQuantity(new.CPU))
+}
+
+// quantity is a parsed limit. A nil value means unset, which is unlimited.
+type quantity struct {
+	text  string
+	value *big.Rat
+}
+
+func (d *differ) limit(path, name string, old, new quantity) {
+	switch {
+	case old.text == new.text:
+	case new.value == nil:
+		d.add(Widens, path, old.text, nil, "%s limit %s removed", name, old.text)
+	case old.value == nil:
+		d.add(Narrows, path, nil, new.text, "%s limit %s set", name, new.text)
+	case new.value.Cmp(old.value) > 0:
+		d.add(Widens, path, old.text, new.text, "%s limit raised from %s to %s", name, old.text, new.text)
+	case new.value.Cmp(old.value) < 0:
+		d.add(Narrows, path, old.text, new.text, "%s limit lowered from %s to %s", name, old.text, new.text)
+	default:
+		d.add(Neutral, path, old.text, new.text, "%s limit rewritten from %s to %s", name, old.text, new.text)
+	}
+}
+
+func intQuantity(n int) quantity {
+	if n == 0 {
+		return quantity{}
+	}
+	return quantity{text: fmt.Sprint(n), value: big.NewRat(int64(n), 1)}
+}
+
+var memoryUnits = map[string]int64{"Ki": 1 << 10, "Mi": 1 << 20, "Gi": 1 << 30}
+
+func memoryQuantity(s string) quantity {
+	if len(s) < 3 {
+		return quantity{text: s}
+	}
+	n, ok := new(big.Rat).SetString(s[:len(s)-2])
+	unit, known := memoryUnits[s[len(s)-2:]]
+	if !ok || !known {
+		return quantity{text: s}
+	}
+	return quantity{text: s, value: n.Mul(n, big.NewRat(unit, 1))}
+}
+
+func cpuQuantity(s string) quantity {
+	if s == "" {
+		return quantity{}
+	}
+	if milli, ok := strings.CutSuffix(s, "m"); ok {
+		n, ok := new(big.Rat).SetString(milli)
+		if !ok {
+			return quantity{text: s}
+		}
+		return quantity{text: s, value: n.Quo(n, big.NewRat(1000, 1))}
+	}
+	n, ok := new(big.Rat).SetString(s)
+	if !ok {
+		return quantity{text: s}
+	}
+	return quantity{text: s, value: n}
+}
+
+func opposite(c Class) Class {
+	if c == Widens {
+		return Narrows
+	}
+	return Widens
+}
+
+func union[V any](a, b map[string]V) map[string]bool {
+	keys := map[string]bool{}
+	for k := range a {
+		keys[k] = true
+	}
+	for k := range b {
+		keys[k] = true
+	}
+	return keys
+}
+
+// difference returns the values of a that are not in b.
+func difference(a, b []any) []any {
+	var out []any
+	for _, v := range a {
+		if !slices.ContainsFunc(b, func(w any) bool { return sameValue(v, w) }) {
+			out = append(out, v)
+		}
+	}
+	return out
+}
+
+// sameValue compares pin operands, treating numbers by value so 1 and 1.0
+// are equal.
+func sameValue(a, b any) bool {
+	na, aNum := a.(json.Number)
+	nb, bNum := b.(json.Number)
+	if aNum && bNum {
+		x, okA := parampolicy.Number(na)
+		y, okB := parampolicy.Number(nb)
+		if okA && okB {
+			return x.Cmp(y) == 0
+		}
+	}
+	ja, errA := json.Marshal(a)
+	jb, errB := json.Marshal(b)
+	return errA == nil && errB == nil && string(ja) == string(jb)
+}
+
+func show(v any) string {
+	b, err := json.Marshal(v)
+	if err != nil {
+		return fmt.Sprint(v)
+	}
+	return string(b)
+}

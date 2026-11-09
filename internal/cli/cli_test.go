@@ -104,7 +104,7 @@ func TestRunNoArgsPrintsUsage(t *testing.T) {
 	if code := ta.run(); code != ExitError {
 		t.Fatalf("exit = %d", code)
 	}
-	for _, name := range []string{"lock", "version"} {
+	for _, name := range []string{"lock", "diff", "version"} {
 		if !strings.Contains(ta.stderr.String(), name) {
 			t.Errorf("usage does not mention %s", name)
 		}

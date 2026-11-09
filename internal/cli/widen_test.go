@@ -1,0 +1,228 @@
+package cli
+
+import (
+	"encoding/json"
+	"os"
+	"path/filepath"
+	"strings"
+	"testing"
+
+	"github.com/clawband/constellation/internal/manifest"
+)
+
+type parts struct {
+	capabilities string
+	credentials  string
+	egress       string
+	limits       string
+	connector    string
+	version      string
+}
+
+func (p parts) yaml() string {
+	or := func(s, def string) string {
+		if s == "" {
+			return def
+		}
+		return s
+	}
+	return "name: demo\nversion: " + or(p.version, "0.1.0") + "\n" +
+		"connector: {svc: svc-demo, name: connector-demo, provider: demo, image: " + or(p.connector, "example.com/connector-demo:1") + "}\n" +
+		"capabilities:\n" + or(p.capabilities, "  - {name: demo.list, effect: read}\n") +
+		or(p.credentials, "") + or(p.egress, "") + or(p.limits, "")
+}
+
+func parseManifest(t *testing.T, yaml string) *manifest.Manifest {
+	t.Helper()
+	m, err := manifest.Parse([]byte(yaml))
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := m.Validate(); err != nil {
+		t.Fatalf("%v\n%s", err, yaml)
+	}
+	return m
+}
+
+func pinned(pins string) string {
+	return "  - name: demo.list\n    effect: read\n    pins:\n" + pins
+}
+
+func TestDiffRules(t *testing.T) {
+	tests := []struct {
+		name     string
+		old, new parts
+		class    Class
+		path     string
+	}{
+		{"capability added", parts{}, parts{capabilities: "  - {name: demo.list, effect: read}\n  - {name: demo.create, effect: write}\n"}, Widens, "capabilities[demo.create]"},
+		{"capability removed", parts{capabilities: "  - {name: demo.list, effect: read}\n  - {name: demo.create, effect: write}\n"}, parts{}, Narrows, "capabilities[demo.create]"},
+		{"read to write", parts{}, parts{capabilities: "  - {name: demo.list, effect: write}\n"}, Widens, "capabilities[demo.list].effect"},
+		{"write to destructive", parts{capabilities: "  - {name: demo.list, effect: write}\n"}, parts{capabilities: "  - {name: demo.list, effect: destructive}\n"}, Widens, "capabilities[demo.list].effect"},
+		{"destructive to read", parts{capabilities: "  - {name: demo.list, effect: destructive}\n"}, parts{}, Narrows, "capabilities[demo.list].effect"},
+		{"approval dropped", parts{capabilities: "  - {name: demo.list, effect: read, requireApproval: true}\n"}, parts{}, Widens, "capabilities[demo.list].requireApproval"},
+		{"approval added", parts{}, parts{capabilities: "  - {name: demo.list, effect: read, requireApproval: true}\n"}, Narrows, "capabilities[demo.list].requireApproval"},
+
+		{"pin removed", parts{capabilities: pinned("      repo: {eq: a}\n")}, parts{}, Widens, "capabilities[demo.list].pins.repo"},
+		{"pin added", parts{}, parts{capabilities: pinned("      repo: {eq: a}\n")}, Narrows, "capabilities[demo.list].pins.repo"},
+		{"operator removed", parts{capabilities: pinned("      repo: {eq: a, maxLength: 5}\n")}, parts{capabilities: pinned("      repo: {eq: a}\n")}, Widens, "capabilities[demo.list].pins.repo.maxLength"},
+		{"operator added", parts{capabilities: pinned("      repo: {eq: a}\n")}, parts{capabilities: pinned("      repo: {eq: a, matches: ^a$}\n")}, Narrows, "capabilities[demo.list].pins.repo.matches"},
+		{"eq changed", parts{capabilities: pinned("      repo: {eq: a}\n")}, parts{capabilities: pinned("      repo: {eq: b}\n")}, Widens, "capabilities[demo.list].pins.repo.eq"},
+		{"in grows", parts{capabilities: pinned("      repo: {in: [a]}\n")}, parts{capabilities: pinned("      repo: {in: [a, b]}\n")}, Widens, "capabilities[demo.list].pins.repo.in"},
+		{"in shrinks", parts{capabilities: pinned("      repo: {in: [a, b]}\n")}, parts{capabilities: pinned("      repo: {in: [b]}\n")}, Narrows, "capabilities[demo.list].pins.repo.in"},
+		{"in swaps", parts{capabilities: pinned("      repo: {in: [a]}\n")}, parts{capabilities: pinned("      repo: {in: [b]}\n")}, Widens, "capabilities[demo.list].pins.repo.in"},
+		{"notIn shrinks", parts{capabilities: pinned("      label: {notIn: [TRASH, SPAM]}\n")}, parts{capabilities: pinned("      label: {notIn: [TRASH]}\n")}, Widens, "capabilities[demo.list].pins.label.notIn"},
+		{"notIn grows", parts{capabilities: pinned("      label: {notIn: [TRASH]}\n")}, parts{capabilities: pinned("      label: {notIn: [TRASH, SPAM]}\n")}, Narrows, "capabilities[demo.list].pins.label.notIn"},
+		{"notIn swaps", parts{capabilities: pinned("      label: {notIn: [TRASH]}\n")}, parts{capabilities: pinned("      label: {notIn: [SPAM]}\n")}, Widens, "capabilities[demo.list].pins.label.notIn"},
+		{"lte raised", parts{capabilities: pinned("      amount: {lte: 100}\n")}, parts{capabilities: pinned("      amount: {lte: 100.5}\n")}, Widens, "capabilities[demo.list].pins.amount.lte"},
+		{"lte lowered", parts{capabilities: pinned("      amount: {lte: 100}\n")}, parts{capabilities: pinned("      amount: {lte: 99}\n")}, Narrows, "capabilities[demo.list].pins.amount.lte"},
+		{"gte lowered", parts{capabilities: pinned("      amount: {gte: 10}\n")}, parts{capabilities: pinned("      amount: {gte: 1}\n")}, Widens, "capabilities[demo.list].pins.amount.gte"},
+		{"gte raised", parts{capabilities: pinned("      amount: {gte: 1}\n")}, parts{capabilities: pinned("      amount: {gte: 10}\n")}, Narrows, "capabilities[demo.list].pins.amount.gte"},
+		{"maxLength raised", parts{capabilities: pinned("      body: {maxLength: 10000}\n")}, parts{capabilities: pinned("      body: {maxLength: 20000}\n")}, Widens, "capabilities[demo.list].pins.body.maxLength"},
+		{"maxLength lowered", parts{capabilities: pinned("      body: {maxLength: 10000}\n")}, parts{capabilities: pinned("      body: {maxLength: 100}\n")}, Narrows, "capabilities[demo.list].pins.body.maxLength"},
+		{"minLength lowered", parts{capabilities: pinned("      body: {minLength: 5}\n")}, parts{capabilities: pinned("      body: {minLength: 1}\n")}, Widens, "capabilities[demo.list].pins.body.minLength"},
+		{"minLength raised", parts{capabilities: pinned("      body: {minLength: 1}\n")}, parts{capabilities: pinned("      body: {minLength: 5}\n")}, Narrows, "capabilities[demo.list].pins.body.minLength"},
+		{"matches changed", parts{capabilities: pinned("      owner: {matches: ^a$}\n")}, parts{capabilities: pinned("      owner: {matches: ^a+$}\n")}, Widens, "capabilities[demo.list].pins.owner.matches"},
+		{"forbidden to optional", parts{capabilities: pinned("      group: {present: forbidden}\n")}, parts{capabilities: pinned("      group: {present: optional}\n")}, Widens, "capabilities[demo.list].pins.group.present"},
+		{"required to forbidden", parts{capabilities: pinned("      group: {present: required}\n")}, parts{capabilities: pinned("      group: {present: forbidden}\n")}, Widens, "capabilities[demo.list].pins.group.present"},
+		{"optional to required", parts{capabilities: pinned("      group: {present: optional}\n")}, parts{capabilities: pinned("      group: {present: required}\n")}, Narrows, "capabilities[demo.list].pins.group.present"},
+		{"present dropped from leaf", parts{capabilities: pinned("      group: {present: forbidden, maxLength: 3}\n")}, parts{capabilities: pinned("      group: {maxLength: 3}\n")}, Widens, "capabilities[demo.list].pins.group.present"},
+		{"nested pin removed", parts{capabilities: pinned("      filter:\n        owner: {eq: me}\n        state: {eq: open}\n")}, parts{capabilities: pinned("      filter:\n        owner: {eq: me}\n")}, Widens, "capabilities[demo.list].pins.filter.state"},
+		{"nested in grows", parts{capabilities: pinned("      filter:\n        state: {in: [open]}\n")}, parts{capabilities: pinned("      filter:\n        state: {in: [open, closed]}\n")}, Widens, "capabilities[demo.list].pins.filter.state.in"},
+
+		{"credential added", parts{}, parts{credentials: "credentials:\n  - {kind: api_key, provider: demo}\n"}, Widens, "credentials[demo]"},
+		{"credential removed", parts{credentials: "credentials:\n  - {kind: api_key, provider: demo}\n"}, parts{}, Narrows, "credentials[demo]"},
+		{"credential kind changed", parts{credentials: "credentials:\n  - {kind: api_key, provider: demo}\n"}, parts{credentials: "credentials:\n  - {kind: oauth2, provider: demo, scopes: [read]}\n"}, Widens, "credentials[demo].kind"},
+		{"scope added", parts{credentials: "credentials:\n  - {kind: oauth2, provider: demo, scopes: [read]}\n"}, parts{credentials: "credentials:\n  - {kind: oauth2, provider: demo, scopes: [read, write]}\n"}, Widens, "credentials[demo].scopes"},
+		{"scope removed", parts{credentials: "credentials:\n  - {kind: oauth2, provider: demo, scopes: [read, write]}\n"}, parts{credentials: "credentials:\n  - {kind: oauth2, provider: demo, scopes: [read]}\n"}, Narrows, "credentials[demo].scopes"},
+
+		{"egress added", parts{egress: "egress: [api.demo.example]\n"}, parts{egress: "egress: [api.demo.example, uploads.demo.example]\n"}, Widens, "egress"},
+		{"egress covered by wildcard", parts{egress: "egress: ['*.demo.example']\n"}, parts{egress: "egress: ['*.demo.example', api.demo.example]\n"}, Narrows, "egress"},
+		{"egress wildcard does not cover apex", parts{egress: "egress: ['*.demo.example']\n"}, parts{egress: "egress: ['*.demo.example', demo.example]\n"}, Widens, "egress"},
+		{"egress removed", parts{egress: "egress: [api.demo.example]\n"}, parts{}, Narrows, "egress"},
+
+		{"rate raised", parts{limits: "limits: {ratePerMinute: 60}\n"}, parts{limits: "limits: {ratePerMinute: 120}\n"}, Widens, "limits.ratePerMinute"},
+		{"rate unset", parts{limits: "limits: {ratePerMinute: 60}\n"}, parts{}, Widens, "limits.ratePerMinute"},
+		{"rate set", parts{}, parts{limits: "limits: {ratePerMinute: 60}\n"}, Narrows, "limits.ratePerMinute"},
+		{"memory raised", parts{limits: "limits: {memory: 256Mi}\n"}, parts{limits: "limits: {memory: 1Gi}\n"}, Widens, "limits.memory"},
+		{"memory lowered", parts{limits: "limits: {memory: 1Gi}\n"}, parts{limits: "limits: {memory: 1000Mi}\n"}, Narrows, "limits.memory"},
+		{"cpu raised", parts{limits: "limits: {cpu: 500m}\n"}, parts{limits: "limits: {cpu: '1'}\n"}, Widens, "limits.cpu"},
+		{"cpu rewritten", parts{limits: "limits: {cpu: '1'}\n"}, parts{limits: "limits: {cpu: 1000m}\n"}, Neutral, "limits.cpu"},
+
+		{"connector image changed", parts{}, parts{connector: "example.com/connector-demo:2"}, Widens, "connector.image"},
+		{"version changed", parts{}, parts{version: "0.2.0"}, Neutral, "version"},
+	}
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			changes := Diff(parseManifest(t, tt.old.yaml()), parseManifest(t, tt.new.yaml()))
+			if len(changes) == 0 {
+				t.Fatal("no changes")
+			}
+			if c := changes[0]; c.Class != tt.class || c.Path != tt.path {
+				t.Fatalf("got %s %s (%s), want %s %s", c.Class, c.Path, c.Message, tt.class, tt.path)
+			}
+			for _, c := range changes[1:] {
+				if c.Class != tt.class {
+					t.Errorf("extra change %s %s (%s)", c.Class, c.Path, c.Message)
+				}
+			}
+		})
+	}
+}
+
+func TestDiffNumbersCompareByValue(t *testing.T) {
+	old := parts{capabilities: pinned("      amount: {lte: 100, in: [1, 2]}\n")}
+	new := parts{capabilities: pinned("      amount: {lte: 100.0, in: [2.0, 1]}\n")}
+	if changes := Diff(parseManifest(t, old.yaml()), parseManifest(t, new.yaml())); len(changes) != 0 {
+		t.Fatalf("changes = %+v", changes)
+	}
+}
+
+func TestDiffLeafReplacedByNested(t *testing.T) {
+	old := parts{capabilities: pinned("      filter: {eq: x}\n")}
+	new := parts{capabilities: pinned("      filter:\n        owner: {eq: me}\n")}
+	changes := Diff(parseManifest(t, old.yaml()), parseManifest(t, new.yaml()))
+	if !Widening(changes) {
+		t.Fatalf("not widening: %+v", changes)
+	}
+}
+
+func TestDiffIdentical(t *testing.T) {
+	m := parseManifest(t, demoSat)
+	if changes := Diff(m, m); len(changes) != 0 {
+		t.Fatalf("changes = %+v", changes)
+	}
+}
+
+func writeYAML(t *testing.T, name, content string) string {
+	t.Helper()
+	path := filepath.Join(t.TempDir(), name)
+	if err := os.WriteFile(path, []byte(content), 0o644); err != nil {
+		t.Fatal(err)
+	}
+	return path
+}
+
+func TestDiffCommand(t *testing.T) {
+	narrow := strings.Replace(demoSat, "  - name: demo.list\n    effect: read\n", "", 1)
+	tests := []struct {
+		name     string
+		old, new string
+		code     int
+		want     string
+	}{
+		{"widening", narrow, demoSat, ExitFindings, "WIDENS   capabilities[demo.list]: capability demo.list added (read)"},
+		{"narrowing", demoSat, narrow, ExitOK, "NARROWS  capabilities[demo.list]: capability demo.list removed"},
+		{"same", demoSat, demoSat, ExitOK, "no changes"},
+	}
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			ta := newTestApp(t)
+			code := ta.run("diff", writeYAML(t, "old.yaml", tt.old), writeYAML(t, "new.yaml", tt.new))
+			if code != tt.code {
+				t.Fatalf("exit = %d, want %d: %s%s", code, tt.code, ta.stdout, ta.stderr)
+			}
+			if !strings.Contains(ta.stdout.String(), tt.want) {
+				t.Fatalf("stdout = %s, want %q", ta.stdout, tt.want)
+			}
+		})
+	}
+}
+
+func TestDiffCommandJSON(t *testing.T) {
+	ta := newTestApp(t)
+	old := writeYAML(t, "old.yaml", demoSat)
+	wider := strings.Replace(demoSat, "project: {eq: alpha}", "project: {in: [alpha, beta]}", 1)
+	if code := ta.run("diff", "--json", old, writeYAML(t, "new.yaml", wider)); code != ExitFindings {
+		t.Fatalf("exit = %d: %s", code, ta.stderr)
+	}
+	var out struct {
+		Widens  bool     `json:"widens"`
+		Changes []Change `json:"changes"`
+	}
+	if err := json.Unmarshal(ta.stdout.Bytes(), &out); err != nil {
+		t.Fatal(err)
+	}
+	if !out.Widens || len(out.Changes) != 2 {
+		t.Fatalf("out = %+v", out)
+	}
+	for _, c := range out.Changes {
+		if !strings.HasPrefix(c.Path, "capabilities[demo.create].pins.project.") {
+			t.Errorf("path = %s", c.Path)
+		}
+	}
+}
+
+func TestDiffCommandAcceptsSatDirs(t *testing.T) {
+	ta := newTestApp(t)
+	if code := ta.run("diff", satDir(t, demoSat), satDir(t, demoSat)); code != ExitOK {
+		t.Fatalf("exit = %d: %s", code, ta.stderr)
+	}
+}
+
+func TestDiffCommandRejectsInvalidManifest(t *testing.T) {
+	ta := newTestApp(t)
+	if code := ta.run("diff", writeYAML(t, "old.yaml", demoSat), writeYAML(t, "new.yaml", "name: x\n")); code != ExitError {
+		t.Fatalf("exit = %d", code)
+	}
+}
