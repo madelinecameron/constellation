@@ -368,6 +368,43 @@ capabilities:
 	}
 }
 
+func TestNotInMatchesBooleansAsOneAndZero(t *testing.T) {
+	p := compile(t, `
+name: demo
+version: 1.0.0
+connector: {svc: svc-a, name: connector-a, provider: a, image: i}
+capabilities:
+  - name: a.set
+    effect: write
+    pins:
+      one: {notIn: [1]}
+      zero: {notIn: ['0.0']}
+      flag: {notIn: [true]}
+`)
+	for _, tc := range []struct {
+		args    string
+		allowed bool
+	}{
+		{`{"one": true}`, false},
+		{`{"one": [false, true]}`, false},
+		{`{"zero": false}`, false},
+		{`{"flag": 1}`, false},
+		{`{"flag": "1.0"}`, false},
+		{`{"one": false}`, true},
+		{`{"zero": true}`, true},
+		{`{"flag": false}`, true},
+		{`{"flag": "true"}`, true},
+	} {
+		d, err := p.Evaluate("a.set", json.RawMessage(tc.args))
+		if err != nil {
+			t.Fatal(err)
+		}
+		if d.Allowed != tc.allowed {
+			t.Errorf("Evaluate(%s) allowed = %v, want %v", tc.args, d.Allowed, tc.allowed)
+		}
+	}
+}
+
 func TestDecimalDigitRangesAreRunsOfTen(t *testing.T) {
 	for _, r := range unicode.Nd.R16 {
 		if r.Stride != 1 || (r.Hi-r.Lo+1)%10 != 0 {

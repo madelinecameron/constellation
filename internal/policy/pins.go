@@ -331,10 +331,15 @@ var (
 )
 
 // pythonNumber parses v in every form Python's int, float or Decimal
-// accepts.
+// accepts. Booleans are numbers too, since True == 1 in Python.
 func pythonNumber(v any) (number, bool) {
 	var s string
 	switch v := v.(type) {
+	case bool:
+		s = "0"
+		if v {
+			s = "1"
+		}
 	case string:
 		s = v
 	case json.Number:
