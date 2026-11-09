@@ -10,6 +10,7 @@ import (
 	"slices"
 	"strings"
 	"sync"
+	"sync/atomic"
 	"time"
 
 	"github.com/clawband/constellation/internal/connectorclient"
@@ -56,6 +57,9 @@ type credentialSource struct {
 	// secrets are the forms of every credential value held, as they may
 	// appear in connector messages.
 	secrets []string
+	// redactor replaces every form in secrets; redact reads it without
+	// taking mu, so scrubbing a long message holds up no other call.
+	redactor atomic.Pointer[strings.Replacer]
 	// withheld are every refresh token and client secret held, which the
 	// connector must never get.
 	withheld map[string]bool
@@ -109,6 +113,11 @@ func (s *credentialSource) addSecret(v string) {
 		return strings.Compare(a, b)
 	})
 	s.secrets = slices.Compact(s.secrets)
+	pairs := make([]string, 0, 2*len(s.secrets))
+	for _, secret := range s.secrets {
+		pairs = append(pairs, secret, "[REDACTED]")
+	}
+	s.redactor.Store(strings.NewReplacer(pairs...))
 }
 
 func (s *credentialSource) withhold(v string) {
@@ -243,12 +252,11 @@ func refreshBackoff(failures int) time.Duration {
 // redact replaces every credential value the sat has held, and its encoded
 // forms, with [REDACTED].
 func (s *credentialSource) redact(msg string) string {
-	s.mu.Lock()
-	defer s.mu.Unlock()
-	for _, secret := range s.secrets {
-		msg = strings.ReplaceAll(msg, secret, "[REDACTED]")
+	r := s.redactor.Load()
+	if r == nil {
+		return msg
 	}
-	return msg
+	return r.Replace(msg)
 }
 
 // refreshErrorCode names a refresh failure without quoting the token

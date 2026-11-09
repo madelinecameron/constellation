@@ -524,6 +524,29 @@ func TestConnectorErrorsScrubEncodedSecrets(t *testing.T) {
 	}
 }
 
+// TestRedactDoesNotWaitForCredentials checks that scrubbing a connector
+// error, which takes time in proportion to its length, does not hold up
+// calls waiting for the credentials or a token refresh.
+func TestRedactDoesNotWaitForCredentials(t *testing.T) {
+	s, err := newCredentialSource(nil, nil, time.Now)
+	if err != nil {
+		t.Fatal(err)
+	}
+	s.addSecret("fake-secret-value")
+	s.mu.Lock()
+	defer s.mu.Unlock()
+	done := make(chan string, 1)
+	go func() { done <- s.redact("said fake-secret-value") }()
+	select {
+	case got := <-done:
+		if got != "said [REDACTED]" {
+			t.Errorf("redact = %q", got)
+		}
+	case <-time.After(5 * time.Second):
+		t.Fatal("redact waited for the credentials lock")
+	}
+}
+
 func nested(depth int) string {
 	return strings.Repeat(`{"a":`, depth-1) + `{}` + strings.Repeat("}", depth-1)
 }
