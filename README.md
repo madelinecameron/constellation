@@ -38,6 +38,9 @@ See [`sats/gmail-triage/sat.yaml`](sats/gmail-triage/sat.yaml).
 | `internal/manifest` | `sat.yaml` and `sat.lock` types, loading, validation and hashing |
 | `internal/policy` | Compiles a manifest to Cedar and evaluates tool calls |
 | `internal/parampolicy` | Argument pin operators shared with Clawband |
+| `internal/connectorclient` | gRPC client for the connector on localhost |
+| `internal/credentials` | Credentials file written by `sat auth` and read by the runtime |
+| `internal/oauth` | OAuth provider registry, loopback authorization and token refresh |
 | `sats/` | Reference sats: one `sat.yaml` and README per sat |
 | `images/` | `sat-base` image (runtime, Python, SDK) and the Dockerfile that adds a connector and its `sat.yaml` |
 | `deploy/compose` | Compose example running the reference sats |
