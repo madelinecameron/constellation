@@ -70,7 +70,8 @@ make image-github-issues    # sat-base and one sat
 
 A sat image runs `/usr/local/bin/sat-runtime`, which starts the connector with
 `SAT_CONNECTOR_CMD` and dials it at `SAT_CONNECTOR_ADDR`. The connector listens
-on `PORT`.
+on `BIND_HOST` and `PORT` (`127.0.0.1:50051`). `SAT_CONNECTOR_ADDR` is set from
+them when the image is built, so set it too if you override either at run time.
 
 ## License
 
