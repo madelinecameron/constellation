@@ -21,7 +21,7 @@ import (
 	"github.com/clawband/constellation/internal/connectortest"
 )
 
-var fakeConnectorBin string
+var fakeConnectorBin, satRuntimeBin string
 
 func TestMain(m *testing.M) {
 	dir, err := os.MkdirTemp("", "fakeconnector")
@@ -29,10 +29,13 @@ func TestMain(m *testing.M) {
 		panic(err)
 	}
 	fakeConnectorBin = filepath.Join(dir, "fakeconnector")
-	build := exec.Command("go", "build", "-o", fakeConnectorBin, "./testdata/fakeconnector")
-	build.Stderr = os.Stderr
-	if err := build.Run(); err != nil {
-		panic(fmt.Sprintf("building fake connector: %v", err))
+	satRuntimeBin = filepath.Join(dir, "sat-runtime")
+	for bin, pkg := range map[string]string{fakeConnectorBin: "./testdata/fakeconnector", satRuntimeBin: "../../cmd/sat-runtime"} {
+		build := exec.Command("go", "build", "-o", bin, pkg)
+		build.Stderr = os.Stderr
+		if err := build.Run(); err != nil {
+			panic(fmt.Sprintf("building %s: %v", pkg, err))
+		}
 	}
 	code := m.Run()
 	_ = os.RemoveAll(dir)
@@ -155,6 +158,11 @@ func TestRunForwardsSignal(t *testing.T) {
 			if got := status(t, "http://"+addr+"/healthz"); got != http.StatusOK {
 				t.Errorf("/healthz = %d", got)
 			}
+			if !tt.reap {
+				if err := healthcheckCommand(addr); err != nil {
+					t.Errorf("sat-runtime healthcheck: %v", err)
+				}
+			}
 			signals <- sig
 			if err := waitDone(t, done); err != nil {
 				t.Fatalf("Run = %v, want a clean shutdown", err)
@@ -258,6 +266,9 @@ func TestRunNotReadyUntilConnectorServes(t *testing.T) {
 	if got := status(t, "http://"+addr+"/readyz"); got != http.StatusServiceUnavailable {
 		t.Errorf("/readyz = %d, want 503", got)
 	}
+	if err := healthcheckCommand(addr); err == nil {
+		t.Error("sat-runtime healthcheck passed before the connector served")
+	}
 	resp, err := http.Post("http://"+addr+"/mcp", "application/json", strings.NewReader(`{}`))
 	if err != nil {
 		t.Fatal(err)
@@ -355,5 +366,41 @@ func TestRunContextCanceled(t *testing.T) {
 	}
 	if err := Run(ctx, cfg, nil); !errors.Is(err, context.Canceled) {
 		t.Errorf("Run = %v, want context.Canceled", err)
+	}
+}
+
+// healthcheckCommand runs `sat-runtime healthcheck` against addr.
+func healthcheckCommand(addr string) error {
+	cmd := exec.Command(satRuntimeBin, "healthcheck")
+	cmd.Env = append(os.Environ(), EnvListenAddr+"="+addr)
+	out, err := cmd.CombinedOutput()
+	if err != nil {
+		return fmt.Errorf("%w: %s", err, out)
+	}
+	return nil
+}
+
+func TestReadyURL(t *testing.T) {
+	for addr, want := range map[string]string{
+		":8080":          "http://127.0.0.1:8080/readyz",
+		"0.0.0.0:8080":   "http://127.0.0.1:8080/readyz",
+		"[::]:8080":      "http://[::1]:8080/readyz",
+		"10.0.0.5:9000":  "http://10.0.0.5:9000/readyz",
+		"localhost:8080": "http://localhost:8080/readyz",
+	} {
+		if got, err := readyURL(addr); err != nil || got != want {
+			t.Errorf("readyURL(%q) = %q, %v; want %q", addr, got, err, want)
+		}
+	}
+	if _, err := readyURL("8080"); err == nil {
+		t.Error("readyURL(8080) succeeded")
+	}
+}
+
+func TestHealthcheckCommandUsage(t *testing.T) {
+	err := exec.Command(satRuntimeBin, "bogus").Run()
+	var exit *exec.ExitError
+	if !errors.As(err, &exit) || exit.ExitCode() != 2 {
+		t.Errorf("sat-runtime bogus = %v, want exit status 2", err)
 	}
 }

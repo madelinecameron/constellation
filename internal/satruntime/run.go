@@ -115,13 +115,7 @@ func ConfigFromEnv(getenv func(string) string, environ []string) (Config, error)
 // is derived from them, and an address that disagrees with them is an
 // error rather than a connector that is never reached.
 func connectorAddr(addr, bindHost, port string) (string, error) {
-	dialHost := bindHost
-	switch bindHost {
-	case "", "0.0.0.0":
-		dialHost = "127.0.0.1"
-	case "::":
-		dialHost = "::1"
-	}
+	dialHost := dialable(bindHost)
 	if addr == "" {
 		if port == "" {
 			return "", fmt.Errorf("%s or PORT must be set", EnvConnectorAddr)
