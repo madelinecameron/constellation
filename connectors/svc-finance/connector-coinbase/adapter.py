@@ -956,7 +956,7 @@ class CoinbaseAdapter:
 
     def _price(self, params: dict, credentials: dict, side: str) -> dict:
         pair = _required(params, "currency_pair")
-        if not CURRENCY_PAIR_RE.match(pair):
+        if not CURRENCY_PAIR_RE.fullmatch(pair):
             raise ExecutionError(BAD_REQUEST, "currency_pair must look like BTC-USD")
         query: dict = {}
         if side == "spot":

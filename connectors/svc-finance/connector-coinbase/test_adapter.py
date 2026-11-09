@@ -1372,7 +1372,9 @@ class TestAppData:
         )
         assert query == {"date": "2024-01-01"}
 
-    @pytest.mark.parametrize("bad", ["BTC", "BTC/USD", "../x-y", "BTC-USD/buy"])
+    @pytest.mark.parametrize(
+        "bad", ["BTC", "BTC/USD", "../x-y", "BTC-USD/buy", "BTC-USD\n"]
+    )
     def test_price_rejects_bad_pair(self, bad):
         adapter = _adapter_with(fake_session([]))
         with pytest.raises(ExecutionError) as exc:
