@@ -424,3 +424,27 @@ func TestTokenRequestsDoNotFollowRedirects(t *testing.T) {
 		t.Fatalf("redirect target received %v", elsewhere.forms)
 	}
 }
+
+func TestPlaintextURLsRejected(t *testing.T) {
+	e := newEndpoint(t, func(url.Values) (int, any) {
+		return 200, map[string]string{"access_token": "at", "client_id": "minted"}
+	})
+	// localhost stands in for any host reached over plain HTTP; only
+	// loopback IP literals are exempt.
+	plain := strings.Replace(e.URL, "127.0.0.1", "localhost", 1)
+	p := Provider{ID: "test", AuthorizeURL: plain, TokenURL: plain, PerInstanceApp: true, RegistrationURL: plain}
+	cfg := Config{Provider: p, ClientID: "cid", ClientSecret: "cs"}
+	ctx := context.Background()
+	if _, err := cfg.Refresh(ctx, Token{RefreshToken: "rt"}); err == nil {
+		t.Error("refresh over plain HTTP succeeded")
+	}
+	if _, _, err := cfg.RegisterClient(ctx, "sat", "http://127.0.0.1/cb"); err == nil {
+		t.Error("registration over plain HTTP succeeded")
+	}
+	if _, err := cfg.AuthCodeURL("http://127.0.0.1/cb", "s", ""); err == nil {
+		t.Error("plain HTTP authorize URL accepted")
+	}
+	if len(e.forms) != 0 {
+		t.Fatalf("plain HTTP endpoint received %v", e.forms)
+	}
+}

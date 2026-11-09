@@ -17,12 +17,32 @@ var internalHostSuffixes = []string{
 	".internal", ".local", ".localhost", ".lan", ".home", ".corp", ".svc", ".localdomain", ".arpa",
 }
 
-// resolveURL fills the {var} placeholders in template. A placeholder in the
+// resolveURL fills the {var} placeholders in template and requires the
+// result to use HTTPS, except on a loopback IP address.
+func (p Provider) resolveURL(template string, values map[string]string) (string, error) {
+	resolved, err := p.fillURL(template, values)
+	if err != nil {
+		return "", err
+	}
+	u, err := url.Parse(resolved)
+	if err != nil {
+		return "", fmt.Errorf("URL does not parse: %w", err)
+	}
+	if u.Scheme == "https" {
+		return resolved, nil
+	}
+	if ip, err := netip.ParseAddr(u.Hostname()); u.Scheme == "http" && err == nil && ip.IsLoopback() {
+		return resolved, nil
+	}
+	return "", fmt.Errorf("URL %s does not use https", u.Redacted())
+}
+
+// fillURL fills the {var} placeholders in template. A placeholder in the
 // host must either sit in front of a fixed domain suffix, in which case its
 // value must be one DNS label, or be the whole host of a per-instance
 // provider, in which case its value must be a public domain name. Values
 // outside the host are path-escaped.
-func (p Provider) resolveURL(template string, values map[string]string) (string, error) {
+func (p Provider) fillURL(template string, values map[string]string) (string, error) {
 	if !strings.Contains(template, "{") {
 		return template, nil
 	}
