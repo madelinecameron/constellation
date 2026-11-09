@@ -131,6 +131,17 @@ func dropBoundingSet() error {
 	return nil
 }
 
+// forbidNewPrivileges sets no_new_privs, which the connector inherits, so
+// that no setuid program it runs can change its user, even in a container
+// started without no-new-privileges. Running as another user would take
+// its sockets out of the egress rules, which match the connector's user.
+func forbidNewPrivileges() error {
+	if err := allThreadsPrctl(unix.PR_SET_NO_NEW_PRIVS, 1); err != nil {
+		return fmt.Errorf("setting no_new_privs: %w", err)
+	}
+	return nil
+}
+
 // allThreadsPrctl and allThreadsCapset change per-thread state on every
 // thread, as Go does for setuid. They fail with ENOTSUP in a binary built
 // with cgo.

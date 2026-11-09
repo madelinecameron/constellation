@@ -197,6 +197,8 @@ type privsep struct {
 	caps []string
 	// args are extra docker run arguments, such as -e or --network.
 	args []string
+	// newPrivileges starts the container without no-new-privileges.
+	newPrivileges bool
 }
 
 // startPrivsepContainer starts the runtime as root in a container locked
@@ -241,8 +243,11 @@ func startPrivsepContainer(ctx context.Context, t *testing.T, p privsep) string 
 	for _, c := range caps {
 		args = append(args, "--cap-add", c)
 	}
+	if !p.newPrivileges {
+		args = append(args, "--security-opt", "no-new-privileges:true")
+	}
 	args = append(args,
-		"--security-opt", "no-new-privileges:true", "--read-only",
+		"--read-only",
 		"-v", bin+":/t:ro", "-v", dir+":/s:ro",
 		"-e", "SAT_MANIFEST=/s/sat.yaml", "-e", "SAT_LOCK=/s/sat.lock",
 		"-e", "SAT_CREDENTIALS_FILE=/s/sat-credentials", "-e", "SAT_CONNECTOR_CMD=/t/fakeconnector",

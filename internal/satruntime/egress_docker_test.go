@@ -151,12 +151,21 @@ func TestDockerEgress(t *testing.T) {
 }
 
 // TestDockerConnectorHasNoCapabilities checks that the connector has no
-// capabilities, not even in its bounding set, and cannot trace the runtime,
-// which keeps only CAP_NET_ADMIN.
+// capabilities, not even in its bounding set, cannot gain privileges even
+// in a container started without no-new-privileges, and cannot trace the
+// runtime, which keeps only CAP_NET_ADMIN.
 func TestDockerConnectorHasNoCapabilities(t *testing.T) {
+	for _, newPrivileges := range []bool{false, true} {
+		t.Run(fmt.Sprintf("newPrivileges=%v", newPrivileges), func(t *testing.T) {
+			testConnectorHasNoCapabilities(t, newPrivileges)
+		})
+	}
+}
+
+func testConnectorHasNoCapabilities(t *testing.T, newPrivileges bool) {
 	ctx, cancel := context.WithTimeout(t.Context(), 3*time.Minute)
 	defer cancel()
-	name := startPrivsepContainer(ctx, t, privsep{mode: "0400", args: []string{"-e", "FAKE_CAPS=1"}})
+	name := startPrivsepContainer(ctx, t, privsep{mode: "0400", args: []string{"-e", "FAKE_CAPS=1"}, newPrivileges: newPrivileges})
 	waitContainerReady(ctx, t, name)
 
 	none := "0000000000000000"

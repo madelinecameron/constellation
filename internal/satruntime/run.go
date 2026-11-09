@@ -285,7 +285,7 @@ func Run(ctx context.Context, cfg Config, signals <-chan os.Signal) error {
 	// Started as root, the runtime reads the credentials as RuntimeUID,
 	// checks ConnectorUID cannot read them, restricts ConnectorUID's
 	// egress, starts the connector as ConnectorUID with an empty bounding
-	// set and drops to RuntimeUID before serving.
+	// set and no_new_privs and drops to RuntimeUID before serving.
 	var egress *egressFilter
 	var s *sat
 	load := func() (err error) {
@@ -309,6 +309,9 @@ func Run(ctx context.Context, cfg Config, signals <-chan os.Signal) error {
 			}
 		}
 		if err := dropBoundingSet(); err != nil {
+			return err
+		}
+		if err := forbidNewPrivileges(); err != nil {
 			return err
 		}
 		cred = connectorCredential

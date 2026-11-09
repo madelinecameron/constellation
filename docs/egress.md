@@ -83,9 +83,11 @@ added when it does.
 
 To do this the runtime keeps `CAP_NET_ADMIN` after it drops root, and no other
 capability. It is in the runtime's permitted and effective sets only, never
-inheritable or ambient. The connector starts with no capabilities and an
-empty bounding set, so no program it runs can gain one, even in a container
-started without `no-new-privileges`. The connector cannot borrow the
+inheritable or ambient. The connector starts with no capabilities, an
+empty bounding set and `no_new_privs`, so no program it runs can gain a
+capability or, through a setuid bit, another user whose traffic the rules
+would not check, even in a container started without `no-new-privileges`.
+The connector cannot borrow the
 runtime's capability: the runtime's effective and saved UIDs are 10001, it is
 not dumpable after changing them, and its permitted set is not a subset of
 the connector's, each of which on its own denies `ptrace` and access to the
