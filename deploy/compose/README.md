@@ -58,11 +58,14 @@ Agents send it as `Authorization: Bearer <token>`.
 
 ## Egress
 
-Each sat's runtime lets its connector reach only the hosts in its `sat.yaml`
-`egress` list, on TCP port 443, using `NET_ADMIN` to install nftables rules
-in the sat's own network namespace. A sat without `NET_ADMIN` refuses to
-start. [`docs/egress.md`](../../docs/egress.md) describes the rules and what
-they do not stop, DNS exfiltration among them. To see a sat's rules:
+Each sat's runtime lets its connector resolve and reach only the hosts in its
+`sat.yaml` `egress` list, on TCP port 443, through a DNS proxy in the runtime
+and nftables rules it installs in the sat's own network namespace with
+`NET_ADMIN`. A sat without `NET_ADMIN` refuses to start. An egress host that
+resolves to a private address is not reachable unless the sat's environment
+sets `SAT_EGRESS_ALLOW_PRIVATE=1`. [`docs/egress.md`](../../docs/egress.md)
+describes the proxy, the rules and what they do not stop. To see a sat's
+rules:
 
 ```sh
 docker compose exec gmail-triage nft list table inet sat_egress

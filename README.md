@@ -187,6 +187,7 @@ keeps MCP sessions. The connector's own output goes to stderr.
 | `SAT_LOCK` | `/sat/sat.lock` | Lock path |
 | `SAT_CREDENTIALS_FILE` | `/run/secrets/sat-credentials` | Credentials file, read only when `sat.yaml` declares credentials |
 | `SAT_EGRESS_UNENFORCED` | unset | `1` starts without restricting the connector's egress, with a warning; for development only |
+| `SAT_EGRESS_ALLOW_PRIVATE` | unset | `1` lets egress hosts resolve to private, shared and unique local addresses, for hosts on an internal network |
 
 The connector inherits the environment except `SAT_*` variables, with
 `HOME=/tmp`. SIGTERM and SIGINT are forwarded to it; if it exits on its own, the runtime exits
@@ -199,11 +200,13 @@ credentials file as UID 10001, starts the connector as UID 10002 with no
 supplementary groups and no capabilities, and drops to UID 10001 for good
 before serving, so the connector cannot read the credentials file (own it by
 10001, mode 0400) or the runtime's memory. Before starting the connector it
-installs nftables rules that let UID 10002 reach only the hosts in the
-`egress` list, on TCP port 443, and DNS; see [`docs/egress.md`](docs/egress.md).
-It needs the `SETUID`, `SETGID`, `SETPCAP` and `NET_ADMIN` capabilities for
-this, keeps only `NET_ADMIN` after dropping root, to follow the hosts'
-changing addresses, and refuses to start if it cannot install the rules.
+starts a DNS proxy that resolves only the hosts in the `egress` list and
+installs nftables rules that send UID 10002's DNS queries to the proxy and
+let it reach only the addresses the proxy answered with, on TCP port 443;
+see [`docs/egress.md`](docs/egress.md). It needs the `SETUID`, `SETGID`,
+`SETPCAP` and `NET_ADMIN` capabilities for this, keeps only `NET_ADMIN` after
+dropping root, to allow addresses as the proxy answers, and refuses to start
+if it cannot install the rules.
 Started as any other user, it cannot restrict the connector and refuses to
 start unless `SAT_EGRESS_UNENFORCED=1`, in which case it runs the connector
 as that user and logs warnings that the connector can read the credentials
