@@ -1016,7 +1016,7 @@ class TestEntityValidation:
             )
         assert exc.value.code == BAD_REQUEST
 
-    @pytest.mark.parametrize("bad", ["../companyinfo", "1/2", "..", "1?x=1", ""])
+    @pytest.mark.parametrize("bad", ["../companyinfo", "1/2", "..", "1?x=1", "", "1\n"])
     def test_id_path_segment_rejected(self, bad):
         adapter = _adapter_with(fake_session([]))
         with pytest.raises(ExecutionError) as exc:

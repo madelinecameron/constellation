@@ -946,7 +946,7 @@ def _strip_invoice(inv: dict) -> dict:
 
 def _segment(value: Any, name: str) -> str:
     text = str(value)
-    if not _SEGMENT_RE.match(text) or set(text) == {"."}:
+    if not _SEGMENT_RE.fullmatch(text) or set(text) == {"."}:
         raise ExecutionError(BAD_REQUEST, f"invalid {name}: {text!r}")
     return text
 
