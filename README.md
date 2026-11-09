@@ -25,7 +25,7 @@ manifest's SHA-256 and a hash of each capability's input schema.
 Tool calls are checked with [Cedar](https://www.cedarpolicy.com/) before they
 reach the connector. Any tool the manifest does not declare is denied.
 
-See [`examples/gmail-triage/sat.yaml`](examples/gmail-triage/sat.yaml).
+See [`sats/gmail-triage/sat.yaml`](sats/gmail-triage/sat.yaml).
 
 ## Layout
 
@@ -38,7 +38,7 @@ See [`examples/gmail-triage/sat.yaml`](examples/gmail-triage/sat.yaml).
 | `internal/manifest` | `sat.yaml` and `sat.lock` types, loading, validation and hashing |
 | `internal/policy` | Compiles a manifest to Cedar and evaluates tool calls |
 | `internal/parampolicy` | Argument pin operators shared with Clawband |
-| `examples/` | Example sat manifests |
+| `sats/` | Reference sats: one `sat.yaml` and README per sat |
 
 ## Development
 

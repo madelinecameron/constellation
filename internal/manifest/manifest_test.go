@@ -35,7 +35,7 @@ limits: {ratePerMinute: 60, memory: 256Mi, cpu: 500m}
 `
 
 func TestLoadExample(t *testing.T) {
-	m, err := Load(filepath.Join("..", "..", "examples", "gmail-triage", "sat.yaml"))
+	m, err := Load(filepath.Join("..", "..", "sats", "gmail-triage", "sat.yaml"))
 	if err != nil {
 		t.Fatal(err)
 	}

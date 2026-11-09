@@ -147,7 +147,7 @@ func TestCedarText(t *testing.T) {
 }
 
 func TestCompileExample(t *testing.T) {
-	m, err := manifest.Load(filepath.Join("..", "..", "examples", "gmail-triage", "sat.yaml"))
+	m, err := manifest.Load(filepath.Join("..", "..", "sats", "gmail-triage", "sat.yaml"))
 	if err != nil {
 		t.Fatal(err)
 	}
