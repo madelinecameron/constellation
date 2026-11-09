@@ -366,3 +366,14 @@ func TestAuthOAuthUnsupportedProviders(t *testing.T) {
 		})
 	}
 }
+
+func TestAuthRejectsImageThatIsAFlag(t *testing.T) {
+	flagImage := strings.Replace(demoSat, "image: example.com/connector-demo:1", "image: --privileged", 1)
+	ta := newTestApp(t)
+	if code := ta.run("auth", satDir(t, flagImage)); code != ExitError {
+		t.Fatalf("exit = %d", code)
+	}
+	if len(ta.runner.calls) > 0 {
+		t.Fatalf("ran %s", ta.runner.calls[0])
+	}
+}

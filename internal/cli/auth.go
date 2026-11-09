@@ -82,6 +82,15 @@ func (a *App) auth(ctx context.Context, args []string) (int, error) {
 	if err != nil {
 		return 0, err
 	}
+	verifyImage := o.image
+	if verifyImage == "" && o.connectorAddr == "" && cred.Kind == manifest.CredentialAPIKey {
+		verifyImage = m.Connector.Image
+	}
+	if verifyImage != "" && !o.noVerify {
+		if err := checkImage(verifyImage); err != nil {
+			return 0, err
+		}
+	}
 
 	ctx, cancel := context.WithTimeout(ctx, o.timeout)
 	defer cancel()
@@ -98,10 +107,6 @@ func (a *App) auth(ctx context.Context, args []string) (int, error) {
 		return 0, err
 	}
 
-	verifyImage := o.image
-	if verifyImage == "" && o.connectorAddr == "" && cred.Kind == manifest.CredentialAPIKey {
-		verifyImage = m.Connector.Image
-	}
 	switch {
 	case o.noVerify:
 		a.logln("skipping verification (--no-verify)")

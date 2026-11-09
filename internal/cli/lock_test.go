@@ -220,3 +220,13 @@ func TestLockCheck(t *testing.T) {
 		})
 	}
 }
+
+func TestLockRejectsImageThatIsAFlag(t *testing.T) {
+	ta := newTestApp(t)
+	if code := ta.run("lock", satDir(t, demoSat), "--image=--privileged"); code != ExitError {
+		t.Fatalf("exit = %d", code)
+	}
+	if len(ta.runner.calls) > 0 {
+		t.Fatalf("ran %s", ta.runner.calls[0])
+	}
+}

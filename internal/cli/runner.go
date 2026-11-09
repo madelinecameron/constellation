@@ -47,9 +47,20 @@ func lastLines(s string, n int) string {
 // connector images.
 const connectorPort = "50051"
 
+// checkImage rejects image references docker would read as a flag.
+func checkImage(image string) error {
+	if image == "" || strings.HasPrefix(image, "-") {
+		return fmt.Errorf("%q is not an image reference", image)
+	}
+	return nil
+}
+
 // printCapabilitiesFromImage runs the connector in image with no network and
 // returns its --print-capabilities output.
 func printCapabilitiesFromImage(ctx context.Context, r Runner, image string) ([]byte, error) {
+	if err := checkImage(image); err != nil {
+		return nil, err
+	}
 	return r.Run(ctx, "", "docker", "run", "--rm", "--network", "none", "--entrypoint", "python", image, "main.py", "--print-capabilities")
 }
 
@@ -64,6 +75,9 @@ func printCapabilitiesFromDir(ctx context.Context, r Runner, python, dir string)
 // removes the container. The container keeps network access so the
 // connector can reach its upstream API.
 func startConnector(ctx context.Context, r Runner, image string) (addr string, stop func(), err error) {
+	if err := checkImage(image); err != nil {
+		return "", nil, err
+	}
 	out, err := r.Run(ctx, "", "docker", "run", "--detach", "--rm",
 		"--read-only", "--tmpfs", "/tmp", "--cap-drop", "ALL", "--security-opt", "no-new-privileges:true",
 		"--env", "PORT="+connectorPort, "--env", "BIND_HOST=0.0.0.0",
