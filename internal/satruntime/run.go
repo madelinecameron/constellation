@@ -41,6 +41,9 @@ const (
 	DefaultLockPath     = "/sat/sat.lock"
 	DefaultListenAddr   = ":8080"
 	DefaultMaxRequest   = 1 << 20
+
+	// MinAuthTokenLen is the shortest EnvAuthToken the runtime accepts.
+	MinAuthTokenLen = 32
 )
 
 // Config is how the runtime is started.
@@ -107,6 +110,9 @@ func ConfigFromEnv(getenv func(string) string, environ []string) (Config, error)
 	default:
 		problems = append(problems, fmt.Sprintf("%s must be 1 or unset, not %q", EnvAllowUnauthenticated, v))
 	}
+	if err := checkAuthToken(cfg.AuthToken); err != nil {
+		problems = append(problems, err.Error())
+	}
 	addr, err := connectorAddr(getenv(EnvConnectorAddr), getenv("BIND_HOST"), getenv("PORT"))
 	if err != nil {
 		problems = append(problems, err.Error())
@@ -151,6 +157,14 @@ func connectorAddr(addr, bindHost, port string) (string, error) {
 	return addr, nil
 }
 
+// checkAuthToken rejects a set token too short to resist guessing.
+func checkAuthToken(token string) error {
+	if token != "" && len(token) < MinAuthTokenLen {
+		return fmt.Errorf("%s must be at least %d characters, not %d", EnvAuthToken, MinAuthTokenLen, len(token))
+	}
+	return nil
+}
+
 func orDefault(v, def string) string {
 	if v == "" {
 		return def
@@ -193,6 +207,9 @@ func Run(ctx context.Context, cfg Config, signals <-chan os.Signal) error {
 			return fmt.Errorf("%s must be set, or %s=1 to serve /mcp without authentication", EnvAuthToken, EnvAllowUnauthenticated)
 		}
 		log.Warn("serving /mcp without authentication", slog.String("reason", EnvAllowUnauthenticated+"=1"))
+	}
+	if err := checkAuthToken(cfg.AuthToken); err != nil {
+		return err
 	}
 
 	// Started as root, the runtime reads the credentials as RuntimeUID,

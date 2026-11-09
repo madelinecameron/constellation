@@ -134,7 +134,7 @@ func TestMCPCallTool(t *testing.T) {
 }
 
 func TestMCPBearerAuth(t *testing.T) {
-	const bearer = "fake-bearer"
+	const bearer = testBearer
 	_, url := serveMCP(t, bearer)
 
 	if _, err := connectMCP(t, url, ""); err == nil {
@@ -227,7 +227,7 @@ func TestHTTPServerTimeouts(t *testing.T) {
 func TestUnauthorizedLogRateLimited(t *testing.T) {
 	logs := &syncBuffer{}
 	clock := &fakeClock{t: time.Date(2026, 11, 8, 12, 0, 0, 0, time.UTC)}
-	srv := newHTTPServer("fake-bearer", DefaultMaxRequest, slog.New(slog.NewJSONHandler(logs, nil)))
+	srv := newHTTPServer(testBearer, DefaultMaxRequest, slog.New(slog.NewJSONHandler(logs, nil)))
 	srv.now = clock.now
 	ts := httptest.NewServer(srv.Handler())
 	t.Cleanup(ts.Close)

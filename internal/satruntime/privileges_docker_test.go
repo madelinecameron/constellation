@@ -169,7 +169,7 @@ func startPrivsepContainer(ctx context.Context, t *testing.T, mode string) strin
 		"-v", bin+":/t:ro", "-v", dir+":/s:ro",
 		"-e", "SAT_MANIFEST=/s/sat.yaml", "-e", "SAT_LOCK=/s/sat.lock",
 		"-e", "SAT_CREDENTIALS_FILE=/s/sat-credentials", "-e", "SAT_CONNECTOR_CMD=/t/fakeconnector",
-		"-e", "SAT_AUTH_TOKEN=fake-bearer", "-e", "FAKE_READ_FILE=/s/sat-credentials",
+		"-e", "SAT_AUTH_TOKEN="+testBearer, "-e", "FAKE_READ_FILE=/s/sat-credentials",
 		"--entrypoint", "/t/sat-runtime", image)
 	if err != nil {
 		t.Fatalf("docker run: %v\n%s", err, out)

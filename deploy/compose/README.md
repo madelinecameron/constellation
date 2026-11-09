@@ -36,7 +36,8 @@ sudo chmod 0400 secrets/*.json
 
 Each sat requires a bearer token for MCP. Compose reads it from
 `SAT_<NAME>_AUTH_TOKEN` on the host, where `<NAME>` is the sat's name in upper
-case with `-` as `_`, and refuses to start without it:
+case with `-` as `_`, and refuses to start without it. The token must be at
+least 32 characters:
 
 ```sh
 export SAT_GMAIL_TRIAGE_AUTH_TOKEN=$(openssl rand -hex 32)

@@ -81,7 +81,7 @@ argument names but no values. The connector's own output goes to stderr.
 | `SAT_CONNECTOR_CMD` | required | Connector command, split on whitespace and run without a shell |
 | `SAT_CONNECTOR_ADDR` | `BIND_HOST:PORT` | Address the connector serves gRPC on; startup fails if it disagrees with `BIND_HOST` or `PORT` |
 | `SAT_LISTEN_ADDR` | `:8080` | MCP listener: `/mcp`, `/healthz`, `/readyz` |
-| `SAT_AUTH_TOKEN` | required | Bearer token `/mcp` requires |
+| `SAT_AUTH_TOKEN` | required | Bearer token `/mcp` requires, at least 32 characters |
 | `SAT_ALLOW_UNAUTHENTICATED` | unset | `1` starts without `SAT_AUTH_TOKEN` and serves `/mcp` to anyone who can reach it, with a warning |
 | `SAT_MAX_REQUEST_BYTES` | `1048576` | Largest `/mcp` request body; tool arguments may also nest at most 64 levels |
 | `SAT_MANIFEST` | `/sat/sat.yaml` | Manifest path |

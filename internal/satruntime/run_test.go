@@ -54,7 +54,7 @@ capabilities:
     effect: read
 `
 
-const testBearer = "fake-bearer"
+const testBearer = "fake-bearer-0123456789abcdef01234567"
 
 func freePort(t *testing.T) string {
 	t.Helper()
@@ -296,8 +296,8 @@ func TestConfigFromEnv(t *testing.T) {
 		EnvConnectorAddr: "127.0.0.1:50051",
 		"PORT":           "50051",
 	}
-	env[EnvAuthToken] = "x"
-	cfg, err := ConfigFromEnv(func(k string) string { return env[k] }, []string{"SAT_AUTH_TOKEN=x", "PATH=/bin", "SAT_LOCK=/l"})
+	env[EnvAuthToken] = testBearer
+	cfg, err := ConfigFromEnv(func(k string) string { return env[k] }, []string{"SAT_AUTH_TOKEN=" + testBearer, "PATH=/bin", "SAT_LOCK=/l"})
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -428,6 +428,24 @@ func TestConfigFromEnvRequiresAuthToken(t *testing.T) {
 	cfg, err := ConfigFromEnv(getenv, nil)
 	if err != nil || !cfg.AllowUnauthenticated {
 		t.Errorf("cfg = %+v, %v; want unauthenticated allowed", cfg, err)
+	}
+}
+
+func TestShortAuthTokenRejected(t *testing.T) {
+	short := strings.Repeat("a", MinAuthTokenLen-1)
+	env := map[string]string{EnvConnectorCmd: "python main.py", "PORT": "50051", EnvAuthToken: short}
+	getenv := func(k string) string { return env[k] }
+	if _, err := ConfigFromEnv(getenv, nil); err == nil || !strings.Contains(err.Error(), EnvAuthToken) {
+		t.Errorf("ConfigFromEnv err = %v, want a %d-character %s rejected", err, len(short), EnvAuthToken)
+	}
+	env[EnvAuthToken] += "a"
+	if _, err := ConfigFromEnv(getenv, nil); err != nil {
+		t.Errorf("ConfigFromEnv err = %v, want a %d-character %s accepted", err, MinAuthTokenLen, EnvAuthToken)
+	}
+
+	cfg := Config{AuthToken: short, ConnectorCmd: []string{"sleep", "30"}, Logger: slog.New(slog.DiscardHandler)}
+	if err := Run(t.Context(), cfg, nil); err == nil || !strings.Contains(err.Error(), EnvAuthToken) {
+		t.Errorf("Run = %v, want a %d-character %s rejected", err, len(short), EnvAuthToken)
 	}
 }
 
