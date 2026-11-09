@@ -23,6 +23,12 @@ opens every iCloud calendar over CalDAV on per-account hosts.
 
 Start with `calendly.get_current_user` to get the user URI the list tools need.
 
+The `user` pin only requires a user URI, not the token owner's. A token from
+an organization owner or admin can list any member's event types and meetings
+by passing that member's URI, and the `get_` tools and
+`calendly.list_event_invitees` accept any event the token can see. For an
+admin token, pin `user` to the token owner's URI with `eq`.
+
 To limit which event types the sat can hand out links for, replace the `owner`
 pin with an `in` list of event type URIs.
 
@@ -30,8 +36,8 @@ pin with an `in` list of event type URIs.
 
 - Cancel meetings. `calendly.cancel_event` emails every invitee.
 - Create, list or delete webhook subscriptions.
-- List organization members, or list event types and meetings across an
-  organization or group.
+- List organization members, or list event types and meetings for a whole
+  organization or group in one call.
 
 ## Credentials
 
