@@ -213,6 +213,15 @@ func TestParseTokenExpiresIn(t *testing.T) {
 	}
 }
 
+func TestExpiresWithin(t *testing.T) {
+	now := time.Now()
+	tok := Token{Expiry: now.Add(30 * time.Second)}
+	check(t, "inside margin", tok.ExpiresWithin(now, time.Minute), true)
+	check(t, "outside margin", tok.ExpiresWithin(now, 10*time.Second), false)
+	check(t, "already expired", Token{Expiry: now.Add(-time.Second)}.ExpiresWithin(now, 0), true)
+	check(t, "no expiry", Token{}.ExpiresWithin(now, time.Hour), false)
+}
+
 func TestExpired(t *testing.T) {
 	now := time.Now()
 	check(t, "no expiry", Token{}.Expired(now), false)

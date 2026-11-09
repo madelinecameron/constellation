@@ -34,6 +34,13 @@ func (t Token) Expired(at time.Time) bool {
 	return !t.Expiry.IsZero() && !at.Before(t.Expiry)
 }
 
+// ExpiresWithin reports whether the token has expired by at+d. Refreshing
+// when it returns true for a margin of a minute or so leaves room for clock
+// skew and request latency. A token without an expiry never expires.
+func (t Token) ExpiresWithin(at time.Time, d time.Duration) bool {
+	return t.Expired(at.Add(d))
+}
+
 // Config is a provider plus the client and request settings for one
 // authorization.
 type Config struct {
