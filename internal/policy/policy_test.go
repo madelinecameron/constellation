@@ -371,3 +371,15 @@ func TestGmailTriageDeniesTrashInAnyCase(t *testing.T) {
 		}
 	}
 }
+
+func TestNotInLeavesDoNotCopyPerNestingLevel(t *testing.T) {
+	const depth = 5000
+	var value any = []any{"x"}
+	for range depth {
+		value = []any{value}
+	}
+	allocs := testing.AllocsPerRun(1, func() { leaves(value) })
+	if allocs > 10 {
+		t.Errorf("leaves of a %d-deep array made %v allocations, want a constant few", depth, allocs)
+	}
+}

@@ -176,21 +176,23 @@ func elements(value any) []any {
 // leaves returns every scalar inside value, descending through arrays and
 // object values, so nesting a blocked value cannot hide it from notIn.
 func leaves(value any) []any {
+	return appendLeaves(nil, value)
+}
+
+func appendLeaves(out []any, value any) []any {
 	switch v := value.(type) {
 	case []any:
-		var out []any
 		for _, item := range v {
-			out = append(out, leaves(item)...)
+			out = appendLeaves(out, item)
 		}
 		return out
 	case map[string]any:
-		var out []any
 		for _, key := range slices.Sorted(maps.Keys(v)) {
-			out = append(out, leaves(v[key])...)
+			out = appendLeaves(out, v[key])
 		}
 		return out
 	}
-	return []any{value}
+	return append(out, value)
 }
 
 func pinEqual(a, b any) bool {
