@@ -16,6 +16,6 @@ services:
     restart: unless-stopped
     networks: [demo]
     environment:
-      SAT_AUTH_TOKEN: ${DEMO_SAT_AUTH_TOKEN:?set DEMO_SAT_AUTH_TOKEN to the bearer token agents use for demo}
+      SAT_AUTH_TOKEN: ${SAT_DEMO_AUTH_TOKEN:?set SAT_DEMO_AUTH_TOKEN to the bearer token agents use for demo}
 networks:
   demo: {}

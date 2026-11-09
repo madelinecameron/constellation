@@ -19,7 +19,7 @@ services:
     ports: ["127.0.0.1:8081:8080"]
     networks: [gmail-triage]
     environment:
-      SAT_AUTH_TOKEN: ${GMAIL_TRIAGE_SAT_AUTH_TOKEN:?set GMAIL_TRIAGE_SAT_AUTH_TOKEN to the bearer token agents use for gmail-triage}
+      SAT_AUTH_TOKEN: ${SAT_GMAIL_TRIAGE_AUTH_TOKEN:?set SAT_GMAIL_TRIAGE_AUTH_TOKEN to the bearer token agents use for gmail-triage}
     secrets:
       - source: gmail-triage
         target: sat-credentials
@@ -30,7 +30,7 @@ services:
     ports: ["127.0.0.1:8082:8080"]
     networks: [github-issues]
     environment:
-      SAT_AUTH_TOKEN: ${GITHUB_ISSUES_SAT_AUTH_TOKEN:?set GITHUB_ISSUES_SAT_AUTH_TOKEN to the bearer token agents use for github-issues}
+      SAT_AUTH_TOKEN: ${SAT_GITHUB_ISSUES_AUTH_TOKEN:?set SAT_GITHUB_ISSUES_AUTH_TOKEN to the bearer token agents use for github-issues}
     secrets:
       - source: github-issues
         target: sat-credentials
@@ -41,7 +41,7 @@ services:
     ports: ["127.0.0.1:8083:8080"]
     networks: [calendar-scheduler]
     environment:
-      SAT_AUTH_TOKEN: ${CALENDAR_SCHEDULER_SAT_AUTH_TOKEN:?set CALENDAR_SCHEDULER_SAT_AUTH_TOKEN to the bearer token agents use for calendar-scheduler}
+      SAT_AUTH_TOKEN: ${SAT_CALENDAR_SCHEDULER_AUTH_TOKEN:?set SAT_CALENDAR_SCHEDULER_AUTH_TOKEN to the bearer token agents use for calendar-scheduler}
     secrets:
       - source: calendar-scheduler
         target: sat-credentials

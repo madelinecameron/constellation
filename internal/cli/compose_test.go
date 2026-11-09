@@ -102,6 +102,13 @@ func TestComposeMatchesReferenceDeployment(t *testing.T) {
 	}
 }
 
+func TestComposeAuthTokenVariable(t *testing.T) {
+	want := "${SAT_1PASSWORD_SYNC_AUTH_TOKEN:?set SAT_1PASSWORD_SYNC_AUTH_TOKEN to the bearer token agents use for 1password-sync}"
+	if got := authTokenVariable("1password-sync"); got != want {
+		t.Errorf("authTokenVariable = %q, want %q", got, want)
+	}
+}
+
 func TestComposeSingleSatOptions(t *testing.T) {
 	ta := newTestApp(t)
 	noCreds := strings.Replace(demoSat, "credentials:\n  - kind: api_key\n    provider: demo\n", "", 1)

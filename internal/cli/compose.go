@@ -169,10 +169,11 @@ func checkPinned(image string, allowUnpinned bool) error {
 }
 
 // authTokenVariable is a reference to the host variable holding the sat's
-// MCP bearer token, e.g. GITHUB_ISSUES_SAT_AUTH_TOKEN, which Compose
-// refuses to start without.
+// MCP bearer token, e.g. SAT_GITHUB_ISSUES_AUTH_TOKEN, which Compose
+// refuses to start without. The SAT_ prefix keeps the name valid for a sat
+// whose name starts with a digit.
 func authTokenVariable(sat string) string {
-	v := strings.ToUpper(strings.ReplaceAll(sat, "-", "_")) + "_SAT_AUTH_TOKEN"
+	v := "SAT_" + strings.ToUpper(strings.ReplaceAll(sat, "-", "_")) + "_AUTH_TOKEN"
 	return fmt.Sprintf("${%s:?set %s to the bearer token agents use for %s}", v, v, sat)
 }
 
