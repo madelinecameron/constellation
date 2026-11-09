@@ -8683,7 +8683,10 @@ def _next_start_at(payload: dict, key: str = "values") -> Optional[int]:
 
 def _seg(value: Any) -> str:
     """Escape a caller-supplied value for use as a single URL path segment."""
-    return quote(str(value), safe="")
+    text = str(value)
+    if text in ("", ".", ".."):
+        raise ExecutionError(BAD_REQUEST, f"invalid path segment: {text!r}")
+    return quote(text, safe="")
 
 
 def _page_query(params: dict, default: int = 50, cap: int = 100) -> dict:

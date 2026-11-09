@@ -7556,6 +7556,18 @@ class TestExpandedValidation:
         url = session.request.call_args.args[1]
         assert url == f"{PLATFORM}/issue/..%2F..%2Fadmin/properties/a%2Fb%3Fc"
 
+    @pytest.mark.parametrize("value", ["..", ".", ""])
+    def test_dot_path_segments_are_rejected(self, value):
+        session = fake_session([])
+        with pytest.raises(ExecutionError) as exc:
+            _adapter_with(session).execute(
+                "jira.delete_issue_property",
+                {"issue_id_or_key": "PROJ-1", "property_key": value},
+                OAUTH_CREDS,
+            )
+        assert exc.value.code == BAD_REQUEST
+        session.request.assert_not_called()
+
     def test_remote_link_delete_prefers_link_id(self):
         session = fake_session([FakeResponse(204)])
         result = _adapter_with(session).execute(
