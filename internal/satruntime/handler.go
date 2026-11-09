@@ -96,6 +96,15 @@ func (h *Handler) call(ctx context.Context, name string, raw json.RawMessage, re
 		return toolError(CodeInvalidArguments, "arguments must be a single JSON object without duplicate keys")
 	}
 	rec.args = slices.Sorted(maps.Keys(args))
+	// Policy and connector get the arguments re-encoded from what was
+	// decoded, so a parser that reads the raw bytes differently, such as
+	// Python keeping a lone surrogate that Go reads as U+FFFD, cannot see
+	// other values than those checked.
+	raw, err := encodeArgs(args)
+	if err != nil {
+		rec.reject(DecisionInvalid, CodeInvalidArguments, "arguments cannot be re-encoded")
+		return toolError(CodeInvalidArguments, "arguments cannot be re-encoded")
+	}
 
 	t, declared := h.tools[name]
 	if declared {
@@ -171,6 +180,16 @@ func (h *Handler) execute(ctx context.Context, name, params string, rec *callRec
 		rec.fail(CodeConnectorError)
 		return toolError(CodeConnectorError, "the connector call failed")
 	}
+}
+
+func encodeArgs(args map[string]any) (json.RawMessage, error) {
+	var buf bytes.Buffer
+	enc := json.NewEncoder(&buf)
+	enc.SetEscapeHTML(false)
+	if err := enc.Encode(args); err != nil {
+		return nil, err
+	}
+	return bytes.TrimSuffix(buf.Bytes(), []byte("\n")), nil
 }
 
 // nestingExceeds reports whether raw nests objects and arrays more than max

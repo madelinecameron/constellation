@@ -101,6 +101,23 @@ func TestCallEmptyArguments(t *testing.T) {
 	}
 }
 
+// The connector gets the arguments as the runtime decoded and checked
+// them, so a lone surrogate, which Go reads as U+FFFD and Python keeps,
+// cannot mean one thing to the policy and another to the connector.
+func TestCallForwardsCheckedArguments(t *testing.T) {
+	h := newHarness(t, harnessOptions{})
+	if text, isErr := h.call(t, "demo.list_items", `{ "query" : "a\ud800b", "limit": 2 }`); isErr {
+		t.Fatalf("call failed: %s", text)
+	}
+	reqs := h.connector.Requests()
+	if len(reqs) != 1 {
+		t.Fatalf("connector got %d requests, want 1", len(reqs))
+	}
+	if got, want := reqs[0].GetParametersJson(), "{\"limit\":2,\"query\":\"a\uFFFDb\"}"; got != want {
+		t.Errorf("connector got parameters %q, want %q", got, want)
+	}
+}
+
 func TestPinViolationLogsNoValues(t *testing.T) {
 	h := newHarness(t, harnessOptions{})
 	h.call(t, "demo.label_item", `{"id":"private-id","label":"VALUE-TO-HIDE"}`)
