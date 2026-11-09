@@ -2,7 +2,7 @@
 
 import copy
 from typing import Any, Optional
-from urllib.parse import quote
+from urllib.parse import quote, unquote
 
 import requests
 from clawband_connector import (
@@ -410,7 +410,9 @@ class NotionAdapter:
         property_id = params.get("property_id")
         if not property_id or not isinstance(property_id, str):
             raise ExecutionError(BAD_REQUEST, "property_id is required")
-        if property_id in (".", "..") or any(c in property_id for c in "/?#"):
+        # Property ids arrive already percent-encoded, and requests decodes
+        # %2e before sending, so check the decoded form for dot segments.
+        if unquote(property_id) in (".", "..") or any(c in property_id for c in "/?#"):
             raise ExecutionError(BAD_REQUEST, "property_id is not a valid Notion id")
         query: dict = {}
         if "page_size" in params:

@@ -528,6 +528,8 @@ class TestPathIds:
             ("notion.get_user", {"user_id": "u1?x=1"}),
             ("notion.get_page_property", {"page_id": "p1", "property_id": ".."}),
             ("notion.get_page_property", {"page_id": "p1", "property_id": "a/../b"}),
+            ("notion.get_page_property", {"page_id": "p1", "property_id": "%2e%2E"}),
+            ("notion.get_page_property", {"page_id": "p1", "property_id": ".%2e"}),
         ],
     )
     def test_traversal_ids_are_rejected(self, capability, params):
