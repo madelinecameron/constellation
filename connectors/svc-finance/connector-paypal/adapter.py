@@ -247,13 +247,13 @@ class PayPalAdapter:
         return {"order": _strip_order(resp)}
 
     def _get_order(self, params: dict, credentials: dict) -> dict:
-        order_id = _required(params, "order_id")
+        order_id = _seg(params, "order_id")
         http, headers = self._http(params, credentials)
         resp = http.get_json(f"/v2/checkout/orders/{order_id}", headers=headers)
         return {"order": _strip_order(resp)}
 
     def _capture_order(self, params: dict, credentials: dict) -> dict:
-        order_id = _required(params, "order_id")
+        order_id = _seg(params, "order_id")
         http, headers = self._http(params, credentials)
         resp = http.post(
             f"/v2/checkout/orders/{order_id}/capture",
@@ -529,7 +529,7 @@ class PayPalAdapter:
         return {"payout": _strip_payout(resp)}
 
     def _get_payout(self, params: dict, credentials: dict) -> dict:
-        batch_id = _required(params, "batch_id")
+        batch_id = _seg(params, "batch_id")
         http, headers = self._http(params, credentials)
         resp = http.get_json(f"/v1/payments/payouts/{batch_id}", headers=headers)
         return {"payout": _strip_payout(resp)}

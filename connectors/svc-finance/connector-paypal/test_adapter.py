@@ -2107,3 +2107,21 @@ class TestPaymentLinks:
                 _credentials(),
             )
         assert exc.value.code == BAD_REQUEST
+
+
+@pytest.mark.parametrize(
+    "capability, key",
+    [
+        ("paypal.capture_order", "order_id"),
+        ("paypal.get_order", "order_id"),
+        ("paypal.get_payout", "batch_id"),
+    ],
+)
+def test_rejects_path_traversal_in_id(capability, key):
+    session = fake_session([])
+    with pytest.raises(ExecutionError) as exc:
+        _adapter_with(session).execute(
+            capability, {key: "X/../../../v1/payments/payouts"}, _credentials()
+        )
+    assert exc.value.code == BAD_REQUEST
+    session.request.assert_not_called()
