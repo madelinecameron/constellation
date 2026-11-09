@@ -1070,6 +1070,17 @@ class TestCoreExtras:
         assert call.kwargs["allow_redirects"] is False
         assert result["message"] == "Entity removed."
 
+    @pytest.mark.parametrize("entity_id", ["..", ".", "a/../../services"])
+    def test_delete_state_rejects_path_escape(self, entity_id):
+        session = fake_session([])
+        adapter = _adapter_with(session)
+        with pytest.raises(ExecutionError) as exc:
+            adapter.execute(
+                "home_assistant.delete_state", {"entity_id": entity_id}, CREDS
+            )
+        assert exc.value.code == BAD_REQUEST
+        session.request.assert_not_called()
+
     def test_delete_state_404(self):
         session = fake_session([FakeResponse(404, json_body={"message": "nope"})])
         adapter = _adapter_with(session)

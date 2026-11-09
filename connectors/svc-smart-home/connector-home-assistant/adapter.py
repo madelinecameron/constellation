@@ -306,11 +306,13 @@ class HomeAssistantAdapter:
 
     def _get_state(self, params: dict, credentials: dict) -> dict:
         entity_id = _required(params, "entity_id")
+        _safe_segment("entity_id", entity_id)
         payload = self._get_json(credentials, f"/states/{quote(entity_id, safe='._-')}")
         return payload if isinstance(payload, dict) else {}
 
     def _set_state(self, params: dict, credentials: dict) -> dict:
         entity_id = _required(params, "entity_id")
+        _safe_segment("entity_id", entity_id)
         state = _required(params, "state")
         body: dict[str, Any] = {"state": state}
         if params.get("attributes") is not None:
@@ -533,6 +535,7 @@ class HomeAssistantAdapter:
 
     def _list_calendar_events(self, params: dict, credentials: dict) -> dict:
         entity_id = _required(params, "entity_id")
+        _safe_segment("entity_id", entity_id)
         start = _required(params, "start")
         end = _required(params, "end")
         query = {"start": start, "end": end}
@@ -639,6 +642,7 @@ class HomeAssistantAdapter:
 
     def _delete_state(self, params: dict, credentials: dict) -> dict:
         entity_id = _required(params, "entity_id")
+        _safe_segment("entity_id", entity_id)
         payload = self._delete_json(
             credentials, f"/states/{quote(entity_id, safe='._-')}"
         )
