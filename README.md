@@ -66,7 +66,10 @@ sudo chown 10001 ~/sat-quickstart/secrets/github-issues.json
 sudo chmod 0400 ~/sat-quickstart/secrets/github-issues.json
 ```
 
-Generate a compose file and start the sat with a bearer token for agents:
+Generate a compose file and start the sat with a bearer token for agents.
+Compose names the project `sat-quickstart` after the file's directory, so it
+does not touch the `constellation` project of
+[`deploy/compose`](deploy/compose):
 
 ```sh
 sat compose sats/github-issues --allow-unpinned > ~/sat-quickstart/docker-compose.yaml
@@ -135,7 +138,7 @@ go install ./cmd/sat
 | `sat diff <old> <new>` | List what changed between two `sat.yaml` files, each change marked as widening, narrowing or neutral. Exits 1 if anything widens. `--json` for machine output. |
 | `sat auth <sat-dir>` | Prompt for API-key fields or run the OAuth flow with the manifest's scopes, verify against the connector, and write the credentials (`--to file`, `docker` or `k8s`). |
 | `sat policy <sat-dir>` | Print the Cedar policy the manifest compiles to. |
-| `sat compose <sat-dir>...` | Print a hardened `docker-compose.yaml` for the sats. Images must be pinned by digest with `--image <sat>=<ref>@sha256:…`; `--allow-unpinned` accepts tags such as the `make images` dev builds. |
+| `sat compose <sat-dir>...` | Print a hardened `docker-compose.yaml` for the sats. Images must be pinned by digest with `--image <sat>=<ref>@sha256:…`; `--allow-unpinned` accepts tags such as the `make images` dev builds. The file names no Compose project unless given `--project <name>`, so Compose names the project after the directory holding the file. |
 | `sat version` | Print the version. |
 
 Exit codes: 0 success, 1 a stale lock or a widening diff, 2 any error.

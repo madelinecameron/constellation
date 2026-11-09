@@ -47,6 +47,20 @@ func TestComposeGolden(t *testing.T) {
 	golden(t, "compose.golden.yaml", ta.stdout.Bytes())
 }
 
+func TestComposeLeavesProjectNameToComposeByDefault(t *testing.T) {
+	ta := newTestApp(t)
+	if code := ta.run("compose", "--allow-unpinned", referenceSats[0]); code != ExitOK {
+		t.Fatalf("exit = %d: %s", code, ta.stderr)
+	}
+	var got map[string]any
+	if err := yaml.Unmarshal(ta.stdout.Bytes(), &got); err != nil {
+		t.Fatal(err)
+	}
+	if name, ok := got["name"]; ok {
+		t.Errorf("name = %v, want no name so Compose uses the file's directory", name)
+	}
+}
+
 // TestComposeMatchesReferenceDeployment checks that sat compose applies every
 // setting of deploy/compose to every reference sat.
 func TestComposeMatchesReferenceDeployment(t *testing.T) {

@@ -33,7 +33,7 @@ const (
 )
 
 type composeFile struct {
-	Name     string                    `yaml:"name"`
+	Name     string                    `yaml:"name,omitempty"`
 	Services map[string]composeService `yaml:"services"`
 	Networks map[string]struct{}       `yaml:"networks"`
 	Secrets  map[string]composeSecret  `yaml:"secrets,omitempty"`
@@ -68,6 +68,9 @@ type composeSecret struct {
 
 // ComposeOptions configures Compose.
 type ComposeOptions struct {
+	// Project names the Compose project. Empty leaves the name to Compose,
+	// which uses the directory holding the file, so compose files written to
+	// different directories do not share a project.
 	Project     string
 	ImagePrefix string
 	Tag         string
@@ -234,9 +237,9 @@ func composeCPUs(q string) (float64, error) {
 }
 
 func (a *App) compose(_ context.Context, args []string) (int, error) {
-	fs := a.flagSet("compose", "<sat-dir>... [--image <sat>=<ref>@sha256:…]... [--allow-unpinned] [--image-prefix <prefix>] [--tag <tag>]")
+	fs := a.flagSet("compose", "<sat-dir>... [--project <name>] [--image <sat>=<ref>@sha256:…]... [--allow-unpinned] [--image-prefix <prefix>] [--tag <tag>]")
 	opts := ComposeOptions{Images: map[string]string{}}
-	fs.StringVar(&opts.Project, "project", "constellation", "Compose project name")
+	fs.StringVar(&opts.Project, "project", "", "Compose project name; by default Compose names the project after the directory holding the file")
 	fs.StringVar(&opts.ImagePrefix, "image-prefix", "constellation", "image name prefix; images default to <prefix>/sat-<name>:<tag>")
 	fs.StringVar(&opts.Tag, "tag", "dev", "image tag for images not given with --image")
 	fs.StringVar(&opts.SecretsDir, "secrets-dir", "./secrets", "directory holding <sat>.json credentials files")

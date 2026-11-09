@@ -23,7 +23,13 @@ generate this file for other sats, use `sat compose`, pinning each image with
 `--image <sat>=<ref>@sha256:…` (or `--allow-unpinned` for local
 `make images` builds). It publishes the sats on consecutive ports from
 `--port-base` (8081) in order of sat name, whatever order the sat
-directories are given in, so `sat compose sats/*` matches the table above. Compose mounts the file
+directories are given in, so `sat compose sats/*` matches the table above.
+This file names its Compose project `constellation`, which `sat compose`
+writes only when given `--project constellation`. Without `--project`,
+Compose names the project after the directory holding the generated file,
+so a file generated elsewhere does not replace this project's containers.
+
+Compose mounts each sat's credentials file
 at `/run/secrets/sat-credentials`. It keeps the host file's
 owner and mode. Each sat starts as root with only the `SETUID` and `SETGID`
 capabilities, reads the file as UID 10001, starts the connector as UID 10002
