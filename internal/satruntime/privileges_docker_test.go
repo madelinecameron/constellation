@@ -30,18 +30,7 @@ func TestDockerPrivilegeSeparation(t *testing.T) {
 	ctx, cancel := context.WithTimeout(t.Context(), 3*time.Minute)
 	defer cancel()
 	name := startPrivsepContainer(ctx, t, "0400")
-
-	deadline := time.Now().Add(60 * time.Second)
-	for {
-		if _, err := dockerCmd(ctx, "exec", name, "/t/sat-runtime", "healthcheck"); err == nil {
-			break
-		}
-		if time.Now().After(deadline) {
-			logs, _ := dockerCmd(ctx, "logs", name)
-			t.Fatalf("runtime never became ready:\n%s", logs)
-		}
-		time.Sleep(250 * time.Millisecond)
-	}
+	waitContainerReady(ctx, t, name)
 
 	logs, _ := dockerCmd(ctx, "logs", name)
 	want := fmt.Sprintf("identity uid=%d gid=%d groups=[] home=/tmp read=open /s/sat-credentials: permission denied", ConnectorUID, ConnectorUID)
@@ -70,6 +59,52 @@ func TestDockerPrivilegeSeparation(t *testing.T) {
 	if code, _ := dockerCmd(ctx, "inspect", "-f", "{{.State.ExitCode}}", name); strings.TrimSpace(code) != "0" {
 		logs, _ := dockerCmd(ctx, "logs", name)
 		t.Errorf("exit code %s after SIGTERM, want 0:\n%s", code, logs)
+	}
+}
+
+// TestDockerHealthcheckDropsRoot checks that `sat-runtime healthcheck`,
+// which docker exec starts as the container's user, root, runs as
+// RuntimeUID. The healthcheck is pointed at a listener that never answers,
+// so it lives long enough for docker top to see it.
+func TestDockerHealthcheckDropsRoot(t *testing.T) {
+	ctx, cancel := context.WithTimeout(t.Context(), 3*time.Minute)
+	defer cancel()
+	name := startPrivsepContainer(ctx, t, "0400")
+	waitContainerReady(ctx, t, name)
+
+	const silent = "127.0.0.1:8099"
+	listener := `import socket
+s = socket.create_server(("127.0.0.1", 8099))
+held = []
+while True:
+    held.append(s.accept())
+`
+	if out, err := dockerCmd(ctx, "exec", "-d", name, "python", "-c", listener); err != nil {
+		t.Fatalf("starting listener: %v\n%s", err, out)
+	}
+	deadline := time.Now().Add(30 * time.Second)
+	for {
+		if out, err := dockerCmd(ctx, "exec", "-d", "-e", "SAT_LISTEN_ADDR="+silent, name, "/t/sat-runtime", "healthcheck"); err != nil {
+			t.Fatalf("docker exec: %v\n%s", err, out)
+		}
+		time.Sleep(500 * time.Millisecond)
+		top, err := dockerCmd(ctx, "top", name, "-o", "pid,ruid,euid,suid,rgid,egid,sgid,args")
+		if err != nil {
+			t.Fatalf("docker top: %v\n%s", err, top)
+		}
+		for line := range strings.Lines(top) {
+			if !strings.Contains(line, "/t/sat-runtime healthcheck") {
+				continue
+			}
+			ids := strings.Join(strings.Fields(line)[1:7], " ")
+			if want := strings.TrimSpace(strings.Repeat(fmt.Sprintf("%d ", RuntimeUID), 6)); ids != want {
+				t.Errorf("healthcheck ruid euid suid rgid egid sgid = %q, want %q\n%s", ids, want, top)
+			}
+			return
+		}
+		if time.Now().After(deadline) {
+			t.Fatalf("never saw the healthcheck running:\n%s", top)
+		}
 	}
 }
 
@@ -108,6 +143,22 @@ func TestDockerImageHasNoSetuidFiles(t *testing.T) {
 	}
 	if out != "" {
 		t.Errorf("setuid or setgid files in %s:\n%s", image, out)
+	}
+}
+
+// waitContainerReady waits until the runtime in container name reports ready.
+func waitContainerReady(ctx context.Context, t *testing.T, name string) {
+	t.Helper()
+	deadline := time.Now().Add(60 * time.Second)
+	for {
+		if _, err := dockerCmd(ctx, "exec", name, "/t/sat-runtime", "healthcheck"); err == nil {
+			return
+		}
+		if time.Now().After(deadline) {
+			logs, _ := dockerCmd(ctx, "logs", name)
+			t.Fatalf("runtime never became ready:\n%s", logs)
+		}
+		time.Sleep(250 * time.Millisecond)
 	}
 }
 

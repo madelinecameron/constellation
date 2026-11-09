@@ -87,3 +87,23 @@ func dropPrivileges() error {
 	}
 	return nil
 }
+
+// DropRoot permanently gives up root for RuntimeUID and its group, without
+// supplementary groups, for helpers such as the healthcheck that docker
+// exec starts as the container's user, root. It does nothing when the
+// process is not root.
+func DropRoot() error {
+	if os.Getuid() != 0 && os.Geteuid() != 0 {
+		return nil
+	}
+	if err := syscall.Setgroups([]int{}); err != nil {
+		return fmt.Errorf("dropping supplementary groups: %w", err)
+	}
+	if err := syscall.Setresgid(RuntimeUID, RuntimeUID, RuntimeUID); err != nil {
+		return fmt.Errorf("switching to gid %d: %w", RuntimeUID, err)
+	}
+	if err := syscall.Setresuid(RuntimeUID, RuntimeUID, RuntimeUID); err != nil {
+		return fmt.Errorf("switching to uid %d: %w", RuntimeUID, err)
+	}
+	return nil
+}

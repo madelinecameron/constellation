@@ -1,7 +1,8 @@
 // Command sat-runtime is a sat container's entrypoint. It runs the
 // connector named by SAT_CONNECTOR_CMD and serves its declared capabilities
 // over MCP. `sat-runtime healthcheck` exits 0 when a runtime listening on
-// SAT_LISTEN_ADDR is ready and 1 otherwise.
+// SAT_LISTEN_ADDR is ready and 1 otherwise; started as root, it first drops
+// to the runtime's user.
 package main
 
 import (
@@ -46,6 +47,10 @@ func run() {
 }
 
 func healthcheck() {
+	if err := satruntime.DropRoot(); err != nil {
+		fmt.Fprintln(os.Stderr, "not ready:", err)
+		os.Exit(1)
+	}
 	addr := os.Getenv(satruntime.EnvListenAddr)
 	if addr == "" {
 		addr = satruntime.DefaultListenAddr

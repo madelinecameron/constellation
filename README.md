@@ -174,7 +174,9 @@ connector cannot read the credentials file (own it by 10001, mode 0400) or
 the runtime's memory. It needs only the `SETUID` and `SETGID` capabilities
 for this. Started as any other user, it runs the connector as that user and
 logs a warning that the connector can read the credentials file. `sat-runtime healthcheck` exits 0 when the runtime on
-`SAT_LISTEN_ADDR` is ready, for image health checks without curl.
+`SAT_LISTEN_ADDR` is ready, for image health checks without curl. Started as
+root, as `docker exec` and Docker health checks start it in these
+containers, it first drops to UID 10001.
 
 ## Development
 
