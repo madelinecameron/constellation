@@ -36,7 +36,8 @@ table inet sat_egress {
 		meta skuid 10002 jump connector
 	}
 	chain connector {
-		ct state established,related accept
+		ct direction original ct state established,related accept
+		ct direction reply oifname "lo" accept
 		ip daddr 127.0.0.11 udp dport 53 accept
 		ip daddr 127.0.0.11 tcp dport 53 accept
 		ip daddr @allowed4 tcp dport 443 accept
@@ -50,10 +51,14 @@ table inet sat_egress {
 - Only packets from sockets owned by UID 10002 are checked. Any process the
   connector starts runs as the same user and is checked too. The runtime
   (UID 10001) is not restricted.
-- Replies on connections the runtime opens to the connector's gRPC port are
-  `established` and pass. The connector cannot open connections on loopback,
-  so it cannot reach the runtime's MCP listener or anything else listening
-  in the container.
+- Packets on connections the connector opened pass once the first one
+  did. Replies on connections opened to the connector pass only on
+  loopback, where the runtime opens them to its gRPC port. A peer that can
+  reach the container's address, such as another container on its network
+  or a host routing to a public IPv6 address, cannot open a connection to
+  the connector and use it as a channel out.
+- The connector cannot open connections on loopback, so it cannot reach the
+  runtime's MCP listener or anything else listening in the container.
 - DNS is allowed to the nameservers in `/etc/resolv.conf`, or to
   `127.0.0.1` and `::1` if it names none. The chain runs at the mangle
   priority, before NAT, so it sees a query to Docker's embedded resolver at

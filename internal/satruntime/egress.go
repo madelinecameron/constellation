@@ -46,7 +46,9 @@ const (
 // connection from uid may go only to the resolvers on port 53 and to the
 // addresses in the allowed sets on TCP egressPort; everything else,
 // including the runtime's own listeners on loopback, is rejected. Replies
-// on connections the runtime opens to the connector stay allowed.
+// on connections opened to the connector are allowed only on loopback,
+// where the runtime opens them, so a peer that reaches the container's
+// address cannot give the connector a channel by connecting to it.
 type egressRules struct {
 	uid       uint32
 	resolvers []netip.Addr
@@ -87,6 +89,8 @@ func (r egressRules) outputRule() []expr.Any {
 func (r egressRules) connectorRules(set4, set6 *nftables.Set) [][]expr.Any {
 	accept := &expr.Verdict{Kind: expr.VerdictAccept}
 	rules := [][]expr.Any{{
+		&expr.Ct{Register: 1, Key: expr.CtKeyDIRECTION},
+		&expr.Cmp{Op: expr.CmpOpEq, Register: 1, Data: []byte{ctDirOriginal}},
 		&expr.Ct{Register: 1, Key: expr.CtKeySTATE},
 		&expr.Bitwise{
 			SourceRegister: 1, DestRegister: 1, Len: 4,
@@ -94,6 +98,12 @@ func (r egressRules) connectorRules(set4, set6 *nftables.Set) [][]expr.Any {
 			Xor:  binaryutil.NativeEndian.PutUint32(0),
 		},
 		&expr.Cmp{Op: expr.CmpOpNeq, Register: 1, Data: binaryutil.NativeEndian.PutUint32(0)},
+		accept,
+	}, {
+		&expr.Ct{Register: 1, Key: expr.CtKeyDIRECTION},
+		&expr.Cmp{Op: expr.CmpOpEq, Register: 1, Data: []byte{ctDirReply}},
+		&expr.Meta{Key: expr.MetaKeyOIFNAME, Register: 1},
+		&expr.Cmp{Op: expr.CmpOpEq, Register: 1, Data: ifname("lo")},
 		accept,
 	}}
 	for _, addr := range r.resolvers {
@@ -115,6 +125,20 @@ func (r egressRules) connectorRules(set4, set6 *nftables.Set) [][]expr.Any {
 		},
 		[]expr.Any{&expr.Reject{Type: unix.NFT_REJECT_ICMPX_UNREACH, Code: unix.NFT_REJECT_ICMPX_ADMIN_PROHIBITED}},
 	)
+}
+
+// Conntrack directions: a packet of a connection its socket opened is
+// original, one answering a connection opened to its socket is reply.
+const (
+	ctDirOriginal = 0
+	ctDirReply    = 1
+)
+
+// ifname is name as an interface name register holds it.
+func ifname(name string) []byte {
+	b := make([]byte, unix.IFNAMSIZ)
+	copy(b, name)
+	return b
 }
 
 // daddr matches IPv4 or IPv6 packets whose destination address in register

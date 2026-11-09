@@ -90,6 +90,9 @@ type packet struct {
 	proto byte
 	dport uint16
 	state uint32
+	// reply is a packet answering a connection opened to its socket.
+	reply bool
+	oif   string
 }
 
 func (p packet) String() string {
@@ -97,7 +100,7 @@ func (p packet) String() string {
 	if p.uid != nil {
 		uid = fmt.Sprint(*p.uid)
 	}
-	return fmt.Sprintf("uid %s to %s:%d proto %d state %d", uid, p.daddr, p.dport, p.proto, p.state)
+	return fmt.Sprintf("uid %s to %s:%d proto %d state %d reply %v oif %s", uid, p.daddr, p.dport, p.proto, p.state, p.reply, p.oif)
 }
 
 // TestEgressRules evaluates the installed rules against packets with a
@@ -117,25 +120,29 @@ func TestEgressRules(t *testing.T) {
 		p    packet
 		want string
 	}{
-		{packet{&connector, addr("192.0.2.1"), tcp, 443, newConn}, "accept"},
-		{packet{&connector, addr("2001:db8::1"), tcp, 443, newConn}, "accept"},
-		{packet{&connector, addr("192.0.2.1"), tcp, 80, newConn}, "reject tcp"},
-		{packet{&connector, addr("192.0.2.1"), udp, 443, newConn}, "reject icmpx"},
-		{packet{&connector, addr("198.51.100.1"), tcp, 443, newConn}, "reject tcp"},
-		{packet{&connector, addr("2001:db8::2"), tcp, 443, newConn}, "reject tcp"},
-		{packet{&connector, addr("127.0.0.11"), udp, 53, newConn}, "accept"},
-		{packet{&connector, addr("127.0.0.11"), tcp, 53, newConn}, "accept"},
-		{packet{&connector, addr("fd00::53"), udp, 53, newConn}, "accept"},
-		{packet{&connector, addr("198.51.100.1"), udp, 53, newConn}, "reject icmpx"},
-		{packet{&connector, addr("127.0.0.11"), udp, 5353, newConn}, "reject icmpx"},
-		{packet{&connector, addr("127.0.0.1"), tcp, 8080, newConn}, "reject tcp"},
-		{packet{&connector, addr("::1"), tcp, 8080, newConn}, "reject tcp"},
-		{packet{&connector, addr("198.51.100.1"), icmp, 0, newConn}, "reject icmpx"},
-		{packet{&connector, addr("127.0.0.1"), tcp, 41000, expr.CtStateBitESTABLISHED}, "accept"},
-		{packet{&connector, addr("198.51.100.1"), icmp, 0, expr.CtStateBitRELATED}, "accept"},
-		{packet{&connector, addr("198.51.100.1"), tcp, 443, expr.CtStateBitINVALID}, "reject tcp"},
-		{packet{&runtime, addr("198.51.100.1"), tcp, 443, newConn}, "accept"},
-		{packet{nil, addr("198.51.100.1"), tcp, 443, newConn}, "accept"},
+		{packet{&connector, addr("192.0.2.1"), tcp, 443, newConn, false, "eth0"}, "accept"},
+		{packet{&connector, addr("2001:db8::1"), tcp, 443, newConn, false, "eth0"}, "accept"},
+		{packet{&connector, addr("192.0.2.1"), tcp, 80, newConn, false, "eth0"}, "reject tcp"},
+		{packet{&connector, addr("192.0.2.1"), udp, 443, newConn, false, "eth0"}, "reject icmpx"},
+		{packet{&connector, addr("198.51.100.1"), tcp, 443, newConn, false, "eth0"}, "reject tcp"},
+		{packet{&connector, addr("2001:db8::2"), tcp, 443, newConn, false, "eth0"}, "reject tcp"},
+		{packet{&connector, addr("127.0.0.11"), udp, 53, newConn, false, "lo"}, "accept"},
+		{packet{&connector, addr("127.0.0.11"), tcp, 53, newConn, false, "lo"}, "accept"},
+		{packet{&connector, addr("fd00::53"), udp, 53, newConn, false, "eth0"}, "accept"},
+		{packet{&connector, addr("198.51.100.1"), udp, 53, newConn, false, "eth0"}, "reject icmpx"},
+		{packet{&connector, addr("127.0.0.11"), udp, 5353, newConn, false, "lo"}, "reject icmpx"},
+		{packet{&connector, addr("127.0.0.1"), tcp, 8080, newConn, false, "lo"}, "reject tcp"},
+		{packet{&connector, addr("::1"), tcp, 8080, newConn, false, "lo"}, "reject tcp"},
+		{packet{&connector, addr("198.51.100.1"), icmp, 0, newConn, false, "eth0"}, "reject icmpx"},
+		{packet{&connector, addr("127.0.0.1"), tcp, 41000, expr.CtStateBitESTABLISHED, true, "lo"}, "accept"},
+		{packet{&connector, addr("198.51.100.1"), tcp, 41000, expr.CtStateBitESTABLISHED, true, "eth0"}, "reject tcp"},
+		{packet{&connector, addr("198.51.100.1"), udp, 41000, expr.CtStateBitESTABLISHED, true, "eth0"}, "reject icmpx"},
+		{packet{&connector, addr("2001:db8::2"), tcp, 41000, expr.CtStateBitESTABLISHED, true, "eth0"}, "reject tcp"},
+		{packet{&connector, addr("192.0.2.1"), tcp, 443, expr.CtStateBitESTABLISHED, false, "eth0"}, "accept"},
+		{packet{&connector, addr("198.51.100.1"), icmp, 0, expr.CtStateBitRELATED, false, "eth0"}, "accept"},
+		{packet{&connector, addr("198.51.100.1"), tcp, 443, expr.CtStateBitINVALID, false, "eth0"}, "reject tcp"},
+		{packet{&runtime, addr("198.51.100.1"), tcp, 443, newConn, false, "eth0"}, "accept"},
+		{packet{nil, addr("198.51.100.1"), tcp, 443, newConn, false, "eth0"}, "accept"},
 	} {
 		chains := map[string][][]expr.Any{"output": {r.outputRule()}, "connector": r.connectorRules(set4, set6)}
 		if got := evalChain(t, chains, "output", tt.p, sets); got != tt.want {
@@ -167,6 +174,8 @@ rules:
 					}
 				case expr.MetaKeyL4PROTO:
 					regs[e.Register] = []byte{p.proto}
+				case expr.MetaKeyOIFNAME:
+					regs[e.Register] = ifname(p.oif)
 				default:
 					t.Fatalf("meta key %d", e.Key)
 				}
@@ -181,10 +190,17 @@ rules:
 					t.Fatalf("payload %+v for %v", e, p)
 				}
 			case *expr.Ct:
-				if e.Key != expr.CtKeySTATE {
+				switch e.Key {
+				case expr.CtKeySTATE:
+					regs[e.Register] = binaryutil.NativeEndian.PutUint32(p.state)
+				case expr.CtKeyDIRECTION:
+					regs[e.Register] = []byte{ctDirOriginal}
+					if p.reply {
+						regs[e.Register] = []byte{ctDirReply}
+					}
+				default:
 					t.Fatalf("ct key %d", e.Key)
 				}
-				regs[e.Register] = binaryutil.NativeEndian.PutUint32(p.state)
 			case *expr.Bitwise:
 				src := regs[e.SourceRegister]
 				out := make([]byte, e.Len)

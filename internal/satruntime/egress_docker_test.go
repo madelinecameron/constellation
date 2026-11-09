@@ -20,6 +20,14 @@ for port in (443, 80):
     threading.Thread(target=serve, args=(port,)).start()
 `
 
+// serveScript accepts and closes TCP connections on port argv[1] over
+// IPv4 and IPv6.
+const serveScript = `import socket, sys
+s = socket.create_server(("", int(sys.argv[1])), family=socket.AF_INET6, dualstack_ipv6=True)
+while True:
+    s.accept()[0].close()
+`
+
 // dialScript exits 0 if it can open a TCP connection to argv[1]:argv[2].
 const dialScript = `import socket, sys
 socket.create_connection((sys.argv[1], int(sys.argv[2])), timeout=5).close()
@@ -28,8 +36,8 @@ socket.create_connection((sys.argv[1], int(sys.argv[2])), timeout=5).close()
 // TestDockerEgress runs a sat whose manifest allows allowed.egress.test on
 // a dual-stack Docker network that also serves blocked.egress.test, and
 // checks that the connector reaches only the allowed host, over IPv4 and
-// IPv6, only on port 443, and not the runtime on loopback, while the
-// runtime itself is not restricted. It
+// IPv6, only on port 443, and not the runtime on loopback, that a peer
+// cannot connect to it, and that the runtime itself is not restricted. It
 // then starts late.egress.test, which did not resolve when the sat
 // started, and waits for the runtime to allow it.
 func TestDockerEgress(t *testing.T) {
@@ -77,6 +85,32 @@ func TestDockerEgress(t *testing.T) {
 		}
 	}
 
+	// A peer that reaches the container can connect to the runtime's user
+	// but not to the connector's, which could otherwise use the
+	// connection as a channel out.
+	for user, port := range map[string]string{"10001": "9001", "10002": "9002"} {
+		if out, err := dockerCmd(ctx, "exec", "-d", "-u", user, name, "python", "-c", serveScript, port); err != nil {
+			t.Fatalf("listening as uid %s: %v\n%s", user, err, out)
+		}
+		deadline := time.Now().Add(30 * time.Second)
+		for {
+			_, err := dockerCmd(ctx, "exec", "-u", "10001", name, "python", "-c", dialScript, "127.0.0.1", port)
+			if err == nil {
+				break
+			}
+			if time.Now().After(deadline) {
+				t.Fatalf("uid %s never listened on loopback port %s: %v", user, port, err)
+			}
+			time.Sleep(250 * time.Millisecond)
+		}
+	}
+	for port, want := range map[string]bool{"9001": true, "9002": false} {
+		_, err := dockerCmd(ctx, "run", "--rm", "--network", network, "--entrypoint", "python", image, "-c", dialScript, name, port)
+		if (err == nil) != want {
+			t.Errorf("peer dialing %s:%s: %v, want reached %v", name, port, err, want)
+		}
+	}
+
 	ruleset, err := dockerCmd(ctx, "exec", name, "nft", "list", "table", "inet", egressTable)
 	if err != nil {
 		t.Fatalf("nft list: %v\n%s", err, ruleset)
@@ -85,6 +119,8 @@ func TestDockerEgress(t *testing.T) {
 	for _, want := range []string{
 		"type filter hook output priority mangle; policy accept;",
 		fmt.Sprintf("meta skuid %d jump connector", ConnectorUID),
+		"ct direction original ct state established,related accept",
+		`ct direction reply oifname "lo" accept`,
 		"ip daddr 127.0.0.11 udp dport 53 accept",
 		"ip daddr @allowed4 tcp dport 443 accept",
 		"ip6 daddr @allowed6 tcp dport 443 accept",
