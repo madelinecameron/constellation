@@ -33,6 +33,19 @@ type LockedCapability struct {
 	SchemaSHA256 string `json:"schema_sha256"`
 }
 
+// DestructivePrefix is what the Python connector SDK puts before the
+// description of a capability the connector marks destructive.
+const DestructivePrefix = "[Destructive — confirm with user before invoking] "
+
+// CheckConnectorDescription fails if c's effect is read but the connector
+// marks it destructive, since then the manifest mislabels it.
+func (c Capability) CheckConnectorDescription(description string) error {
+	if c.Effect == EffectRead && strings.HasPrefix(description, DestructivePrefix) {
+		return fmt.Errorf("sat.yaml declares %s with effect read, but the connector marks it destructive", c.Name)
+	}
+	return nil
+}
+
 // SchemaSHA256 returns the locked schema hash for a capability.
 func (l *Lock) SchemaSHA256(capability string) (string, bool) {
 	for _, c := range l.Capabilities {

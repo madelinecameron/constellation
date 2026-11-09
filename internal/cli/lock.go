@@ -117,6 +117,9 @@ func buildLock(m *manifest.Manifest, decls map[string]*connectorv1.CapabilityDec
 			missing = append(missing, c.Name)
 			continue
 		}
+		if err := c.CheckConnectorDescription(d.GetDescription()); err != nil {
+			return nil, err
+		}
 		hash, err := manifest.SchemaHash([]byte(d.GetParameterSchemaJson()))
 		if err != nil {
 			return nil, fmt.Errorf("capability %s: %w", c.Name, err)

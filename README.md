@@ -136,7 +136,7 @@ go install ./cmd/sat
 
 | Command | What it does |
 | --- | --- |
-| `sat lock <sat-dir> --image <ref>` | Write `sat.lock` from the capabilities the connector in the image declares. `--connector-dir <path>` runs a local connector instead. `--check` exits 1 if the lock is missing or stale. |
+| `sat lock <sat-dir> --image <ref>` | Write `sat.lock` from the capabilities the connector in the image declares. `--connector-dir <path>` runs a local connector instead. `--check` exits 1 if the lock is missing or stale. Fails if a capability `sat.yaml` declares `read` is one the connector marks destructive; the runtime refuses to start on the same mismatch. |
 | `sat diff <old> <new>` | List what changed between two `sat.yaml` files, each change marked as widening, narrowing or neutral. Exits 1 if anything widens. `--json` for machine output. |
 | `sat auth <sat-dir>` | Prompt for API-key fields or run the OAuth flow with the manifest's scopes, verify against the connector, and write the credentials (`--to file`, `docker` or `k8s`). |
 | `sat policy <sat-dir>` | Print the Cedar policy the manifest compiles to. |

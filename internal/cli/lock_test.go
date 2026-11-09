@@ -138,6 +138,31 @@ func TestLockMissingCapability(t *testing.T) {
 	}
 }
 
+func TestLockRejectsReadCapabilityMarkedDestructive(t *testing.T) {
+	resp := &connectorv1.GetCapabilitiesResponse{Capabilities: []*connectorv1.CapabilityDeclaration{
+		{CapabilityId: "demo.list", Description: manifest.DestructivePrefix + "List.", ParameterSchemaJson: listSchema},
+		{CapabilityId: "demo.create", Description: manifest.DestructivePrefix + "Create.", ParameterSchemaJson: createSchema},
+	}}
+	out, err := protojson.Marshal(resp)
+	if err != nil {
+		t.Fatal(err)
+	}
+	for _, args := range [][]string{{"--image", "img"}, {"--image", "img", "--check"}} {
+		ta := newTestApp(t)
+		ta.answer("docker run", out)
+		dir := satDir(t, demoSat)
+		if code := ta.run(append([]string{"lock", dir}, args...)...); code != ExitError {
+			t.Fatalf("lock %v exit = %d", args, code)
+		}
+		if want := "sat.yaml declares demo.list with effect read, but the connector marks it destructive"; !strings.Contains(ta.stderr.String(), want) {
+			t.Errorf("lock %v stderr = %s, want %q", args, ta.stderr, want)
+		}
+		if _, err := os.Stat(filepath.Join(dir, "sat.lock")); !os.IsNotExist(err) {
+			t.Errorf("lock %v wrote sat.lock", args)
+		}
+	}
+}
+
 func TestLockRejectsBadOutput(t *testing.T) {
 	for name, out := range map[string]string{
 		"not json":     "Traceback (most recent call last):",

@@ -57,18 +57,14 @@ func annotations(e manifest.Effect) *mcp.ToolAnnotations {
 	}
 }
 
-// destructivePrefix is what the Python connector SDK puts before the
-// description of a capability the connector marks destructive.
-const destructivePrefix = "[Destructive — confirm with user before invoking] "
-
 // toolDescription gives the connector's description the destructive prefix
 // exactly when the manifest's effect is destructive. Connectors mark every
 // change destructive, so without this a write tool would carry the prefix
 // while its annotations say it is not destructive.
 func toolDescription(e manifest.Effect, connector string) string {
-	d := strings.TrimPrefix(connector, destructivePrefix)
+	d := strings.TrimPrefix(connector, manifest.DestructivePrefix)
 	if e == manifest.EffectDestructive {
-		return destructivePrefix + d
+		return manifest.DestructivePrefix + d
 	}
 	return d
 }

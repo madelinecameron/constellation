@@ -12,6 +12,8 @@ import (
 	"time"
 
 	"github.com/modelcontextprotocol/go-sdk/mcp"
+
+	"github.com/clawband/constellation/internal/manifest"
 )
 
 type bearerTransport struct{ bearer string }
@@ -52,7 +54,7 @@ func TestDestructivePrefixMatchesPythonSDK(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if want := `_DESTRUCTIVE_PREFIX = "` + destructivePrefix + `"`; !strings.Contains(string(src), want) {
+	if want := `_DESTRUCTIVE_PREFIX = "` + manifest.DestructivePrefix + `"`; !strings.Contains(string(src), want) {
 		t.Errorf("servicer.py does not contain %s", want)
 	}
 }
@@ -81,7 +83,7 @@ func TestMCPListTools(t *testing.T) {
 	for tool, want := range map[*mcp.Tool]string{
 		read:        "List items.",
 		write:       "Label an item.",
-		destructive: destructivePrefix + "Delete an item.",
+		destructive: manifest.DestructivePrefix + "Delete an item.",
 	} {
 		if tool.Description != want {
 			t.Errorf("%s description = %q, want %q", tool.Name, tool.Description, want)

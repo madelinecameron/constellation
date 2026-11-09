@@ -10,6 +10,7 @@ import (
 	connectorv1 "github.com/clawband/constellation/gen/connector/v1"
 	"github.com/clawband/constellation/internal/connectortest"
 	"github.com/clawband/constellation/internal/credentials"
+	"github.com/clawband/constellation/internal/manifest"
 	"github.com/clawband/constellation/internal/strictjson"
 )
 
@@ -120,6 +121,15 @@ func TestCheckCapabilitiesSchemaHashMismatch(t *testing.T) {
 	err := checkDemo(t, decls)
 	if err == nil || !strings.Contains(err.Error(), "demo.list_items: schema sha256 is") {
 		t.Fatalf("err = %v, want a schema hash mismatch", err)
+	}
+}
+
+func TestCheckCapabilitiesReadMarkedDestructive(t *testing.T) {
+	decls := demoCapabilities()
+	decls[0] = connectortest.Capability("demo.list_items", manifest.DestructivePrefix+"List items.", decls[0].GetParameterSchemaJson())
+	err := checkDemo(t, decls)
+	if err == nil || !strings.Contains(err.Error(), "sat.yaml declares demo.list_items with effect read, but the connector marks it destructive") {
+		t.Fatalf("err = %v, want a read capability marked destructive", err)
 	}
 }
 

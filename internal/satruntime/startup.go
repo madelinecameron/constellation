@@ -94,6 +94,10 @@ func checkCapabilities(m *manifest.Manifest, l *manifest.Lock, decls []*connecto
 			problems = append(problems, fmt.Sprintf("%s: schema sha256 is %s, lock has %s", c.Name, got, locked))
 			continue
 		}
+		if err := c.CheckConnectorDescription(d.GetDescription()); err != nil {
+			problems = append(problems, err.Error())
+			continue
+		}
 		schema, err := compileInputSchema(c.Name, d.GetParameterSchemaJson())
 		if err != nil {
 			problems = append(problems, fmt.Sprintf("%s: %v", c.Name, err))
