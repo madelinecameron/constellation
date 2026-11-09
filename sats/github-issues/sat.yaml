@@ -39,6 +39,7 @@ capabilities:
         gte: 1
   - name: github.create_issue
     effect: write
+    requireApproval: true
     pins:
       owner:
         eq: example-org

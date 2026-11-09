@@ -1,6 +1,6 @@
 {
   "lockfile_version": 2,
-  "manifest_sha256": "d6decc9882f1636ce55de44e8b549e8b30e2db4735df46b5b8de69e9ec0bada5",
+  "manifest_sha256": "a9874fa063a672e51e568a337fafce394fe3e580c83bbb8788fb406510f9c291",
   "capabilities": [
     {
       "name": "github.create_issue",

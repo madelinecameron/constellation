@@ -38,6 +38,10 @@ type call struct {
 	args string
 	// want is the code the tool error must start with.
 	want string
+	// approve, if set, is the client's answer when the call asks for
+	// approval: "accept" or "decline". Without it the client does not
+	// support elicitation.
+	approve string
 }
 
 type sat struct {
@@ -48,37 +52,43 @@ type sat struct {
 	calls []call
 }
 
+const issueArgs = `{"owner":"example-org","repo":"example-repo","title":"e2e-marker"}`
+
 var sats = []sat{
 	{
 		name:  "gmail-triage",
 		oauth: true,
 		calls: []call{
-			{"gmail.modify_labels", `{"message_id":"e2e-marker","add_labels":["trash"]}`, "POLICY_DENIED"},
-			{"gmail.modify_labels", `{"message_id":"e2e-marker","remove_labels":["IMPORTANT"]}`, "POLICY_DENIED"},
-			{"gmail.send_message", `{"to":"e2e-marker@example.com"}`, "POLICY_DENIED"},
-			{"gmail.get_profile", `{"extra":"e2e-marker"}`, "INVALID_ARGUMENTS"},
+			{"gmail.modify_labels", `{"message_id":"e2e-marker","add_labels":["trash"]}`, "POLICY_DENIED", ""},
+			{"gmail.modify_labels", `{"message_id":"e2e-marker","remove_labels":["IMPORTANT"]}`, "POLICY_DENIED", ""},
+			{"gmail.send_message", `{"to":"e2e-marker@example.com"}`, "POLICY_DENIED", ""},
+			{"gmail.get_profile", `{"extra":"e2e-marker"}`, "INVALID_ARGUMENTS", ""},
 			// Gmail rejects the fake token, so the runtime tries to refresh it
 			// at Google, which rejects the fake client.
-			{"gmail.get_profile", `{}`, "CREDENTIAL_REFRESH_FAILED"},
+			{"gmail.get_profile", `{}`, "CREDENTIAL_REFRESH_FAILED", ""},
 		},
 	},
 	{
 		name: "github-issues",
 		calls: []call{
-			{"github.list_issues", `{"owner":"e2e-marker","repo":"example-repo"}`, "POLICY_DENIED"},
-			{"github.search_issues", `{"q":"e2e-marker"}`, "POLICY_DENIED"},
-			{"github.get_authenticated_user", `{"extra":"e2e-marker"}`, "INVALID_ARGUMENTS"},
-			{"github.get_issue", `{"owner":"example-org","repo":"example-repo","number":"7/../e2e-marker"}`, "INVALID_ARGUMENTS"},
-			{"github.list_issues", `{"owner":"example-org","repo":"example-repo"}`, "INVALID_TOKEN"},
+			{"github.list_issues", `{"owner":"e2e-marker","repo":"example-repo"}`, "POLICY_DENIED", ""},
+			{"github.search_issues", `{"q":"e2e-marker"}`, "POLICY_DENIED", ""},
+			{"github.get_authenticated_user", `{"extra":"e2e-marker"}`, "INVALID_ARGUMENTS", ""},
+			{"github.get_issue", `{"owner":"example-org","repo":"example-repo","number":"7/../e2e-marker"}`, "INVALID_ARGUMENTS", ""},
+			{"github.list_issues", `{"owner":"example-org","repo":"example-repo"}`, "INVALID_TOKEN", ""},
+			{"github.create_issue", issueArgs, "APPROVAL_REQUIRED", ""},
+			{"github.create_issue", issueArgs, "APPROVAL_DECLINED", "decline"},
+			// Approved, the call reaches GitHub, which rejects the fake token.
+			{"github.create_issue", issueArgs, "INVALID_TOKEN", "accept"},
 		},
 	},
 	{
 		name: "calendar-scheduler",
 		calls: []call{
-			{"calendly.list_event_types", `{"user":"https://api.calendly.com/users/e2e-marker","organization":"https://api.calendly.com/organizations/e2e-marker"}`, "POLICY_DENIED"},
-			{"calendly.cancel_event", `{"uuid":"e2e-marker"}`, "POLICY_DENIED"},
-			{"calendly.get_current_user", `{"extra":"e2e-marker"}`, "INVALID_ARGUMENTS"},
-			{"calendly.get_current_user", `{}`, "INVALID_TOKEN"},
+			{"calendly.list_event_types", `{"user":"https://api.calendly.com/users/e2e-marker","organization":"https://api.calendly.com/organizations/e2e-marker"}`, "POLICY_DENIED", ""},
+			{"calendly.cancel_event", `{"uuid":"e2e-marker"}`, "POLICY_DENIED", ""},
+			{"calendly.get_current_user", `{"extra":"e2e-marker"}`, "INVALID_ARGUMENTS", ""},
+			{"calendly.get_current_user", `{}`, "INVALID_TOKEN", ""},
 		},
 	},
 }
@@ -201,18 +211,32 @@ func checkUnauthorized(t *testing.T, url string) {
 func checkCalls(t *testing.T, s sat, url, bearerToken, root string) {
 	ctx, cancel := context.WithTimeout(t.Context(), 2*time.Minute)
 	defer cancel()
-	client := mcp.NewClient(&mcp.Implementation{Name: "e2e", Version: "0"}, nil)
-	session, err := client.Connect(ctx, &mcp.StreamableClientTransport{
-		Endpoint:             url,
-		HTTPClient:           &http.Client{Transport: bearer(bearerToken)},
-		DisableStandaloneSSE: true,
-	}, nil)
-	if err != nil {
-		t.Fatal(err)
+	sessions := map[string]*mcp.ClientSession{}
+	connect := func(approve string) *mcp.ClientSession {
+		if s, ok := sessions[approve]; ok {
+			return s
+		}
+		var opts *mcp.ClientOptions
+		if approve != "" {
+			opts = &mcp.ClientOptions{ElicitationHandler: func(context.Context, *mcp.ElicitRequest) (*mcp.ElicitResult, error) {
+				return &mcp.ElicitResult{Action: approve, Content: map[string]any{"approve": approve == "accept"}}, nil
+			}}
+		}
+		client := mcp.NewClient(&mcp.Implementation{Name: "e2e", Version: "0"}, opts)
+		session, err := client.Connect(ctx, &mcp.StreamableClientTransport{
+			Endpoint:             url,
+			HTTPClient:           &http.Client{Transport: bearer(bearerToken)},
+			DisableStandaloneSSE: true,
+		}, nil)
+		if err != nil {
+			t.Fatal(err)
+		}
+		t.Cleanup(func() { _ = session.Close() })
+		sessions[approve] = session
+		return session
 	}
-	defer func() { _ = session.Close() }()
 
-	list, err := session.ListTools(ctx, nil)
+	list, err := connect("").ListTools(ctx, nil)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -235,7 +259,7 @@ func checkCalls(t *testing.T, s sat, url, bearerToken, root string) {
 	}
 
 	for _, c := range s.calls {
-		res, err := session.CallTool(ctx, &mcp.CallToolParams{Name: c.tool, Arguments: json.RawMessage(c.args)})
+		res, err := connect(c.approve).CallTool(ctx, &mcp.CallToolParams{Name: c.tool, Arguments: json.RawMessage(c.args)})
 		if err != nil {
 			t.Errorf("%s %s: %v", c.tool, c.args, err)
 			continue

@@ -103,6 +103,9 @@ mcp tools/call '{"name":"github.list_issues","arguments":{"owner":"someone-else"
 ```
 
 The second call is denied by the sat's policy and never reaches GitHub.
+`github.create_issue` needs approval, which curl cannot give, so it fails
+with `APPROVAL_REQUIRED`; an MCP client that supports elicitation asks you
+instead.
 `docker compose logs` shows one JSON line per call, with argument names but
 no values. `docker compose down` stops the sat.
 

@@ -11,8 +11,11 @@ Reads, opens and comments on issues in one GitHub repository, using
 | `github.get_repo` | read | `owner`, `repo` |
 | `github.list_issues` | read | `owner`, `repo` |
 | `github.get_issue` | read | `owner`, `repo`; `number` must be a number |
-| `github.create_issue` | write | `owner`, `repo`; `assignees` forbidden |
+| `github.create_issue` | write, approval | `owner`, `repo`; `assignees` forbidden |
 | `github.create_issue_comment` | write | `owner`, `repo`; `number` must be a number; `body` at most 10000 characters |
+
+`github.create_issue` asks the human at the MCP client to approve each new
+issue; see [approvals](../../docs/approvals.md).
 
 Every tool is pinned to `owner: example-org` and `repo: [example-repo]`.
 Change those two values in `sat.yaml` to the repository the sat should work
