@@ -109,8 +109,13 @@ func (p *Policy) checkLeaf(path string, value any, ops map[string]any) []string 
 
 		case "notIn":
 			list, _ := operand.([]any)
+			blocked := make([]any, len(list))
+			for i, b := range list {
+				blocked[i] = denyValue(b)
+			}
 			for _, v := range leaves(value) {
-				if slices.ContainsFunc(list, func(blocked any) bool { return blockedEqual(blocked, v) }) {
+				key := denyValue(v)
+				if slices.ContainsFunc(blocked, func(b any) bool { return pinEqual(b, key) || numericEqual(b, key) }) {
 					fail("value %v is in the blocked list", v)
 				}
 			}
@@ -210,18 +215,15 @@ func pinEqual(a, b any) bool {
 	return reflect.DeepEqual(a, b)
 }
 
-// blockedEqual matches a value against a notIn entry. Strings are compared
-// by their denyKeys, so a denylist also catches case, compatibility and
+// denyValue is the form notIn compares values in. Strings become their
+// denyKeys, so a denylist also catches case, compatibility and
 // invisible-character variants of a blocked string, and a number written in
 // fullwidth digits matches the number.
-func blockedEqual(blocked, v any) bool {
-	if s, ok := blocked.(string); ok {
-		blocked = denyKey(s)
-	}
+func denyValue(v any) any {
 	if s, ok := v.(string); ok {
-		v = denyKey(s)
+		return denyKey(s)
 	}
-	return pinEqual(blocked, v) || numericEqual(blocked, v)
+	return v
 }
 
 // denyKey approximates Unicode NFKC_Casefold: NFKC normalisation, full case

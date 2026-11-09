@@ -2,6 +2,7 @@ package policy
 
 import (
 	"encoding/json"
+	"fmt"
 	"path/filepath"
 	"strings"
 	"testing"
@@ -387,5 +388,21 @@ func TestNotInLeavesDoNotCopyPerNestingLevel(t *testing.T) {
 	allocs := testing.AllocsPerRun(1, func() { leaves(value) })
 	if allocs > 10 {
 		t.Errorf("leaves of a %d-deep array made %v allocations, want a constant few", depth, allocs)
+	}
+}
+
+func TestNotInNormalisesEachStringOnce(t *testing.T) {
+	const n = 50
+	blocked := make([]any, n)
+	value := make([]any, n)
+	for i := range n {
+		blocked[i] = fmt.Sprintf("BLOCKED_%d", i)
+		value[i] = fmt.Sprintf("Label_%d", i)
+	}
+	p := &Policy{}
+	ops := map[string]any{"notIn": blocked}
+	allocs := testing.AllocsPerRun(1, func() { p.checkLeaf("labels", value, ops) })
+	if allocs > 20*2*n {
+		t.Errorf("notIn of %d values against %d entries made %v allocations, want O(values + entries)", n, n, allocs)
 	}
 }
