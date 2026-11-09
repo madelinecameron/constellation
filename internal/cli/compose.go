@@ -17,6 +17,12 @@ import (
 // satUID is the user the sat images run as.
 const satUID = "10001"
 
+// Limits for containers whose sat.yaml sets none.
+const (
+	defaultMemory    = "256m"
+	defaultPidsLimit = 512
+)
+
 type composeFile struct {
 	Name     string                    `yaml:"name"`
 	Services map[string]composeService `yaml:"services"`

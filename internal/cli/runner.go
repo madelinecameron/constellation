@@ -9,6 +9,7 @@ import (
 	"fmt"
 	"net"
 	"os/exec"
+	"strconv"
 	"strings"
 	"time"
 )
@@ -93,6 +94,7 @@ func startConnector(ctx context.Context, r Runner, image string) (addr string, s
 	}
 	out, err := r.Run(ctx, "", "docker", "run", "--detach", "--rm", "--name", name,
 		"--read-only", "--tmpfs", "/tmp", "--cap-drop", "ALL", "--security-opt", "no-new-privileges:true",
+		"--user", satUID, "--memory", defaultMemory, "--pids-limit", strconv.Itoa(defaultPidsLimit),
 		"--env", "PORT="+connectorPort, "--env", "BIND_HOST=0.0.0.0",
 		"--publish", "127.0.0.1::"+connectorPort,
 		"--entrypoint", "python", image, "main.py")
