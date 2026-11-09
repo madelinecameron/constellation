@@ -149,6 +149,9 @@ func TestComposeQuantities(t *testing.T) {
 			t.Errorf("composeCPUs(%q) = %v, %v; want %v", in, got, err, want)
 		}
 	}
+	if _, err := composeCPUs("0.0000000001"); err == nil {
+		t.Error("composeCPUs accepted a limit Compose rounds to zero, which is unlimited")
+	}
 	if _, err := composeMemory("256M"); err == nil {
 		t.Error("composeMemory accepted 256M")
 	}

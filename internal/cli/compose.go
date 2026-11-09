@@ -158,7 +158,8 @@ func composeMemory(q string) (string, error) {
 }
 
 // composeCPUs turns a Kubernetes CPU quantity such as 500m into a number of
-// CPUs, 0.5.
+// CPUs, 0.5. Compose truncates CPUs to whole nanoCPUs and zero is unlimited,
+// so smaller limits are rejected.
 func composeCPUs(q string) (float64, error) {
 	if q == "" {
 		return 0, nil
@@ -169,6 +170,9 @@ func composeCPUs(q string) (float64, error) {
 	}
 	if strings.HasSuffix(q, "m") {
 		n.Quo(n, big.NewRat(1000, 1))
+	}
+	if n.Sign() > 0 && n.Cmp(big.NewRat(1, 1e9)) < 0 {
+		return 0, fmt.Errorf("cpu limit %q is below one nanoCPU, which Compose treats as unlimited", q)
 	}
 	cpus, _ := n.Float64()
 	return cpus, nil
