@@ -51,6 +51,7 @@ class TestServe:
             ("::1", "[::1]:9999"),
             ("[::1]", "[::1]:9999"),
             ("localhost", "localhost:9999"),
+            ("", "[::]:9999"),
         ],
     )
     @patch("clawband_connector.serve.grpc.server")

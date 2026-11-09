@@ -49,7 +49,7 @@ def serve(
 
     logging.basicConfig(level=logging.INFO)
     port = os.environ.get("PORT", "50051")
-    host = os.environ.get("BIND_HOST", "::")
+    host = os.environ.get("BIND_HOST") or "::"
     if ":" in host and not host.startswith("["):
         host = f"[{host}]"
 
