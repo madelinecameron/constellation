@@ -278,6 +278,37 @@ class TestCreateEvent:
             f"{CAL_URL}..%2Fwork%2Fevt.ics",
         )
 
+    @pytest.mark.parametrize(
+        "capability,params",
+        [
+            ("apple_calendar.get_event", {"event_url": f"{CAL_URL}../work/e.ics"}),
+            ("apple_calendar.delete_event", {"event_url": f"{CAL_URL}%2e%2e/w/e.ics"}),
+            ("apple_calendar.delete_calendar", {"calendar_url": f"{CAL_URL}./.."}),
+            (
+                "apple_calendar.create_event",
+                {
+                    "calendar_url": f"{CAL_URL}../work/",
+                    "summary": "x",
+                    "dtstart": "2026-05-20T15:00:00Z",
+                    "dtend": "2026-05-20T16:00:00Z",
+                },
+            ),
+            (
+                "apple_calendar.move_event",
+                {
+                    "event_url": f"{CAL_URL}e.ics",
+                    "destination_calendar_url": f"{CAL_URL}../work/",
+                },
+            ),
+        ],
+    )
+    def test_url_params_cannot_leave_calendar(self, capability, params):
+        session = fake_session([])
+        with pytest.raises(ExecutionError) as exc:
+            _bind(session).execute(capability, params, _credentials())
+        assert exc.value.code == BAD_REQUEST
+        session.request.assert_not_called()
+
     def test_missing_required(self):
         adapter = _bind(fake_session([]))
         with pytest.raises(ExecutionError) as exc:

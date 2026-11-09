@@ -52,7 +52,7 @@ import re
 import uuid
 from datetime import datetime, timezone
 from typing import Any, Iterable, Optional
-from urllib.parse import quote, urljoin, urlparse
+from urllib.parse import quote, unquote, urljoin, urlparse
 from xml.etree import ElementTree as ET
 from xml.sax.saxutils import escape as _xml_escape
 
@@ -108,6 +108,7 @@ class WebDAVClient:
         return headers
 
     def _absolute(self, path_or_url: str) -> str:
+        _reject_dot_segments(path_or_url)
         if path_or_url.startswith("http://") or path_or_url.startswith("https://"):
             self._check_host(path_or_url)
             return path_or_url
@@ -498,6 +499,7 @@ class AppleCalendarAdapter:
         resource = urlparse(event_url).path.rstrip("/").rsplit("/", 1)[-1]
         if resource in ("", ".", ".."):
             raise ExecutionError(BAD_REQUEST, "event_url has no resource name")
+        _reject_dot_segments(destination_calendar_url)
         base = (
             destination_calendar_url
             if destination_calendar_url.endswith("/")
@@ -1550,9 +1552,17 @@ _SLUG_RE = re.compile(r"^[A-Za-z0-9._-]{1,64}$")
 _COLOR_RE = re.compile(r"^#[0-9A-Fa-f]{6}([0-9A-Fa-f]{2})?$")
 
 
+def _reject_dot_segments(url: str) -> None:
+    """Refuse . and .. path segments, which urljoin and the server collapse."""
+    for segment in urlparse(url).path.split("/"):
+        if unquote(segment) in (".", ".."):
+            raise ExecutionError(BAD_REQUEST, f"URL has a dot segment: {url}")
+
+
 def _child_url(parent: str, name: str) -> str:
     if name in ("", ".", ".."):
         raise ExecutionError(BAD_REQUEST, f"invalid path segment: {name!r}")
+    _reject_dot_segments(parent)
     base = parent if parent.endswith("/") else parent + "/"
     return urljoin(base, quote(name, safe=""))
 
