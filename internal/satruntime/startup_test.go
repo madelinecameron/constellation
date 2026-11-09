@@ -169,10 +169,52 @@ func TestCompileInputSchema(t *testing.T) {
 			bad:    []string{`{"e":{"address":"x","extra":1}}`},
 		},
 		{
-			name:   "allOf members stay open",
+			name:   "allOf closed to its members' properties",
 			schema: `{"type":"object","allOf":[{"properties":{"a":{"type":"string"}}},{"properties":{"b":{"type":"string"}}}]}`,
 			valid:  []string{`{"a":"x","b":"y"}`},
-			bad:    []string{`{"a":1}`},
+			bad:    []string{`{"a":1}`, `{"a":"x","c":1}`},
+		},
+		{
+			name:   "allOf with properties alongside",
+			schema: `{"type":"object","properties":{"o":{"properties":{"a":{}},"allOf":[{"properties":{"b":{}}}]}}}`,
+			valid:  []string{`{"o":{"a":1,"b":2}}`},
+			bad:    []string{`{"o":{"c":1}}`},
+		},
+		{
+			name:   "allOf member opening the object",
+			schema: `{"type":"object","allOf":[{"properties":{"a":{}}},{"additionalProperties":{"type":"string"}}]}`,
+			valid:  []string{`{"a":"x","z":"y"}`},
+			bad:    []string{`{"z":1}`},
+		},
+		{
+			name:   "allOf of a local reference",
+			schema: `{"type":"object","allOf":[{"$ref":"#/definitions/base"}],"properties":{"extra":{}},"definitions":{"base":{"properties":{"a":{}}}}}`,
+			valid:  []string{`{"a":1,"extra":2}`},
+			bad:    []string{`{"z":1}`},
+		},
+		{
+			name:   "$defs reference closed",
+			schema: `{"type":"object","properties":{"o":{"$ref":"#/$defs/o"}},"$defs":{"o":{"type":"object","properties":{"a":{}}}}}`,
+			valid:  []string{`{"o":{"a":1}}`},
+			bad:    []string{`{"o":{"b":1}}`},
+		},
+		{
+			name:   "definitions reference closed",
+			schema: `{"type":"object","properties":{"l":{"type":"array","items":{"$ref":"#/definitions/o"}}},"definitions":{"o":{"type":"object","properties":{"a":{}}}}}`,
+			valid:  []string{`{"l":[{"a":1}]}`},
+			bad:    []string{`{"l":[{"b":1}]}`},
+		},
+		{
+			name:   "if left as written",
+			schema: `{"type":"object","properties":{"kind":{"enum":["a","b"]},"target":{"type":"string"}},"if":{"properties":{"kind":{"const":"b"}}},"then":{"properties":{"target":{"pattern":"^safe"}}}}`,
+			valid:  []string{`{"kind":"a","target":"x"}`, `{"kind":"b","target":"safe1"}`},
+			bad:    []string{`{"kind":"b","target":"x"}`, `{"kind":"a","z":1}`},
+		},
+		{
+			name:   "not left as written",
+			schema: `{"type":"object","properties":{"a":{},"b":{}},"not":{"properties":{"a":{"const":1}},"required":["a"]}}`,
+			valid:  []string{`{"a":2,"b":2}`},
+			bad:    []string{`{"a":1,"b":2}`},
 		},
 		{
 			name:   "property named properties",
@@ -213,6 +255,9 @@ func TestCompileInputSchemaRejects(t *testing.T) {
 		"non-object":     `{"type":"string"}`,
 		"invalid schema": `{"type":"object","properties":{"a":{"type":"nonsense"}}}`,
 		"not json":       `{`,
+		"other draft":    `{"$schema":"https://json-schema.org/draft/2020-12/schema","type":"object","properties":{"l":{"type":"array","prefixItems":[{"type":"object","properties":{"a":{}}}]}}}`,
+		"nested $id":     `{"type":"object","properties":{"a":{"$id":"other","definitions":{"x":{}}}}}`,
+		"anchor ref":     `{"type":"object","properties":{"a":{"$ref":"#x"}},"definitions":{"x":{"$id":"#x","type":"object","properties":{"b":{}}}}}`,
 	} {
 		if _, err := compileInputSchema("demo.x", schema); err == nil {
 			t.Errorf("%s: compiled, want an error", name)
