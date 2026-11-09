@@ -230,7 +230,7 @@ class OneDriveAdapter:
         graph = self._graph(credentials)
         next_link = params.get("next_link")
         if next_link:
-            page = graph.get(_graph_link(next_link, "next_link", _drive_base(params)))
+            page = graph.get(_drive_link(graph, next_link, "next_link", params))
         else:
             path = self._item_path(params, default="root", suffix="/children")
             query = {
@@ -255,7 +255,7 @@ class OneDriveAdapter:
         graph = self._graph(credentials)
         next_link = params.get("next_link")
         if next_link:
-            page = graph.get(_graph_link(next_link, "next_link", _drive_base(params)))
+            page = graph.get(_drive_link(graph, next_link, "next_link", params))
         else:
             query = _required(params, "query")
             path = self._item_path(
@@ -550,7 +550,7 @@ class OneDriveAdapter:
         graph = self._graph(credentials)
         delta_link = params.get("delta_link")
         if delta_link:
-            path = _graph_link(delta_link, "delta_link", _drive_base(params))
+            path = _drive_link(graph, delta_link, "delta_link", params)
         else:
             # The first delta call on a folder returns every item beneath it.
             path = self._item_path(params, default="root", suffix="/delta")
@@ -1070,8 +1070,9 @@ class OneDriveAdapter:
         graph = self._graph(credentials)
         next_link = params.get("next_link")
         if next_link:
-            root = root or _drive_base(params)
-            return graph.get(_graph_link(next_link, "next_link", root))
+            if root:
+                return graph.get(_graph_link(next_link, "next_link", root))
+            return graph.get(_drive_link(graph, next_link, "next_link", params))
         path, query = build()
         return graph.get(path, params=query)
 
@@ -1406,6 +1407,20 @@ def _drive_path(value: Any, name: str) -> str:
     if any(s in (".", "..") for s in segments):
         raise ExecutionError(BAD_REQUEST, f"{name} must not contain . or .. segments")
     return "/".join(quote(s, safe="") for s in segments)
+
+
+def _drive_link(graph, url: Any, name: str, params: dict) -> str:
+    """Accept a paging link for the drive params address.
+
+    Graph may answer a /me/drive request with links under /drives/{id}, so
+    those are accepted when {id} is the signed-in user's own drive.
+    """
+    root = _drive_base(params)
+    path = urlsplit(url.strip() if isinstance(url, str) else "").path.lower()
+    if root == "/me/drive" and path.startswith("/v1.0/drives/"):
+        drive = graph.get("/me/drive", params={"$select": "id"})
+        root = f"/drives/{_segment(drive.get('id') or '', 'drive_id')}"
+    return _graph_link(url, name, root)
 
 
 def _graph_link(url: Any, name: str, root: str) -> str:

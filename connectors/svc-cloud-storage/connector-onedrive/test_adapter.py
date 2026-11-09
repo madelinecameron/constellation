@@ -1079,6 +1079,38 @@ class TestLinkAndPathHardening:
         )
         assert session.request.call_args.args[1] == link
 
+    @pytest.mark.parametrize(
+        "cap,key",
+        [
+            ("onedrive.list_children", "next_link"),
+            ("onedrive.delta", "delta_link"),
+            ("onedrive.list_versions", "next_link"),
+        ],
+    )
+    def test_me_drive_link_rewritten_to_own_drive_id_followed(self, cap, key):
+        link = "https://graph.microsoft.com/v1.0/drives/b!OWN/root/delta?token=X"
+        session = fake_session(
+            [
+                FakeResponse(200, json_body={"id": "b!own"}),
+                FakeResponse(200, json_body={"value": []}),
+            ]
+        )
+        adapter = _adapter_with(session)
+        adapter.execute(cap, {key: link}, _credentials())
+        assert session.request.call_args_list[0].args[1].endswith("/me/drive")
+        assert session.request.call_args.args[1] == link
+
+    def test_me_drive_link_to_another_drive_rejected(self):
+        link = "https://graph.microsoft.com/v1.0/drives/b!other/root/children"
+        session = fake_session([FakeResponse(200, json_body={"id": "b!own"})])
+        adapter = _adapter_with(session)
+        with pytest.raises(ExecutionError) as exc:
+            adapter.execute(
+                "onedrive.list_children", {"next_link": link}, _credentials()
+            )
+        assert exc.value.code == BAD_REQUEST
+        assert len(session.request.call_args_list) == 1
+
     def test_item_id_is_escaped(self):
         session = fake_session([FakeResponse(200, json_body={"id": "x"})])
         adapter = _adapter_with(session)
