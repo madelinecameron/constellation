@@ -51,7 +51,8 @@ type Change struct {
 //     scope added widens, removed narrows.
 //   - An egress host added widens unless an old wildcard already covers it;
 //     removed narrows.
-//   - A limit raised or unset widens; lowered or newly set narrows.
+//   - A limit raised or unset widens; lowered or newly set narrows. A CPU
+//     limit of zero is unset.
 //   - A changed connector (image, svc, name, provider) widens: it is new code
 //     behind the same tools.
 //   - name, version and description changes are neutral.
@@ -339,6 +340,8 @@ type quantity struct {
 func (d *differ) limit(path, name string, old, new quantity) {
 	switch {
 	case old.text == new.text:
+	case old.value == nil && new.value == nil:
+		d.add(Neutral, path, old.text, new.text, "%s limit rewritten from %s to %s", name, old.text, new.text)
 	case new.value == nil:
 		d.add(Widens, path, old.text, nil, "%s limit %s removed", name, old.text)
 	case old.value == nil:
@@ -373,20 +376,18 @@ func memoryQuantity(s string) quantity {
 	return quantity{text: s, value: n.Mul(n, big.NewRat(unit, 1))}
 }
 
+// cpuQuantity parses a CPU limit. Zero CPUs is unlimited to Docker, so it
+// parses as unset.
 func cpuQuantity(s string) quantity {
 	if s == "" {
 		return quantity{}
 	}
-	if milli, ok := strings.CutSuffix(s, "m"); ok {
-		n, ok := new(big.Rat).SetString(milli)
-		if !ok {
-			return quantity{text: s}
-		}
-		return quantity{text: s, value: n.Quo(n, big.NewRat(1000, 1))}
-	}
-	n, ok := new(big.Rat).SetString(s)
-	if !ok {
+	n, ok := new(big.Rat).SetString(strings.TrimSuffix(s, "m"))
+	if !ok || n.Sign() == 0 {
 		return quantity{text: s}
+	}
+	if strings.HasSuffix(s, "m") {
+		n.Quo(n, big.NewRat(1000, 1))
 	}
 	return quantity{text: s, value: n}
 }

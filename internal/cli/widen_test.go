@@ -107,6 +107,9 @@ func TestDiffRules(t *testing.T) {
 		{"memory raised", parts{limits: "limits: {memory: 256Mi}\n"}, parts{limits: "limits: {memory: 1Gi}\n"}, Widens, "limits.memory"},
 		{"memory lowered", parts{limits: "limits: {memory: 1Gi}\n"}, parts{limits: "limits: {memory: 1000Mi}\n"}, Narrows, "limits.memory"},
 		{"cpu raised", parts{limits: "limits: {cpu: 500m}\n"}, parts{limits: "limits: {cpu: '1'}\n"}, Widens, "limits.cpu"},
+		{"cpu set to zero", parts{limits: "limits: {cpu: '1'}\n"}, parts{limits: "limits: {cpu: '0'}\n"}, Widens, "limits.cpu"},
+		{"cpu zero to a limit", parts{limits: "limits: {cpu: '0.0'}\n"}, parts{limits: "limits: {cpu: 500m}\n"}, Narrows, "limits.cpu"},
+		{"cpu zero rewritten", parts{limits: "limits: {cpu: '0'}\n"}, parts{limits: "limits: {cpu: '0.0'}\n"}, Neutral, "limits.cpu"},
 		{"cpu rewritten", parts{limits: "limits: {cpu: '1'}\n"}, parts{limits: "limits: {cpu: 1000m}\n"}, Neutral, "limits.cpu"},
 
 		{"connector image changed", parts{}, parts{connector: "example.com/connector-demo:2"}, Widens, "connector.image"},
