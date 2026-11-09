@@ -2,8 +2,8 @@ name: github-issues
 version: 0.1.0
 description: >-
   Read, open and comment on issues in one GitHub repository. Issues cannot
-  be edited, closed, locked or deleted, and nothing outside issues is
-  reachable.
+  be edited, closed, locked or deleted. Pull requests can be read and
+  commented on as issues; nothing else outside issues is reachable.
 
 connector:
   svc: svc-developer-tools

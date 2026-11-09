@@ -29,8 +29,10 @@ repository. The `number` pin only accepts numbers, which closes that path.
 - Assign people to new issues.
 - Search issues: `github.search_issues` takes a free-text query that can name
   any repository, so it cannot be pinned to one.
-- Anything outside issues: pull requests, code, branches, releases, Actions,
-  gists.
+- Anything outside issues: code, branches, releases, Actions, gists. GitHub
+  treats every pull request as an issue, so `github.get_issue` reads a pull
+  request's title and description and `github.create_issue_comment` comments
+  on it. Diffs, reviews and merges are not reachable.
 
 ## Credentials
 
