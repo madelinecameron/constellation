@@ -17,10 +17,10 @@ import (
 
 	"github.com/modelcontextprotocol/go-sdk/mcp"
 
-	"github.com/clawband/constellation/internal/connectorclient"
-	"github.com/clawband/constellation/internal/manifest"
-	"github.com/clawband/constellation/internal/policy"
-	"github.com/clawband/constellation/internal/strictjson"
+	"github.com/madelinecameron/constellation/internal/connectorclient"
+	"github.com/madelinecameron/constellation/internal/manifest"
+	"github.com/madelinecameron/constellation/internal/policy"
+	"github.com/madelinecameron/constellation/internal/strictjson"
 )
 
 // Decisions and error codes in call logs and tool errors.

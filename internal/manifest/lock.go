@@ -9,7 +9,7 @@ import (
 	"slices"
 	"strings"
 
-	"github.com/clawband/constellation/internal/strictjson"
+	"github.com/madelinecameron/constellation/internal/strictjson"
 )
 
 // LockfileVersion is the sat.lock format this package reads and writes.

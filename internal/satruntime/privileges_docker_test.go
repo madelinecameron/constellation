@@ -10,8 +10,8 @@ import (
 	"testing"
 	"time"
 
-	connectorv1 "github.com/clawband/constellation/gen/connector/v1"
-	"github.com/clawband/constellation/internal/connectortest"
+	connectorv1 "github.com/madelinecameron/constellation/gen/connector/v1"
+	"github.com/madelinecameron/constellation/internal/connectortest"
 )
 
 const credentialedManifest = processManifest + `credentials:

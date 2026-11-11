@@ -13,10 +13,10 @@ import (
 	"sync/atomic"
 	"time"
 
-	"github.com/clawband/constellation/internal/connectorclient"
-	"github.com/clawband/constellation/internal/credentials"
-	"github.com/clawband/constellation/internal/manifest"
-	"github.com/clawband/constellation/internal/oauth"
+	"github.com/madelinecameron/constellation/internal/connectorclient"
+	"github.com/madelinecameron/constellation/internal/credentials"
+	"github.com/madelinecameron/constellation/internal/manifest"
+	"github.com/madelinecameron/constellation/internal/oauth"
 )
 
 const (

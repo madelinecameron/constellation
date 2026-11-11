@@ -8,10 +8,10 @@ import (
 	"strings"
 	"time"
 
-	connectorv1 "github.com/clawband/constellation/gen/connector/v1"
-	"github.com/clawband/constellation/internal/credentials"
-	"github.com/clawband/constellation/internal/manifest"
-	"github.com/clawband/constellation/internal/policy"
+	connectorv1 "github.com/madelinecameron/constellation/gen/connector/v1"
+	"github.com/madelinecameron/constellation/internal/credentials"
+	"github.com/madelinecameron/constellation/internal/manifest"
+	"github.com/madelinecameron/constellation/internal/policy"
 )
 
 // sat is everything loaded from disk before the connector starts.

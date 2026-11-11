@@ -19,8 +19,8 @@ import (
 	"syscall"
 	"time"
 
-	"github.com/clawband/constellation/internal/connectorclient"
-	"github.com/clawband/constellation/internal/credentials"
+	"github.com/madelinecameron/constellation/internal/connectorclient"
+	"github.com/madelinecameron/constellation/internal/credentials"
 )
 
 // Environment variables the runtime reads. The connector reads its own,

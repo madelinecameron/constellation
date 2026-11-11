@@ -23,8 +23,8 @@ import (
 
 	"github.com/modelcontextprotocol/go-sdk/mcp"
 
-	"github.com/clawband/constellation/internal/credentials"
-	"github.com/clawband/constellation/internal/manifest"
+	"github.com/madelinecameron/constellation/internal/credentials"
+	"github.com/madelinecameron/constellation/internal/manifest"
 )
 
 // Every argument value the calls send contains marker, and no log line may.

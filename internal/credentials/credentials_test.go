@@ -9,8 +9,8 @@ import (
 
 	"go.yaml.in/yaml/v3"
 
-	"github.com/clawband/constellation/internal/manifest"
-	"github.com/clawband/constellation/internal/oauth"
+	"github.com/madelinecameron/constellation/internal/manifest"
+	"github.com/madelinecameron/constellation/internal/oauth"
 )
 
 const oauthJSON = `{

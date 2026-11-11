@@ -10,8 +10,8 @@ import (
 
 	"github.com/cedar-policy/cedar-go"
 
-	"github.com/clawband/constellation/internal/manifest"
-	"github.com/clawband/constellation/internal/parampolicy"
+	"github.com/madelinecameron/constellation/internal/manifest"
+	"github.com/madelinecameron/constellation/internal/parampolicy"
 )
 
 var identifier = regexp.MustCompile(`^[A-Za-z_][A-Za-z0-9_]*$`)

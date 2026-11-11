@@ -4,7 +4,7 @@ import (
 	"context"
 	"runtime/debug"
 
-	"github.com/clawband/constellation/internal/manifest"
+	"github.com/madelinecameron/constellation/internal/manifest"
 )
 
 // Version is set at build time with -ldflags "-X <package>.Version=…".

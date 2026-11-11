@@ -10,8 +10,8 @@ import (
 	"google.golang.org/grpc"
 	"google.golang.org/grpc/test/bufconn"
 
-	connectorv1 "github.com/clawband/constellation/gen/connector/v1"
-	"github.com/clawband/constellation/internal/connectorclient"
+	connectorv1 "github.com/madelinecameron/constellation/gen/connector/v1"
+	"github.com/madelinecameron/constellation/internal/connectorclient"
 )
 
 // ExecuteFunc answers one Execute call.

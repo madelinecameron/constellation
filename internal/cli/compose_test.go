@@ -12,7 +12,7 @@ import (
 
 	"go.yaml.in/yaml/v3"
 
-	"github.com/clawband/constellation/internal/manifest"
+	"github.com/madelinecameron/constellation/internal/manifest"
 )
 
 var update = flag.Bool("update", false, "rewrite golden files")

@@ -3,7 +3,7 @@ package cli
 import (
 	"context"
 
-	"github.com/clawband/constellation/internal/policy"
+	"github.com/madelinecameron/constellation/internal/policy"
 )
 
 func (a *App) policy(_ context.Context, args []string) (int, error) {

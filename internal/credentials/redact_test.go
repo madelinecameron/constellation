@@ -7,7 +7,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/clawband/constellation/internal/manifest"
+	"github.com/madelinecameron/constellation/internal/manifest"
 )
 
 func formatEverywhere(v any) []string {

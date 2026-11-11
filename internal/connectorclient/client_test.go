@@ -13,7 +13,7 @@ import (
 	"google.golang.org/grpc/status"
 	"google.golang.org/grpc/test/bufconn"
 
-	connectorv1 "github.com/clawband/constellation/gen/connector/v1"
+	connectorv1 "github.com/madelinecameron/constellation/gen/connector/v1"
 )
 
 type fakeConnector struct {

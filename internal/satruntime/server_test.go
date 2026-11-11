@@ -14,7 +14,7 @@ import (
 
 	"github.com/modelcontextprotocol/go-sdk/mcp"
 
-	"github.com/clawband/constellation/internal/manifest"
+	"github.com/madelinecameron/constellation/internal/manifest"
 )
 
 type bearerTransport struct{ bearer string }

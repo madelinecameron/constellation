@@ -5,7 +5,7 @@ import (
 	"fmt"
 	"os"
 
-	"github.com/clawband/constellation/internal/strictjson"
+	"github.com/madelinecameron/constellation/internal/strictjson"
 )
 
 // Manifest is the parsed form of a sat.yaml file.

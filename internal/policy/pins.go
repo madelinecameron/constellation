@@ -18,7 +18,7 @@ import (
 	"golang.org/x/text/cases"
 	"golang.org/x/text/unicode/norm"
 
-	"github.com/clawband/constellation/internal/parampolicy"
+	"github.com/madelinecameron/constellation/internal/parampolicy"
 )
 
 func (p *Policy) compileRegexps(pins map[string]any) error {

@@ -14,7 +14,7 @@ import (
 	"syscall"
 	"time"
 
-	"github.com/clawband/constellation/internal/satruntime"
+	"github.com/madelinecameron/constellation/internal/satruntime"
 )
 
 func main() {

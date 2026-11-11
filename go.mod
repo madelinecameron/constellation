@@ -1,4 +1,4 @@
-module github.com/clawband/constellation
+module github.com/madelinecameron/constellation
 
 go 1.26.0
 

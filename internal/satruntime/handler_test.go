@@ -16,8 +16,8 @@ import (
 
 	"google.golang.org/protobuf/proto"
 
-	connectorv1 "github.com/clawband/constellation/gen/connector/v1"
-	"github.com/clawband/constellation/internal/connectorclient"
+	connectorv1 "github.com/madelinecameron/constellation/gen/connector/v1"
+	"github.com/madelinecameron/constellation/internal/connectorclient"
 )
 
 func TestCallAllowed(t *testing.T) {

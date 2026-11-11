@@ -7,8 +7,8 @@ import (
 	"testing"
 	"time"
 
-	"github.com/clawband/constellation/internal/connectorclient"
-	"github.com/clawband/constellation/internal/manifest"
+	"github.com/madelinecameron/constellation/internal/connectorclient"
+	"github.com/madelinecameron/constellation/internal/manifest"
 )
 
 const dockerTestImage = "constellation/sat-github-issues:verify"

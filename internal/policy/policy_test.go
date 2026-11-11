@@ -9,7 +9,7 @@ import (
 	"testing"
 	"unicode"
 
-	"github.com/clawband/constellation/internal/manifest"
+	"github.com/madelinecameron/constellation/internal/manifest"
 )
 
 const satYAML = `

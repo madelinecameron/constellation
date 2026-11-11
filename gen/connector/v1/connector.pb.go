@@ -692,7 +692,7 @@ const file_connector_v1_connector_proto_rawDesc = "" +
 	"\x10ConnectorService\x12p\n" +
 	"\x0fGetCapabilities\x12-.clawband.connector.v1.GetCapabilitiesRequest\x1a..clawband.connector.v1.GetCapabilitiesResponse\x12X\n" +
 	"\aExecute\x12%.clawband.connector.v1.ExecuteRequest\x1a&.clawband.connector.v1.ExecuteResponse\x12U\n" +
-	"\x06Verify\x12$.clawband.connector.v1.VerifyRequest\x1a%.clawband.connector.v1.VerifyResponseB@Z>github.com/clawband/constellation/gen/connector/v1;connectorv1b\x06proto3"
+	"\x06Verify\x12$.clawband.connector.v1.VerifyRequest\x1a%.clawband.connector.v1.VerifyResponseBGZEgithub.com/madelinecameron/constellation/gen/connector/v1;connectorv1b\x06proto3"
 
 var (
 	file_connector_v1_connector_proto_rawDescOnce sync.Once

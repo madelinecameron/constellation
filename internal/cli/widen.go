@@ -8,9 +8,9 @@ import (
 	"slices"
 	"strings"
 
-	"github.com/clawband/constellation/internal/manifest"
-	"github.com/clawband/constellation/internal/parampolicy"
-	"github.com/clawband/constellation/internal/policy"
+	"github.com/madelinecameron/constellation/internal/manifest"
+	"github.com/madelinecameron/constellation/internal/parampolicy"
+	"github.com/madelinecameron/constellation/internal/policy"
 )
 
 // Class says which way a change moves what a sat may do.

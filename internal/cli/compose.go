@@ -13,8 +13,8 @@ import (
 	"github.com/distribution/reference"
 	"go.yaml.in/yaml/v3"
 
-	"github.com/clawband/constellation/internal/credentials"
-	"github.com/clawband/constellation/internal/manifest"
+	"github.com/madelinecameron/constellation/internal/credentials"
+	"github.com/madelinecameron/constellation/internal/manifest"
 )
 
 // satUser is the user sat containers start as. The runtime needs root only

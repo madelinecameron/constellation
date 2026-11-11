@@ -8,8 +8,8 @@ import (
 
 	"google.golang.org/protobuf/encoding/protojson"
 
-	connectorv1 "github.com/clawband/constellation/gen/connector/v1"
-	"github.com/clawband/constellation/internal/manifest"
+	connectorv1 "github.com/madelinecameron/constellation/gen/connector/v1"
+	"github.com/madelinecameron/constellation/internal/manifest"
 )
 
 const (

@@ -1,6 +1,6 @@
 syntax = "proto3";
 package clawband.connector.v1;
-option go_package = "github.com/clawband/constellation/gen/connector/v1;connectorv1";
+option go_package = "github.com/madelinecameron/constellation/gen/connector/v1;connectorv1";
 
 service ConnectorService {
   // Returns all capabilities this connector supports.

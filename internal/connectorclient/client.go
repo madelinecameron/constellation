@@ -17,7 +17,7 @@ import (
 	"google.golang.org/grpc/credentials/insecure"
 	"google.golang.org/grpc/status"
 
-	connectorv1 "github.com/clawband/constellation/gen/connector/v1"
+	connectorv1 "github.com/madelinecameron/constellation/gen/connector/v1"
 )
 
 // Error codes connectors and this package put in ExecuteError.Code and

@@ -7,7 +7,7 @@ import (
 
 	"github.com/distribution/reference"
 
-	"github.com/clawband/constellation/internal/parampolicy"
+	"github.com/madelinecameron/constellation/internal/parampolicy"
 )
 
 var (

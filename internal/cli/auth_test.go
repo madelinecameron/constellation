@@ -17,9 +17,9 @@ import (
 
 	"google.golang.org/grpc"
 
-	connectorv1 "github.com/clawband/constellation/gen/connector/v1"
-	"github.com/clawband/constellation/internal/connectorclient"
-	"github.com/clawband/constellation/internal/credentials"
+	connectorv1 "github.com/madelinecameron/constellation/gen/connector/v1"
+	"github.com/madelinecameron/constellation/internal/connectorclient"
+	"github.com/madelinecameron/constellation/internal/credentials"
 )
 
 // sentinel stands in for a credential value; no output may contain it.

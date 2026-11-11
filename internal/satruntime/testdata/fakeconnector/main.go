@@ -24,7 +24,7 @@ import (
 	"syscall"
 	"time"
 
-	"github.com/clawband/constellation/internal/connectortest"
+	"github.com/madelinecameron/constellation/internal/connectortest"
 )
 
 func main() {

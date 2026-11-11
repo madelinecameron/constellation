@@ -20,8 +20,8 @@ import (
 
 	"github.com/cedar-policy/cedar-go"
 
-	"github.com/clawband/constellation/internal/manifest"
-	"github.com/clawband/constellation/internal/strictjson"
+	"github.com/madelinecameron/constellation/internal/manifest"
+	"github.com/madelinecameron/constellation/internal/strictjson"
 )
 
 var (

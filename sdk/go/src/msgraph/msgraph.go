@@ -39,21 +39,21 @@ const (
 
 // Scopes — pass these in OAuth flows or to ClientCredentialsToken.
 const (
-	ScopeMailRead             = "https://graph.microsoft.com/Mail.Read"
-	ScopeMailReadWrite        = "https://graph.microsoft.com/Mail.ReadWrite"
-	ScopeMailSend             = "https://graph.microsoft.com/Mail.Send"
-	ScopeCalendarsRead        = "https://graph.microsoft.com/Calendars.Read"
-	ScopeCalendarsReadWrite   = "https://graph.microsoft.com/Calendars.ReadWrite"
-	ScopeFilesRead            = "https://graph.microsoft.com/Files.Read"
-	ScopeFilesReadWrite       = "https://graph.microsoft.com/Files.ReadWrite"
-	ScopeContactsRead         = "https://graph.microsoft.com/Contacts.Read"
-	ScopeContactsReadWrite    = "https://graph.microsoft.com/Contacts.ReadWrite"
-	ScopeTeamsReadBasic       = "https://graph.microsoft.com/Team.ReadBasic.All"
-	ScopeChannelMessageSend   = "https://graph.microsoft.com/ChannelMessage.Send"
-	ScopeChatRead             = "https://graph.microsoft.com/Chat.Read"
-	ScopeUserRead             = "https://graph.microsoft.com/User.Read"
-	ScopeOfflineAccess        = "offline_access"
-	ScopeDefault              = "https://graph.microsoft.com/.default"
+	ScopeMailRead           = "https://graph.microsoft.com/Mail.Read"
+	ScopeMailReadWrite      = "https://graph.microsoft.com/Mail.ReadWrite"
+	ScopeMailSend           = "https://graph.microsoft.com/Mail.Send"
+	ScopeCalendarsRead      = "https://graph.microsoft.com/Calendars.Read"
+	ScopeCalendarsReadWrite = "https://graph.microsoft.com/Calendars.ReadWrite"
+	ScopeFilesRead          = "https://graph.microsoft.com/Files.Read"
+	ScopeFilesReadWrite     = "https://graph.microsoft.com/Files.ReadWrite"
+	ScopeContactsRead       = "https://graph.microsoft.com/Contacts.Read"
+	ScopeContactsReadWrite  = "https://graph.microsoft.com/Contacts.ReadWrite"
+	ScopeTeamsReadBasic     = "https://graph.microsoft.com/Team.ReadBasic.All"
+	ScopeChannelMessageSend = "https://graph.microsoft.com/ChannelMessage.Send"
+	ScopeChatRead           = "https://graph.microsoft.com/Chat.Read"
+	ScopeUserRead           = "https://graph.microsoft.com/User.Read"
+	ScopeOfflineAccess      = "offline_access"
+	ScopeDefault            = "https://graph.microsoft.com/.default"
 )
 
 // TokenEndpoint returns the v2 token endpoint for the given tenant.
@@ -158,10 +158,10 @@ func BuildOAuthClient(creds map[string]interface{}, tenant, clientID, clientSecr
 //   - IterPages / IterItems for `@odata.nextLink` pagination
 //   - Delta for change-tracking endpoints
 type Client struct {
-	OAuth         *oauth.Client
-	HTTP          *httpclient.Client
-	Timezone      string
-	ImmutableIDs  bool // default true; set false for Graph endpoints that don't support immutable IDs
+	OAuth        *oauth.Client
+	HTTP         *httpclient.Client
+	Timezone     string
+	ImmutableIDs bool // default true; set false for Graph endpoints that don't support immutable IDs
 }
 
 // NewClient builds a Graph client with sensible defaults.

@@ -65,7 +65,7 @@ func TestValidateEnumFromReferences_ValidSibling(t *testing.T) {
 				"type": "object",
 				"properties": map[string]interface{}{
 					"box_id": map[string]interface{}{
-						"type":         "string",
+						"type":        "string",
 						"x-enum-from": "vendor.list_boxes",
 					},
 				},
