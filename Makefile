@@ -35,18 +35,24 @@ IMAGE_PREFIX ?= constellation
 IMAGE_TAG    ?= dev
 BASE_IMAGE   ?= $(IMAGE_PREFIX)/sat-base:$(IMAGE_TAG)
 
-CONNECTOR_gmail-triage       := connectors/svc-email/connector-gmail
-CONNECTOR_github-issues      := connectors/svc-developer-tools/connector-github
-CONNECTOR_calendar-scheduler := connectors/svc-scheduling/connector-calendly
+# The connector directory named by connector.svc and connector.name in a
+# sat's sat.yaml.
+connector_dir = $(shell awk '/^connector:/ { c = 1; next } /^[^ ]/ { c = 0 } c && $$1 == "svc:" { s = $$2 } c && $$1 == "name:" { n = $$2 } END { if (s && n) print "connectors/" s "/" n }' sats/$(1)/sat.yaml)
 
 images: $(addprefix image-,$(SATS))
 
 image-base:
 	docker build -f images/sat-base/Dockerfile --build-context sdk=sdk/python -t $(BASE_IMAGE) .
 
-image-%: image-base
-	$(if $(CONNECTOR_$*),,$(error no connector set for sat $*))
-	docker build -f images/sat/Dockerfile --build-context sat=sats/$* --build-arg BASE=$(BASE_IMAGE) -t $(IMAGE_PREFIX)/sat-$*:$(IMAGE_TAG) $(CONNECTOR_$*)
+# A sat without a sat.yaml gets one for connector-$(CONNECTOR), or
+# connector-<sat> when CONNECTOR is unset, listing its capabilities to pick from.
+.PRECIOUS: sats/%/sat.yaml
+sats/%/sat.yaml:
+	images/sat/new-sat.sh $* $(CONNECTOR)
+
+image-%: sats/%/sat.yaml image-base
+	docker build -f images/sat/Dockerfile --build-context sat=sats/$* --build-arg BASE=$(BASE_IMAGE) -t $(IMAGE_PREFIX)/sat-$*:$(IMAGE_TAG) $(call connector_dir,$*)
+	images/sat/list-capabilities.sh $(IMAGE_PREFIX)/sat-$*:$(IMAGE_TAG) sats/$*/sat.yaml
 
 # Runs the reference sats from the images with fake credentials and checks
 # them over MCP. Needs Docker and network access to the sats' APIs.

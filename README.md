@@ -115,6 +115,25 @@ The other reference sats work the same way; see their READMEs under
 [`sats/`](sats) for credentials and [`deploy/compose`](deploy/compose) to run
 all three.
 
+## Adding a sat
+
+`make image-<sat>` for a sat that has no `sat.yaml` yet writes one for the
+connector named `connector-<sat>` under `connectors/`, builds the image and
+lists every capability the connector declares in `sat.yaml`, commented out.
+Pass `CONNECTOR=<name>` when the sat is named differently from its connector:
+
+```sh
+make image-drive-reader CONNECTOR=google-drive
+```
+
+Uncomment the capabilities to expose and check their guessed effects, fill
+in the description, credentials and egress hosts, then lock and rebuild:
+
+```sh
+sat lock sats/drive-reader --image constellation/sat-drive-reader:dev
+make image-drive-reader
+```
+
 ## Layout
 
 | Path | Contents |
