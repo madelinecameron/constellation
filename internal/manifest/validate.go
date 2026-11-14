@@ -23,6 +23,13 @@ var (
 	cpuPattern        = regexp.MustCompile(`^([1-9][0-9]*m|[0-9]+(\.[0-9]+)?)$`)
 )
 
+// ValidEgressHost reports whether h is acceptable in a manifest's egress list.
+func ValidEgressHost(h string) bool { return hostPattern.MatchString(h) }
+
+// ValidCredentialProvider reports whether p is acceptable as a credential
+// provider.
+func ValidCredentialProvider(p string) bool { return credentialPattern.MatchString(p) }
+
 // FieldError is one validation failure at a dotted field path such as
 // "capabilities[2].effect".
 type FieldError struct {

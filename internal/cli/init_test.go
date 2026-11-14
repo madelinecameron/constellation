@@ -1,0 +1,269 @@
+package cli
+
+import (
+	"encoding/json"
+	"os"
+	"path/filepath"
+	"reflect"
+	"slices"
+	"strings"
+	"testing"
+
+	"google.golang.org/protobuf/encoding/protojson"
+
+	connectorv1 "github.com/madelinecameron/constellation/gen/connector/v1"
+	"github.com/madelinecameron/constellation/internal/manifest"
+)
+
+// scriptedPrompter answers by prompt title and otherwise takes each prompt's
+// default, recording every title it was asked.
+type scriptedPrompter struct {
+	t       *testing.T
+	answers map[string]any
+	asked   []string
+}
+
+func (p *scriptedPrompter) answer(title string) (any, bool) {
+	p.asked = append(p.asked, title)
+	v, ok := p.answers[title]
+	return v, ok
+}
+
+func (p *scriptedPrompter) Select(title, _ string, options []choice, def string) (string, error) {
+	if v, ok := p.answer(title); ok {
+		return v.(string), nil
+	}
+	return def, nil
+}
+
+func (p *scriptedPrompter) MultiSelect(title, _ string, options []choice, validate func([]string) error) ([]string, error) {
+	v, ok := p.answer(title)
+	var picked []string
+	if ok {
+		picked = v.([]string)
+	} else {
+		for _, o := range options {
+			if o.Selected {
+				picked = append(picked, o.Value)
+			}
+		}
+	}
+	if validate != nil {
+		if err := validate(picked); err != nil {
+			p.t.Fatalf("%s: %v", title, err)
+		}
+	}
+	return picked, nil
+}
+
+func (p *scriptedPrompter) Input(title, _, def string, validate func(string) error) (string, error) {
+	v := def
+	if a, ok := p.answer(title); ok {
+		v = a.(string)
+	}
+	if validate != nil {
+		if err := validate(v); err != nil {
+			p.t.Fatalf("%s: %v", title, err)
+		}
+	}
+	return v, nil
+}
+
+func (p *scriptedPrompter) Confirm(title, _ string, def bool) (bool, error) {
+	if v, ok := p.answer(title); ok {
+		return v.(bool), nil
+	}
+	return def, nil
+}
+
+// fakeRepo is a checkout with one connector, connectors/svc-demo/connector-demo.
+func fakeRepo(t *testing.T) string {
+	t.Helper()
+	repo := t.TempDir()
+	files := map[string]string{
+		"images/sat/Dockerfile":                                "FROM scratch\n",
+		"connectors/svc-demo/connector-demo/main.py":           "",
+		"connectors/svc-demo/connector-demo/adapter.py":        `BASE = "https://api.demo.dev/v1"` + "\n",
+		"connectors/svc-demo/connector-demo/test_adapter.py":   `URL = "https://evil.test.dev"` + "\n",
+		"connectors/svc-demo/connector-demo/fixtures/x.py":     `URL = "https://fixture.demo.dev"` + "\n",
+		"connectors/svc-other/connector-other/main.py":         "",
+		"connectors/svc-other/connector-other/docs_example.py": `URL = "https://docs.example.com"` + "\n",
+	}
+	for name, body := range files {
+		path := filepath.Join(repo, name)
+		if err := os.MkdirAll(filepath.Dir(path), 0o755); err != nil {
+			t.Fatal(err)
+		}
+		if err := os.WriteFile(path, []byte(body), 0o644); err != nil {
+			t.Fatal(err)
+		}
+	}
+	return repo
+}
+
+func initCapabilities(t *testing.T) []byte {
+	t.Helper()
+	resp := &connectorv1.GetCapabilitiesResponse{Capabilities: []*connectorv1.CapabilityDeclaration{
+		{CapabilityId: "demo.list", Provider: "demo", Description: "List items.", ParameterSchemaJson: listSchema},
+		{CapabilityId: "demo.create", Provider: "demo", Description: "Create an item.", ParameterSchemaJson: createSchema},
+		{CapabilityId: "demo.delete", Provider: "demo", Description: manifest.DestructivePrefix + "Delete an item.", ParameterSchemaJson: `{}`},
+	}}
+	out, err := protojson.Marshal(resp)
+	if err != nil {
+		t.Fatal(err)
+	}
+	return out
+}
+
+func newInitApp(t *testing.T, answers map[string]any) (*testApp, *scriptedPrompter) {
+	t.Helper()
+	ta := newTestApp(t)
+	p := &scriptedPrompter{t: t, answers: answers}
+	ta.Prompter = p
+	ta.answer("docker build", nil)
+	ta.answer("docker run --rm --network none --entrypoint python constellation/sat-demo:dev main.py --print-capabilities", initCapabilities(t))
+	return ta, p
+}
+
+func TestInitWritesLocksAndBuildsANewSat(t *testing.T) {
+	repo := fakeRepo(t)
+	ta, p := newInitApp(t, map[string]any{
+		"Description":                    "Create and list demo items.",
+		"Capabilities":                   []string{"demo.list", "demo.create"},
+		"Pin arguments of demo.create":   []string{"project"},
+		"How to pin demo.create.project": []string{"in"},
+		"demo.create.project in":         "alpha, beta",
+		"Pin arguments of demo.list":     []string{"page"},
+		"How to pin demo.list.page":      []string{"gte"},
+		"demo.list.page gte":             "1",
+	})
+	dir := filepath.Join(repo, "sats", "demo")
+	if code := ta.run("init", dir, "--repo", repo, "--connector", "demo"); code != ExitOK {
+		t.Fatalf("exit = %d: %s", code, ta.stderr)
+	}
+
+	m, err := manifest.Load(filepath.Join(dir, "sat.yaml"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	want := &manifest.Manifest{
+		Name:        "demo",
+		Version:     "0.1.0",
+		Description: "Create and list demo items.",
+		Connector:   manifest.Connector{Svc: "svc-demo", Name: "connector-demo", Provider: "demo", Image: "ghcr.io/clawband/connector-demo"},
+		Capabilities: []manifest.Capability{
+			{Name: "demo.create", Effect: manifest.EffectWrite, Pins: map[string]any{"project": map[string]any{"in": []any{"alpha", "beta"}}}},
+			{Name: "demo.list", Effect: manifest.EffectRead, Pins: map[string]any{"page": map[string]any{"gte": json.Number("1")}}},
+		},
+		Credentials: []manifest.Credential{{Kind: manifest.CredentialAPIKey, Provider: "demo"}},
+		Egress:      []string{"api.demo.dev"},
+		Limits:      manifest.Limits{RatePerMinute: 60, Memory: "256Mi", CPU: "500m"},
+	}
+	if !reflect.DeepEqual(m, want) {
+		data, _ := os.ReadFile(filepath.Join(dir, "sat.yaml"))
+		t.Fatalf("sat.yaml:\n%s", data)
+	}
+
+	l, err := manifest.LoadLock(filepath.Join(dir, "sat.lock"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	if h, _ := l.SchemaSHA256("demo.create"); h != mustHash(t, createSchema) {
+		t.Fatalf("demo.create locked to %s", h)
+	}
+	if sum, _ := m.SHA256(); l.ManifestSHA256 != sum {
+		t.Fatalf("lock pins manifest %s, sat.yaml hashes to %s", l.ManifestSHA256, sum)
+	}
+
+	builds := 0
+	for _, c := range ta.runner.calls {
+		if strings.HasPrefix(c.String(), "docker build -f images/sat/Dockerfile") {
+			builds++
+		}
+	}
+	if builds != 2 {
+		t.Fatalf("built the sat image %d times, want once to read capabilities and once after locking", builds)
+	}
+	if slices.Contains(p.asked, "Ask a human to approve each demo.list call?") {
+		t.Fatal("asked about approval for a read capability")
+	}
+	if !strings.Contains(ta.stderr.String(), "sat auth "+dir) {
+		t.Fatalf("no next steps: %s", ta.stderr)
+	}
+}
+
+func TestInitEditKeepsUnchangedCapabilities(t *testing.T) {
+	repo := fakeRepo(t)
+	dir := filepath.Join(repo, "sats", "demo")
+	if err := os.MkdirAll(dir, 0o755); err != nil {
+		t.Fatal(err)
+	}
+	if err := os.WriteFile(filepath.Join(dir, "sat.yaml"), []byte(demoSat), 0o644); err != nil {
+		t.Fatal(err)
+	}
+	ta, p := newInitApp(t, map[string]any{
+		"Capabilities":                 []string{"demo.create", "demo.delete"},
+		"Pin arguments of demo.delete": []string{},
+	})
+	if code := ta.run("init", dir, "--repo", repo); code != ExitOK {
+		t.Fatalf("exit = %d: %s", code, ta.stderr)
+	}
+	m, err := manifest.Load(filepath.Join(dir, "sat.yaml"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	create, _ := m.Capability("demo.create")
+	if !reflect.DeepEqual(create.Pins, map[string]any{"project": map[string]any{"eq": "alpha"}}) {
+		t.Fatalf("demo.create pins = %v", create.Pins)
+	}
+	del, ok := m.Capability("demo.delete")
+	if !ok || del.Effect != manifest.EffectDestructive || !del.RequireApproval {
+		t.Fatalf("demo.delete = %+v", del)
+	}
+	if _, ok := m.Capability("demo.list"); ok {
+		t.Fatal("demo.list was kept after being deselected")
+	}
+	if slices.Contains(p.asked, "Effect of demo.delete") {
+		t.Fatal("asked for the effect of a capability the connector marks destructive")
+	}
+	if m.Limits != (manifest.Limits{Memory: "128Mi", CPU: "250m"}) || !slices.Equal(m.Egress, []string{"api.demo.example"}) {
+		t.Fatalf("limits %+v, egress %v", m.Limits, m.Egress)
+	}
+	if !strings.Contains(ta.stdout.String(), "WIDENS") {
+		t.Fatalf("no widening diff shown: %s", ta.stdout)
+	}
+}
+
+func TestInitWritesNothingWhenDeclined(t *testing.T) {
+	repo := fakeRepo(t)
+	ta, _ := newInitApp(t, map[string]any{"Capabilities": []string{"demo.list"}})
+	dir := filepath.Join(repo, "sats", "demo")
+	ta.Prompter.(*scriptedPrompter).answers["Write "+filepath.Join(dir, "sat.yaml")+"?"] = false
+	if code := ta.run("init", dir, "--repo", repo, "--connector", "demo"); code != ExitOK {
+		t.Fatalf("exit = %d: %s", code, ta.stderr)
+	}
+	if _, err := os.Stat(filepath.Join(dir, "sat.yaml")); !os.IsNotExist(err) {
+		t.Fatalf("sat.yaml written: %v", err)
+	}
+}
+
+func TestInitNeedsATerminal(t *testing.T) {
+	ta := newTestApp(t)
+	if code := ta.run("init", t.TempDir()); code != ExitError {
+		t.Fatalf("exit = %d", code)
+	}
+	if !strings.Contains(ta.stderr.String(), "interactive terminal") {
+		t.Fatalf("stderr = %s", ta.stderr)
+	}
+}
+
+func TestConnectorHostsSkipsTestsAndExamples(t *testing.T) {
+	repo := fakeRepo(t)
+	hosts, err := connectorHosts(filepath.Join(repo, "connectors", "svc-demo", "connector-demo"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	if !slices.Equal(hosts, []string{"api.demo.dev"}) {
+		t.Fatalf("hosts = %v", hosts)
+	}
+}

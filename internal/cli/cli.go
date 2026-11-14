@@ -33,6 +33,8 @@ type App struct {
 	// OpenBrowser opens a URL. Failures are reported but not fatal.
 	OpenBrowser func(url string) error
 	Getenv      func(string) string
+	// Prompter asks sat init's questions. Nil means there is no terminal.
+	Prompter Prompter
 	// HTTPClient is used for OAuth token requests. Nil uses the oauth
 	// package's default.
 	HTTPClient *http.Client
@@ -48,6 +50,7 @@ func New() *App {
 		ReadSecret:  terminalSecretReader(os.Stdin, os.Stderr),
 		OpenBrowser: openBrowser,
 		Getenv:      os.Getenv,
+		Prompter:    huhPrompter{},
 	}
 }
 
@@ -59,6 +62,7 @@ type command struct {
 
 func commands() []command {
 	return []command{
+		{"init", "create or edit a sat by picking its capabilities", (*App).initSat},
 		{"lock", "write or check sat.lock from the connector's capabilities", (*App).lock},
 		{"diff", "compare two sat.yaml files and flag widening changes", (*App).diff},
 		{"auth", "obtain credentials and write them for the sat", (*App).auth},
