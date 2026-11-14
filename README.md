@@ -117,22 +117,24 @@ all three.
 
 ## Adding a sat
 
-`make image-<sat>` for a sat that has no `sat.yaml` yet writes one for the
-connector named `connector-<sat>` under `connectors/`, builds the image and
-lists every capability the connector declares in `sat.yaml`, commented out.
-Pass `CONNECTOR=<name>` when the sat is named differently from its connector:
+`sat init` builds a sat by asking questions in the terminal. Run it inside
+this checkout:
 
 ```sh
-make image-drive-reader CONNECTOR=google-drive
+sat init sats/drive-reader --connector google-drive
 ```
 
-Uncomment the capabilities to expose and check their guessed effects, fill
-in the description, credentials and egress hosts, then lock and rebuild:
+It builds the connector's image, then asks for:
 
-```sh
-sat lock sats/drive-reader --image constellation/sat-drive-reader:dev
-make image-drive-reader
-```
+- the capabilities to expose, from everything the connector declares;
+- each capability's effect, whether calls need approval, and pins for its
+  arguments;
+- the credentials, with OAuth scopes taken from the chosen capabilities;
+- the egress hosts, suggested from the connector's source and OAuth provider.
+
+It then writes `sat.yaml` and `sat.lock` and rebuilds the image. Run it again
+on an existing sat to add or remove capabilities; it shows what widens before
+writing. Without `--connector` it asks which connector to use.
 
 ## Layout
 
@@ -165,6 +167,7 @@ go install ./cmd/sat
 
 | Command | What it does |
 | --- | --- |
+| `sat init <sat-dir>` | Create or edit a sat by picking the connector, capabilities, pins, credentials and egress hosts in the terminal; writes `sat.yaml` and `sat.lock` and builds the image. Run it inside the checkout, or pass `--repo`. |
 | `sat lock <sat-dir> --image <ref>` | Write `sat.lock` from the capabilities the connector in the image declares. `--connector-dir <path>` runs a local connector instead. `--check` exits 1 if the lock is missing or stale. Fails if a capability `sat.yaml` declares `read` is one the connector marks destructive; the runtime refuses to start on the same mismatch. |
 | `sat diff <old> <new>` | List what changed between two `sat.yaml` files, each change marked as widening, narrowing or neutral. Exits 1 if anything widens. `--json` for machine output. |
 | `sat auth <sat-dir>` | Prompt for API-key fields or run the OAuth flow with the manifest's scopes, verify against the connector, and write the credentials (`--to file`, `docker` or `k8s`). |

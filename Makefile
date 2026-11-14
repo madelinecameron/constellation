@@ -44,15 +44,9 @@ images: $(addprefix image-,$(SATS))
 image-base:
 	docker build -f images/sat-base/Dockerfile --build-context sdk=sdk/python -t $(BASE_IMAGE) .
 
-# A sat without a sat.yaml gets one for connector-$(CONNECTOR), or
-# connector-<sat> when CONNECTOR is unset, listing its capabilities to pick from.
-.PRECIOUS: sats/%/sat.yaml
-sats/%/sat.yaml:
-	images/sat/new-sat.sh $* $(CONNECTOR)
-
-image-%: sats/%/sat.yaml image-base
+image-%: image-base
+	@test -f sats/$*/sat.yaml || { echo "sats/$*/sat.yaml does not exist; create it with: sat init sats/$*" >&2; exit 2; }
 	docker build -f images/sat/Dockerfile --build-context sat=sats/$* --build-arg BASE=$(BASE_IMAGE) -t $(IMAGE_PREFIX)/sat-$*:$(IMAGE_TAG) $(call connector_dir,$*)
-	images/sat/list-capabilities.sh $(IMAGE_PREFIX)/sat-$*:$(IMAGE_TAG) sats/$*/sat.yaml
 
 # Runs the reference sats from the images with fake credentials and checks
 # them over MCP. Needs Docker and network access to the sats' APIs.
