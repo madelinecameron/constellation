@@ -128,14 +128,15 @@ func newInitApp(t *testing.T, answers map[string]any) (*testApp, *scriptedPrompt
 func TestInitWritesLocksAndBuildsANewSat(t *testing.T) {
 	repo := fakeRepo(t)
 	ta, p := newInitApp(t, map[string]any{
-		"Description":                    "Create and list demo items.",
-		"Capabilities":                   []string{"demo.list", "demo.create"},
-		"Pin arguments of demo.create":   []string{"project"},
-		"How to pin demo.create.project": []string{"in"},
-		"demo.create.project in":         "alpha, beta",
-		"Pin arguments of demo.list":     []string{"page"},
-		"How to pin demo.list.page":      []string{"gte"},
-		"demo.list.page gte":             "1",
+		"Description":                     "Create and list demo items.",
+		"Capabilities":                    []string{"demo.list", "demo.create"},
+		"Pins":                            []string{"demo.create", "demo.list"},
+		"Arguments of demo.create to pin": []string{"project"},
+		"How to pin demo.create.project":  []string{"in"},
+		"demo.create.project in":          "alpha, beta",
+		"Arguments of demo.list to pin":   []string{"page"},
+		"How to pin demo.list.page":       []string{"gte"},
+		"demo.list.page gte":              "1",
 	})
 	dir := filepath.Join(repo, "sats", "demo")
 	if code := ta.run("init", dir, "--repo", repo, "--connector", "demo"); code != ExitOK {
@@ -184,8 +185,11 @@ func TestInitWritesLocksAndBuildsANewSat(t *testing.T) {
 	if builds != 2 {
 		t.Fatalf("built the sat image %d times, want once to read capabilities and once after locking", builds)
 	}
-	if slices.Contains(p.asked, "Ask a human to approve each demo.list call?") {
-		t.Fatal("asked about approval for a read capability")
+	if slices.Contains(p.asked, "demo.list") {
+		t.Fatal("asked about a capability named as a read")
+	}
+	if !slices.Contains(p.asked, "demo.create") {
+		t.Fatal("did not ask to confirm the guessed effect of demo.create")
 	}
 	if !strings.Contains(ta.stderr.String(), "sat auth "+dir) {
 		t.Fatalf("no next steps: %s", ta.stderr)
@@ -202,8 +206,7 @@ func TestInitEditKeepsUnchangedCapabilities(t *testing.T) {
 		t.Fatal(err)
 	}
 	ta, p := newInitApp(t, map[string]any{
-		"Capabilities":                 []string{"demo.create", "demo.delete"},
-		"Pin arguments of demo.delete": []string{},
+		"Capabilities": []string{"demo.create", "demo.delete"},
 	})
 	if code := ta.run("init", dir, "--repo", repo); code != ExitOK {
 		t.Fatalf("exit = %d: %s", code, ta.stderr)
@@ -223,8 +226,8 @@ func TestInitEditKeepsUnchangedCapabilities(t *testing.T) {
 	if _, ok := m.Capability("demo.list"); ok {
 		t.Fatal("demo.list was kept after being deselected")
 	}
-	if slices.Contains(p.asked, "Effect of demo.delete") {
-		t.Fatal("asked for the effect of a capability the connector marks destructive")
+	if !slices.Contains(p.asked, "demo.delete") {
+		t.Fatal("did not ask whether demo.delete needs approval")
 	}
 	if m.Limits != (manifest.Limits{Memory: "128Mi", CPU: "250m"}) || !slices.Equal(m.Egress, []string{"api.demo.example"}) {
 		t.Fatalf("limits %+v, egress %v", m.Limits, m.Egress)

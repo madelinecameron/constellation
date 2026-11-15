@@ -267,58 +267,121 @@ func (w *wizard) capabilities() ([]manifest.Capability, error) {
 	}
 	slices.Sort(picked)
 
-	caps := make([]manifest.Capability, 0, len(picked))
+	// Capabilities already in sat.yaml stay as they are unless picked here.
+	var kept []string
 	for _, name := range picked {
-		if old, ok := w.oldCapability(name); ok {
-			change, err := w.p.Confirm("Change "+name+"?", describeCapability(old), false)
-			if err != nil {
-				return nil, err
-			}
-			if !change {
-				caps = append(caps, old)
-				continue
-			}
+		if _, ok := w.oldCapability(name); ok {
+			kept = append(kept, name)
 		}
-		c, err := w.capability(w.decls[name])
+	}
+	redo := map[string]bool{}
+	if len(kept) > 0 {
+		options := make([]choice, len(kept))
+		for i, name := range kept {
+			old, _ := w.oldCapability(name)
+			options[i] = choice{Label: name + "  " + describeCapability(old), Value: name}
+		}
+		names, err := w.p.MultiSelect("Reconfigure",
+			"Capabilities already in sat.yaml keep their settings. Select any to set up again.", options, nil)
+		if err != nil {
+			return nil, err
+		}
+		for _, name := range names {
+			redo[name] = true
+		}
+	}
+
+	caps := make([]manifest.Capability, 0, len(picked))
+	var fresh []string
+	for _, name := range picked {
+		if old, ok := w.oldCapability(name); ok && !redo[name] {
+			caps = append(caps, old)
+			continue
+		}
+		c, err := w.effect(w.decls[name])
 		if err != nil {
 			return nil, err
 		}
 		caps = append(caps, c)
+		fresh = append(fresh, name)
+	}
+	if err := w.pinCapabilities(caps, fresh); err != nil {
+		return nil, err
 	}
 	return caps, nil
 }
 
-func (w *wizard) capability(d *connectorv1.CapabilityDeclaration) (manifest.Capability, error) {
+// effect asks what a capability does and whether each call needs approval,
+// as one question. Names that mean read are not asked about: a read needs
+// no approval.
+func (w *wizard) effect(d *connectorv1.CapabilityDeclaration) (manifest.Capability, error) {
 	name := d.GetCapabilityId()
 	c := manifest.Capability{Name: name, Effect: guessEffect(d)}
-	if !connectorMarksDestructive(d) {
-		options := []choice{
-			{Label: "read: only reads data", Value: string(manifest.EffectRead)},
-			{Label: "write: creates or changes data", Value: string(manifest.EffectWrite)},
-			{Label: "destructive: deletes data or cannot be undone", Value: string(manifest.EffectDestructive)},
-		}
-		effect, err := w.p.Select("Effect of "+name, plainDescription(d), options, string(c.Effect))
-		if err != nil {
-			return c, err
-		}
-		c.Effect = manifest.Effect(effect)
+	if c.Effect == manifest.EffectRead {
+		return c, nil
 	}
-	if c.Effect != manifest.EffectRead {
-		approve, err := w.p.Confirm("Ask a human to approve each "+name+" call?",
-			"The MCP client shows each call and waits for approve or decline.", c.Effect == manifest.EffectDestructive)
-		if err != nil {
-			return c, err
-		}
-		c.RequireApproval = approve
+	options := []choice{
+		{Label: "destructive, ask me to approve each call", Value: "destructive+approval"},
+		{Label: "destructive", Value: "destructive"},
 	}
-	pins, err := w.pins(d)
+	def := "destructive+approval"
+	if c.Effect == manifest.EffectWrite {
+		options = append([]choice{
+			{Label: "write", Value: "write"},
+			{Label: "write, ask me to approve each call", Value: "write+approval"},
+			{Label: "read: it only reads data", Value: "read"},
+		}, options...)
+		def = "write"
+	}
+	answer, err := w.p.Select(name, plainDescription(d)+"\nApproval asks you in your MCP client before the call runs.", options, def)
 	if err != nil {
 		return c, err
 	}
-	if len(pins) > 0 {
-		c.Pins = pins
-	}
+	effect, approval, _ := strings.Cut(answer, "+")
+	c.Effect = manifest.Effect(effect)
+	c.RequireApproval = approval == "approval"
 	return c, nil
+}
+
+// pinCapabilities asks once which of the newly set up capabilities to pin,
+// then only about those.
+func (w *wizard) pinCapabilities(caps []manifest.Capability, fresh []string) error {
+	var options []choice
+	for _, name := range fresh {
+		if hasArguments(w.decls[name]) {
+			options = append(options, choice{Label: name, Value: name})
+		}
+	}
+	if len(options) == 0 {
+		return nil
+	}
+	names, err := w.p.MultiSelect("Pins",
+		"Pins limit the argument values an agent may pass, e.g. one folder or repository. Select the capabilities to pin, or none.", options, nil)
+	if err != nil {
+		return err
+	}
+	for _, name := range names {
+		pins, err := w.pins(w.decls[name])
+		if err != nil {
+			return err
+		}
+		if len(pins) == 0 {
+			continue
+		}
+		for i := range caps {
+			if caps[i].Name == name {
+				caps[i].Pins = pins
+			}
+		}
+	}
+	return nil
+}
+
+func hasArguments(d *connectorv1.CapabilityDeclaration) bool {
+	var schema struct {
+		Properties map[string]json.RawMessage `json:"properties"`
+	}
+	return json.Unmarshal([]byte(d.GetParameterSchemaJson()), &schema) == nil && len(schema.Properties) > 0
 }
 
 // schemaProperty is the part of a JSON Schema property pins are built from.
@@ -356,8 +419,8 @@ func (w *wizard) pins(d *connectorv1.CapabilityDeclaration) (map[string]any, err
 		p := schema.Properties[arg]
 		options[i] = choice{Label: fmt.Sprintf("%s (%s)  %s", arg, cmp.Or(p.kind(), "any"), truncate(p.Description, 60)), Value: arg}
 	}
-	picked, err := w.p.MultiSelect("Pin arguments of "+d.GetCapabilityId(),
-		"Pins limit the values an agent may pass. Select none to allow any value.", options, nil)
+	picked, err := w.p.MultiSelect("Arguments of "+d.GetCapabilityId()+" to pin",
+		"Select the arguments to limit.", options, nil)
 	if err != nil {
 		return nil, err
 	}
@@ -540,28 +603,17 @@ func (w *wizard) credentials(caps []manifest.Capability) ([]manifest.Credential,
 		provider = old.Provider
 	}
 	if kind == "api_key" {
-		provider, err = w.p.Input("API key provider", "The credential provider ID sat auth verifies against.", provider, func(s string) error {
-			if !manifest.ValidCredentialProvider(s) {
-				return errors.New("use lowercase letters, digits and _")
-			}
-			return nil
-		})
-		if err != nil {
-			return nil, err
-		}
 		return []manifest.Credential{{Kind: manifest.CredentialAPIKey, Provider: provider}}, nil
 	}
 
-	ids := oauth.IDs()
-	if !slices.Contains(ids, provider) {
-		provider = ids[0]
-	}
-	options := make([]choice, len(ids))
-	for i, id := range ids {
-		options[i] = choice{Label: id, Value: id}
-	}
-	if provider, err = w.p.Select("OAuth provider", "The authorization server sat auth signs in with.", options, provider); err != nil {
-		return nil, err
+	if ids := oauth.IDs(); !slices.Contains(ids, provider) {
+		options := make([]choice, len(ids))
+		for i, id := range ids {
+			options[i] = choice{Label: id, Value: id}
+		}
+		if provider, err = w.p.Select("OAuth provider", "The authorization server sat auth signs in with.", options, ids[0]); err != nil {
+			return nil, err
+		}
 	}
 
 	cred := manifest.Credential{Kind: manifest.CredentialOAuth2, Provider: provider}
@@ -574,11 +626,13 @@ func (w *wizard) credentials(caps []manifest.Capability) ([]manifest.Credential,
 			return nil, err
 		}
 	}
-	extra, err := w.p.Input("Other scopes", "Comma-separated; leave empty for none.", "", nil)
-	if err != nil {
-		return nil, err
+	if len(cred.Scopes) == 0 {
+		extra, err := w.p.Input("OAuth scopes", "The connector names no scopes for these capabilities. Comma-separated.", "", nil)
+		if err != nil {
+			return nil, err
+		}
+		cred.Scopes = splitList(extra)
 	}
-	cred.Scopes = appendUnique(cred.Scopes, splitList(extra)...)
 	if len(cred.Scopes) == 0 {
 		return nil, errors.New("oauth2 credentials need at least one scope")
 	}
@@ -686,14 +740,14 @@ func plainDescription(d *connectorv1.CapabilityDeclaration) string {
 }
 
 func describeCapability(c manifest.Capability) string {
-	s := "Now: " + string(c.Effect)
+	s := string(c.Effect)
 	if c.RequireApproval {
-		s += ", needs approval"
+		s += ", approval"
 	}
 	if len(c.Pins) > 0 {
 		s += ", pins " + strings.Join(slices.Sorted(maps.Keys(c.Pins)), ", ")
 	}
-	return s + "."
+	return "(" + s + ")"
 }
 
 func truncate(s string, n int) string {
