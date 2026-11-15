@@ -440,7 +440,7 @@ func (w *wizard) pinValue(path, op, kind string, p schemaProperty) (any, error) 
 		})
 		return json.Number(strings.TrimSpace(v)), err
 	case op == "matches":
-		return w.p.Input(title, "A regular expression the whole value must match, e.g. ^[a-z0-9-]+$.", "", func(s string) error {
+		return w.p.Input(title, "A regular expression, not a glob. It matches anywhere in the value; anchor it with ^ and $ to match the whole value, e.g. ^[a-z0-9-]+$.", "", func(s string) error {
 			_, err := regexp.Compile(s)
 			return err
 		})
