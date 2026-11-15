@@ -39,7 +39,7 @@ the commands run from the repository root.
 Build the sat command and the images:
 
 ```sh
-go install ./cmd/sat
+make install    # sat and sat-runtime into ~/go/bin; set BINDIR to change
 make images
 ```
 
@@ -162,7 +162,7 @@ writing. Without `--connector` it asks which connector to use.
 ## The `sat` command
 
 ```sh
-go install ./cmd/sat
+make install    # sat and sat-runtime into ~/go/bin; set BINDIR to change
 ```
 
 | Command | What it does |

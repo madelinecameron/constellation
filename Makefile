@@ -1,10 +1,17 @@
-.PHONY: build test lint vet fmt fmt-check generate proto-lint secrets images image-base e2e
+.PHONY: build install test lint vet fmt fmt-check generate proto-lint secrets images image-base e2e
 
 GO       := go
 GO_FILES := $(shell find . -name '*.go' -not -path './.git/*' -not -path './connectors/*' -not -path './sdk/*' -not -path './gen/*')
 
+BINDIR  ?= $(HOME)/go/bin
+VERSION ?= $(shell git describe --always --dirty 2>/dev/null || echo dev)
+
 build:
 	$(GO) build ./...
+
+# Installs sat and sat-runtime into BINDIR, stamped with the checkout's commit.
+install:
+	GOBIN=$(BINDIR) $(GO) install -ldflags "-X github.com/madelinecameron/constellation/internal/cli.Version=$(VERSION)" ./cmd/sat ./cmd/sat-runtime
 
 test:
 	$(GO) test ./...
