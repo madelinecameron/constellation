@@ -1,12 +1,8 @@
 package cli
 
 import (
-	"context"
-	"errors"
 	"fmt"
 	"maps"
-	"os"
-	"path/filepath"
 	"slices"
 	"strings"
 
@@ -15,74 +11,6 @@ import (
 	connectorv1 "github.com/madelinecameron/constellation/gen/connector/v1"
 	"github.com/madelinecameron/constellation/internal/manifest"
 )
-
-func (a *App) lock(ctx context.Context, args []string) (int, error) {
-	fs := a.flagSet("lock", "<sat-dir> (--image <ref> | --connector-dir <path>) [--check]")
-	image := fs.String("image", "", "sat or connector image to read capabilities from with docker")
-	connectorDir := fs.String("connector-dir", "", "connector source directory to read capabilities from with python")
-	python := fs.String("python", "python", "python interpreter for --connector-dir")
-	check := fs.Bool("check", false, "exit 1 if sat.lock is missing or stale instead of writing it")
-	pos, err := parse(fs, args)
-	if err != nil {
-		return 0, err
-	}
-	if len(pos) != 1 {
-		return 0, usageError(fs, "expected one sat directory")
-	}
-	if (*image == "") == (*connectorDir == "") {
-		return 0, usageError(fs, "give exactly one of --image or --connector-dir")
-	}
-
-	m, path, err := loadManifest(pos[0])
-	if err != nil {
-		return 0, err
-	}
-	var out []byte
-	if *image != "" {
-		out, err = printCapabilitiesFromImage(ctx, a.Runner, *image)
-	} else {
-		out, err = printCapabilitiesFromDir(ctx, a.Runner, *python, *connectorDir)
-	}
-	if err != nil {
-		return 0, fmt.Errorf("reading connector capabilities: %w", err)
-	}
-	decls, err := parseCapabilities(out)
-	if err != nil {
-		return 0, err
-	}
-	want, err := buildLock(m, decls)
-	if err != nil {
-		return 0, err
-	}
-
-	lockPath := filepath.Join(filepath.Dir(path), "sat.lock")
-	if !*check {
-		if err := manifest.WriteLock(lockPath, want); err != nil {
-			return 0, err
-		}
-		a.logf("wrote %s (%d capabilities)\n", lockPath, len(want.Capabilities))
-		return ExitOK, nil
-	}
-
-	have, err := manifest.LoadLock(lockPath)
-	if errors.Is(err, os.ErrNotExist) {
-		a.printf("%s is missing\n", lockPath)
-		return ExitFindings, nil
-	}
-	if err != nil {
-		a.printf("%s is invalid: %v\n", lockPath, err)
-		return ExitFindings, nil
-	}
-	if problems := lockDrift(have, want); len(problems) > 0 {
-		a.printf("%s is stale:\n", lockPath)
-		for _, p := range problems {
-			a.printf("  %s\n", p)
-		}
-		return ExitFindings, nil
-	}
-	a.printf("%s is up to date\n", lockPath)
-	return ExitOK, nil
-}
 
 // parseCapabilities decodes --print-capabilities output, the protobuf JSON
 // form of GetCapabilitiesResponse.
@@ -132,6 +60,8 @@ func buildLock(m *manifest.Manifest, decls map[string]*connectorv1.CapabilityDec
 	return l, nil
 }
 
+// lockDrift lists how have differs from want, the lock sat.yaml and the
+// connector's capabilities produce now.
 func lockDrift(have, want *manifest.Lock) []string {
 	var problems []string
 	if have.ManifestSHA256 != want.ManifestSHA256 {

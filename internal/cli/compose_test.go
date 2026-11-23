@@ -36,24 +36,42 @@ func golden(t *testing.T, name string, got []byte) {
 
 var referenceSats = []string{"../../sats/gmail-triage", "../../sats/github-issues", "../../sats/calendar-scheduler"}
 
-func TestComposeGolden(t *testing.T) {
-	ta := newTestApp(t)
-	digest := "ghcr.io/clawband/sat-github-issues@sha256:" + strings.Repeat("a", 64)
-	args := append([]string{"compose", "--allow-unpinned"}, referenceSats...)
-	args = append(args, "--image", "github-issues="+digest)
-	if code := ta.run(args...); code != ExitOK {
-		t.Fatalf("exit = %d: %s", code, ta.stderr)
+func loadSats(t *testing.T, dirs ...string) []*manifest.Manifest {
+	t.Helper()
+	var sats []*manifest.Manifest
+	for _, dir := range dirs {
+		m, err := manifest.Load(filepath.Join(dir, "sat.yaml"))
+		if err != nil {
+			t.Fatal(err)
+		}
+		sats = append(sats, m)
 	}
-	golden(t, "compose.golden.yaml", ta.stdout.Bytes())
+	return sats
+}
+
+// devOptions are the options the sat compose command defaulted to.
+func devOptions() ComposeOptions {
+	return ComposeOptions{ImagePrefix: "constellation", Tag: "dev", SecretsDir: "./secrets", PortBase: 8081, AllowUnpinned: true}
+}
+
+func mustCompose(t *testing.T, sats []*manifest.Manifest, opts ComposeOptions) []byte {
+	t.Helper()
+	out, err := Compose(sats, opts)
+	if err != nil {
+		t.Fatal(err)
+	}
+	return out
+}
+
+func TestComposeGolden(t *testing.T) {
+	opts := devOptions()
+	opts.Images = map[string]string{"github-issues": "ghcr.io/clawband/sat-github-issues@sha256:" + strings.Repeat("a", 64)}
+	golden(t, "compose.golden.yaml", mustCompose(t, loadSats(t, referenceSats...), opts))
 }
 
 func TestComposeLeavesProjectNameToComposeByDefault(t *testing.T) {
-	ta := newTestApp(t)
-	if code := ta.run("compose", "--allow-unpinned", referenceSats[0]); code != ExitOK {
-		t.Fatalf("exit = %d: %s", code, ta.stderr)
-	}
 	var got map[string]any
-	if err := yaml.Unmarshal(ta.stdout.Bytes(), &got); err != nil {
+	if err := yaml.Unmarshal(mustCompose(t, loadSats(t, referenceSats[0]), devOptions()), &got); err != nil {
 		t.Fatal(err)
 	}
 	if name, ok := got["name"]; ok {
@@ -77,16 +95,12 @@ func TestComposeMatchesReferenceDeployment(t *testing.T) {
 	if err := yaml.Unmarshal(data, &reference); err != nil {
 		t.Fatal(err)
 	}
-	ta := newTestApp(t)
-	if code := ta.run(append([]string{"compose", "--allow-unpinned"}, referenceSats...)...); code != ExitOK {
-		t.Fatalf("exit = %d: %s", code, ta.stderr)
-	}
 	var got struct {
 		Services map[string]map[string]any `yaml:"services"`
 		Networks map[string]any            `yaml:"networks"`
 		Secrets  map[string]any            `yaml:"secrets"`
 	}
-	if err := yaml.Unmarshal(ta.stdout.Bytes(), &got); err != nil {
+	if err := yaml.Unmarshal(mustCompose(t, loadSats(t, referenceSats...), devOptions()), &got); err != nil {
 		t.Fatal(err)
 	}
 	if len(got.Services) != len(reference.Services) {
@@ -122,11 +136,7 @@ func TestComposePortsFollowNames(t *testing.T) {
 	slices.Reverse(reversed)
 	var outs []string
 	for _, sats := range [][]string{referenceSats, reversed} {
-		ta := newTestApp(t)
-		if code := ta.run(append([]string{"compose", "--allow-unpinned"}, sats...)...); code != ExitOK {
-			t.Fatalf("exit = %d: %s", code, ta.stderr)
-		}
-		outs = append(outs, ta.stdout.String())
+		outs = append(outs, string(mustCompose(t, loadSats(t, sats...), devOptions())))
 	}
 	if outs[0] != outs[1] {
 		t.Errorf("output depends on argument order:\n--- %v\n%s\n--- %v\n%s", referenceSats, outs[0], reversed, outs[1])
@@ -152,13 +162,9 @@ func TestComposeAuthTokenVariable(t *testing.T) {
 }
 
 func TestComposeSingleSatOptions(t *testing.T) {
-	ta := newTestApp(t)
 	noCreds := strings.Replace(demoSat, "credentials:\n  - kind: api_key\n    provider: demo\n", "", 1)
-	code := ta.run("compose", satDir(t, noCreds), "--image-prefix", "ghcr.io/acme", "--tag", "1.2.3", "--port-base", "0", "--project", "acme", "--allow-unpinned")
-	if code != ExitOK {
-		t.Fatalf("exit = %d: %s", code, ta.stderr)
-	}
-	golden(t, "compose-single.golden.yaml", ta.stdout.Bytes())
+	opts := ComposeOptions{ImagePrefix: "ghcr.io/acme", Tag: "1.2.3", Project: "acme", AllowUnpinned: true}
+	golden(t, "compose-single.golden.yaml", mustCompose(t, []*manifest.Manifest{parseManifest(t, noCreds)}, opts))
 }
 
 func TestComposeDefaultLimits(t *testing.T) {
@@ -181,33 +187,23 @@ func TestComposeDefaultLimits(t *testing.T) {
 	}
 }
 
-func TestComposeBareImageForOneSat(t *testing.T) {
-	ta := newTestApp(t)
-	if code := ta.run("compose", satDir(t, demoSat), "--image", "example.com/sat-demo@sha256:"+strings.Repeat("b", 64)); code != ExitOK {
-		t.Fatalf("exit = %d: %s", code, ta.stderr)
-	}
-	if !strings.Contains(ta.stdout.String(), "image: example.com/sat-demo@sha256:"+strings.Repeat("b", 64)) {
-		t.Fatalf("stdout = %s", ta.stdout)
-	}
-}
-
 func TestComposeErrors(t *testing.T) {
-	demo := satDir(t, demoSat)
-	for name, args := range map[string][]string{
-		"no sats":          {"compose"},
-		"duplicate sat":    {"compose", demo, demo},
-		"unknown image":    {"compose", demo, "--image", "other=img"},
-		"ambiguous image":  {"compose", referenceSats[0], referenceSats[1], "--image", "img"},
-		"invalid manifest": {"compose", satDir(t, "name: x\n")},
-		"unpinned default": {"compose", demo},
-		"unpinned image":   {"compose", demo, "--image", "example.com/sat-demo:1"},
-		"invalid image":    {"compose", demo, "--image", "--privileged", "--allow-unpinned"},
-		"invalid prefix":   {"compose", demo, "--image-prefix", "Bad Prefix", "--allow-unpinned"},
+	demo := parseManifest(t, demoSat)
+	pinned := func(opts ComposeOptions) ComposeOptions { opts.AllowUnpinned = false; return opts }
+	for name, tt := range map[string]struct {
+		sats []*manifest.Manifest
+		opts ComposeOptions
+	}{
+		"duplicate sat":    {[]*manifest.Manifest{demo, demo}, devOptions()},
+		"unknown image":    {[]*manifest.Manifest{demo}, ComposeOptions{AllowUnpinned: true, Images: map[string]string{"other": "img"}}},
+		"unpinned default": {[]*manifest.Manifest{demo}, pinned(devOptions())},
+		"unpinned image":   {[]*manifest.Manifest{demo}, ComposeOptions{Images: map[string]string{"demo": "example.com/sat-demo:1"}}},
+		"invalid image":    {[]*manifest.Manifest{demo}, ComposeOptions{AllowUnpinned: true, Images: map[string]string{"demo": "--privileged"}}},
+		"invalid prefix":   {[]*manifest.Manifest{demo}, ComposeOptions{AllowUnpinned: true, ImagePrefix: "Bad Prefix", Tag: "dev"}},
 	} {
 		t.Run(name, func(t *testing.T) {
-			ta := newTestApp(t)
-			if code := ta.run(args...); code != ExitError {
-				t.Fatalf("exit = %d", code)
+			if _, err := Compose(tt.sats, tt.opts); err == nil {
+				t.Fatal("no error")
 			}
 		})
 	}

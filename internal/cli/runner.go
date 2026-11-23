@@ -67,12 +67,6 @@ func printCapabilitiesFromImage(ctx context.Context, r Runner, image string) ([]
 	return r.Run(ctx, "", "docker", "run", "--rm", "--network", "none", "--entrypoint", "python", image, "main.py", "--print-capabilities")
 }
 
-// printCapabilitiesFromDir runs the connector source in dir with python and
-// returns its --print-capabilities output.
-func printCapabilitiesFromDir(ctx context.Context, r Runner, python, dir string) ([]byte, error) {
-	return r.Run(ctx, dir, python, "main.py", "--print-capabilities")
-}
-
 // startConnector runs the connector in image in the background, publishes
 // its gRPC port on a random localhost port and returns that address. stop
 // removes the container. The container keeps network access so the

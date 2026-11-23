@@ -432,3 +432,16 @@ func show(v any) string {
 	}
 	return string(b)
 }
+
+func writeChanges(a *App, changes []Change) {
+	if len(changes) == 0 {
+		a.println("no changes")
+		return
+	}
+	counts := map[Class]int{}
+	for _, c := range changes {
+		counts[c.Class]++
+		a.printf("%-8s %s: %s\n", strings.ToUpper(string(c.Class)), c.Path, c.Message)
+	}
+	a.printf("\n%d widening, %d narrowing, %d neutral\n", counts[Widens], counts[Narrows], counts[Neutral])
+}

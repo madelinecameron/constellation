@@ -1,9 +1,6 @@
 package cli
 
 import (
-	"encoding/json"
-	"os"
-	"path/filepath"
 	"strings"
 	"testing"
 
@@ -179,75 +176,24 @@ func TestDiffIdentical(t *testing.T) {
 	}
 }
 
-func writeYAML(t *testing.T, name, content string) string {
-	t.Helper()
-	path := filepath.Join(t.TempDir(), name)
-	if err := os.WriteFile(path, []byte(content), 0o644); err != nil {
-		t.Fatal(err)
-	}
-	return path
-}
-
-func TestDiffCommand(t *testing.T) {
+func TestWriteChanges(t *testing.T) {
 	narrow := strings.Replace(demoSat, "  - name: demo.list\n    effect: read\n", "", 1)
 	tests := []struct {
 		name     string
 		old, new string
-		code     int
 		want     string
 	}{
-		{"widening", narrow, demoSat, ExitFindings, "WIDENS   capabilities[demo.list]: capability demo.list added (read)"},
-		{"narrowing", demoSat, narrow, ExitOK, "NARROWS  capabilities[demo.list]: capability demo.list removed"},
-		{"same", demoSat, demoSat, ExitOK, "no changes"},
+		{"widening", narrow, demoSat, "WIDENS   capabilities[demo.list]: capability demo.list added (read)"},
+		{"narrowing", demoSat, narrow, "NARROWS  capabilities[demo.list]: capability demo.list removed"},
+		{"same", demoSat, demoSat, "no changes"},
 	}
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
 			ta := newTestApp(t)
-			code := ta.run("diff", writeYAML(t, "old.yaml", tt.old), writeYAML(t, "new.yaml", tt.new))
-			if code != tt.code {
-				t.Fatalf("exit = %d, want %d: %s%s", code, tt.code, ta.stdout, ta.stderr)
-			}
+			writeChanges(ta.App, Diff(parseManifest(t, tt.old), parseManifest(t, tt.new)))
 			if !strings.Contains(ta.stdout.String(), tt.want) {
 				t.Fatalf("stdout = %s, want %q", ta.stdout, tt.want)
 			}
 		})
-	}
-}
-
-func TestDiffCommandJSON(t *testing.T) {
-	ta := newTestApp(t)
-	old := writeYAML(t, "old.yaml", demoSat)
-	wider := strings.Replace(demoSat, "project: {eq: alpha}", "project: {in: [alpha, beta]}", 1)
-	if code := ta.run("diff", "--json", old, writeYAML(t, "new.yaml", wider)); code != ExitFindings {
-		t.Fatalf("exit = %d: %s", code, ta.stderr)
-	}
-	var out struct {
-		Widens  bool     `json:"widens"`
-		Changes []Change `json:"changes"`
-	}
-	if err := json.Unmarshal(ta.stdout.Bytes(), &out); err != nil {
-		t.Fatal(err)
-	}
-	if !out.Widens || len(out.Changes) != 2 {
-		t.Fatalf("out = %+v", out)
-	}
-	for _, c := range out.Changes {
-		if !strings.HasPrefix(c.Path, "capabilities[demo.create].pins.project.") {
-			t.Errorf("path = %s", c.Path)
-		}
-	}
-}
-
-func TestDiffCommandAcceptsSatDirs(t *testing.T) {
-	ta := newTestApp(t)
-	if code := ta.run("diff", satDir(t, demoSat), satDir(t, demoSat)); code != ExitOK {
-		t.Fatalf("exit = %d: %s", code, ta.stderr)
-	}
-}
-
-func TestDiffCommandRejectsInvalidManifest(t *testing.T) {
-	ta := newTestApp(t)
-	if code := ta.run("diff", writeYAML(t, "old.yaml", demoSat), writeYAML(t, "new.yaml", "name: x\n")); code != ExitError {
-		t.Fatalf("exit = %d", code)
 	}
 }

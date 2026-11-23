@@ -3,7 +3,6 @@ package cli
 import (
 	"context"
 	"os"
-	"path/filepath"
 	"testing"
 	"time"
 
@@ -14,7 +13,7 @@ import (
 const dockerTestImage = "constellation/sat-github-issues:verify"
 
 // TestDockerLockMatchesGetCapabilities locks a reference sat from a real
-// image, then starts the connector and checks the hashes of what it serves
+// image's --print-capabilities output, then starts the connector and checks the hashes of what it serves
 // over gRPC, which is what the runtime checks, against the lock.
 func TestDockerLockMatchesGetCapabilities(t *testing.T) {
 	if os.Getenv("SAT_DOCKER_TESTS") == "" {
@@ -27,28 +26,19 @@ func TestDockerLockMatchesGetCapabilities(t *testing.T) {
 		t.Skipf("%s is not present: %v", dockerTestImage, err)
 	}
 
-	src, err := os.ReadFile("../../sats/github-issues/sat.yaml")
+	m, err := manifest.Load("../../sats/github-issues/sat.yaml")
 	if err != nil {
 		t.Fatal(err)
 	}
-	dir := satDir(t, string(src))
-	app := New()
-	if code := app.Run(ctx, []string{"lock", dir, "--image", dockerTestImage}); code != ExitOK {
-		t.Fatalf("lock exit = %d", code)
-	}
-	if code := app.Run(ctx, []string{"lock", dir, "--image", dockerTestImage, "--check"}); code != ExitOK {
-		t.Fatalf("lock --check exit = %d", code)
-	}
-	lock, err := manifest.LoadLock(filepath.Join(dir, "sat.lock"))
-	if err != nil {
-		t.Fatal(err)
-	}
-
 	printed, err := printCapabilitiesFromImage(ctx, r, dockerTestImage)
 	if err != nil {
 		t.Fatal(err)
 	}
 	offline, err := parseCapabilities(printed)
+	if err != nil {
+		t.Fatal(err)
+	}
+	lock, err := buildLock(m, offline)
 	if err != nil {
 		t.Fatal(err)
 	}

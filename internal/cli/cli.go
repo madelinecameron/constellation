@@ -12,15 +12,14 @@ import (
 	"path/filepath"
 	"strings"
 
+	"github.com/madelinecameron/constellation/internal/home"
 	"github.com/madelinecameron/constellation/internal/manifest"
 )
 
-// Exit codes. ExitFindings means the command ran and found what it gates on:
-// a stale lock or a widening diff.
+// Exit codes.
 const (
-	ExitOK       = 0
-	ExitFindings = 1
-	ExitError    = 2
+	ExitOK    = 0
+	ExitError = 2
 )
 
 // App is the sat command with its dependencies.
@@ -63,11 +62,8 @@ type command struct {
 func commands() []command {
 	return []command{
 		{"init", "create or edit a sat by picking its capabilities", (*App).initSat},
-		{"lock", "write or check sat.lock from the connector's capabilities", (*App).lock},
-		{"diff", "compare two sat.yaml files and flag widening changes", (*App).diff},
 		{"auth", "obtain credentials and write them for the sat", (*App).auth},
-		{"policy", "print the compiled Cedar policy", (*App).policy},
-		{"compose", "emit a hardened docker-compose.yaml for sats", (*App).compose},
+		{"inspect", "print a sat's manifest summary and compiled Cedar policy", (*App).inspect},
 		{"version", "print the sat version", (*App).version},
 	}
 }
@@ -183,4 +179,27 @@ func loadManifest(arg string) (*manifest.Manifest, string, error) {
 	path := manifestPath(arg)
 	m, err := manifest.Load(path)
 	return m, path, err
+}
+
+func (a *App) home() (home.Home, error) {
+	return home.Resolve(a.Getenv)
+}
+
+// loadSat loads the manifest of the sat called name in h.
+func loadSat(h home.Home, name string) (*manifest.Manifest, error) {
+	if err := home.ValidateName(name); err != nil {
+		return nil, err
+	}
+	path := h.ManifestPath(name)
+	m, err := manifest.Load(path)
+	if errors.Is(err, os.ErrNotExist) {
+		return nil, fmt.Errorf("no sat named %s in %s; create one with: sat init <connector> --name %s", name, h.SatsDir(), name)
+	}
+	if err != nil {
+		return nil, err
+	}
+	if m.Name != name {
+		return nil, fmt.Errorf("%s names the sat %s; it must be %s, the name of its directory", path, m.Name, name)
+	}
+	return m, nil
 }
