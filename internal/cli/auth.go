@@ -8,7 +8,6 @@ import (
 	"io"
 	"os"
 	"os/exec"
-	"path/filepath"
 	"runtime"
 	"strings"
 	"time"
@@ -17,6 +16,7 @@ import (
 
 	"github.com/madelinecameron/constellation/internal/connectorclient"
 	"github.com/madelinecameron/constellation/internal/credentials"
+	"github.com/madelinecameron/constellation/internal/credstore"
 	"github.com/madelinecameron/constellation/internal/manifest"
 	"github.com/madelinecameron/constellation/internal/oauth"
 )
@@ -27,54 +27,39 @@ import (
 const oauthEnvPrefix = "SAT_OAUTH_"
 
 type authOptions struct {
-	to            string
-	out           string
-	provider      string
-	fields        stringList
-	vars          stringList
-	clientID      string
-	clientSecret  string
-	listen        string
-	connectorAddr string
-	image         string
-	noVerify      bool
-	secretName    string
-	namespace     string
-	timeout       time.Duration
+	provider     string
+	fields       stringList
+	vars         stringList
+	clientID     string
+	clientSecret string
+	listen       string
+	noVerify     bool
+	timeout      time.Duration
 }
 
 func (a *App) auth(ctx context.Context, args []string) (int, error) {
-	fs := a.flagSet("auth", "<sat-dir> [--to file|docker|k8s] [--out <path>] [--connector-addr <addr> | --image <ref>] [--client-id <id> --client-secret <secret>]")
+	fs := a.flagSet("auth", "<name> [--provider <id>] [--field <name>]... [--client-id <id> --client-secret <secret>] [--no-verify]")
 	var o authOptions
-	fs.StringVar(&o.to, "to", "file", "where the credentials go: file, docker or k8s")
-	fs.StringVar(&o.out, "out", "", "output path; - writes the secret to stdout (default ./"+credentials.SecretName+".json, or .yaml for k8s)")
 	fs.StringVar(&o.provider, "provider", "", "credential provider to authorize when the manifest declares several")
 	fs.Var(&o.fields, "field", "api_key credential field to prompt for; repeatable (default access_token)")
 	fs.Var(&o.vars, "var", "OAuth provider URL variable as name=value, e.g. tenant=contoso; repeatable")
 	fs.StringVar(&o.clientID, "client-id", "", "OAuth client ID (or $"+oauthEnvPrefix+"CLIENT_ID)")
 	fs.StringVar(&o.clientSecret, "client-secret", "", "OAuth client secret (or $"+oauthEnvPrefix+"CLIENT_SECRET, which keeps it out of the process list)")
 	fs.StringVar(&o.listen, "listen", "", "loopback address for the OAuth redirect, e.g. 127.0.0.1:8085 (default a random port)")
-	fs.StringVar(&o.connectorAddr, "connector-addr", "", "verify against the connector already listening at this gRPC address")
-	fs.StringVar(&o.image, "image", "", "verify by starting the connector from this image with docker (api_key default: the manifest's connector.image)")
-	fs.BoolVar(&o.noVerify, "no-verify", false, "write the credentials even if they are not verified")
-	fs.StringVar(&o.secretName, "secret-name", "", "Kubernetes Secret name (default <sat>-credentials)")
-	fs.StringVar(&o.namespace, "namespace", "", "Kubernetes namespace")
+	fs.BoolVar(&o.noVerify, "no-verify", false, "save the credentials without verifying them against the connector")
 	fs.DurationVar(&o.timeout, "timeout", 5*time.Minute, "how long to wait for the OAuth redirect and verification")
 	pos, err := parse(fs, args)
 	if err != nil {
 		return 0, err
 	}
 	if len(pos) != 1 {
-		return 0, usageError(fs, "expected one sat directory")
+		return 0, usageError(fs, "expected one sat name")
 	}
-	target, err := credentials.ParseTarget(o.to)
+	h, err := a.home()
 	if err != nil {
-		return 0, usageError(fs, "%v", err)
+		return 0, err
 	}
-	if o.connectorAddr != "" && o.image != "" {
-		return 0, usageError(fs, "give at most one of --connector-addr and --image")
-	}
-	m, _, err := loadManifest(pos[0])
+	m, err := loadSat(h, pos[0])
 	if err != nil {
 		return 0, err
 	}
@@ -82,12 +67,14 @@ func (a *App) auth(ctx context.Context, args []string) (int, error) {
 	if err != nil {
 		return 0, err
 	}
-	verifyImage := o.image
-	if verifyImage == "" && o.connectorAddr == "" && cred.Kind == manifest.CredentialAPIKey {
-		verifyImage = m.Connector.Image
+	store, err := credstore.For(h, m.Name)
+	if err != nil {
+		return 0, err
 	}
-	if verifyImage != "" && !o.noVerify {
-		if err := checkImage(verifyImage); err != nil {
+	var image string
+	if !o.noVerify {
+		conn := connectorRef{Svc: m.Connector.Svc, Name: m.Connector.Name}
+		if image, err = a.ensureConnectorImage(ctx, conn, false); err != nil {
 			return 0, err
 		}
 	}
@@ -107,15 +94,16 @@ func (a *App) auth(ctx context.Context, args []string) (int, error) {
 		return 0, err
 	}
 
-	switch {
-	case o.noVerify:
+	if o.noVerify {
 		a.logln("skipping verification (--no-verify)")
-	case o.connectorAddr != "" || verifyImage != "":
-		if err := a.verify(ctx, f, o.connectorAddr, verifyImage); err != nil {
-			return 0, fmt.Errorf("%w; nothing was written (use --no-verify to write anyway)", err)
-		}
+	} else if err := a.verify(ctx, f, image); err != nil {
+		return 0, fmt.Errorf("%w; nothing was saved (use --no-verify to save anyway)", err)
 	}
-	return ExitOK, a.writeCredentials(f, m.Name, target, &o)
+	if err := store.Put(ctx, m.Name, f); err != nil {
+		return 0, err
+	}
+	a.logf("saved credentials for %s\n", m.Name)
+	return ExitOK, nil
 }
 
 func pickCredential(m *manifest.Manifest, provider string) (manifest.Credential, error) {
@@ -221,16 +209,13 @@ func loopbackSupported(cfg oauth.Config) error {
 	return nil
 }
 
-func (a *App) verify(ctx context.Context, f *credentials.File, addr, image string) error {
-	if image != "" {
-		a.logf("starting %s to verify the credentials\n", image)
-		started, stop, err := startConnector(ctx, a.Runner, image)
-		if err != nil {
-			return fmt.Errorf("starting the connector: %w", err)
-		}
-		defer stop()
-		addr = started
+func (a *App) verify(ctx context.Context, f *credentials.File, image string) error {
+	a.logf("starting %s to verify the credentials\n", image)
+	addr, stop, err := startConnector(ctx, a.Runner, image)
+	if err != nil {
+		return fmt.Errorf("starting the connector: %w", err)
 	}
+	defer stop()
 	dialCtx, cancel := context.WithTimeout(ctx, 30*time.Second)
 	defer cancel()
 	client, err := connectorclient.Dial(dialCtx, addr)
@@ -251,73 +236,6 @@ func (a *App) verify(ctx context.Context, f *credentials.File, addr, image strin
 	}
 	a.logln("credentials verified")
 	return nil
-}
-
-func (a *App) writeCredentials(f *credentials.File, satName string, target credentials.Target, o *authOptions) error {
-	if target == credentials.TargetKubernetes {
-		name := firstNonEmpty(o.secretName, satName+"-credentials")
-		data, err := f.KubernetesSecret(name, o.namespace)
-		if err != nil {
-			return err
-		}
-		out := firstNonEmpty(o.out, credentials.SecretName+".yaml")
-		if out == "-" {
-			_, err := a.Stdout.Write(data)
-			return err
-		}
-		if err := writeSecretFile(out, data); err != nil {
-			return err
-		}
-		a.logf("wrote Secret %s to %s (mode 0600); apply it with kubectl apply -f %s and mount it at /run/secrets\n", name, out, out)
-		return nil
-	}
-
-	out := firstNonEmpty(o.out, credentials.SecretName+".json")
-	if out == "-" {
-		data, err := f.Marshal()
-		if err != nil {
-			return err
-		}
-		if target == credentials.TargetDocker {
-			a.logf("pipe this output into: %s\n", credentials.DockerSecretCommand())
-		}
-		_, err = a.Stdout.Write(data)
-		return err
-	}
-	if err := f.Write(out); err != nil {
-		return err
-	}
-	a.logf("wrote %s (mode 0600)\n", out)
-	if target == credentials.TargetDocker {
-		snippet, err := credentials.ComposeSecrets(satName, out)
-		if err != nil {
-			return err
-		}
-		a.printf("# Swarm: create the secret from the file, then delete the file\n%s < %s\n\n# Compose: mount the file as a secret\n%s", credentials.DockerSecretCommand(), out, snippet)
-	}
-	return nil
-}
-
-// writeSecretFile writes data to path readable only by the owner, replacing
-// any existing file.
-func writeSecretFile(path string, data []byte) error {
-	tmp, err := os.CreateTemp(filepath.Dir(path), "."+filepath.Base(path)+".*")
-	if err != nil {
-		return err
-	}
-	defer func() { _ = os.Remove(tmp.Name()) }()
-	if err := tmp.Chmod(0o600); err != nil {
-		_ = tmp.Close()
-		return err
-	}
-	if _, err := tmp.Write(data); err != nil {
-		_ = tmp.Close()
-		return err
-	}
-	if err := tmp.Close(); err != nil {
-		return err
-	}
-	return os.Rename(tmp.Name(), path)
 }
 
 func firstNonEmpty(values ...string) string {

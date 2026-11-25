@@ -1,5 +1,5 @@
 // Package credentials reads and writes the credentials file that `sat auth`
-// produces and the sat runtime mounts.
+// produces and the sat runtime reads.
 package credentials
 
 import (
@@ -21,8 +21,7 @@ import (
 
 const (
 	Version = 1
-	// SecretName is the file name, Docker secret name and Kubernetes Secret
-	// key the credentials are stored under.
+	// SecretName is the file name the runtime reads the credentials from.
 	SecretName  = "sat-credentials"
 	DefaultPath = "/run/secrets/" + SecretName
 	// PathEnv overrides DefaultPath.

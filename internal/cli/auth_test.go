@@ -4,6 +4,7 @@ import (
 	"bytes"
 	"context"
 	"encoding/json"
+	"errors"
 	"io"
 	"net"
 	"net/http"
@@ -20,6 +21,7 @@ import (
 	connectorv1 "github.com/madelinecameron/constellation/gen/connector/v1"
 	"github.com/madelinecameron/constellation/internal/connectorclient"
 	"github.com/madelinecameron/constellation/internal/credentials"
+	"github.com/madelinecameron/constellation/internal/credstore"
 )
 
 // sentinel stands in for a credential value; no output may contain it.
@@ -78,99 +80,73 @@ func (ta *testApp) assertNoSentinel(t *testing.T) {
 	}
 }
 
-func TestAuthAPIKeyVerifiedWritesFile(t *testing.T) {
+// verifyWith answers the docker commands sat auth runs to verify, with the
+// connector listening at addr.
+func (ta *testApp) verifyWith(addr string) {
+	ta.answer("docker image inspect", nil)
+	ta.answer("docker run --detach --rm", []byte("c0ffee\n"))
+	ta.answer("docker port sat-verify-", []byte("0.0.0.0:1\n"+addr+"\n"))
+	ta.answer("docker rm --force sat-verify-", nil)
+}
+
+func (ta *testApp) stored(t *testing.T, sat string) *credentials.File {
+	t.Helper()
+	store, err := credstore.For(ta.home, sat)
+	if err != nil {
+		t.Fatal(err)
+	}
+	f, err := store.Get(context.Background(), sat)
+	if err != nil {
+		t.Fatal(err)
+	}
+	return f
+}
+
+func (ta *testApp) assertNothingStored(t *testing.T, sat string) {
+	t.Helper()
+	store, err := credstore.For(ta.home, sat)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if _, err := store.Get(context.Background(), sat); !errors.Is(err, credstore.ErrNotFound) {
+		t.Fatalf("credentials stored: %v", err)
+	}
+}
+
+func TestAuthAPIKeyVerifiedSaves(t *testing.T) {
 	f, addr := startFakeConnector(t, true)
 	ta := newTestApp(t)
+	ta.verifyWith(addr)
 	prompts := ta.answerPrompts(t, map[string]string{"access_token": sentinel})
-	out := filepath.Join(t.TempDir(), "creds.json")
-	if code := ta.run("auth", satDir(t, demoSat), "--connector-addr", addr, "--out", out); code != ExitOK {
+	sat := ta.addSat(t, demoSat)
+	if code := ta.run("auth", sat); code != ExitOK {
 		t.Fatalf("exit = %d: %s", code, ta.stderr)
 	}
 	if len(*prompts) != 1 {
 		t.Fatalf("prompts = %q", *prompts)
 	}
-	info, err := os.Stat(out)
+	info, err := os.Stat(filepath.Join(ta.home.CredentialsDir(), "demo.json"))
 	if err != nil {
 		t.Fatal(err)
 	}
 	if info.Mode().Perm() != 0o600 {
 		t.Fatalf("mode = %v", info.Mode())
 	}
-	file, err := credentials.Load(out)
-	if err != nil {
-		t.Fatal(err)
-	}
+	file := ta.stored(t, sat)
 	if file.Provider != "demo" || file.Kind != "api_key" || file.Credentials["access_token"] != sentinel {
 		t.Fatalf("file has provider=%s kind=%s", file.Provider, file.Kind)
 	}
 	if len(f.requests) != 1 || f.requests[0].GetProviderId() != "demo" || f.requests[0].GetCredentials()["access_token"] != sentinel {
 		t.Fatalf("got %d verify requests", len(f.requests))
 	}
-	ta.assertNoSentinel(t)
-}
 
-func TestAuthAPIKeyCustomFields(t *testing.T) {
-	_, addr := startFakeConnector(t, true)
-	ta := newTestApp(t)
-	ta.answerPrompts(t, map[string]string{"api_key": sentinel, "secret_key": sentinel + "-2"})
-	out := filepath.Join(t.TempDir(), "creds.json")
-	if code := ta.run("auth", satDir(t, demoSat), "--connector-addr", addr, "--field", "api_key", "--field", "secret_key", "--out", out); code != ExitOK {
-		t.Fatalf("exit = %d: %s", code, ta.stderr)
+	var run string
+	for _, c := range ta.runner.calls {
+		if strings.HasPrefix(c.String(), "docker run") {
+			run = c.String()
+		}
 	}
-	file, err := credentials.Load(out)
-	if err != nil {
-		t.Fatal(err)
-	}
-	if len(file.Credentials) != 2 || file.Credentials["secret_key"] != sentinel+"-2" {
-		t.Fatalf("credentials have %d fields", len(file.Credentials))
-	}
-}
-
-func TestAuthRefusesUnverified(t *testing.T) {
-	_, addr := startFakeConnector(t, false)
-	ta := newTestApp(t)
-	ta.answerPrompts(t, map[string]string{"access_token": sentinel})
-	out := filepath.Join(t.TempDir(), "creds.json")
-	if code := ta.run("auth", satDir(t, demoSat), "--connector-addr", addr, "--out", out); code != ExitError {
-		t.Fatalf("exit = %d", code)
-	}
-	if _, err := os.Stat(out); !os.IsNotExist(err) {
-		t.Fatal("credentials written after failed verification")
-	}
-	if !strings.Contains(ta.stderr.String(), connectorclient.CodeInvalidToken) || !strings.Contains(ta.stderr.String(), "--no-verify") {
-		t.Fatalf("stderr = %s", ta.stderr)
-	}
-	ta.assertNoSentinel(t)
-}
-
-func TestAuthNoVerifyWrites(t *testing.T) {
-	ta := newTestApp(t)
-	ta.answerPrompts(t, map[string]string{"access_token": sentinel})
-	out := filepath.Join(t.TempDir(), "creds.json")
-	if code := ta.run("auth", satDir(t, demoSat), "--no-verify", "--out", out); code != ExitOK {
-		t.Fatalf("exit = %d: %s", code, ta.stderr)
-	}
-	if _, err := credentials.Load(out); err != nil {
-		t.Fatal(err)
-	}
-	if len(ta.runner.calls) != 0 {
-		t.Fatalf("ran %v", ta.runner.calls)
-	}
-}
-
-func TestAuthVerifiesWithDockerImage(t *testing.T) {
-	_, addr := startFakeConnector(t, true)
-	ta := newTestApp(t)
-	ta.answerPrompts(t, map[string]string{"access_token": sentinel})
-	ta.answer("docker run --detach --rm", []byte("c0ffee\n"))
-	ta.answer("docker port sat-verify-", []byte("0.0.0.0:1\n"+addr+"\n"))
-	ta.answer("docker rm --force sat-verify-", nil)
-	out := filepath.Join(t.TempDir(), "creds.json")
-	if code := ta.run("auth", satDir(t, demoSat), "--out", out); code != ExitOK {
-		t.Fatalf("exit = %d: %s", code, ta.stderr)
-	}
-	run := ta.runner.calls[0].String()
-	for _, want := range []string{"--publish 127.0.0.1::50051", "--cap-drop ALL", "--memory 256m", "--pids-limit 512", "--user 10002", "--entrypoint python example.com/connector-demo:1 main.py"} {
+	for _, want := range []string{"--publish 127.0.0.1::50051", "--cap-drop ALL", "--memory 256m", "--pids-limit 512", "--user 10002", "--entrypoint python constellation/connector-demo:dev main.py"} {
 		if !strings.Contains(run, want) {
 			t.Errorf("docker run lacks %q: %s", want, run)
 		}
@@ -181,83 +157,104 @@ func TestAuthVerifiesWithDockerImage(t *testing.T) {
 	if !ta.runner.ran("docker rm --force sat-verify-") {
 		t.Fatal("container not removed")
 	}
+	ta.assertNoSentinel(t)
 }
 
-func TestAuthDockerTarget(t *testing.T) {
+func TestAuthAPIKeyCustomFields(t *testing.T) {
+	_, addr := startFakeConnector(t, true)
 	ta := newTestApp(t)
-	ta.answerPrompts(t, map[string]string{"access_token": sentinel})
-	out := filepath.Join(t.TempDir(), "creds.json")
-	if code := ta.run("auth", satDir(t, demoSat), "--no-verify", "--to", "docker", "--out", out); code != ExitOK {
+	ta.verifyWith(addr)
+	ta.answerPrompts(t, map[string]string{"api_key": sentinel, "secret_key": sentinel + "-2"})
+	sat := ta.addSat(t, demoSat)
+	if code := ta.run("auth", sat, "--field", "api_key", "--field", "secret_key"); code != ExitOK {
 		t.Fatalf("exit = %d: %s", code, ta.stderr)
 	}
-	if !strings.Contains(ta.stdout.String(), "docker secret create sat-credentials - < "+out) {
-		t.Fatalf("stdout = %s", ta.stdout)
+	if file := ta.stored(t, sat); len(file.Credentials) != 2 || file.Credentials["secret_key"] != sentinel+"-2" {
+		t.Fatalf("credentials have %d fields", len(file.Credentials))
+	}
+}
+
+func TestAuthRefusesUnverified(t *testing.T) {
+	_, addr := startFakeConnector(t, false)
+	ta := newTestApp(t)
+	ta.verifyWith(addr)
+	ta.answerPrompts(t, map[string]string{"access_token": sentinel})
+	sat := ta.addSat(t, demoSat)
+	if code := ta.run("auth", sat); code != ExitError {
+		t.Fatalf("exit = %d", code)
+	}
+	ta.assertNothingStored(t, sat)
+	if !strings.Contains(ta.stderr.String(), connectorclient.CodeInvalidToken) || !strings.Contains(ta.stderr.String(), "--no-verify") {
+		t.Fatalf("stderr = %s", ta.stderr)
 	}
 	ta.assertNoSentinel(t)
 }
 
-func TestAuthDockerTargetToStdout(t *testing.T) {
+func TestAuthNoVerifySaves(t *testing.T) {
 	ta := newTestApp(t)
 	ta.answerPrompts(t, map[string]string{"access_token": sentinel})
-	if code := ta.run("auth", satDir(t, demoSat), "--no-verify", "--to", "docker", "--out", "-"); code != ExitOK {
+	sat := ta.addSat(t, demoSat)
+	if code := ta.run("auth", sat, "--no-verify"); code != ExitOK {
 		t.Fatalf("exit = %d: %s", code, ta.stderr)
 	}
-	if _, err := credentials.Parse(ta.stdout.Bytes()); err != nil {
-		t.Fatalf("stdout is not a credentials file: %v", err)
+	ta.stored(t, sat)
+	if len(ta.runner.calls) != 0 {
+		t.Fatalf("ran %v", ta.runner.calls)
 	}
-	if strings.Contains(ta.stderr.String(), sentinel) {
-		t.Fatal("credential on stderr")
-	}
+	ta.assertNoSentinel(t)
 }
 
-func TestAuthKubernetesTarget(t *testing.T) {
+func TestAuthBuildsAMissingImageBeforePrompting(t *testing.T) {
+	_, addr := startFakeConnector(t, true)
 	ta := newTestApp(t)
-	ta.answerPrompts(t, map[string]string{"access_token": sentinel})
-	out := filepath.Join(t.TempDir(), "secret.yaml")
-	if code := ta.run("auth", satDir(t, demoSat), "--no-verify", "--to", "k8s", "--namespace", "sats", "--out", out); code != ExitOK {
-		t.Fatalf("exit = %d: %s", code, ta.stderr)
-	}
-	info, err := os.Stat(out)
-	if err != nil {
-		t.Fatal(err)
-	}
-	if info.Mode().Perm() != 0o600 {
-		t.Fatalf("mode = %v", info.Mode())
-	}
-	data, _ := os.ReadFile(out)
-	for _, want := range []string{"kind: Secret", "name: demo-credentials", "namespace: sats", sentinel} {
-		if !bytes.Contains(data, []byte(want)) {
-			t.Errorf("Secret lacks %q", want)
+	ta.verifyWith(addr)
+	ta.runner.answers["docker image inspect"] = func(call) ([]byte, error) { return nil, errors.New("no such image") }
+	ta.answer("docker build", nil)
+	ta.env[repoEnv] = fakeRepo(t)
+	ta.ReadSecret = func(string) (string, error) {
+		if !ta.runner.ran("docker build") {
+			t.Fatal("prompted before building the connector image")
 		}
+		return sentinel, nil
 	}
-	ta.assertNoSentinel(t)
+	if code := ta.run("auth", ta.addSat(t, demoSat)); code != ExitOK {
+		t.Fatalf("exit = %d: %s", code, ta.stderr)
+	}
 }
 
 func TestAuthErrors(t *testing.T) {
 	noCreds := strings.Replace(demoSat, "credentials:\n  - kind: api_key\n    provider: demo\n", "", 1)
 	twoCreds := strings.Replace(demoSat, "    provider: demo\n", "    provider: demo\n  - kind: api_key\n    provider: other\n", 1)
-	for name, args := range map[string][]string{
-		"no credentials":   {"auth", satDir(t, noCreds), "--no-verify"},
-		"ambiguous":        {"auth", satDir(t, twoCreds), "--no-verify"},
-		"unknown provider": {"auth", satDir(t, demoSat), "--provider", "nope", "--no-verify"},
-		"bad target":       {"auth", satDir(t, demoSat), "--to", "s3"},
-		"two sources":      {"auth", satDir(t, demoSat), "--image", "i", "--connector-addr", "a"},
+	for name, tt := range map[string]struct {
+		sat  string
+		args []string
+	}{
+		"no credentials":   {noCreds, []string{"--no-verify"}},
+		"ambiguous":        {twoCreds, []string{"--no-verify"}},
+		"unknown provider": {demoSat, []string{"--provider", "nope", "--no-verify"}},
+		"removed flag":     {demoSat, []string{"--out", "x.json", "--no-verify"}},
 	} {
 		t.Run(name, func(t *testing.T) {
 			ta := newTestApp(t)
-			if code := ta.run(args...); code != ExitError {
+			if code := ta.run(append([]string{"auth", ta.addSat(t, tt.sat)}, tt.args...)...); code != ExitError {
 				t.Fatalf("exit = %d", code)
 			}
 		})
+	}
+	ta := newTestApp(t)
+	if code := ta.run("auth", "missing"); code != ExitError {
+		t.Fatalf("unknown sat exit = %d", code)
 	}
 }
 
 func TestAuthEmptyValue(t *testing.T) {
 	ta := newTestApp(t)
 	ta.answerPrompts(t, map[string]string{"access_token": "  "})
-	if code := ta.run("auth", satDir(t, demoSat), "--no-verify", "--out", filepath.Join(t.TempDir(), "c.json")); code != ExitError {
+	sat := ta.addSat(t, demoSat)
+	if code := ta.run("auth", sat, "--no-verify"); code != ExitError {
 		t.Fatalf("exit = %d", code)
 	}
+	ta.assertNothingStored(t, sat)
 }
 
 const oauthSat = `name: gh-oauth
@@ -291,12 +288,7 @@ func TestAuthOAuth(t *testing.T) {
 	ta := newTestApp(t)
 	endpoint := &tokenEndpoint{}
 	ta.HTTPClient = &http.Client{Transport: endpoint}
-	ta.Getenv = func(k string) string {
-		if k == oauthEnvPrefix+"CLIENT_SECRET" {
-			return "from-env"
-		}
-		return ""
-	}
+	ta.env[oauthEnvPrefix+"CLIENT_SECRET"] = "from-env"
 	var authorizeURL *url.URL
 	ta.OpenBrowser = func(raw string) error {
 		u, err := url.Parse(raw)
@@ -313,8 +305,8 @@ func TestAuthOAuth(t *testing.T) {
 		}()
 		return nil
 	}
-	out := filepath.Join(t.TempDir(), "creds.json")
-	if code := ta.run("auth", satDir(t, oauthSat), "--client-id", "cid", "--out", out); code != ExitOK {
+	sat := ta.addSat(t, oauthSat)
+	if code := ta.run("auth", sat, "--client-id", "cid", "--no-verify"); code != ExitOK {
 		t.Fatalf("exit = %d: %s", code, ta.stderr)
 	}
 	if authorizeURL.Host != "github.com" {
@@ -332,10 +324,7 @@ func TestAuthOAuth(t *testing.T) {
 	if endpoint.form.Get("client_secret") != "from-env" {
 		t.Fatal("client secret not taken from the environment")
 	}
-	file, err := credentials.Load(out)
-	if err != nil {
-		t.Fatal(err)
-	}
+	file := ta.stored(t, sat)
 	if file.Kind != "oauth2" || file.OAuth.ClientID != "cid" {
 		t.Fatalf("kind=%s client=%s", file.Kind, file.OAuth.ClientID)
 	}
@@ -358,7 +347,8 @@ func TestAuthOAuthUnsupportedProviders(t *testing.T) {
 		t.Run(tt.provider, func(t *testing.T) {
 			sat := strings.NewReplacer("provider: github\n    scopes: [repo, read:org]", "provider: "+tt.provider+"\n    scopes: ['"+tt.scope+"']").Replace(oauthSat)
 			ta := newTestApp(t)
-			if code := ta.run(append([]string{"auth", satDir(t, sat)}, tt.args...)...); code != ExitError {
+			args := append([]string{"auth", ta.addSat(t, sat), "--no-verify"}, tt.args...)
+			if code := ta.run(args...); code != ExitError {
 				t.Fatalf("exit = %d", code)
 			}
 			if !strings.Contains(ta.stderr.String(), tt.want) {
@@ -368,31 +358,26 @@ func TestAuthOAuthUnsupportedProviders(t *testing.T) {
 	}
 }
 
-func TestAuthRejectsImageThatIsAFlag(t *testing.T) {
-	flagImage := strings.Replace(demoSat, "image: example.com/connector-demo:1", "image: --privileged", 1)
-	ta := newTestApp(t)
-	if code := ta.run("auth", satDir(t, flagImage)); code != ExitError {
-		t.Fatalf("exit = %d", code)
-	}
-	if len(ta.runner.calls) > 0 {
-		t.Fatalf("ran %s", ta.runner.calls[0])
-	}
-}
-
 // docker run --detach can create the container and then be killed by a
 // cancelled context before it prints the container ID.
 func TestAuthRemovesContainerWhenDockerRunFails(t *testing.T) {
 	ta := newTestApp(t)
 	ta.answerPrompts(t, map[string]string{"access_token": sentinel})
+	ta.answer("docker image inspect", nil)
 	ta.runner.answers["docker run --detach --rm"] = func(call) ([]byte, error) { return nil, context.Canceled }
 	ta.answer("docker rm --force sat-verify-", nil)
-	if code := ta.run("auth", satDir(t, demoSat)); code != ExitError {
+	if code := ta.run("auth", ta.addSat(t, demoSat)); code != ExitError {
 		t.Fatalf("exit = %d", code)
 	}
-	run := ta.runner.calls[0].args
+	var run []string
+	for _, c := range ta.runner.calls {
+		if strings.HasPrefix(c.String(), "docker run") {
+			run = c.args
+		}
+	}
 	i := slices.Index(run, "--name")
 	if i < 0 || i+1 == len(run) {
-		t.Fatalf("docker run has no --name: %s", ta.runner.calls[0])
+		t.Fatalf("docker run has no --name: %q", run)
 	}
 	if !ta.runner.ran("docker rm --force " + run[i+1]) {
 		t.Fatal("container not removed after docker run failed")

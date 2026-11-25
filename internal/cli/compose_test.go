@@ -49,7 +49,7 @@ func loadSats(t *testing.T, dirs ...string) []*manifest.Manifest {
 	return sats
 }
 
-// devOptions are the options the sat compose command defaulted to.
+// devOptions publish ports and accept the local unpinned images.
 func devOptions() ComposeOptions {
 	return ComposeOptions{SecretsDir: "./secrets", PortBase: 8081, AllowUnpinned: true}
 }
@@ -79,7 +79,7 @@ func TestComposeLeavesProjectNameToComposeByDefault(t *testing.T) {
 	}
 }
 
-// TestComposeMatchesReferenceDeployment checks that sat compose applies every
+// TestComposeMatchesReferenceDeployment checks that Compose applies every
 // setting of deploy/compose to every reference sat.
 func TestComposeMatchesReferenceDeployment(t *testing.T) {
 	data, err := os.ReadFile("../../deploy/compose/docker-compose.yaml")

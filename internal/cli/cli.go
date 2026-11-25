@@ -9,7 +9,6 @@ import (
 	"io"
 	"net/http"
 	"os"
-	"path/filepath"
 	"strings"
 
 	"github.com/madelinecameron/constellation/internal/home"
@@ -166,20 +165,6 @@ func (s *stringList) String() string { return strings.Join(*s, ",") }
 func (s *stringList) Set(v string) error {
 	*s = append(*s, v)
 	return nil
-}
-
-// manifestPath accepts a sat directory or a path to its sat.yaml.
-func manifestPath(arg string) string {
-	if info, err := os.Stat(arg); err == nil && info.IsDir() {
-		return filepath.Join(arg, "sat.yaml")
-	}
-	return arg
-}
-
-func loadManifest(arg string) (*manifest.Manifest, string, error) {
-	path := manifestPath(arg)
-	m, err := manifest.Load(path)
-	return m, path, err
 }
 
 func (a *App) home() (home.Home, error) {

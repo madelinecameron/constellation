@@ -1,4 +1,4 @@
-// Command sat locks, diffs, authorizes and deploys sats.
+// Command sat creates, authorizes and inspects sats.
 package main
 
 import (

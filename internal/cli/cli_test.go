@@ -5,7 +5,6 @@ import (
 	"context"
 	"fmt"
 	"os"
-	"path/filepath"
 	"strings"
 	"sync"
 	"testing"
@@ -104,16 +103,6 @@ func (ta *testApp) addSat(t *testing.T, manifest string) string {
 
 func (ta *testApp) run(args ...string) int {
 	return ta.Run(context.Background(), args)
-}
-
-// satDir writes manifest to a new directory as sat.yaml.
-func satDir(t *testing.T, manifest string) string {
-	t.Helper()
-	dir := t.TempDir()
-	if err := os.WriteFile(filepath.Join(dir, "sat.yaml"), []byte(manifest), 0o644); err != nil {
-		t.Fatal(err)
-	}
-	return dir
 }
 
 const demoSat = `name: demo
