@@ -66,6 +66,7 @@ func commands() []command {
 		{"up", "start every sat, or the named ones", (*App).up},
 		{"down", "stop every sat, or the named ones", (*App).down},
 		{"ls", "list sats with their credentials, state and URL", (*App).ls},
+		{"connect", "register started sats with Claude Code, or print their MCP config", (*App).connect},
 		{"inspect", "print a sat's manifest summary and compiled Cedar policy", (*App).inspect},
 		{"version", "print the sat version", (*App).version},
 	}
