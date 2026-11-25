@@ -68,6 +68,7 @@ func commands() []command {
 		{"ls", "list sats with their credentials, state and URL", (*App).ls},
 		{"connect", "register started sats with Claude Code, or print their MCP config", (*App).connect},
 		{"inspect", "print a sat's manifest summary and compiled Cedar policy", (*App).inspect},
+		{"rm", "stop a sat and delete it and its credentials", (*App).rm},
 		{"version", "print the sat version", (*App).version},
 	}
 }
