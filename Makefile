@@ -54,7 +54,8 @@ image-connector-%: image-base
 	test -n "$$dir" || { echo "no connector named connector-$* under connectors/" >&2; exit 2; }; \
 	docker build -f images/sat/Dockerfile --build-arg BASE=$(BASE_IMAGE) -t $(IMAGE_PREFIX)/connector-$*:$(IMAGE_TAG) $$dir
 
-# Runs the reference sats with fake credentials and checks them over MCP.
-# Needs Docker and network access to the sats' APIs.
+# Runs the reference sats with sat up in a temporary home, with fake
+# credentials, and checks them over MCP. Needs Docker and network access to
+# the sats' APIs.
 e2e: $(addprefix image-connector-,$(E2E_CONNECTORS))
-	SAT_E2E=1 SAT_E2E_IMAGE_PREFIX=$(IMAGE_PREFIX) SAT_E2E_TAG=$(IMAGE_TAG) $(GO) test -count=1 -v ./e2e/
+	SAT_E2E=1 $(GO) test -count=1 -v ./e2e/
