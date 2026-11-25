@@ -151,7 +151,7 @@ func TestInitWritesAndLocksANewSat(t *testing.T) {
 		Name:        "demo",
 		Version:     "0.1.0",
 		Description: "Create and list demo items.",
-		Connector:   manifest.Connector{Svc: "svc-demo", Name: "connector-demo", Provider: "demo", Image: "ghcr.io/clawband/connector-demo"},
+		Connector:   manifest.Connector{Svc: "svc-demo", Name: "connector-demo", Provider: "demo", Image: "constellation/connector-demo:dev"},
 		Capabilities: []manifest.Capability{
 			{Name: "demo.create", Effect: manifest.EffectWrite, Pins: map[string]any{"project": map[string]any{"in": []any{"alpha", "beta"}}}},
 			{Name: "demo.list", Effect: manifest.EffectRead, Pins: map[string]any{"page": map[string]any{"gte": json.Number("1")}}},

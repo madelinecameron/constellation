@@ -190,16 +190,13 @@ func (w *wizard) run(satName string) (*manifest.Manifest, error) {
 			Svc:      w.conn.Svc,
 			Name:     w.conn.Name,
 			Provider: w.provider(),
-			Image:    "ghcr.io/clawband/" + w.conn.Name,
+			Image:    w.conn.image(),
 		},
 		Limits: manifest.Limits{RatePerMinute: 60, Memory: "256Mi", CPU: "500m"},
 	}
 	if w.old != nil {
 		m.Version = cmp.Or(w.old.Version, m.Version)
 		m.Description = w.old.Description
-		if w.old.Connector.Image != "" && w.old.Connector.Name == w.conn.Name {
-			m.Connector.Image = w.old.Connector.Image
-		}
 		if w.old.Limits != (manifest.Limits{}) {
 			m.Limits = w.old.Limits
 		}
