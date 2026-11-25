@@ -383,3 +383,104 @@ func TestAuthRemovesContainerWhenDockerRunFails(t *testing.T) {
 		t.Fatal("container not removed after docker run failed")
 	}
 }
+
+// fakeVaultBin puts a vault script on PATH that records its arguments and
+// keeps what it reads from stdin, and returns the directory both land in.
+func fakeVaultBin(t *testing.T) string {
+	t.Helper()
+	dir := t.TempDir()
+	script := "#!/bin/sh\necho \"$*\" >> " + dir + "/calls\ncat > " + dir + "/stdin\n"
+	if err := os.WriteFile(filepath.Join(dir, "vault"), []byte(script), 0o755); err != nil {
+		t.Fatal(err)
+	}
+	t.Setenv("PATH", dir+string(os.PathListSeparator)+os.Getenv("PATH"))
+	return dir
+}
+
+func TestAuthSavesToVault(t *testing.T) {
+	vault := fakeVaultBin(t)
+	ta := newTestApp(t)
+	ta.answerPrompts(t, map[string]string{"access_token": sentinel})
+	sat := ta.addSat(t, demoSat)
+	if err := os.MkdirAll(ta.home.CredentialsDir(), 0o700); err != nil {
+		t.Fatal(err)
+	}
+	if err := os.WriteFile(filepath.Join(ta.home.CredentialsDir(), sat+".json"), []byte("{}"), 0o600); err != nil {
+		t.Fatal(err)
+	}
+	if code := ta.run("auth", sat, "--no-verify", "--vault", "kv/team/app"); code != ExitOK {
+		t.Fatalf("exit = %d: %s", code, ta.stderr)
+	}
+	ta.assertNoSentinel(t)
+	if !strings.Contains(ta.stderr.String(), "vault://kv/team/app#demo_credentials") {
+		t.Fatalf("stderr = %s", ta.stderr)
+	}
+
+	calls, err := os.ReadFile(filepath.Join(vault, "calls"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	if string(calls) != "kv patch kv/team/app demo_credentials=-\n" {
+		t.Fatalf("vault calls = %q", calls)
+	}
+	data, err := os.ReadFile(filepath.Join(vault, "stdin"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	f, err := credentials.Parse(data)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if f.Credentials["access_token"] != sentinel {
+		t.Fatalf("sent %v", f.Credentials)
+	}
+
+	ref, err := os.ReadFile(filepath.Join(ta.home.CredentialsDir(), sat+".ref"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	if string(ref) != "vault://kv/team/app#demo_credentials\n" {
+		t.Fatalf("ref = %q", ref)
+	}
+	if _, err := os.Stat(filepath.Join(ta.home.CredentialsDir(), sat+".json")); !errors.Is(err, os.ErrNotExist) {
+		t.Fatalf("credentials file left behind: %v", err)
+	}
+	store, err := credstore.For(ta.home, sat)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if _, ok := store.(*credstore.VaultStore); !ok {
+		t.Fatalf("For = %#v", store)
+	}
+}
+
+func TestAuthWithoutVaultSwitchesBackToFile(t *testing.T) {
+	ta := newTestApp(t)
+	ta.answerPrompts(t, map[string]string{"access_token": sentinel})
+	sat := ta.addSat(t, demoSat)
+	ref := filepath.Join(ta.home.CredentialsDir(), sat+".ref")
+	if err := os.MkdirAll(ta.home.CredentialsDir(), 0o700); err != nil {
+		t.Fatal(err)
+	}
+	if err := os.WriteFile(ref, []byte("vault://kv/team/app#demo_credentials\n"), 0o600); err != nil {
+		t.Fatal(err)
+	}
+	if code := ta.run("auth", sat, "--no-verify"); code != ExitOK {
+		t.Fatalf("exit = %d: %s", code, ta.stderr)
+	}
+	if _, err := os.Stat(ref); !errors.Is(err, os.ErrNotExist) {
+		t.Fatalf("ref left behind: %v", err)
+	}
+	if f := ta.stored(t, sat); f.Credentials["access_token"] != sentinel {
+		t.Fatalf("stored %v", f.Credentials)
+	}
+}
+
+func TestAuthRejectsBadVaultPath(t *testing.T) {
+	for _, path := range []string{"-x", "/kv/a", "kv/a#b", "kv/a b"} {
+		ta := newTestApp(t)
+		if code := ta.run("auth", ta.addSat(t, demoSat), "--no-verify", "--vault", path); code != ExitError {
+			t.Fatalf("--vault %q: exit = %d", path, code)
+		}
+	}
+}
