@@ -12,8 +12,8 @@ egress:
 ```
 
 Each entry is an exact lowercase hostname. Wildcards such as
-`*.googleapis.com`, schemes, ports and paths are rejected. Adding a host is a
-widening change for `sat diff`.
+`*.googleapis.com`, schemes, ports and paths are rejected. `sat edit` marks
+an added host as a widening change.
 
 ## The DNS proxy
 
@@ -138,8 +138,8 @@ access to the runtime's `/proc` files.
 
 ## Running it
 
-The runtime needs these capabilities, which `sat compose` and
-[`deploy/compose`](../deploy/compose) grant:
+The runtime needs these capabilities, which the containers `sat up` starts
+get:
 
 | Capability | Used for |
 | --- | --- |

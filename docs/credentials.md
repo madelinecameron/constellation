@@ -1,13 +1,37 @@
-# Credentials file
+# Credentials
 
-A sat that declares `credentials` in `sat.yaml` reads them from one JSON file,
-mounted at `/run/secrets/sat-credentials` (or `SAT_CREDENTIALS_FILE`).
+A sat that declares `credentials` in `sat.yaml` needs one credentials file.
+`sat auth <name>` makes it: it prompts for API-key fields or runs the OAuth
+flow, checks the result against the connector and saves it in the sat's
+credential store. `sat up` copies it into the sat's container each time it
+starts the sat.
 
-The normal way to make this file is `sat auth <sat-dir>`, which prompts for
-API-key fields or runs the OAuth flow, checks the result against the connector
-and writes it with `--to file`, `docker` or `k8s`. For an OAuth sat on a
-server without a browser, run `sat auth` on a machine that has one and copy
-the file over, or write the file by hand as described here.
+## Where they are kept
+
+By default they are kept in the sat home at `<home>/credentials/<name>.json`.
+The directory is mode 0700 and the files 0600.
+
+With `sat auth <name> --vault <path>`, they are kept in HashiCorp Vault
+instead, as a JSON string in one field of a KV v2 entry. The field is the
+sat's name in `lower_snake_case` plus `_credentials`, e.g.
+`github_issues_credentials` for `github-issues`. `sat auth` patches only that
+field and leaves the entry's other fields alone, creating the entry if it
+does not exist. It then writes `<home>/credentials/<name>.ref`, which holds
+the reference:
+
+```
+vault://<path>#<field>
+```
+
+and deletes any `<name>.json`. Every later command (`sat up`, `sat ls`,
+`sat inspect`, `sat rm`) reads the `.ref` file and uses Vault for that sat.
+Running `sat auth` again without `--vault` moves the sat back to a file.
+`sat` calls the `vault` CLI, which reads `VAULT_ADDR`, `VAULT_TOKEN` and the
+rest of its configuration from the environment.
+
+For an OAuth sat on a server without a browser, run `sat auth` on a machine
+that has one and copy `<name>.json` over, or write the file by hand as
+described below.
 
 ## Format
 
@@ -37,13 +61,12 @@ only in case and anything after the object are rejected.
 For `oauth2`, `provider` must be one the sat knows how to refresh with, such
 as `google`, `microsoft` or `slack`; see `internal/oauth/provider.go`.
 
-The sat keeps refreshed tokens in memory and never writes the file, so it can
-be mounted read-only. After a restart, the sat refreshes again from the
-refresh token in the file.
+The sat keeps refreshed tokens in memory and never writes the file. After a
+restart, the sat refreshes again from the refresh token in the file.
 
 ## Examples
 
-An API key, as `sat auth sats/github-issues` writes it:
+An API key, as `sat auth github-issues` saves it:
 
 ```json
 {
@@ -56,7 +79,7 @@ An API key, as `sat auth sats/github-issues` writes it:
 }
 ```
 
-A Google OAuth token for `sats/gmail-triage`:
+A Google OAuth token for `gmail-triage`:
 
 ```json
 {
@@ -78,19 +101,15 @@ A Google OAuth token for `sats/gmail-triage`:
 }
 ```
 
-## Owner and mode
+## Owner and mode in the container
 
-The sat images start as root, read the file as UID 10001 and run the
-connector as UID 10002 with group 10002 and no supplementary groups. A sat
-started as root refuses to start if UID 10002 can open the file, so the
-connector never sees the refresh token or client secret. Make the file
-readable by UID 10001 only:
+Inside the container the file is `/run/secrets/sat-credentials` (or
+`SAT_CREDENTIALS_FILE`). `sat up` copies it there owned by UID 10001 with
+mode 0400; no `sudo` or `chown` is needed on the host. The runtime starts as
+root, reads the file as UID 10001 and runs the connector as UID 10002 with
+group 10002 and no supplementary groups. A sat started as root refuses to
+start if UID 10002 can open the file, so the connector never sees the
+refresh token or client secret.
 
-```sh
-sudo chown 10001 sat-credentials.json
-sudo chmod 0400 sat-credentials.json
-```
-
-Docker Compose secrets keep the host file's owner and mode. A sat started as
-any other user runs the connector as that user and logs a warning that the
-connector can read the file.
+A sat started as any other user runs the connector as that user and logs a
+warning that the connector can read the file.

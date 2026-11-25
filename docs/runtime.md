@@ -1,6 +1,6 @@
 # Sat runtime
 
-`sat-runtime` is a sat image's entrypoint. It starts the connector, checks
+`sat-runtime` is the entrypoint of every connector image. It starts the connector, checks
 that the connector offers every capability `sat.yaml` declares with the
 schema hash `sat.lock` pins, and only then reports ready. Agents see only the
 declared capabilities. Each call is checked against the input schema (with
@@ -34,7 +34,12 @@ non-zero. Run as PID 1, the runtime also reaps the connector's orphaned
 processes; run it without `docker run --init`, whose init cannot signal it
 once it has dropped root.
 
-Started as root, as the images and `sat compose` do, the runtime reads the
+`sat up` mounts the sat's directory read-only at `/sat`, so the runtime
+finds `sat.yaml` and `sat.lock` at their default paths, and copies the
+credentials into the container at `/run/secrets/sat-credentials` before it
+starts.
+
+Started as root, as the images and `sat up` do, the runtime reads the
 credentials file as UID 10001, starts the connector as UID 10002 with no
 supplementary groups and no capabilities, and drops to UID 10001 for good
 before serving, so the connector cannot read the credentials file (own it by
