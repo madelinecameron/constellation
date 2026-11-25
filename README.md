@@ -43,7 +43,7 @@ needs them.
 
 ```sh
 sat init github --name github-issues   # pick what the sat may do
-sat auth github-issues                 # paste a GitHub token
+sat auth github-issues                 # create and paste a GitHub token
 sat up                                 # start every sat
 sat connect claude-code                # add them to Claude Code
 ```
@@ -53,11 +53,13 @@ sat should have (read only, read and write, or picked tools) and which
 repository to limit it to, and writes `sat.yaml` and `sat.lock`. It needs an
 interactive terminal.
 
-`sat auth` asks for the token, or runs the OAuth flow for OAuth services,
-checks it against the service and saves it. The first time a provider needs
-an OAuth app, `sat auth` says where to create one and which redirect URI to
-register (`http://127.0.0.1:8976/callback`), then asks for its client ID and
-secret and keeps them for every later sat on that provider.
+`sat auth` opens the page that creates the token, with its permissions
+filled in where the service allows it (GitHub and GitLab), asks for the
+token, checks it against the service and saves it. For OAuth services it runs
+the OAuth flow instead. The first time a provider needs an OAuth app,
+`sat auth` says where to create one and which redirect URI to register
+(`http://127.0.0.1:8976/callback`), then asks for its client ID and secret
+and keeps them for every later sat on that provider.
 
 `sat up` starts every sat on `127.0.0.1`, from port 8081 up, each with its
 own bearer token, and prints their URLs. `sat connect claude-code` registers

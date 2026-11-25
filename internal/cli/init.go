@@ -619,12 +619,9 @@ func (w *wizard) credentials(caps []manifest.Capability) ([]manifest.Credential,
 	}
 	scopes := slices.Sorted(maps.Keys(scopeSet))
 
-	def := "api_key"
-	switch {
-	case old != nil:
+	def := string(defaultCredentialKind(w.provider(), scopes))
+	if old != nil {
 		def = string(old.Kind)
-	case len(scopes) > 0:
-		def = "oauth2"
 	}
 	kind, err := w.p.Select("Credentials", "How the connector authenticates to the service.", []choice{
 		{Label: "oauth2: sign in with the provider (sat auth opens a browser)", Value: "oauth2"},

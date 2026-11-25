@@ -29,7 +29,10 @@ unless `--name` is given; `sat init` fails if a sat of that name exists.
 It builds the images if they are missing, asks for the sat's access level
 (read only, read and write with approval for each write, or picked tools)
 and a value for each scope argument such as `owner` and `repo`, and infers
-the credentials and egress hosts from the connector. It prints the
+the credentials and egress hosts from the connector: a pasted token
+(`api_key`) for providers whose connector takes a personal token, such as
+GitHub, GitLab, Slack, Notion, Asana and Todoist, else `oauth2` when the tools
+name OAuth scopes. It prints the
 `sat.yaml`, asks before writing, and writes `sat.yaml` and `sat.lock` to
 `<home>/sats/<name>/`. It needs an interactive terminal.
 
@@ -51,7 +54,13 @@ or after the connector's tool schemas changed, to lock the sat again. Takes
 
 Get the sat's credentials, check them against the service through the
 connector, and save them. For an `api_key` credential it prompts for each
-field without echoing it. For `oauth2` it opens the provider's consent page
+field without echoing it. For providers that take a personal token it first
+opens the page that creates one, and prints its URL. For GitHub that page is
+a new fine-grained token with the name, a 90-day expiry, the owner pin as
+resource owner and the least permissions the sat's tools need filled in; if a
+tool needs a permission `sat auth` cannot map, it opens a classic token with
+the scopes the connector declares instead. For GitLab the name and
+`read_api` or `api` scope are filled in. For `oauth2` it opens the provider's consent page
 for the scopes in `sat.yaml` (and prints the URL), receives the redirect on
 `http://127.0.0.1:8976/callback` and keeps the access token, refresh token and
 client. It saves nothing if the check fails.

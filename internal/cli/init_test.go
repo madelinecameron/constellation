@@ -287,26 +287,49 @@ func TestInitAsksForEgressOnlyWhenNoneIsFound(t *testing.T) {
 	}
 }
 
-func TestInitInfersOAuthCredentials(t *testing.T) {
+func scopedDecls(t *testing.T, provider string) []byte {
+	t.Helper()
 	resp := &connectorv1.GetCapabilitiesResponse{Capabilities: []*connectorv1.CapabilityDeclaration{
-		{CapabilityId: "github.get_repo", Provider: "github", ParameterSchemaJson: `{}`, RequiredScopes: []string{"repo"}},
-		{CapabilityId: "github.delete_repo", Provider: "github", Description: manifest.DestructivePrefix, ParameterSchemaJson: `{}`, RequiredScopes: []string{"delete_repo"}},
+		{CapabilityId: provider + ".get_repo", Provider: provider, ParameterSchemaJson: `{}`, RequiredScopes: []string{"repo"}},
+		{CapabilityId: provider + ".delete_repo", Provider: provider, Description: manifest.DestructivePrefix, ParameterSchemaJson: `{}`, RequiredScopes: []string{"delete_repo"}},
 	}}
 	out, err := protojson.Marshal(resp)
 	if err != nil {
 		t.Fatal(err)
 	}
-	ta, p := newInitAppWith(t, nil, out)
+	return out
+}
+
+func TestInitInfersOAuthCredentials(t *testing.T) {
+	ta, p := newInitAppWith(t, nil, scopedDecls(t, "dropbox"))
 	m := runInit(t, ta, "init", "demo")
-	want := []manifest.Credential{{Kind: manifest.CredentialOAuth2, Provider: "github", Scopes: []string{"repo"}}}
+	want := []manifest.Credential{{Kind: manifest.CredentialOAuth2, Provider: "dropbox", Scopes: []string{"repo"}}}
 	if !reflect.DeepEqual(m.Credentials, want) {
 		t.Fatalf("credentials = %+v", m.Credentials)
 	}
-	if !slices.Contains(m.Egress, "github.com") {
+	if !slices.Contains(m.Egress, "api.dropboxapi.com") {
 		t.Fatalf("egress %v lacks the token host", m.Egress)
 	}
 	if len(p.asked) != 2 {
 		t.Fatalf("asked %q", p.asked)
+	}
+}
+
+func TestInitUsesAPIKeyWhereATokenWorks(t *testing.T) {
+	ta, _ := newInitAppWith(t, nil, scopedDecls(t, "github"))
+	m := runInit(t, ta, "init", "demo")
+	want := []manifest.Credential{{Kind: manifest.CredentialAPIKey, Provider: "github"}}
+	if !reflect.DeepEqual(m.Credentials, want) {
+		t.Fatalf("credentials = %+v", m.Credentials)
+	}
+	if slices.Contains(m.Egress, "github.com") {
+		t.Fatalf("egress %v has the OAuth token host", m.Egress)
+	}
+
+	ta, p := newInitAppWith(t, map[string]any{"Capabilities": []string{"github.get_repo"}}, scopedDecls(t, "github"))
+	runInit(t, ta, "init", "demo", "--advanced")
+	if p.defaults["Credentials"] != "api_key" {
+		t.Fatalf("advanced default = %q", p.defaults["Credentials"])
 	}
 }
 

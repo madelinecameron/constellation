@@ -31,6 +31,14 @@ are, in the same Vault field. To move the sat back to a file, run
 `sat` calls the `vault` CLI, which reads `VAULT_ADDR`, `VAULT_TOKEN` and the
 rest of its configuration from the environment.
 
+## Tokens or OAuth
+
+`sat init` gives a sat an `api_key` credential, a token you paste, when the
+provider's connector accepts a personal token as `access_token` (GitHub,
+GitLab, Slack, Notion, Asana, Todoist), and `oauth2` for other providers whose
+tools name OAuth scopes. `sat auth` opens the page that creates the token,
+prefilled for GitHub and GitLab.
+
 ## OAuth clients
 
 An `oauth2` sat signs in through an OAuth app (client) registered with the

@@ -681,3 +681,80 @@ func TestAuthRejectsBadVaultPath(t *testing.T) {
 		}
 	}
 }
+
+const githubTokenSat = `name: gh-token
+version: 0.1.0
+connector: {svc: svc-developer-tools, name: connector-github, provider: github, image: example.com/connector-github:1}
+capabilities:
+  - {name: github.list_issues, effect: read, pins: {owner: {eq: acme}, repo: {eq: web}}}
+  - {name: github.create_issue_comment, effect: write, pins: {owner: {eq: acme}, repo: {eq: web}}}
+credentials:
+  - kind: api_key
+    provider: github
+`
+
+func TestAuthAPIKeyOpensAPrefilledTokenPage(t *testing.T) {
+	ta := newTestApp(t)
+	var opened []string
+	ta.OpenBrowser = func(u string) error {
+		opened = append(opened, u)
+		return nil
+	}
+	ta.ReadSecret = func(prompt string) (string, error) {
+		if len(opened) != 1 {
+			t.Fatal("prompted before opening the token page")
+		}
+		return sentinel, nil
+	}
+	sat := ta.addSat(t, githubTokenSat)
+	if code := ta.run("auth", sat, "--no-verify"); code != ExitOK {
+		t.Fatalf("exit = %d: %s", code, ta.stderr)
+	}
+	const want = "https://github.com/settings/personal-access-tokens/new?description=Used+by+the+gh-token+sat.&expires_in=90&issues=write&metadata=read&name=sat+gh-token&target_name=acme"
+	if len(opened) != 1 || opened[0] != want {
+		t.Fatalf("opened %q", opened)
+	}
+	for _, s := range []string{want, "pick acme/web"} {
+		if !strings.Contains(ta.stderr.String(), s) {
+			t.Errorf("stderr lacks %q:\n%s", s, ta.stderr)
+		}
+	}
+	if ta.stored(t, sat).Credentials["access_token"] != sentinel {
+		t.Fatal("token not saved")
+	}
+	ta.assertNoSentinel(t)
+}
+
+func TestAuthAPIKeyClassicTokenUsesTheConnectorsScopes(t *testing.T) {
+	_, addr := startFakeConnector(t, true)
+	ta := newTestApp(t)
+	ta.verifyWith(addr)
+	ta.answer("docker run --rm --network none", []byte(`{"capabilities": [
+		{"capabilityId": "github.list_issues", "requiredScopes": ["repo"]},
+		{"capabilityId": "github.merge_pull", "requiredScopes": ["repo", "workflow"]},
+		{"capabilityId": "github.delete_repo", "requiredScopes": ["delete_repo"]}]}`))
+	var opened string
+	ta.OpenBrowser = func(u string) error {
+		opened = u
+		return nil
+	}
+	ta.answerPrompts(t, map[string]string{"access_token": sentinel})
+	sat := ta.addSat(t, strings.Replace(githubTokenSat, "github.create_issue_comment", "github.merge_pull", 1))
+	if code := ta.run("auth", sat); code != ExitOK {
+		t.Fatalf("exit = %d: %s", code, ta.stderr)
+	}
+	if want := "https://github.com/settings/tokens/new?description=sat+gh-token&scopes=repo%2Cworkflow"; opened != want {
+		t.Fatalf("opened %s", opened)
+	}
+}
+
+func TestAuthOAuthOffersAPersonalToken(t *testing.T) {
+	ta := newTestApp(t)
+	sat := ta.addSat(t, oauthSat)
+	if code := ta.run("auth", sat, "--no-verify"); code != ExitError {
+		t.Fatalf("exit = %d", code)
+	}
+	if !strings.Contains(ta.stderr.String(), "run sat edit gh-oauth --advanced") {
+		t.Fatalf("stderr = %s", ta.stderr)
+	}
+}

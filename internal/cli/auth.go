@@ -95,9 +95,9 @@ func (a *App) auth(ctx context.Context, args []string) (int, error) {
 	var f *credentials.File
 	switch cred.Kind {
 	case manifest.CredentialAPIKey:
-		f, err = a.apiKeyCredentials(cred, o.fields)
+		f, err = a.apiKeyCredentials(ctx, m, cred, o.fields, image)
 	case manifest.CredentialOAuth2:
-		f, err = a.oauthCredentials(ctx, h, cred, &o)
+		f, err = a.oauthCredentials(ctx, h, m.Name, cred, &o)
 	default:
 		err = fmt.Errorf("credential kind %q is not supported", cred.Kind)
 	}
@@ -146,9 +146,14 @@ func pickCredential(m *manifest.Manifest, provider string) (manifest.Credential,
 	return manifest.Credential{}, fmt.Errorf("%s declares no credential for provider %s", m.Name, provider)
 }
 
-func (a *App) apiKeyCredentials(cred manifest.Credential, fields []string) (*credentials.File, error) {
+func (a *App) apiKeyCredentials(ctx context.Context, m *manifest.Manifest, cred manifest.Credential, fields []string, image string) (*credentials.File, error) {
 	if len(fields) == 0 {
 		fields = []string{"access_token"}
+	}
+	if page, ok := personalTokens[cred.Provider]; ok {
+		a.showTokenPage(m, cred.Provider, page(tokenRequest{Manifest: m, Scopes: func() []string {
+			return a.declaredScopes(ctx, m, image)
+		}}))
 	}
 	values := map[string]string{}
 	for _, field := range fields {
@@ -172,7 +177,31 @@ func (a *App) apiKeyCredentials(cred manifest.Credential, fields []string) (*cre
 	}, nil
 }
 
-func (a *App) oauthCredentials(ctx context.Context, h home.Home, cred manifest.Credential, o *authOptions) (*credentials.File, error) {
+func (a *App) showTokenPage(m *manifest.Manifest, provider string, page tokenPage) {
+	a.logf("%s needs a %s token. Opening the page that creates one:\n\n  %s\n\n%s\n\n", m.Name, provider, page.URL, page.Hint)
+	if err := a.OpenBrowser(page.URL); err != nil {
+		a.logf("could not open a browser: %v\n", err)
+	}
+}
+
+// declaredScopes is the scopes the connector in image declares for m's
+// capabilities, or nil when they cannot be read.
+func (a *App) declaredScopes(ctx context.Context, m *manifest.Manifest, image string) []string {
+	if image == "" {
+		return nil
+	}
+	out, err := printCapabilitiesFromImage(ctx, a.Runner, image)
+	if err != nil {
+		return nil
+	}
+	decls, err := parseCapabilities(out)
+	if err != nil {
+		return nil
+	}
+	return declaredScopes(m, decls)
+}
+
+func (a *App) oauthCredentials(ctx context.Context, h home.Home, sat string, cred manifest.Credential, o *authOptions) (*credentials.File, error) {
 	p, ok := oauth.Lookup(cred.Provider)
 	if !ok {
 		return nil, fmt.Errorf("no OAuth provider is registered as %s", cred.Provider)
@@ -193,7 +222,7 @@ func (a *App) oauthCredentials(ctx context.Context, h home.Home, cred manifest.C
 		return nil, err
 	}
 	defer func() { _ = ln.Close() }()
-	saved, err := a.oauthClient(h, &cfg, oauth.RedirectURI(ln.Addr(), ""), o)
+	saved, err := a.oauthClient(h, sat, &cfg, oauth.RedirectURI(ln.Addr(), ""), o)
 	if err != nil {
 		return nil, err
 	}
@@ -257,7 +286,7 @@ func listenLoopback(ctx context.Context, addr string) (net.Listener, error) {
 // oauthClient sets cfg's client from --client-id and --client-secret, the
 // environment, the client saved for the provider, or else by asking. It
 // returns the saved client.
-func (a *App) oauthClient(h home.Home, cfg *oauth.Config, redirectURI string, o *authOptions) (credstore.OAuthClient, error) {
+func (a *App) oauthClient(h home.Home, sat string, cfg *oauth.Config, redirectURI string, o *authOptions) (credstore.OAuthClient, error) {
 	p := cfg.Provider
 	id := firstNonEmpty(o.clientID, a.Getenv(oauthEnvPrefix+"CLIENT_ID"))
 	secret := firstNonEmpty(o.clientSecret, a.Getenv(oauthEnvPrefix+"CLIENT_SECRET"))
@@ -273,7 +302,7 @@ func (a *App) oauthClient(h home.Home, cfg *oauth.Config, redirectURI string, o 
 		id, secret = saved.ClientID, firstNonEmpty(secret, saved.ClientSecret)
 	case id == "" && !p.PerInstanceApp:
 		var err error
-		if id, secret, err = a.askOAuthClient(h, p, redirectURI); err != nil {
+		if id, secret, err = a.askOAuthClient(h, sat, p, redirectURI); err != nil {
 			return saved, err
 		}
 	}
@@ -281,18 +310,22 @@ func (a *App) oauthClient(h home.Home, cfg *oauth.Config, redirectURI string, o 
 	return saved, nil
 }
 
-func (a *App) askOAuthClient(h home.Home, p oauth.Provider, redirectURI string) (id, secret string, err error) {
+func (a *App) askOAuthClient(h home.Home, sat string, p oauth.Provider, redirectURI string) (id, secret string, err error) {
 	steps := oauthAppSteps(p, redirectURI)
+	var alternative string
+	if _, ok := personalTokens[p.ID]; ok {
+		alternative = fmt.Sprintf("\n\nOr skip the OAuth app and paste a personal token: run sat edit %s --advanced,\nchoose api_key under Credentials, then run sat auth %s again.", sat, sat)
+	}
 	if !a.canPrompt() {
 		return "", "", fmt.Errorf("%s needs an OAuth client, and there is no terminal to ask for one.\n%s"+
 			"  3. Run sat auth again in a terminal, or pass --client-id and --client-secret\n"+
-			"     (or set $%sCLIENT_ID and $%sCLIENT_SECRET).",
-			p.ID, steps, oauthEnvPrefix, oauthEnvPrefix)
+			"     (or set $%sCLIENT_ID and $%sCLIENT_SECRET).%s",
+			p.ID, steps, oauthEnvPrefix, oauthEnvPrefix, alternative)
 	}
 	a.logf("sat auth signs in to %s with an OAuth app you register once:\n\n%s"+
 		"  3. Enter its client ID and secret below. They are saved to %s\n"+
-		"     for every sat that signs in to %s.\n\n",
-		p.ID, steps, h.OAuthClientPath(p.ClientGroup), p.ClientGroup)
+		"     for every sat that signs in to %s.%s\n\n",
+		p.ID, steps, h.OAuthClientPath(p.ClientGroup), p.ClientGroup, alternative)
 	id, err = a.Prompter.Input("OAuth client ID", "The client ID of the app you registered.", "", func(s string) error {
 		if strings.TrimSpace(s) == "" {
 			return errors.New("enter the client ID")

@@ -43,14 +43,15 @@ sat edit github-issues
 
 ## Save a token
 
-Create a fine-grained GitHub token for the repository with Issues: read and
-write, and Metadata: read. Then:
-
 ```sh
 sat auth github-issues
 ```
 
-`sat auth` prompts for the token without echoing it, checks it against
+`sat auth` opens GitHub's page for a new fine-grained token with its name,
+expiry (90 days), owner and permissions (Issues: read and write, Metadata:
+read) filled in from the sat's tools and pins. Choose the repository under
+Repository access, generate the token and paste it. `sat auth` reads it
+without echoing it, checks it against
 GitHub through the connector and saves it to
 `~/.config/constellation/credentials/github-issues.json` with mode 0600. It
 saves nothing if the check fails.

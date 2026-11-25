@@ -230,6 +230,16 @@ func renderScope(raw any) (string, bool) {
 	return strings.Join(values, ", "), true
 }
 
+// defaultCredentialKind is oauth2 when the capabilities declare scopes,
+// unless the provider's connector takes a personal token, which is simpler
+// to set up than an OAuth app.
+func defaultCredentialKind(provider string, scopes []string) manifest.CredentialKind {
+	if _, ok := personalTokens[provider]; ok || len(scopes) == 0 {
+		return manifest.CredentialAPIKey
+	}
+	return manifest.CredentialOAuth2
+}
+
 // inferCredentials is the credential caps need, asking only for what
 // cannot be inferred: an OAuth provider sat auth does not know, or scopes
 // when the connector names none.
@@ -241,10 +251,7 @@ func (w *wizard) inferCredentials(caps []manifest.Capability) ([]manifest.Creden
 		}
 	}
 	scopes := slices.Sorted(maps.Keys(scopeSet))
-	cred := manifest.Credential{Kind: manifest.CredentialAPIKey, Provider: w.provider()}
-	if len(scopes) > 0 {
-		cred.Kind = manifest.CredentialOAuth2
-	}
+	cred := manifest.Credential{Kind: defaultCredentialKind(w.provider(), scopes), Provider: w.provider()}
 	var rest []manifest.Credential
 	if w.old != nil {
 		if len(w.old.Credentials) == 0 {
