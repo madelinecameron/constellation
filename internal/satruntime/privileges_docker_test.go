@@ -21,7 +21,7 @@ const credentialedManifest = processManifest + `credentials:
 `
 
 // TestDockerPrivilegeSeparation runs the runtime as root in a container
-// locked down the way sat compose does it, and checks that the connector
+// locked down the way sat up does it, and checks that the connector
 // runs as ConnectorUID without access to the credentials file while the
 // runtime serves as RuntimeUID. The runtime is PID 1: an init such as
 // docker run --init has no CAP_KILL and could not signal it once it has
@@ -184,7 +184,7 @@ func dockerTestImage(ctx context.Context, t *testing.T) string {
 	return image
 }
 
-// satCaps are the capabilities sat compose gives a sat container.
+// satCaps are the capabilities sat up gives a sat container.
 var satCaps = []string{"SETUID", "SETGID", "SETPCAP", "NET_ADMIN"}
 
 // privsep is how startPrivsepContainer starts a container.
@@ -202,7 +202,7 @@ type privsep struct {
 }
 
 // startPrivsepContainer starts the runtime as root in a container locked
-// down the way sat compose does it, with a credentials file owned by
+// down the way sat up does it, with a credentials file owned by
 // RuntimeUID with p.mode, and returns the container's name.
 func startPrivsepContainer(ctx context.Context, t *testing.T, p privsep) string {
 	t.Helper()

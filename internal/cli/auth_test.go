@@ -232,7 +232,7 @@ func TestAuthErrors(t *testing.T) {
 		"no credentials":   {noCreds, []string{"--no-verify"}},
 		"ambiguous":        {twoCreds, []string{"--no-verify"}},
 		"unknown provider": {demoSat, []string{"--provider", "nope", "--no-verify"}},
-		"removed flag":     {demoSat, []string{"--out", "x.json", "--no-verify"}},
+		"unknown flag":     {demoSat, []string{"--nope", "--no-verify"}},
 	} {
 		t.Run(name, func(t *testing.T) {
 			ta := newTestApp(t)
