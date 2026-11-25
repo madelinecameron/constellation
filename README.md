@@ -1,7 +1,8 @@
 # Constellation
 
 Constellation runs MCP connectors in locked-down containers called **sats**.
-Run one sat on its own, or several together as a **constellation**.
+Each sat gives an agent a fixed set of tools on one service (GitHub, Gmail,
+Google Drive, …) and blocks everything else.
 
 > Status: pre-alpha. The manifest format, lock format and package APIs will
 > change. The connectors are Clawband's as imported plus path injection
@@ -9,113 +10,132 @@ Run one sat on its own, or several together as a **constellation**.
 
 ## How it works
 
-A sat is one Docker image with two processes:
+A sat is one container with two processes:
 
-- the **sat runtime**, which agents talk to over MCP on port 8080, and
-- one **Python connector** (Gmail, GitHub, Google Drive, …) that does the
-  real API calls.
+- the **sat runtime**, which agents talk to over MCP, and
+- one **Python connector** that makes the real API calls.
 
-A `sat.yaml` file says which connector the sat runs, which of its tools
-agents may call, which arguments are pinned to fixed values, which
-credentials it needs and which hosts it may reach. The runtime blocks
-everything else. Tools marked `requireApproval` wait for you to approve each
-call in your MCP client. `sat.lock` pins the manifest and the connector's
-tool schemas, so a changed manifest or connector is caught before the sat
-starts.
+A sat's `sat.yaml` says which connector it runs, which tools agents may call,
+which argument values are pinned, which credentials it needs and which hosts
+it may reach. The runtime blocks everything else. Tools marked
+`requireApproval` wait for you to approve each call in your MCP client.
+`sat.lock` pins `sat.yaml` and the connector's tool schemas, so a sat whose
+manifest or connector changed does not start.
+
+The runtime holds the credentials and runs the connector as a different
+user that cannot read them, and the connector can only reach the hosts in
+`sat.yaml`.
 
 ## Setup
 
-You need Go 1.26, Docker and `openssl`. From the repository root:
+You need Go 1.26 and Docker. From the repository root:
 
 ```sh
-make install    # installs sat and sat-runtime into ~/go/bin
-make images     # builds the base image and the reference sats
+make install
 ```
 
-Make sure `~/go/bin` is on your `PATH`, or set `BINDIR` to install elsewhere.
+This installs `sat` and `sat-runtime` into `~/go/bin` (set `BINDIR` to
+change it). Make sure that directory is on your `PATH`. `sat` remembers the
+checkout it was installed from and builds connector images from it when it
+needs them.
 
 ## Run a sat
 
-This runs the `github-issues` reference sat on port 8090.
-
-1. Set `owner` and `repo` in
-   [`sats/github-issues/sat.yaml`](sats/github-issues/sat.yaml), then lock
-   and rebuild:
-
-   ```sh
-   sat lock sats/github-issues --image constellation/sat-github-issues:dev
-   make image-github-issues
-   ```
-
-2. Store a fine-grained GitHub token (Issues: read and write, Metadata:
-   read). `sat auth` prompts for it and checks it against GitHub. The file
-   must be readable only by the runtime's UID 10001:
-
-   ```sh
-   mkdir -p ~/sat-quickstart/secrets
-   sat auth sats/github-issues --image constellation/sat-github-issues:dev \
-     --out ~/sat-quickstart/secrets/github-issues.json
-   sudo chown 10001 ~/sat-quickstart/secrets/github-issues.json
-   sudo chmod 0400 ~/sat-quickstart/secrets/github-issues.json
-   ```
-
-3. Generate a compose file and start the sat:
-
-   ```sh
-   sat compose sats/github-issues --allow-unpinned --port-base 8090 \
-     > ~/sat-quickstart/docker-compose.yaml
-   cd ~/sat-quickstart
-   export SAT_GITHUB_ISSUES_AUTH_TOKEN=$(openssl rand -hex 32)
-   docker compose up -d --wait
-   ```
-
-4. Point your MCP client at `http://127.0.0.1:8090/mcp` with the header
-   `Authorization: Bearer $SAT_GITHUB_ISSUES_AUTH_TOKEN`.
-
-`docker compose logs` shows one line per tool call. `docker compose down`
-stops the sat. [`docs/quickstart.md`](docs/quickstart.md) walks through the
-same steps and calls the sat with curl.
-
-To run all three reference sats together, see
-[`deploy/compose`](deploy/compose).
-
-## Make your own sat
-
 ```sh
-sat init sats/drive-reader --connector google-drive
+sat init github --name github-issues   # pick what the sat may do
+sat auth github-issues                 # paste a GitHub token
+sat up                                 # start every sat
+sat connect claude-code                # add them to Claude Code
 ```
 
-`sat init` asks which tools to expose, whether each needs approval, which
-arguments to pin, which credentials to use and which hosts to allow. It then
-writes `sat.yaml` and `sat.lock` and builds the image. Run it again on the
-same directory to add or remove tools; it shows what gets wider before
-writing. Leave out `--connector` to pick one from a list.
+`sat init` builds the connector image the first time, asks what access the
+sat should have (read only, read and write, or picked tools) and which
+repository to limit it to, and writes `sat.yaml` and `sat.lock`. It needs an
+interactive terminal.
 
-Then run it like the example above, using `sat auth` and `sat compose` on
-the new directory.
+`sat auth` asks for the token, or runs the OAuth flow for OAuth services,
+checks it against the service and saves it.
 
-## `sat` commands
+`sat up` starts every sat on `127.0.0.1`, from port 8081 up, each with its
+own bearer token, and prints their URLs. `sat connect claude-code` registers
+each one with Claude Code as `sat-<name>`. For other MCP clients,
+`sat connect --json` prints the URLs and tokens as an `mcpServers` config.
+
+`sat ls` shows every sat, whether its credentials are saved, whether it runs
+and its URL. `sat down` stops the sats.
+
+The [reference sats](sats) are ready-made sats. To use one, copy it into
+your sat home; its README says how.
+
+## Change a sat
+
+```sh
+sat edit github-issues
+sat up github-issues
+```
+
+`sat edit` asks the same questions as `sat init`, starting from the current
+answers, shows anything that gives the sat more access, and rewrites
+`sat.yaml` and `sat.lock`. `sat up` restarts the sat with the change. Add
+`--advanced` to `sat init` or `sat edit` to also set each tool's effect,
+approval and argument pins, the credentials and the allowed hosts.
+
+`sat inspect <name>` prints a sat's tools and the Cedar policy it compiles
+to. `sat rm <name>` stops a sat and deletes it and its credentials.
+
+## Where things live
+
+Everything `sat` writes is in the sat home: `$CONSTELLATION_HOME`, else
+`$XDG_CONFIG_HOME/constellation`, else `~/.config/constellation`.
+
+| Path | Contents |
+| --- | --- |
+| `sats/<name>/sat.yaml`, `sat.lock` | The sat |
+| `credentials/<name>.json` | Its credentials (mode 0600) |
+| `credentials/<name>.ref` | Or the Vault field that holds them |
+| `run/docker-compose.yaml`, `run/endpoints.json` | Written by `sat up` |
+
+## Credentials in Vault
+
+To keep a sat's credentials in HashiCorp Vault instead of a file:
+
+```sh
+sat auth github-issues --vault secret/team/app
+```
+
+This saves them as JSON in the field `github_issues_credentials` of that KV
+v2 entry, using the `vault` CLI with your `VAULT_ADDR` and `VAULT_TOKEN`.
+From then on `sat up` reads them from Vault. See
+[`docs/credentials.md`](docs/credentials.md).
+
+## Commands
 
 | Command | What it does |
 | --- | --- |
-| `sat init <dir>` | Create or edit a sat interactively |
-| `sat lock <dir> --image <ref>` | Write `sat.lock`; `--check` fails if it is stale |
-| `sat auth <dir>` | Get credentials (API key or OAuth) and write them for the sat |
-| `sat compose <dir>...` | Print a hardened `docker-compose.yaml` for one or more sats |
-| `sat diff <old> <new>` | Show what changed between two `sat.yaml` files and flag anything that widens access |
-| `sat policy <dir>` | Print the Cedar policy the manifest compiles to |
+| `sat init <connector>` | Create a sat on a connector |
+| `sat edit <name>` | Change a sat |
+| `sat auth <name>` | Get, check and save a sat's credentials |
+| `sat up [name...]` | Start every sat, or the named ones |
+| `sat down [name...]` | Stop every sat, or the named ones |
+| `sat ls` | List sats with their credentials, state and URL |
+| `sat connect claude-code [name...]` | Add started sats to Claude Code |
+| `sat connect --json [name...]` | Print an MCP config for other clients |
+| `sat inspect <name>` | Print a sat's tools and Cedar policy |
+| `sat rm <name>` | Stop a sat and delete it and its credentials |
 | `sat version` | Print the version |
 
 Run `sat <command> -h` for flags.
 
 ## More docs
 
-- [`docs/quickstart.md`](docs/quickstart.md): the full walkthrough, with curl
-- [`docs/sat-command.md`](docs/sat-command.md): every `sat` command in detail
-- [`docs/runtime.md`](docs/runtime.md): the sat runtime, its environment
-  variables and how it isolates the connector
+- [`docs/quickstart.md`](docs/quickstart.md): the same steps, then calling
+  the sat with curl
+- [`docs/sat-command.md`](docs/sat-command.md): every command and flag
+- [`docs/runtime.md`](docs/runtime.md): the sat runtime and how it isolates
+  the connector
 - [`docs/approvals.md`](docs/approvals.md): approving tool calls
-- [`docs/credentials.md`](docs/credentials.md): the credentials file format
+- [`docs/credentials.md`](docs/credentials.md): where credentials are kept
+  and their format
 - [`docs/egress.md`](docs/egress.md): how outbound traffic is restricted
 - [`docs/development.md`](docs/development.md): building, testing and the
   repository layout
