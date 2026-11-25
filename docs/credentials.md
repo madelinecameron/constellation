@@ -31,6 +31,27 @@ are, in the same Vault field. To move the sat back to a file, run
 `sat` calls the `vault` CLI, which reads `VAULT_ADDR`, `VAULT_TOKEN` and the
 rest of its configuration from the environment.
 
+## OAuth clients
+
+An `oauth2` sat signs in through an OAuth app (client) registered with the
+provider. `sat auth` asks for its client ID and secret the first time, after
+printing where to create the app and the redirect URI to register,
+`http://127.0.0.1:8976/callback`. It saves them in
+`<home>/oauth-clients/<provider>.json` (directory 0700, file 0600):
+
+```
+{
+  "client_id": "Ov23li0123456789abcd",
+  "client_secret": "..."
+}
+```
+
+Every later `sat auth` for a sat on that provider uses the saved client.
+`--client-id` and `--client-secret`, or `$SAT_OAUTH_CLIENT_ID` and
+`$SAT_OAUTH_CLIENT_SECRET`, override it, and a client that signs in
+successfully replaces it. Each sat's credentials file also keeps the client
+its token was issued to, for refreshing.
+
 For an OAuth sat on a server without a browser, run `sat auth` on a machine
 that has one and copy `<name>.json` over, or write the file by hand as
 described below.

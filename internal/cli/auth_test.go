@@ -284,11 +284,9 @@ func (e *tokenEndpoint) RoundTrip(req *http.Request) (*http.Response, error) {
 	return &http.Response{StatusCode: http.StatusOK, Header: http.Header{"Content-Type": {"application/json"}}, Body: io.NopCloser(bytes.NewReader(resp)), Request: req}, nil
 }
 
-func TestAuthOAuth(t *testing.T) {
-	ta := newTestApp(t)
-	endpoint := &tokenEndpoint{}
-	ta.HTTPClient = &http.Client{Transport: endpoint}
-	ta.env[oauthEnvPrefix+"CLIENT_SECRET"] = "from-env"
+// followRedirect makes ta's browser follow the authorize URL straight to
+// its redirect URI with a code, and returns where it stores that URL.
+func (ta *testApp) followRedirect() **url.URL {
 	var authorizeURL *url.URL
 	ta.OpenBrowser = func(raw string) error {
 		u, err := url.Parse(raw)
@@ -305,10 +303,20 @@ func TestAuthOAuth(t *testing.T) {
 		}()
 		return nil
 	}
+	return &authorizeURL
+}
+
+func TestAuthOAuth(t *testing.T) {
+	ta := newTestApp(t)
+	endpoint := &tokenEndpoint{}
+	ta.HTTPClient = &http.Client{Transport: endpoint}
+	ta.env[oauthEnvPrefix+"CLIENT_SECRET"] = "from-env"
+	opened := ta.followRedirect()
 	sat := ta.addSat(t, oauthSat)
-	if code := ta.run("auth", sat, "--client-id", "cid", "--no-verify"); code != ExitOK {
+	if code := ta.run("auth", sat, "--client-id", "cid", "--no-verify", "--listen", "127.0.0.1:0"); code != ExitOK {
 		t.Fatalf("exit = %d: %s", code, ta.stderr)
 	}
+	authorizeURL := *opened
 	if authorizeURL.Host != "github.com" {
 		t.Fatalf("authorize URL = %s", authorizeURL)
 	}
@@ -334,6 +342,155 @@ func TestAuthOAuth(t *testing.T) {
 	ta.assertNoSentinel(t)
 }
 
+func (ta *testApp) savedClient(t *testing.T, group string) credstore.OAuthClient {
+	t.Helper()
+	c, ok, err := credstore.LoadOAuthClient(ta.home, group)
+	if err != nil || !ok {
+		t.Fatalf("saved client: ok=%v err=%v", ok, err)
+	}
+	return c
+}
+
+func TestAuthOAuthAsksForAMissingClientAndSavesIt(t *testing.T) {
+	ta := newTestApp(t)
+	endpoint := &tokenEndpoint{}
+	ta.HTTPClient = &http.Client{Transport: endpoint}
+	ta.Prompter = &scriptedPrompter{t: t, answers: map[string]any{"OAuth client ID": "asked-id"}}
+	secret := sentinel + "-client"
+	ta.ReadSecret = func(prompt string) (string, error) {
+		if prompt != "OAuth client secret: " {
+			t.Fatalf("prompt = %q", prompt)
+		}
+		return secret, nil
+	}
+	opened := ta.followRedirect()
+	sat := ta.addSat(t, oauthSat)
+	if code := ta.run("auth", sat, "--no-verify"); code != ExitOK {
+		t.Fatalf("exit = %d: %s", code, ta.stderr)
+	}
+	const redirectURI = "http://127.0.0.1:8976/callback"
+	if got := (*opened).Query().Get("redirect_uri"); got != redirectURI {
+		t.Fatalf("redirect_uri = %q", got)
+	}
+	for _, want := range []string{"https://github.com/settings/developers", "Set its redirect URI (callback URL) to " + redirectURI, ta.home.OAuthClientPath("github")} {
+		if !strings.Contains(ta.stderr.String(), want) {
+			t.Errorf("stderr lacks %q:\n%s", want, ta.stderr)
+		}
+	}
+	if endpoint.form.Get("client_id") != "asked-id" || endpoint.form.Get("client_secret") != secret {
+		t.Fatal("token request does not use the client asked for")
+	}
+	if c := ta.savedClient(t, "github"); c.ClientID != "asked-id" || c.ClientSecret != secret {
+		t.Fatal("client not saved")
+	}
+	for path, want := range map[string]os.FileMode{ta.home.OAuthClientsDir(): 0o700, ta.home.OAuthClientPath("github"): 0o600} {
+		info, err := os.Stat(path)
+		if err != nil {
+			t.Fatal(err)
+		}
+		if info.Mode().Perm() != want {
+			t.Errorf("%s mode = %v", path, info.Mode())
+		}
+	}
+	ta.assertNoSentinel(t)
+}
+
+func TestAuthOAuthReusesTheSavedClient(t *testing.T) {
+	ta := newTestApp(t)
+	endpoint := &tokenEndpoint{}
+	ta.HTTPClient = &http.Client{Transport: endpoint}
+	if err := credstore.SaveOAuthClient(ta.home, "github", credstore.OAuthClient{ClientID: "saved-id", ClientSecret: "saved-secret"}); err != nil {
+		t.Fatal(err)
+	}
+	ta.followRedirect()
+	sat := ta.addSat(t, oauthSat)
+	if code := ta.run("auth", sat, "--no-verify", "--listen", "127.0.0.1:0"); code != ExitOK {
+		t.Fatalf("exit = %d: %s", code, ta.stderr)
+	}
+	if endpoint.form.Get("client_id") != "saved-id" || endpoint.form.Get("client_secret") != "saved-secret" {
+		t.Fatalf("form = %v", endpoint.form)
+	}
+	if strings.Contains(ta.stderr.String(), "saved the") {
+		t.Fatalf("saved an unchanged client:\n%s", ta.stderr)
+	}
+}
+
+func TestAuthOAuthFlagsOverrideTheSavedClient(t *testing.T) {
+	ta := newTestApp(t)
+	endpoint := &tokenEndpoint{}
+	ta.HTTPClient = &http.Client{Transport: endpoint}
+	if err := credstore.SaveOAuthClient(ta.home, "github", credstore.OAuthClient{ClientID: "saved-id", ClientSecret: "saved-secret"}); err != nil {
+		t.Fatal(err)
+	}
+	ta.followRedirect()
+	sat := ta.addSat(t, oauthSat)
+	if code := ta.run("auth", sat, "--no-verify", "--listen", "127.0.0.1:0", "--client-id", "flag-id", "--client-secret", "flag-secret"); code != ExitOK {
+		t.Fatalf("exit = %d: %s", code, ta.stderr)
+	}
+	if endpoint.form.Get("client_id") != "flag-id" || endpoint.form.Get("client_secret") != "flag-secret" {
+		t.Fatalf("form = %v", endpoint.form)
+	}
+	if c := ta.savedClient(t, "github"); c.ClientID != "flag-id" || c.ClientSecret != "flag-secret" {
+		t.Fatalf("saved client = %s", c.ClientID)
+	}
+}
+
+func TestAuthOAuthPublicClientNeedsNoSecret(t *testing.T) {
+	ta := newTestApp(t)
+	endpoint := &tokenEndpoint{}
+	ta.HTTPClient = &http.Client{Transport: endpoint}
+	ta.Prompter = &scriptedPrompter{t: t, answers: map[string]any{"OAuth client ID": "gl-id"}}
+	ta.ReadSecret = func(prompt string) (string, error) {
+		if !strings.Contains(prompt, "leave empty") {
+			t.Fatalf("prompt = %q", prompt)
+		}
+		return "", nil
+	}
+	ta.followRedirect()
+	sat := ta.addSat(t, strings.NewReplacer("provider: github\n    scopes: [repo, read:org]", "provider: gitlab\n    scopes: [read_api]").Replace(oauthSat))
+	if code := ta.run("auth", sat, "--no-verify", "--listen", "127.0.0.1:0"); code != ExitOK {
+		t.Fatalf("exit = %d: %s", code, ta.stderr)
+	}
+	if endpoint.form.Get("client_id") != "gl-id" || endpoint.form.Has("client_secret") || endpoint.form.Get("code_verifier") == "" {
+		t.Fatalf("form = %v", endpoint.form)
+	}
+}
+
+func TestAuthOAuthWithoutATerminalSaysWhatToDo(t *testing.T) {
+	ta := newTestApp(t)
+	sat := ta.addSat(t, oauthSat)
+	if code := ta.run("auth", sat, "--no-verify"); code != ExitError {
+		t.Fatalf("exit = %d", code)
+	}
+	for _, want := range []string{
+		"github needs an OAuth client",
+		"Create an OAuth app at https://github.com/settings/developers",
+		"Set its redirect URI (callback URL) to http://127.0.0.1:8976/callback",
+		"--client-id and --client-secret",
+		"$SAT_OAUTH_CLIENT_ID and $SAT_OAUTH_CLIENT_SECRET",
+	} {
+		if !strings.Contains(ta.stderr.String(), want) {
+			t.Errorf("stderr lacks %q:\n%s", want, ta.stderr)
+		}
+	}
+}
+
+func TestAuthOAuthBusyPortSuggestsListen(t *testing.T) {
+	ln, err := net.Listen("tcp", defaultListenAddr)
+	if err != nil {
+		t.Skipf("cannot hold %s: %v", defaultListenAddr, err)
+	}
+	defer func() { _ = ln.Close() }()
+	ta := newTestApp(t)
+	sat := ta.addSat(t, oauthSat)
+	if code := ta.run("auth", sat, "--no-verify", "--client-id", "cid"); code != ExitError {
+		t.Fatalf("exit = %d", code)
+	}
+	if !strings.Contains(ta.stderr.String(), "--listen") {
+		t.Fatalf("stderr = %s", ta.stderr)
+	}
+}
+
 func TestAuthOAuthUnsupportedProviders(t *testing.T) {
 	tests := []struct {
 		provider, scope string
@@ -347,7 +504,7 @@ func TestAuthOAuthUnsupportedProviders(t *testing.T) {
 		t.Run(tt.provider, func(t *testing.T) {
 			sat := strings.NewReplacer("provider: github\n    scopes: [repo, read:org]", "provider: "+tt.provider+"\n    scopes: ['"+tt.scope+"']").Replace(oauthSat)
 			ta := newTestApp(t)
-			args := append([]string{"auth", ta.addSat(t, sat), "--no-verify"}, tt.args...)
+			args := append([]string{"auth", ta.addSat(t, sat), "--no-verify", "--listen", "127.0.0.1:0"}, tt.args...)
 			if code := ta.run(args...); code != ExitError {
 				t.Fatalf("exit = %d", code)
 			}

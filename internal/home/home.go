@@ -18,6 +18,7 @@ const Env = "CONSTELLATION_HOME"
 //
 //	sats/<name>/sat.yaml, sat.lock
 //	credentials/<name>.json, or <name>.ref naming a Vault field
+//	oauth-clients/<provider>.json, one OAuth client per provider
 //	run/docker-compose.yaml, endpoints.json
 type Home struct {
 	Root string
@@ -52,9 +53,16 @@ func (h Home) SatDir(name string) string       { return filepath.Join(h.SatsDir(
 func (h Home) ManifestPath(name string) string { return filepath.Join(h.SatDir(name), "sat.yaml") }
 func (h Home) LockPath(name string) string     { return filepath.Join(h.SatDir(name), "sat.lock") }
 func (h Home) CredentialsDir() string          { return filepath.Join(h.Root, "credentials") }
+func (h Home) OAuthClientsDir() string         { return filepath.Join(h.Root, "oauth-clients") }
 func (h Home) RunDir() string                  { return filepath.Join(h.Root, "run") }
 func (h Home) ComposePath() string             { return filepath.Join(h.RunDir(), "docker-compose.yaml") }
 func (h Home) EndpointsPath() string           { return filepath.Join(h.RunDir(), "endpoints.json") }
+
+// OAuthClientPath is where the OAuth client for a provider's ClientGroup
+// is saved.
+func (h Home) OAuthClientPath(group string) string {
+	return filepath.Join(h.OAuthClientsDir(), group+".json")
+}
 
 // Sats returns the names of the sats that have a sat.yaml, sorted.
 func (h Home) Sats() ([]string, error) {

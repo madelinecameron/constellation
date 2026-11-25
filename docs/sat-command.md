@@ -52,9 +52,20 @@ or after the connector's tool schemas changed, to lock the sat again. Takes
 Get the sat's credentials, check them against the service through the
 connector, and save them. For an `api_key` credential it prompts for each
 field without echoing it. For `oauth2` it opens the provider's consent page
-for the scopes in `sat.yaml` (and prints the URL), receives the redirect on a
-loopback port and keeps the access token, refresh token and client. It saves
-nothing if the check fails.
+for the scopes in `sat.yaml` (and prints the URL), receives the redirect on
+`http://127.0.0.1:8976/callback` and keeps the access token, refresh token and
+client. It saves nothing if the check fails.
+
+The OAuth client comes from `--client-id` and `--client-secret`, else
+`$SAT_OAUTH_CLIENT_ID` and `$SAT_OAUTH_CLIENT_SECRET`, else the client saved
+for the provider in `<home>/oauth-clients/<provider>.json`. With none of
+these, `sat auth` prints where to create an OAuth app and the redirect URI to
+register, then asks for the client ID and the secret (without echo; providers
+that take PKCE without a secret, such as GitLab and Microsoft, accept an
+empty one). Google services share one `google` client and Microsoft services
+one `microsoft` client. A client that signs in successfully replaces the saved
+one. Without a terminal, `sat auth` fails with the same steps and the flags to
+pass instead.
 
 Credentials go to `<home>/credentials/<name>.json` (mode 0600), or to Vault
 with `--vault`. Without `--vault` or `--file` they are saved wherever the sat's
@@ -67,7 +78,7 @@ credentials are now. See [`credentials.md`](credentials.md).
 | `--client-id <id>` | OAuth client ID, or `$SAT_OAUTH_CLIENT_ID`. |
 | `--client-secret <secret>` | OAuth client secret, or `$SAT_OAUTH_CLIENT_SECRET`, which keeps it out of the process list. |
 | `--var <name>=<value>` | OAuth provider URL variable, e.g. `tenant=contoso`; repeatable. |
-| `--listen <addr>` | Loopback address for the OAuth redirect, e.g. `127.0.0.1:8085`. Default: a random port. |
+| `--listen <addr>` | Loopback address for the OAuth redirect. Default `127.0.0.1:8976`, so the redirect URI is `http://127.0.0.1:8976/callback`. Use another when that port is taken, and register `http://<addr>/callback` with the provider. |
 | `--timeout <duration>` | How long to wait for the OAuth redirect and the check. Default `5m`. |
 | `--no-verify` | Save without checking against the connector. |
 | `--vault <path>` | Save to this Vault KV v2 entry, e.g. `secret/team/app`, instead of a file. Later commands read the sat's credentials from there. |

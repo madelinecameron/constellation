@@ -54,7 +54,10 @@ repository to limit it to, and writes `sat.yaml` and `sat.lock`. It needs an
 interactive terminal.
 
 `sat auth` asks for the token, or runs the OAuth flow for OAuth services,
-checks it against the service and saves it.
+checks it against the service and saves it. The first time a provider needs
+an OAuth app, `sat auth` says where to create one and which redirect URI to
+register (`http://127.0.0.1:8976/callback`), then asks for its client ID and
+secret and keeps them for every later sat on that provider.
 
 `sat up` starts every sat on `127.0.0.1`, from port 8081 up, each with its
 own bearer token, and prints their URLs. `sat connect claude-code` registers
@@ -93,6 +96,7 @@ Everything `sat` writes is in the sat home: `$CONSTELLATION_HOME`, else
 | `sats/<name>/sat.yaml`, `sat.lock` | The sat |
 | `credentials/<name>.json` | Its credentials (mode 0600) |
 | `credentials/<name>.ref` | Or the Vault field that holds them |
+| `oauth-clients/<provider>.json` | The OAuth client `sat auth` asked for (mode 0600) |
 | `run/docker-compose.yaml`, `run/endpoints.json` | Written by `sat up` |
 
 ## Credentials in Vault

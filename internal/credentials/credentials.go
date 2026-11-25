@@ -132,6 +132,12 @@ func (f *File) Write(path string) error {
 	if err != nil {
 		return err
 	}
+	return WritePrivate(path, data)
+}
+
+// WritePrivate atomically replaces path with data, readable only by the
+// owner.
+func WritePrivate(path string, data []byte) error {
 	tmp, err := os.CreateTemp(filepath.Dir(path), "."+filepath.Base(path)+".*")
 	if err != nil {
 		return err
