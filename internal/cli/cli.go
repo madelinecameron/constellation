@@ -63,6 +63,9 @@ func commands() []command {
 		{"init", "create a sat on a connector by picking its capabilities", (*App).initSat},
 		{"edit", "change a sat's capabilities, pins, credentials or egress", (*App).edit},
 		{"auth", "obtain, verify and save a sat's credentials", (*App).auth},
+		{"up", "start every sat, or the named ones", (*App).up},
+		{"down", "stop every sat, or the named ones", (*App).down},
+		{"ls", "list sats with their credentials, state and URL", (*App).ls},
 		{"inspect", "print a sat's manifest summary and compiled Cedar policy", (*App).inspect},
 		{"version", "print the sat version", (*App).version},
 	}

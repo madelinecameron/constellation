@@ -7,6 +7,7 @@ import (
 	"encoding/hex"
 	"errors"
 	"fmt"
+	"io"
 	"net"
 	"os/exec"
 	"strconv"
@@ -18,14 +19,21 @@ import (
 // Tests replace it so they need neither Docker nor Python.
 type Runner interface {
 	Run(ctx context.Context, dir, name string, args ...string) ([]byte, error)
+	// RunInput is Run with input as the command's standard input.
+	RunInput(ctx context.Context, input io.Reader, dir, name string, args ...string) ([]byte, error)
 }
 
 // ExecRunner runs commands with os/exec.
 type ExecRunner struct{}
 
-func (ExecRunner) Run(ctx context.Context, dir, name string, args ...string) ([]byte, error) {
+func (r ExecRunner) Run(ctx context.Context, dir, name string, args ...string) ([]byte, error) {
+	return r.RunInput(ctx, nil, dir, name, args...)
+}
+
+func (ExecRunner) RunInput(ctx context.Context, input io.Reader, dir, name string, args ...string) ([]byte, error) {
 	cmd := exec.CommandContext(ctx, name, args...)
 	cmd.Dir = dir
+	cmd.Stdin = input
 	var stdout, stderr bytes.Buffer
 	cmd.Stdout = &stdout
 	cmd.Stderr = &stderr

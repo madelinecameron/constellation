@@ -4,6 +4,7 @@ import (
 	"bytes"
 	"context"
 	"fmt"
+	"io"
 	"os"
 	"strings"
 	"sync"
@@ -14,8 +15,9 @@ import (
 
 // call is one command a fakeRunner saw.
 type call struct {
-	dir  string
-	args []string
+	dir   string
+	args  []string
+	input []byte
 }
 
 func (c call) String() string { return strings.Join(c.args, " ") }
@@ -28,8 +30,19 @@ type fakeRunner struct {
 	answers map[string]func(c call) ([]byte, error)
 }
 
-func (f *fakeRunner) Run(_ context.Context, dir, name string, args ...string) ([]byte, error) {
+func (f *fakeRunner) Run(ctx context.Context, dir, name string, args ...string) ([]byte, error) {
+	return f.RunInput(ctx, nil, dir, name, args...)
+}
+
+func (f *fakeRunner) RunInput(_ context.Context, input io.Reader, dir, name string, args ...string) ([]byte, error) {
 	c := call{dir: dir, args: append([]string{name}, args...)}
+	if input != nil {
+		data, err := io.ReadAll(input)
+		if err != nil {
+			return nil, err
+		}
+		c.input = data
+	}
 	f.mu.Lock()
 	f.calls = append(f.calls, c)
 	f.mu.Unlock()
