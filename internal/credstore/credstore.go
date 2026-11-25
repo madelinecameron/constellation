@@ -44,14 +44,20 @@ func For(h home.Home, sat string) (Store, error) {
 }
 
 // Choose returns the store to save sat's credentials to: the Vault entry
-// at vaultPath, or the file store when vaultPath is empty. Its Put makes
-// it the store For returns from then on.
-func Choose(h home.Home, sat, vaultPath string) (Store, error) {
+// at vaultPath, the file store when toFile, and otherwise the store For
+// returns, so the sat stays where it is. Its Put makes it the store For
+// returns from then on.
+func Choose(h home.Home, sat, vaultPath string, toFile bool) (Store, error) {
 	if err := home.ValidateName(sat); err != nil {
 		return nil, err
 	}
-	if vaultPath == "" {
+	switch {
+	case vaultPath != "" && toFile:
+		return nil, errors.New("choose either a Vault path or the file store, not both")
+	case toFile:
 		return &FileStore{Dir: h.CredentialsDir()}, nil
+	case vaultPath == "":
+		return For(h, sat)
 	}
 	if err := ValidateVaultPath(vaultPath); err != nil {
 		return nil, err

@@ -57,7 +57,8 @@ loopback port and keeps the access token, refresh token and client. It saves
 nothing if the check fails.
 
 Credentials go to `<home>/credentials/<name>.json` (mode 0600), or to Vault
-with `--vault`. See [`credentials.md`](credentials.md).
+with `--vault`. Without `--vault` or `--file` they are saved wherever the sat's
+credentials are now. See [`credentials.md`](credentials.md).
 
 | Flag | Meaning |
 | --- | --- |
@@ -70,6 +71,7 @@ with `--vault`. See [`credentials.md`](credentials.md).
 | `--timeout <duration>` | How long to wait for the OAuth redirect and the check. Default `5m`. |
 | `--no-verify` | Save without checking against the connector. |
 | `--vault <path>` | Save to this Vault KV v2 entry, e.g. `secret/team/app`, instead of a file. Later commands read the sat's credentials from there. |
+| `--file` | Save to `<home>/credentials/<name>.json`, moving the sat's credentials out of Vault. Not with `--vault`. |
 
 ## `sat up [name...]`
 

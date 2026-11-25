@@ -99,7 +99,7 @@ func TestVaultStoreLifecycle(t *testing.T) {
 	if err := (&FileStore{Dir: h.CredentialsDir()}).Put(ctx, "my-gh", apiKey("old")); err != nil {
 		t.Fatal(err)
 	}
-	s, err := Choose(h, "my-gh", "kv/team/app")
+	s, err := Choose(h, "my-gh", "kv/team/app", false)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -191,7 +191,7 @@ func TestFileStorePutSwitchesBackFromVault(t *testing.T) {
 	if err := vs.Put(ctx, "gh", apiKey("v")); err != nil {
 		t.Fatal(err)
 	}
-	fs, err := Choose(h, "gh", "")
+	fs, err := Choose(h, "gh", "", true)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -208,6 +208,32 @@ func TestFileStorePutSwitchesBackFromVault(t *testing.T) {
 	}
 	if f.Credentials["access_token"] != "f" {
 		t.Fatalf("read %v from %#v", f.Credentials, s)
+	}
+}
+
+func TestChooseKeepsTheCurrentStore(t *testing.T) {
+	ctx := context.Background()
+	h := home.Home{Root: t.TempDir()}
+	s, err := Choose(h, "gh", "", false)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if _, ok := s.(*FileStore); !ok {
+		t.Fatalf("Choose without a ref = %#v", s)
+	}
+	vs := &VaultStore{Path: "kv/team/app", Field: "shared_gh", CLI: newFakeVault(), RefDir: h.CredentialsDir()}
+	if err := vs.Put(ctx, "gh", apiKey("v")); err != nil {
+		t.Fatal(err)
+	}
+	s, err = Choose(h, "gh", "", false)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if got, ok := s.(*VaultStore); !ok || got.Path != "kv/team/app" || got.Field != "shared_gh" || got.RefDir != h.CredentialsDir() {
+		t.Fatalf("Choose with a ref = %#v", s)
+	}
+	if _, err := Choose(h, "gh", "kv/team/app", true); err == nil {
+		t.Fatal("Choose accepted both a Vault path and the file store")
 	}
 }
 
@@ -268,7 +294,7 @@ func TestForRejectsBadRef(t *testing.T) {
 	if _, err := For(h, "gh"); err == nil {
 		t.Fatal("For accepted a malformed ref")
 	}
-	if _, err := Choose(h, "gh", "-x"); err == nil {
+	if _, err := Choose(h, "gh", "-x", false); err == nil {
 		t.Fatal("Choose accepted a flag as a path")
 	}
 }
@@ -298,7 +324,7 @@ func TestVaultIntegration(t *testing.T) {
 		}
 	}
 
-	s, err := Choose(h, "my-gh", path)
+	s, err := Choose(h, "my-gh", path, false)
 	if err != nil {
 		t.Fatal(err)
 	}

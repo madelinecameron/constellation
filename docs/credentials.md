@@ -25,7 +25,9 @@ vault://<path>#<field>
 
 and deletes any `<name>.json`. Every later command (`sat up`, `sat ls`,
 `sat inspect`, `sat rm`) reads the `.ref` file and uses Vault for that sat.
-Running `sat auth` again without `--vault` moves the sat back to a file.
+Running `sat auth` again without `--vault` keeps the credentials where they
+are, in the same Vault field. To move the sat back to a file, run
+`sat auth <name> --file`, which writes `<name>.json` and deletes the `.ref`.
 `sat` calls the `vault` CLI, which reads `VAULT_ADDR`, `VAULT_TOKEN` and the
 rest of its configuration from the environment.
 

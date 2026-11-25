@@ -105,7 +105,9 @@ sat auth github-issues --vault secret/team/app
 
 This saves them as JSON in the field `github_issues_credentials` of that KV
 v2 entry, using the `vault` CLI with your `VAULT_ADDR` and `VAULT_TOKEN`.
-From then on `sat up` reads them from Vault. See
+From then on `sat up` reads them from Vault, and `sat auth github-issues`
+saves new ones there too; `sat auth github-issues --file` moves them back to a
+file. See
 [`docs/credentials.md`](docs/credentials.md).
 
 ## Commands

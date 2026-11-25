@@ -454,7 +454,37 @@ func TestAuthSavesToVault(t *testing.T) {
 	}
 }
 
-func TestAuthWithoutVaultSwitchesBackToFile(t *testing.T) {
+func TestAuthKeepsCredentialsInVault(t *testing.T) {
+	vault := fakeVaultBin(t)
+	ta := newTestApp(t)
+	ta.answerPrompts(t, map[string]string{"access_token": sentinel})
+	sat := ta.addSat(t, demoSat)
+	ref := filepath.Join(ta.home.CredentialsDir(), sat+".ref")
+	if err := os.MkdirAll(ta.home.CredentialsDir(), 0o700); err != nil {
+		t.Fatal(err)
+	}
+	if err := os.WriteFile(ref, []byte("vault://kv/team/app#shared_demo\n"), 0o600); err != nil {
+		t.Fatal(err)
+	}
+	if code := ta.run("auth", sat, "--no-verify"); code != ExitOK {
+		t.Fatalf("exit = %d: %s", code, ta.stderr)
+	}
+	calls, err := os.ReadFile(filepath.Join(vault, "calls"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	if string(calls) != "kv patch kv/team/app shared_demo=-\n" {
+		t.Fatalf("vault calls = %q", calls)
+	}
+	if got, err := os.ReadFile(ref); err != nil || string(got) != "vault://kv/team/app#shared_demo\n" {
+		t.Fatalf("ref = %q, %v", got, err)
+	}
+	if _, err := os.Stat(filepath.Join(ta.home.CredentialsDir(), sat+".json")); !errors.Is(err, os.ErrNotExist) {
+		t.Fatalf("credentials file written: %v", err)
+	}
+}
+
+func TestAuthFileMovesCredentialsOutOfVault(t *testing.T) {
 	ta := newTestApp(t)
 	ta.answerPrompts(t, map[string]string{"access_token": sentinel})
 	sat := ta.addSat(t, demoSat)
@@ -465,7 +495,7 @@ func TestAuthWithoutVaultSwitchesBackToFile(t *testing.T) {
 	if err := os.WriteFile(ref, []byte("vault://kv/team/app#demo_credentials\n"), 0o600); err != nil {
 		t.Fatal(err)
 	}
-	if code := ta.run("auth", sat, "--no-verify"); code != ExitOK {
+	if code := ta.run("auth", sat, "--no-verify", "--file"); code != ExitOK {
 		t.Fatalf("exit = %d: %s", code, ta.stderr)
 	}
 	if _, err := os.Stat(ref); !errors.Is(err, os.ErrNotExist) {
@@ -473,6 +503,16 @@ func TestAuthWithoutVaultSwitchesBackToFile(t *testing.T) {
 	}
 	if f := ta.stored(t, sat); f.Credentials["access_token"] != sentinel {
 		t.Fatalf("stored %v", f.Credentials)
+	}
+}
+
+func TestAuthRejectsVaultAndFile(t *testing.T) {
+	ta := newTestApp(t)
+	if code := ta.run("auth", ta.addSat(t, demoSat), "--no-verify", "--vault", "kv/team/app", "--file"); code == ExitOK {
+		t.Fatal("accepted --vault with --file")
+	}
+	if !strings.Contains(ta.stderr.String(), "mutually exclusive") {
+		t.Fatalf("stderr = %s", ta.stderr)
 	}
 }
 

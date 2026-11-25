@@ -35,11 +35,12 @@ type authOptions struct {
 	listen       string
 	noVerify     bool
 	vault        string
+	file         bool
 	timeout      time.Duration
 }
 
 func (a *App) auth(ctx context.Context, args []string) (int, error) {
-	fs := a.flagSet("auth", "<name> [--provider <id>] [--field <name>]... [--client-id <id> --client-secret <secret>] [--no-verify] [--vault <path>]")
+	fs := a.flagSet("auth", "<name> [--provider <id>] [--field <name>]... [--client-id <id> --client-secret <secret>] [--no-verify] [--vault <path> | --file]")
 	var o authOptions
 	fs.StringVar(&o.provider, "provider", "", "credential provider to authorize when the manifest declares several")
 	fs.Var(&o.fields, "field", "api_key credential field to prompt for; repeatable (default access_token)")
@@ -48,7 +49,8 @@ func (a *App) auth(ctx context.Context, args []string) (int, error) {
 	fs.StringVar(&o.clientSecret, "client-secret", "", "OAuth client secret (or $"+oauthEnvPrefix+"CLIENT_SECRET, which keeps it out of the process list)")
 	fs.StringVar(&o.listen, "listen", "", "loopback address for the OAuth redirect, e.g. 127.0.0.1:8085 (default a random port)")
 	fs.BoolVar(&o.noVerify, "no-verify", false, "save the credentials without verifying them against the connector")
-	fs.StringVar(&o.vault, "vault", "", "save to this Vault KV v2 entry, e.g. secret/team/app, instead of a file; later commands read the sat's credentials from there")
+	fs.StringVar(&o.vault, "vault", "", "save to this Vault KV v2 entry, e.g. secret/team/app; later commands read the sat's credentials from there (default where they are now)")
+	fs.BoolVar(&o.file, "file", false, "save to a file in the sat home, moving the sat's credentials out of Vault")
 	fs.DurationVar(&o.timeout, "timeout", 5*time.Minute, "how long to wait for the OAuth redirect and verification")
 	pos, err := parse(fs, args)
 	if err != nil {
@@ -56,6 +58,9 @@ func (a *App) auth(ctx context.Context, args []string) (int, error) {
 	}
 	if len(pos) != 1 {
 		return 0, usageError(fs, "expected one sat name")
+	}
+	if o.vault != "" && o.file {
+		return 0, usageError(fs, "--vault and --file are mutually exclusive")
 	}
 	h, err := a.home()
 	if err != nil {
@@ -69,7 +74,7 @@ func (a *App) auth(ctx context.Context, args []string) (int, error) {
 	if err != nil {
 		return 0, err
 	}
-	store, err := credstore.Choose(h, m.Name, o.vault)
+	store, err := credstore.Choose(h, m.Name, o.vault, o.file)
 	if err != nil {
 		return 0, err
 	}
