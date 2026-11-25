@@ -17,11 +17,20 @@ import (
 )
 
 // scriptedPrompter answers by prompt title and otherwise takes each prompt's
-// default, recording every title it was asked.
+// default, recording every title it was asked and the defaults of selects
+// and inputs.
 type scriptedPrompter struct {
-	t       *testing.T
-	answers map[string]any
-	asked   []string
+	t        *testing.T
+	answers  map[string]any
+	asked    []string
+	defaults map[string]string
+}
+
+func (p *scriptedPrompter) recordDefault(title, def string) {
+	if p.defaults == nil {
+		p.defaults = map[string]string{}
+	}
+	p.defaults[title] = def
 }
 
 func (p *scriptedPrompter) answer(title string) (any, bool) {
@@ -31,6 +40,7 @@ func (p *scriptedPrompter) answer(title string) (any, bool) {
 }
 
 func (p *scriptedPrompter) Select(title, _ string, options []choice, def string) (string, error) {
+	p.recordDefault(title, def)
 	if v, ok := p.answer(title); ok {
 		return v.(string), nil
 	}
@@ -58,6 +68,7 @@ func (p *scriptedPrompter) MultiSelect(title, _ string, options []choice, valida
 }
 
 func (p *scriptedPrompter) Input(title, _, def string, validate func(string) error) (string, error) {
+	p.recordDefault(title, def)
 	v := def
 	if a, ok := p.answer(title); ok {
 		v = a.(string)
@@ -102,12 +113,20 @@ func fakeRepo(t *testing.T) string {
 	return repo
 }
 
+const (
+	scopedListSchema = `{"type": "object", "properties": {"project": {"type": "string", "description": "Project key."}, "page": {"type": "integer"}}}`
+	scopedGetSchema  = `{"type": "object", "properties": {"project": {"type": "string"}, "id": {"type": "string"}}, "required": ["project", "id"]}`
+	scopedNewSchema  = `{"type": "object", "properties": {"project": {"type": "string"}, "title": {"type": "string"}}}`
+)
+
 func initCapabilities(t *testing.T) []byte {
 	t.Helper()
 	resp := &connectorv1.GetCapabilitiesResponse{Capabilities: []*connectorv1.CapabilityDeclaration{
-		{CapabilityId: "demo.list", Provider: "demo", Description: "List items.", ParameterSchemaJson: listSchema},
-		{CapabilityId: "demo.create", Provider: "demo", Description: "Create an item.", ParameterSchemaJson: createSchema},
-		{CapabilityId: "demo.delete", Provider: "demo", Description: manifest.DestructivePrefix + "Delete an item.", ParameterSchemaJson: `{}`},
+		{CapabilityId: "demo.list", Provider: "demo", Description: "List items.", ParameterSchemaJson: scopedListSchema},
+		{CapabilityId: "demo.get", Provider: "demo", Description: "Get an item.", ParameterSchemaJson: scopedGetSchema},
+		{CapabilityId: "demo.get_user", Provider: "demo", Description: "Who the token belongs to.", ParameterSchemaJson: `{}`},
+		{CapabilityId: "demo.create", Provider: "demo", Description: "Create an item.", ParameterSchemaJson: scopedNewSchema},
+		{CapabilityId: "demo.delete", Provider: "demo", Description: manifest.DestructivePrefix + "Delete an item.", ParameterSchemaJson: scopedGetSchema},
 	}}
 	out, err := protojson.Marshal(resp)
 	if err != nil {
@@ -118,16 +137,180 @@ func initCapabilities(t *testing.T) []byte {
 
 func newInitApp(t *testing.T, answers map[string]any) (*testApp, *scriptedPrompter) {
 	t.Helper()
+	return newInitAppWith(t, answers, initCapabilities(t))
+}
+
+// newInitAppWith is an app whose connector-demo image prints capabilities.
+func newInitAppWith(t *testing.T, answers map[string]any, capabilities []byte) (*testApp, *scriptedPrompter) {
+	t.Helper()
 	ta := newTestApp(t)
 	p := &scriptedPrompter{t: t, answers: answers}
 	ta.Prompter = p
 	ta.env[repoEnv] = fakeRepo(t)
 	ta.answer("docker image inspect", nil)
-	ta.answer("docker run --rm --network none --entrypoint python constellation/connector-demo:dev main.py --print-capabilities", initCapabilities(t))
+	ta.answer("docker run --rm --network none --entrypoint python constellation/connector-demo:dev main.py --print-capabilities", capabilities)
 	return ta, p
 }
 
-func TestInitWritesAndLocksANewSat(t *testing.T) {
+func runInit(t *testing.T, ta *testApp, args ...string) *manifest.Manifest {
+	t.Helper()
+	if code := ta.run(args...); code != ExitOK {
+		t.Fatalf("exit = %d: %s", code, ta.stderr)
+	}
+	name := "demo"
+	if args[0] == "edit" {
+		name = args[1]
+	}
+	m, err := manifest.Load(ta.home.ManifestPath(name))
+	if err != nil {
+		t.Fatal(err)
+	}
+	l, err := manifest.LoadLock(ta.home.LockPath(name))
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := l.Check(m); err != nil {
+		t.Fatal(err)
+	}
+	return m
+}
+
+func capabilityNames(m *manifest.Manifest) []string {
+	var names []string
+	for _, c := range m.Capabilities {
+		names = append(names, c.Name)
+	}
+	return names
+}
+
+func TestInitDefaultsToReadOnly(t *testing.T) {
+	ta, p := newInitApp(t, nil)
+	m := runInit(t, ta, "init", "demo")
+
+	want := &manifest.Manifest{
+		Name:        "demo",
+		Version:     "0.1.0",
+		Description: "Reads demo. Cannot change or delete anything.",
+		Connector:   manifest.Connector{Svc: "svc-demo", Name: "connector-demo", Provider: "demo", Image: "constellation/connector-demo:dev"},
+		Capabilities: []manifest.Capability{
+			{Name: "demo.get", Effect: manifest.EffectRead},
+			{Name: "demo.get_user", Effect: manifest.EffectRead},
+			{Name: "demo.list", Effect: manifest.EffectRead},
+		},
+		Credentials: []manifest.Credential{{Kind: manifest.CredentialAPIKey, Provider: "demo"}},
+		Egress:      []string{"api.demo.dev"},
+		Limits:      manifest.Limits{RatePerMinute: 60, Memory: "256Mi", CPU: "500m"},
+	}
+	if !reflect.DeepEqual(m, want) {
+		data, _ := os.ReadFile(ta.home.ManifestPath("demo"))
+		t.Fatalf("sat.yaml:\n%s", data)
+	}
+	if wantAsked := []string{"Access", "Limit project", "Write " + ta.home.ManifestPath("demo") + "?"}; !slices.Equal(p.asked, wantAsked) {
+		t.Fatalf("asked %q, want %q", p.asked, wantAsked)
+	}
+	if p.defaults["Access"] != string(accessRead) {
+		t.Fatalf("Access default = %q", p.defaults["Access"])
+	}
+	if ta.runner.ran("docker build") {
+		t.Fatal("rebuilt images that exist")
+	}
+	if !strings.Contains(ta.stderr.String(), "sat auth demo\n") || !strings.Contains(ta.stderr.String(), "sat up") {
+		t.Fatalf("no next steps: %s", ta.stderr)
+	}
+}
+
+func TestInitReadAndWriteAsksForApproval(t *testing.T) {
+	ta, _ := newInitApp(t, map[string]any{"Access": string(accessReadWrite)})
+	m := runInit(t, ta, "init", "demo")
+	if got := capabilityNames(m); !slices.Equal(got, []string{"demo.create", "demo.get", "demo.get_user", "demo.list"}) {
+		t.Fatalf("capabilities = %v", got)
+	}
+	create, _ := m.Capability("demo.create")
+	if create.Effect != manifest.EffectWrite || !create.RequireApproval {
+		t.Fatalf("demo.create = %+v", create)
+	}
+	if list, _ := m.Capability("demo.list"); list.RequireApproval {
+		t.Fatal("a read needs approval")
+	}
+	if !strings.Contains(m.Description, "approve each change") {
+		t.Fatalf("description = %q", m.Description)
+	}
+}
+
+func TestInitPinsAScopeAcrossTools(t *testing.T) {
+	for answer, leaf := range map[string]map[string]any{
+		"alpha":        {"eq": "alpha"},
+		" alpha, beta": {"in": []any{"alpha", "beta"}},
+	} {
+		t.Run(answer, func(t *testing.T) {
+			ta, p := newInitApp(t, map[string]any{"Access": string(accessReadWrite), "Limit project": answer})
+			m := runInit(t, ta, "init", "demo")
+			for _, c := range m.Capabilities {
+				var want map[string]any
+				if c.Name != "demo.get_user" {
+					want = map[string]any{"project": leaf}
+				}
+				if !reflect.DeepEqual(c.Pins, want) {
+					t.Errorf("%s pins = %v, want %v", c.Name, c.Pins, want)
+				}
+			}
+			if n := strings.Count(strings.Join(p.asked, "\n"), "Limit "); n != 1 {
+				t.Fatalf("asked %q", p.asked)
+			}
+		})
+	}
+}
+
+func TestInitPickTools(t *testing.T) {
+	ta, p := newInitApp(t, map[string]any{"Access": string(accessPick), "Capabilities": []string{"demo.delete"}})
+	m := runInit(t, ta, "init", "demo")
+	if !reflect.DeepEqual(m.Capabilities, []manifest.Capability{{Name: "demo.delete", Effect: manifest.EffectDestructive, RequireApproval: true}}) {
+		t.Fatalf("capabilities = %+v", m.Capabilities)
+	}
+	if slices.Contains(p.asked, "demo.delete") || slices.Contains(p.asked, "Pins") {
+		t.Fatalf("asked %q", p.asked)
+	}
+}
+
+func TestInitAsksForEgressOnlyWhenNoneIsFound(t *testing.T) {
+	ta, p := newInitApp(t, map[string]any{"Egress hosts": "api.other.dev"})
+	ta.answer("docker run --rm --network none --entrypoint python constellation/connector-other:dev", initCapabilities(t))
+	if code := ta.run("init", "other", "--name", "demo"); code != ExitOK {
+		t.Fatalf("exit = %d: %s", code, ta.stderr)
+	}
+	m, err := manifest.Load(ta.home.ManifestPath("demo"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	if !slices.Equal(m.Egress, []string{"api.other.dev"}) || !slices.Contains(p.asked, "Egress hosts") {
+		t.Fatalf("egress %v, asked %q", m.Egress, p.asked)
+	}
+}
+
+func TestInitInfersOAuthCredentials(t *testing.T) {
+	resp := &connectorv1.GetCapabilitiesResponse{Capabilities: []*connectorv1.CapabilityDeclaration{
+		{CapabilityId: "github.get_repo", Provider: "github", ParameterSchemaJson: `{}`, RequiredScopes: []string{"repo"}},
+		{CapabilityId: "github.delete_repo", Provider: "github", Description: manifest.DestructivePrefix, ParameterSchemaJson: `{}`, RequiredScopes: []string{"delete_repo"}},
+	}}
+	out, err := protojson.Marshal(resp)
+	if err != nil {
+		t.Fatal(err)
+	}
+	ta, p := newInitAppWith(t, nil, out)
+	m := runInit(t, ta, "init", "demo")
+	want := []manifest.Credential{{Kind: manifest.CredentialOAuth2, Provider: "github", Scopes: []string{"repo"}}}
+	if !reflect.DeepEqual(m.Credentials, want) {
+		t.Fatalf("credentials = %+v", m.Credentials)
+	}
+	if !slices.Contains(m.Egress, "github.com") {
+		t.Fatalf("egress %v lacks the token host", m.Egress)
+	}
+	if len(p.asked) != 2 {
+		t.Fatalf("asked %q", p.asked)
+	}
+}
+
+func TestInitAdvancedAsksEverything(t *testing.T) {
 	ta, p := newInitApp(t, map[string]any{
 		"Description":                     "Create and list demo items.",
 		"Capabilities":                    []string{"demo.list", "demo.create"},
@@ -139,67 +322,22 @@ func TestInitWritesAndLocksANewSat(t *testing.T) {
 		"How to pin demo.list.page":       []string{"gte"},
 		"demo.list.page gte":              "1",
 	})
-	if code := ta.run("init", "demo"); code != ExitOK {
-		t.Fatalf("exit = %d: %s", code, ta.stderr)
+	m := runInit(t, ta, "init", "demo", "--advanced")
+	want := []manifest.Capability{
+		{Name: "demo.create", Effect: manifest.EffectWrite, Pins: map[string]any{"project": map[string]any{"in": []any{"alpha", "beta"}}}},
+		{Name: "demo.list", Effect: manifest.EffectRead, Pins: map[string]any{"page": map[string]any{"gte": json.Number("1")}}},
 	}
-
-	m, err := manifest.Load(ta.home.ManifestPath("demo"))
-	if err != nil {
-		t.Fatal(err)
-	}
-	want := &manifest.Manifest{
-		Name:        "demo",
-		Version:     "0.1.0",
-		Description: "Create and list demo items.",
-		Connector:   manifest.Connector{Svc: "svc-demo", Name: "connector-demo", Provider: "demo", Image: "constellation/connector-demo:dev"},
-		Capabilities: []manifest.Capability{
-			{Name: "demo.create", Effect: manifest.EffectWrite, Pins: map[string]any{"project": map[string]any{"in": []any{"alpha", "beta"}}}},
-			{Name: "demo.list", Effect: manifest.EffectRead, Pins: map[string]any{"page": map[string]any{"gte": json.Number("1")}}},
-		},
-		Credentials: []manifest.Credential{{Kind: manifest.CredentialAPIKey, Provider: "demo"}},
-		Egress:      []string{"api.demo.dev"},
-		Limits:      manifest.Limits{RatePerMinute: 60, Memory: "256Mi", CPU: "500m"},
-	}
-	if !reflect.DeepEqual(m, want) {
+	if !reflect.DeepEqual(m.Capabilities, want) || m.Description != "Create and list demo items." {
 		data, _ := os.ReadFile(ta.home.ManifestPath("demo"))
 		t.Fatalf("sat.yaml:\n%s", data)
 	}
-
-	l, err := manifest.LoadLock(ta.home.LockPath("demo"))
-	if err != nil {
-		t.Fatal(err)
+	for _, title := range []string{"demo.create", "Credentials", "Egress hosts", "Other egress hosts"} {
+		if !slices.Contains(p.asked, title) {
+			t.Errorf("did not ask %q", title)
+		}
 	}
-	if h, _ := l.SchemaSHA256("demo.create"); h != mustHash(t, createSchema) {
-		t.Fatalf("demo.create locked to %s", h)
-	}
-	if err := l.Check(m); err != nil {
-		t.Fatal(err)
-	}
-	if ta.runner.ran("docker build") {
-		t.Fatal("rebuilt images that exist")
-	}
-	if slices.Contains(p.asked, "demo.list") {
-		t.Fatal("asked about a capability named as a read")
-	}
-	if !slices.Contains(p.asked, "demo.create") {
-		t.Fatal("did not ask to confirm the guessed effect of demo.create")
-	}
-	if !strings.Contains(ta.stderr.String(), "sat auth demo\n") || !strings.Contains(ta.stderr.String(), "sat up") {
-		t.Fatalf("no next steps: %s", ta.stderr)
-	}
-}
-
-func TestInitNamesTheSat(t *testing.T) {
-	ta, _ := newInitApp(t, map[string]any{"Capabilities": []string{"demo.list"}})
-	if code := ta.run("init", "connector-demo", "--name", "demo-reader"); code != ExitOK {
-		t.Fatalf("exit = %d: %s", code, ta.stderr)
-	}
-	m, err := manifest.Load(ta.home.ManifestPath("demo-reader"))
-	if err != nil {
-		t.Fatal(err)
-	}
-	if m.Name != "demo-reader" {
-		t.Fatalf("name = %s", m.Name)
+	if slices.Contains(p.asked, "Access") || slices.Contains(p.asked, "demo.list") {
+		t.Fatalf("asked %q", p.asked)
 	}
 }
 
@@ -214,7 +352,7 @@ func dockerBuilds(ta *testApp) []string {
 }
 
 func TestInitBuildsMissingImages(t *testing.T) {
-	ta, _ := newInitApp(t, map[string]any{"Capabilities": []string{"demo.list"}})
+	ta, _ := newInitApp(t, nil)
 	ta.runner.answers["docker image inspect"] = func(call) ([]byte, error) { return nil, errors.New("no such image") }
 	ta.answer("docker build", nil)
 	if code := ta.run("init", "demo"); code != ExitOK {
@@ -239,7 +377,7 @@ func TestInitBuildsMissingImages(t *testing.T) {
 }
 
 func TestInitRebuild(t *testing.T) {
-	ta, _ := newInitApp(t, map[string]any{"Capabilities": []string{"demo.list"}})
+	ta, _ := newInitApp(t, nil)
 	ta.answer("docker build", nil)
 	if code := ta.run("init", "demo", "--rebuild"); code != ExitOK {
 		t.Fatalf("exit = %d: %s", code, ta.stderr)
@@ -274,45 +412,90 @@ func TestInitErrors(t *testing.T) {
 		})
 	}
 }
-
-func TestEditKeepsUnchangedCapabilities(t *testing.T) {
+func TestEditStartsFromTheSat(t *testing.T) {
 	ta, p := newInitApp(t, map[string]any{
 		"Capabilities": []string{"demo.create", "demo.delete"},
 	})
 	ta.addSat(t, demoSat)
-	if code := ta.run("edit", "demo"); code != ExitOK {
-		t.Fatalf("exit = %d: %s", code, ta.stderr)
-	}
-	m, err := manifest.Load(ta.home.ManifestPath("demo"))
-	if err != nil {
-		t.Fatal(err)
+	m := runInit(t, ta, "edit", "demo")
+
+	if p.defaults["Access"] != string(accessPick) || p.defaults["Limit project"] != "alpha" {
+		t.Fatalf("defaults = %v", p.defaults)
 	}
 	create, _ := m.Capability("demo.create")
-	if !reflect.DeepEqual(create.Pins, map[string]any{"project": map[string]any{"eq": "alpha"}}) {
-		t.Fatalf("demo.create pins = %v", create.Pins)
+	if create.Effect != manifest.EffectWrite || create.RequireApproval ||
+		!reflect.DeepEqual(create.Pins, map[string]any{"project": map[string]any{"eq": "alpha"}}) {
+		t.Fatalf("demo.create = %+v", create)
 	}
 	del, ok := m.Capability("demo.delete")
-	if !ok || del.Effect != manifest.EffectDestructive || !del.RequireApproval {
+	if !ok || del.Effect != manifest.EffectDestructive || !del.RequireApproval ||
+		!reflect.DeepEqual(del.Pins, map[string]any{"project": map[string]any{"eq": "alpha"}}) {
 		t.Fatalf("demo.delete = %+v", del)
 	}
 	if _, ok := m.Capability("demo.list"); ok {
 		t.Fatal("demo.list was kept after being deselected")
 	}
-	if !slices.Contains(p.asked, "demo.delete") {
-		t.Fatal("did not ask whether demo.delete needs approval")
-	}
 	if m.Limits != (manifest.Limits{Memory: "128Mi", CPU: "250m"}) || !slices.Equal(m.Egress, []string{"api.demo.example"}) {
 		t.Fatalf("limits %+v, egress %v", m.Limits, m.Egress)
+	}
+	if !reflect.DeepEqual(m.Credentials, []manifest.Credential{{Kind: manifest.CredentialAPIKey, Provider: "demo"}}) {
+		t.Fatalf("credentials = %+v", m.Credentials)
+	}
+	if m.Connector.Image != connectorImage("demo") {
+		t.Fatalf("image = %s", m.Connector.Image)
+	}
+	out := ta.stdout.String()
+	if !strings.Contains(out, "WIDENS") || !strings.Contains(out, "demo.delete") {
+		t.Fatalf("no widening diff shown: %s", out)
+	}
+}
+
+func TestEditDefaultsToTheSatsAccessLevel(t *testing.T) {
+	ta, p := newInitApp(t, map[string]any{"Limit project": ""})
+	ta.addSat(t, `name: demo
+version: 0.1.0
+connector: {svc: svc-demo, name: connector-demo, provider: demo, image: constellation/connector-demo:dev}
+capabilities:
+  - {name: demo.get, effect: read, pins: {project: {in: [alpha, beta]}}}
+  - {name: demo.list, effect: read, pins: {project: {in: [alpha, beta]}, page: {gte: 1}}}
+  - {name: demo.get_user, effect: read}
+credentials:
+  - {kind: api_key, provider: demo}
+egress: [api.demo.dev]
+`)
+	m := runInit(t, ta, "edit", "demo")
+	if p.defaults["Access"] != string(accessRead) || p.defaults["Limit project"] != "alpha, beta" {
+		t.Fatalf("defaults = %v", p.defaults)
+	}
+	get, _ := m.Capability("demo.get")
+	list, _ := m.Capability("demo.list")
+	if get.Pins != nil || !reflect.DeepEqual(list.Pins, map[string]any{"page": map[string]any{"gte": json.Number("1")}}) {
+		t.Fatalf("pins: get %v, list %v", get.Pins, list.Pins)
 	}
 	if !strings.Contains(ta.stdout.String(), "WIDENS") {
 		t.Fatalf("no widening diff shown: %s", ta.stdout)
 	}
-	l, err := manifest.LoadLock(ta.home.LockPath("demo"))
-	if err != nil {
-		t.Fatal(err)
+}
+
+func TestEditAdvanced(t *testing.T) {
+	ta, p := newInitApp(t, map[string]any{
+		"Capabilities": []string{"demo.create", "demo.delete"},
+	})
+	ta.addSat(t, demoSat)
+	m := runInit(t, ta, "edit", "demo", "--advanced")
+	create, _ := m.Capability("demo.create")
+	if !reflect.DeepEqual(create.Pins, map[string]any{"project": map[string]any{"eq": "alpha"}}) {
+		t.Fatalf("demo.create pins = %v", create.Pins)
 	}
-	if err := l.Check(m); err != nil {
-		t.Fatal(err)
+	del, ok := m.Capability("demo.delete")
+	if !ok || del.Effect != manifest.EffectDestructive || !del.RequireApproval || del.Pins != nil {
+		t.Fatalf("demo.delete = %+v", del)
+	}
+	if !slices.Contains(p.asked, "demo.delete") || !slices.Contains(p.asked, "Reconfigure") {
+		t.Fatalf("asked %q", p.asked)
+	}
+	if !strings.Contains(ta.stdout.String(), "WIDENS") {
+		t.Fatalf("no widening diff shown: %s", ta.stdout)
 	}
 }
 
@@ -327,7 +510,7 @@ func TestEditUnknownSat(t *testing.T) {
 }
 
 func TestInitWritesNothingWhenDeclined(t *testing.T) {
-	ta, _ := newInitApp(t, map[string]any{"Capabilities": []string{"demo.list"}})
+	ta, _ := newInitApp(t, map[string]any{})
 	ta.Prompter.(*scriptedPrompter).answers["Write "+ta.home.ManifestPath("demo")+"?"] = false
 	if code := ta.run("init", "demo"); code != ExitOK {
 		t.Fatalf("exit = %d: %s", code, ta.stderr)

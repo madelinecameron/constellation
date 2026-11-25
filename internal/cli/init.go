@@ -25,8 +25,9 @@ import (
 )
 
 func (a *App) initSat(ctx context.Context, args []string) (int, error) {
-	fs := a.flagSet("init", "<connector> [--name <name>] [--rebuild]")
+	fs := a.flagSet("init", "<connector> [--name <name>] [--advanced] [--rebuild]")
 	name := fs.String("name", "", "name of the new sat (default: the connector's name without connector-)")
+	advanced := fs.Bool("advanced", false, advancedUsage)
 	rebuild := fs.Bool("rebuild", false, "rebuild the sat-base and connector images even if they exist")
 	pos, err := parse(fs, args)
 	if err != nil {
@@ -63,11 +64,12 @@ func (a *App) initSat(ctx context.Context, args []string) (int, error) {
 	} else if !errors.Is(err, os.ErrNotExist) {
 		return 0, err
 	}
-	return a.configure(ctx, h, repo, conn, satName, nil, *rebuild)
+	return a.configure(ctx, h, repo, conn, satName, nil, *advanced, *rebuild)
 }
 
 func (a *App) edit(ctx context.Context, args []string) (int, error) {
-	fs := a.flagSet("edit", "<name> [--rebuild]")
+	fs := a.flagSet("edit", "<name> [--advanced] [--rebuild]")
+	advanced := fs.Bool("advanced", false, advancedUsage)
 	rebuild := fs.Bool("rebuild", false, "rebuild the sat-base and connector images even if they exist")
 	pos, err := parse(fs, args)
 	if err != nil {
@@ -92,12 +94,14 @@ func (a *App) edit(ctx context.Context, args []string) (int, error) {
 		return 0, err
 	}
 	conn := connectorRef{Svc: old.Connector.Svc, Name: old.Connector.Name}
-	return a.configure(ctx, h, repo, conn, old.Name, old, *rebuild)
+	return a.configure(ctx, h, repo, conn, old.Name, old, *advanced, *rebuild)
 }
+
+const advancedUsage = "ask about each capability's effect, approval and pins, and about credentials and egress"
 
 // configure runs the wizard for the sat called name on conn, starting from
 // old when editing, and writes its sat.yaml and sat.lock.
-func (a *App) configure(ctx context.Context, h home.Home, repo string, conn connectorRef, name string, old *manifest.Manifest, rebuild bool) (int, error) {
+func (a *App) configure(ctx context.Context, h home.Home, repo string, conn connectorRef, name string, old *manifest.Manifest, advanced, rebuild bool) (int, error) {
 	if _, err := os.Stat(conn.dir(repo)); err != nil {
 		return 0, fmt.Errorf("connector %s/%s is not in %s: %w", conn.Svc, conn.Name, repo, err)
 	}
@@ -117,7 +121,7 @@ func (a *App) configure(ctx context.Context, h home.Home, repo string, conn conn
 		return 0, fmt.Errorf("%s declares no capabilities", conn.Name)
 	}
 
-	w := &wizard{p: a.Prompter, decls: decls, old: old, conn: conn, connDir: conn.dir(repo)}
+	w := &wizard{p: a.Prompter, decls: decls, old: old, conn: conn, connDir: conn.dir(repo), advanced: advanced}
 	m, err := w.run(name)
 	if err != nil {
 		return 0, err
@@ -174,12 +178,15 @@ func (a *App) configure(ctx context.Context, h home.Home, repo string, conn conn
 }
 
 // wizard asks for each part of a sat.yaml, starting from old when editing.
+// Unless advanced, it asks only for an access level and scope pins and
+// infers the rest.
 type wizard struct {
-	p       Prompter
-	decls   map[string]*connectorv1.CapabilityDeclaration
-	old     *manifest.Manifest
-	conn    connectorRef
-	connDir string
+	p        Prompter
+	decls    map[string]*connectorv1.CapabilityDeclaration
+	old      *manifest.Manifest
+	conn     connectorRef
+	connDir  string
+	advanced bool
 }
 
 func (w *wizard) run(satName string) (*manifest.Manifest, error) {
@@ -203,14 +210,27 @@ func (w *wizard) run(satName string) (*manifest.Manifest, error) {
 	}
 
 	var err error
-	if m.Description, err = w.p.Input("Description", "What an agent can do with this sat, and what it cannot.", m.Description, nil); err != nil {
-		return nil, err
-	}
-	if m.Capabilities, err = w.capabilities(); err != nil {
-		return nil, err
-	}
-	if m.Credentials, err = w.credentials(m.Capabilities); err != nil {
-		return nil, err
+	if w.advanced {
+		if m.Description, err = w.p.Input("Description", "What an agent can do with this sat, and what it cannot.", m.Description, nil); err != nil {
+			return nil, err
+		}
+		if m.Capabilities, err = w.capabilities(); err != nil {
+			return nil, err
+		}
+		if m.Credentials, err = w.credentials(m.Capabilities); err != nil {
+			return nil, err
+		}
+	} else {
+		var level accessLevel
+		if level, m.Capabilities, err = w.access(); err != nil {
+			return nil, err
+		}
+		if m.Description == "" {
+			m.Description = level.describe(w.conn.Short())
+		}
+		if m.Credentials, err = w.inferCredentials(m.Capabilities); err != nil {
+			return nil, err
+		}
 	}
 	if m.Egress, err = w.egress(m.Credentials); err != nil {
 		return nil, err
@@ -244,7 +264,9 @@ func (w *wizard) oldCapability(name string) (manifest.Capability, bool) {
 	return w.old.Capability(name)
 }
 
-func (w *wizard) capabilities() ([]manifest.Capability, error) {
+// pickCapabilities asks which capabilities the sat has, preselecting those
+// already in sat.yaml.
+func (w *wizard) pickCapabilities() ([]string, error) {
 	names := slices.Sorted(maps.Keys(w.decls))
 	options := make([]choice, len(names))
 	for i, name := range names {
@@ -268,6 +290,14 @@ func (w *wizard) capabilities() ([]manifest.Capability, error) {
 		return nil, err
 	}
 	slices.Sort(picked)
+	return picked, nil
+}
+
+func (w *wizard) capabilities() ([]manifest.Capability, error) {
+	picked, err := w.pickCapabilities()
+	if err != nil {
+		return nil, err
+	}
 
 	// Capabilities already in sat.yaml stay as they are unless picked here.
 	var kept []string
@@ -380,10 +410,18 @@ func (w *wizard) pinCapabilities(caps []manifest.Capability, fresh []string) err
 }
 
 func hasArguments(d *connectorv1.CapabilityDeclaration) bool {
+	return len(schemaProperties(d)) > 0
+}
+
+// schemaProperties are the top-level arguments of d's parameter schema.
+func schemaProperties(d *connectorv1.CapabilityDeclaration) map[string]schemaProperty {
 	var schema struct {
-		Properties map[string]json.RawMessage `json:"properties"`
+		Properties map[string]schemaProperty `json:"properties"`
 	}
-	return json.Unmarshal([]byte(d.GetParameterSchemaJson()), &schema) == nil && len(schema.Properties) > 0
+	if json.Unmarshal([]byte(d.GetParameterSchemaJson()), &schema) != nil {
+		return nil
+	}
+	return schema.Properties
 }
 
 // schemaProperty is the part of a JSON Schema property pins are built from.
@@ -408,17 +446,14 @@ func (p schemaProperty) kind() string {
 }
 
 func (w *wizard) pins(d *connectorv1.CapabilityDeclaration) (map[string]any, error) {
-	var schema struct {
-		Properties map[string]schemaProperty `json:"properties"`
-		Required   []string                  `json:"required"`
-	}
-	if err := json.Unmarshal([]byte(d.GetParameterSchemaJson()), &schema); err != nil || len(schema.Properties) == 0 {
+	props := schemaProperties(d)
+	if len(props) == 0 {
 		return nil, nil
 	}
-	args := slices.Sorted(maps.Keys(schema.Properties))
+	args := slices.Sorted(maps.Keys(props))
 	options := make([]choice, len(args))
 	for i, arg := range args {
-		p := schema.Properties[arg]
+		p := props[arg]
 		options[i] = choice{Label: fmt.Sprintf("%s (%s)  %s", arg, cmp.Or(p.kind(), "any"), truncate(p.Description, 60)), Value: arg}
 	}
 	picked, err := w.p.MultiSelect("Arguments of "+d.GetCapabilityId()+" to pin",
@@ -428,7 +463,7 @@ func (w *wizard) pins(d *connectorv1.CapabilityDeclaration) (map[string]any, err
 	}
 	pins := map[string]any{}
 	for _, arg := range picked {
-		leaf, err := w.pinArgument(d.GetCapabilityId(), arg, schema.Properties[arg])
+		leaf, err := w.pinArgument(d.GetCapabilityId(), arg, props[arg])
 		if err != nil {
 			return nil, err
 		}
@@ -608,14 +643,8 @@ func (w *wizard) credentials(caps []manifest.Capability) ([]manifest.Credential,
 		return []manifest.Credential{{Kind: manifest.CredentialAPIKey, Provider: provider}}, nil
 	}
 
-	if ids := oauth.IDs(); !slices.Contains(ids, provider) {
-		options := make([]choice, len(ids))
-		for i, id := range ids {
-			options[i] = choice{Label: id, Value: id}
-		}
-		if provider, err = w.p.Select("OAuth provider", "The authorization server sat auth signs in with.", options, ids[0]); err != nil {
-			return nil, err
-		}
+	if provider, err = w.oauthProvider(provider); err != nil {
+		return nil, err
 	}
 
 	cred := manifest.Credential{Kind: manifest.CredentialOAuth2, Provider: provider}
@@ -646,16 +675,30 @@ func (w *wizard) egress(creds []manifest.Credential) ([]string, error) {
 	if err != nil {
 		return nil, err
 	}
+	var tokenHosts []string
 	for _, c := range creds {
 		if p, ok := oauth.Lookup(c.Provider); ok && c.Kind == manifest.CredentialOAuth2 {
 			if u, err := url.Parse(p.TokenURL); err == nil && manifest.ValidEgressHost(u.Hostname()) {
-				found = appendUnique(found, u.Hostname())
+				tokenHosts = appendUnique(tokenHosts, u.Hostname())
 			}
 		}
 	}
+	found = appendUnique(found, tokenHosts...)
 	var old []string
 	if w.old != nil {
 		old = w.old.Egress
+	}
+	if !w.advanced {
+		hosts := found
+		if w.old != nil {
+			hosts = appendUnique(slices.Clone(old), tokenHosts...)
+		}
+		if len(hosts) > 0 || w.old != nil {
+			slices.Sort(hosts)
+			return hosts, nil
+		}
+		extra, err := w.p.Input("Egress hosts", "The connector's source names no https hosts. Comma-separated hostnames it may reach on port 443; leave empty for none.", "", validHosts)
+		return splitList(extra), err
 	}
 	hosts := appendUnique(slices.Clone(old), found...)
 	slices.Sort(hosts)
@@ -670,18 +713,20 @@ func (w *wizard) egress(creds []manifest.Credential) ([]string, error) {
 			return nil, err
 		}
 	}
-	extra, err := w.p.Input("Other egress hosts", "Comma-separated hostnames; leave empty for none.", "", func(s string) error {
-		for _, h := range splitList(s) {
-			if !manifest.ValidEgressHost(h) {
-				return fmt.Errorf("%q is not a lowercase hostname", h)
-			}
-		}
-		return nil
-	})
+	extra, err := w.p.Input("Other egress hosts", "Comma-separated hostnames; leave empty for none.", "", validHosts)
 	if err != nil {
 		return nil, err
 	}
 	return appendUnique(picked, splitList(extra)...), nil
+}
+
+func validHosts(s string) error {
+	for _, h := range splitList(s) {
+		if !manifest.ValidEgressHost(h) {
+			return fmt.Errorf("%q is not a lowercase hostname", h)
+		}
+	}
+	return nil
 }
 
 var hostInSource = regexp.MustCompile(`https://([a-z0-9.-]+\.[a-z]{2,63})\b`)
