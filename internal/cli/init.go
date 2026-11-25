@@ -17,64 +17,95 @@ import (
 	"strings"
 
 	connectorv1 "github.com/madelinecameron/constellation/gen/connector/v1"
+	"github.com/madelinecameron/constellation/internal/credstore"
+	"github.com/madelinecameron/constellation/internal/home"
 	"github.com/madelinecameron/constellation/internal/manifest"
 	"github.com/madelinecameron/constellation/internal/oauth"
 	"github.com/madelinecameron/constellation/internal/parampolicy"
 )
 
 func (a *App) initSat(ctx context.Context, args []string) (int, error) {
-	fs := a.flagSet("init", "<sat-dir> [--connector <name>] [--repo <path>] [--image-prefix <prefix>] [--tag <tag>]")
-	connectorName := fs.String("connector", "", "connector to build the sat on, e.g. google-drive (default: asks, or the one sat.yaml names)")
-	repoFlag := fs.String("repo", "", "Constellation checkout to build from (default: the one holding the current directory)")
-	prefix := fs.String("image-prefix", "constellation", "image name prefix, as make uses")
-	tag := fs.String("tag", "dev", "image tag, as make uses")
+	fs := a.flagSet("init", "<connector> [--name <name>] [--rebuild]")
+	name := fs.String("name", "", "name of the new sat (default: the connector's name without connector-)")
+	rebuild := fs.Bool("rebuild", false, "rebuild the sat-base and connector images even if they exist")
 	pos, err := parse(fs, args)
 	if err != nil {
 		return 0, err
 	}
 	if len(pos) != 1 {
-		return 0, usageError(fs, "expected one sat directory, e.g. sats/drive-reader")
+		return 0, usageError(fs, "expected one connector, e.g. github")
 	}
 	if a.Prompter == nil {
 		return 0, errNotTerminal
 	}
-
-	satDir := pos[0]
-	satName := filepath.Base(filepath.Clean(satDir))
-	repo := *repoFlag
-	if repo == "" {
-		if repo, err = findRepo("."); err != nil {
-			return 0, err
-		}
-	} else if !isRepo(repo) {
-		return 0, fmt.Errorf("%s is not a Constellation checkout", repo)
-	}
-	images := imageNames{prefix: *prefix, tag: *tag}
-
-	path := filepath.Join(satDir, "sat.yaml")
-	var old *manifest.Manifest
-	if data, err := os.ReadFile(path); err == nil {
-		if old, err = manifest.Parse(data); err != nil {
-			return 0, fmt.Errorf("%s: %w", path, err)
-		}
-		a.logf("editing %s\n", path)
-	} else if !errors.Is(err, os.ErrNotExist) {
+	h, err := a.home()
+	if err != nil {
 		return 0, err
 	}
-
+	repo, err := a.repo()
+	if err != nil {
+		return 0, err
+	}
 	refs, err := listConnectors(repo)
 	if err != nil {
 		return 0, err
 	}
-	conn, err := a.pickConnector(refs, *connectorName, old, satName)
+	conn, err := findConnector(refs, pos[0])
 	if err != nil {
 		return 0, err
 	}
-
-	if err := a.buildSatImage(ctx, repo, conn, satName, satDir, images); err != nil {
+	satName := cmp.Or(*name, conn.Short())
+	if err := home.ValidateName(satName); err != nil {
+		return 0, fmt.Errorf("%w; choose another with --name", err)
+	}
+	if _, err := os.Stat(h.ManifestPath(satName)); err == nil {
+		return 0, fmt.Errorf("sat %s already exists; change it with: sat edit %s", satName, satName)
+	} else if !errors.Is(err, os.ErrNotExist) {
 		return 0, err
 	}
-	out, err := printCapabilitiesFromImage(ctx, a.Runner, images.sat(satName))
+	return a.configure(ctx, h, repo, conn, satName, nil, *rebuild)
+}
+
+func (a *App) edit(ctx context.Context, args []string) (int, error) {
+	fs := a.flagSet("edit", "<name> [--rebuild]")
+	rebuild := fs.Bool("rebuild", false, "rebuild the sat-base and connector images even if they exist")
+	pos, err := parse(fs, args)
+	if err != nil {
+		return 0, err
+	}
+	if len(pos) != 1 {
+		return 0, usageError(fs, "expected one sat name")
+	}
+	if a.Prompter == nil {
+		return 0, errNotTerminal
+	}
+	h, err := a.home()
+	if err != nil {
+		return 0, err
+	}
+	old, err := loadSat(h, pos[0])
+	if err != nil {
+		return 0, err
+	}
+	repo, err := a.repo()
+	if err != nil {
+		return 0, err
+	}
+	conn := connectorRef{Svc: old.Connector.Svc, Name: old.Connector.Name}
+	return a.configure(ctx, h, repo, conn, old.Name, old, *rebuild)
+}
+
+// configure runs the wizard for the sat called name on conn, starting from
+// old when editing, and writes its sat.yaml and sat.lock.
+func (a *App) configure(ctx context.Context, h home.Home, repo string, conn connectorRef, name string, old *manifest.Manifest, rebuild bool) (int, error) {
+	if _, err := os.Stat(conn.dir(repo)); err != nil {
+		return 0, fmt.Errorf("connector %s/%s is not in %s: %w", conn.Svc, conn.Name, repo, err)
+	}
+	image, err := a.ensureConnectorImage(ctx, conn, rebuild)
+	if err != nil {
+		return 0, err
+	}
+	out, err := printCapabilitiesFromImage(ctx, a.Runner, image)
 	if err != nil {
 		return 0, fmt.Errorf("reading connector capabilities: %w", err)
 	}
@@ -87,34 +118,15 @@ func (a *App) initSat(ctx context.Context, args []string) (int, error) {
 	}
 
 	w := &wizard{p: a.Prompter, decls: decls, old: old, conn: conn, connDir: conn.dir(repo)}
-	m, err := w.run(satName)
+	m, err := w.run(name)
 	if err != nil {
 		return 0, err
 	}
-
 	data, err := m.MarshalYAML()
 	if err != nil {
 		return 0, err
 	}
-	a.logf("\n%s\n", data)
-	if old != nil {
-		writeChanges(a, Diff(old, m))
-	}
-	ok, err := a.Prompter.Confirm("Write "+path+"?", "Then lock it and rebuild "+images.sat(satName)+".", true)
-	if err != nil {
-		return 0, err
-	}
-	if !ok {
-		a.logln("nothing written")
-		return ExitOK, nil
-	}
-	if err := os.MkdirAll(satDir, 0o755); err != nil {
-		return 0, err
-	}
-	if err := os.WriteFile(path, data, 0o644); err != nil {
-		return 0, err
-	}
-	written, err := manifest.Load(path)
+	written, err := manifest.Parse(data)
 	if err != nil {
 		return 0, err
 	}
@@ -122,50 +134,43 @@ func (a *App) initSat(ctx context.Context, args []string) (int, error) {
 	if err != nil {
 		return 0, err
 	}
-	if err := manifest.WriteLock(filepath.Join(satDir, "sat.lock"), l); err != nil {
+
+	a.logf("\n%s\n", data)
+	if old != nil {
+		writeChanges(a, Diff(old, m))
+	}
+	path := h.ManifestPath(name)
+	ok, err := a.Prompter.Confirm("Write "+path+"?", "And lock it to the capabilities "+image+" declares.", true)
+	if err != nil {
+		return 0, err
+	}
+	if !ok {
+		a.logln("nothing written")
+		return ExitOK, nil
+	}
+	if err := os.MkdirAll(h.SatDir(name), 0o755); err != nil {
+		return 0, err
+	}
+	if err := os.WriteFile(path, data, 0o644); err != nil {
+		return 0, err
+	}
+	if err := manifest.WriteLock(h.LockPath(name), l); err != nil {
 		return 0, err
 	}
 	a.logf("wrote %s and sat.lock (%d capabilities)\n", path, len(l.Capabilities))
-	if err := a.buildSatImage(ctx, repo, conn, satName, satDir, images); err != nil {
-		return 0, err
-	}
 
-	a.logf("\nbuilt %s. Next:\n", images.sat(satName))
+	a.logln("\nNext:")
 	if len(m.Credentials) > 0 {
-		a.logf("  sat auth %s --out secrets/%s.json\n", satDir, satName)
-	}
-	a.logf("  sat compose %s --allow-unpinned > docker-compose.yaml\n", satDir)
-	return ExitOK, nil
-}
-
-func (a *App) pickConnector(refs []connectorRef, flag string, old *manifest.Manifest, satName string) (connectorRef, error) {
-	switch {
-	case flag != "":
-		return findConnector(refs, flag)
-	case old != nil && old.Connector.Name != "":
-		for _, r := range refs {
-			if r.Svc == old.Connector.Svc && r.Name == old.Connector.Name {
-				return r, nil
-			}
+		store, err := credstore.For(h, name)
+		if err != nil {
+			return 0, err
 		}
-		return connectorRef{}, fmt.Errorf("sat.yaml names connectors/%s/%s, which does not exist", old.Connector.Svc, old.Connector.Name)
+		if _, err := store.Get(ctx, name); errors.Is(err, credstore.ErrNotFound) {
+			a.logf("  sat auth %s\n", name)
+		}
 	}
-	if len(refs) == 0 {
-		return connectorRef{}, errors.New("no connectors under connectors/")
-	}
-	options := make([]choice, len(refs))
-	for i, r := range refs {
-		options[i] = choice{Label: fmt.Sprintf("%-28s %s", r.Short(), r.Svc), Value: r.Name}
-	}
-	def := refs[0].Name
-	if r, err := findConnector(refs, satName); err == nil {
-		def = r.Name
-	}
-	name, err := a.Prompter.Select("Connector", "The connector this sat runs. Type / to filter.", options, def)
-	if err != nil {
-		return connectorRef{}, err
-	}
-	return findConnector(refs, name)
+	a.logln("  sat up")
+	return ExitOK, nil
 }
 
 // wizard asks for each part of a sat.yaml, starting from old when editing.

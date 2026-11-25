@@ -70,11 +70,9 @@ type ComposeOptions struct {
 	// Project names the Compose project. Empty leaves the name to Compose,
 	// which uses the directory holding the file, so compose files written to
 	// different directories do not share a project.
-	Project     string
-	ImagePrefix string
-	Tag         string
-	// Images maps a sat name to its image reference, overriding
-	// ImagePrefix/sat-<name>:Tag. Pin these by digest for deployment.
+	Project string
+	// Images maps a sat name to its image reference, overriding its
+	// connector's local image. Pin these by digest for deployment.
 	Images     map[string]string
 	SecretsDir string
 	// PortBase publishes the MCP port of the sat whose name sorts first on
@@ -107,7 +105,7 @@ func Compose(sats []*manifest.Manifest, opts ComposeOptions) ([]byte, error) {
 		}
 		image := opts.Images[m.Name]
 		if image == "" {
-			image = fmt.Sprintf("%s/sat-%s:%s", opts.ImagePrefix, m.Name, opts.Tag)
+			image = connectorImage(m.Connector.Name)
 		}
 		if err := checkPinned(image, opts.AllowUnpinned); err != nil {
 			return nil, fmt.Errorf("%s: %w", m.Name, err)

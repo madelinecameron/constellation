@@ -2,7 +2,7 @@
 # connector reach only the hosts in its sat.yaml egress list, on port 443.
 services:
   calendar-scheduler:
-    image: constellation/sat-calendar-scheduler:dev
+    image: constellation/connector-calendly:dev
     user: "0"
     read_only: true
     cap_drop: [ALL]
@@ -40,7 +40,7 @@ services:
       - source: github-issues
         target: sat-credentials
   gmail-triage:
-    image: constellation/sat-gmail-triage:dev
+    image: constellation/connector-gmail:dev
     user: "0"
     read_only: true
     cap_drop: [ALL]

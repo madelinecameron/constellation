@@ -3,7 +3,7 @@
 name: acme
 services:
   demo:
-    image: ghcr.io/acme/sat-demo:1.2.3
+    image: constellation/connector-demo:dev
     user: "0"
     read_only: true
     cap_drop: [ALL]

@@ -51,7 +51,7 @@ func loadSats(t *testing.T, dirs ...string) []*manifest.Manifest {
 
 // devOptions are the options the sat compose command defaulted to.
 func devOptions() ComposeOptions {
-	return ComposeOptions{ImagePrefix: "constellation", Tag: "dev", SecretsDir: "./secrets", PortBase: 8081, AllowUnpinned: true}
+	return ComposeOptions{SecretsDir: "./secrets", PortBase: 8081, AllowUnpinned: true}
 }
 
 func mustCompose(t *testing.T, sats []*manifest.Manifest, opts ComposeOptions) []byte {
@@ -163,13 +163,13 @@ func TestComposeAuthTokenVariable(t *testing.T) {
 
 func TestComposeSingleSatOptions(t *testing.T) {
 	noCreds := strings.Replace(demoSat, "credentials:\n  - kind: api_key\n    provider: demo\n", "", 1)
-	opts := ComposeOptions{ImagePrefix: "ghcr.io/acme", Tag: "1.2.3", Project: "acme", AllowUnpinned: true}
+	opts := ComposeOptions{Project: "acme", AllowUnpinned: true}
 	golden(t, "compose-single.golden.yaml", mustCompose(t, []*manifest.Manifest{parseManifest(t, noCreds)}, opts))
 }
 
 func TestComposeDefaultLimits(t *testing.T) {
 	noLimits := strings.Replace(demoSat, "limits: {memory: 128Mi, cpu: 250m}\n", "", 1)
-	out, err := Compose([]*manifest.Manifest{parseManifest(t, noLimits)}, ComposeOptions{Project: "p", ImagePrefix: "i", Tag: "t", AllowUnpinned: true})
+	out, err := Compose([]*manifest.Manifest{parseManifest(t, noLimits)}, ComposeOptions{Project: "p", AllowUnpinned: true})
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -199,7 +199,6 @@ func TestComposeErrors(t *testing.T) {
 		"unpinned default": {[]*manifest.Manifest{demo}, pinned(devOptions())},
 		"unpinned image":   {[]*manifest.Manifest{demo}, ComposeOptions{Images: map[string]string{"demo": "example.com/sat-demo:1"}}},
 		"invalid image":    {[]*manifest.Manifest{demo}, ComposeOptions{AllowUnpinned: true, Images: map[string]string{"demo": "--privileged"}}},
-		"invalid prefix":   {[]*manifest.Manifest{demo}, ComposeOptions{AllowUnpinned: true, ImagePrefix: "Bad Prefix", Tag: "dev"}},
 	} {
 		t.Run(name, func(t *testing.T) {
 			if _, err := Compose(tt.sats, tt.opts); err == nil {

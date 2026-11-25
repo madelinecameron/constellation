@@ -10,7 +10,7 @@ import (
 	"github.com/madelinecameron/constellation/internal/manifest"
 )
 
-const dockerTestImage = "constellation/sat-github-issues:verify"
+var dockerTestImage = connectorImage("github")
 
 // TestDockerLockMatchesGetCapabilities locks a reference sat from a real
 // image's --print-capabilities output, then starts the connector and checks the hashes of what it serves
