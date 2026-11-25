@@ -18,9 +18,9 @@ Reads, opens and comments on issues in one GitHub repository, using
 issue; see [approvals](../../docs/approvals.md).
 
 Every tool is pinned to `owner: example-org` and `repo: [example-repo]`.
-Change those two values in `sat.yaml` to the repository the sat should work
-on. `repo` takes a list, so one sat can cover several repositories of the same
-owner.
+Change those two values to the repository the sat should work on with
+`sat edit github-issues` (see [Use it](#use-it)). `repo` takes a list, so one
+sat can cover several repositories of the same owner.
 
 The connector puts `number` into the request path without escaping it, so a
 value like `7/../../../../other-org/other-repo/issues/7` would reach another
@@ -37,6 +37,28 @@ repository. The `number` pin only accepts numbers, which closes that path.
   request's title and description and `github.create_issue_comment` comments
   on it. Diffs, reviews and merges are not reachable.
 
+## Use it
+
+Copy the sat into your sat home, then save a token, start it and connect
+Claude Code. Run the copy from the repository root:
+
+```sh
+mkdir -p ~/.config/constellation/sats
+cp -r sats/github-issues ~/.config/constellation/sats/
+sat edit github-issues    # set owner and repo to your repository
+sat auth github-issues
+sat up github-issues
+sat connect claude-code github-issues
+```
+
+If you set `CONSTELLATION_HOME`, copy into `$CONSTELLATION_HOME/sats/`
+instead.
+
+`sat edit` asks for the `owner` and `repo` pins, shows what changes and
+rewrites `sat.yaml` and `sat.lock`. If you edit `sat.yaml` by hand instead,
+run `sat edit github-issues` afterwards: `sat up` refuses to start a sat
+whose `sat.lock` does not match its `sat.yaml`.
+
 ## Credentials
 
 A fine-grained GitHub personal access token limited to the pinned
@@ -45,28 +67,6 @@ repositories, with these repository permissions:
 - Issues: read and write
 - Metadata: read
 
-After `make image-github-issues`, run from the repository root:
-
-```sh
-mkdir -p deploy/compose/secrets
-sat auth sats/github-issues --image constellation/sat-github-issues:dev \
-  --out deploy/compose/secrets/github-issues.json
-```
-
-`sat auth` prompts for the token without echoing it, checks it against GitHub
-through the connector in the image, and writes the credentials file with mode
-0600. It writes nothing if the check fails.
-
-## Lock
-
-`sat.lock` pins `sat.yaml` and the input schema of each capability, and
-`make image-github-issues` copies it into the image. After changing `sat.yaml`, run
-from the repository root:
-
-```sh
-sat lock sats/github-issues --image constellation/sat-github-issues:dev
-make image-github-issues
-```
-
-The sat refuses to start if its lock does not match `sat.yaml` or the
-connector.
+`sat auth github-issues` prompts for the token without echoing it, checks it
+against GitHub through the connector and saves it in the sat home. It saves
+nothing if the check fails.
