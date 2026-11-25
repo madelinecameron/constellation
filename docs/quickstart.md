@@ -1,61 +1,103 @@
 # Quickstart
 
-Run the `github-issues` sat and call it. You need Docker, Go and `openssl`;
-the commands run from the repository root.
+Run a GitHub sat, connect Claude Code to it, and call it with curl. You need
+Go 1.26 and Docker.
 
-Build the sat command and the images:
+## Install
+
+From the repository root:
 
 ```sh
 make install    # sat and sat-runtime into ~/go/bin; set BINDIR to change
-make images
 ```
 
-Point the sat at your repository by changing `owner` and `repo` in
-[`sats/github-issues/sat.yaml`](../sats/github-issues/sat.yaml). The image
-carries `sat.lock`, which pins the manifest's hash, so after any change to
-`sat.yaml` lock it again and rebuild the image:
+## Create the sat
 
 ```sh
-sat lock sats/github-issues --image constellation/sat-github-issues:dev
-make image-github-issues
-sat lock sats/github-issues --image constellation/sat-github-issues:dev --check
+sat init github --name github-issues
 ```
 
-Store a fine-grained GitHub token (Issues: read and write, Metadata: read).
-`sat auth` prompts for it, checks it against GitHub and writes it with mode
-0600. Make it readable only by the runtime's UID 10001:
+The first run builds `constellation/sat-base:dev` and
+`constellation/connector-github:dev`, which takes a few minutes. Then it
+asks:
+
+- **Access**: read only, read and write (you approve each write), or pick
+  tools one by one.
+- **Limit owner** and **Limit repo**: the repository the sat may touch.
+  Leave a field empty to allow any value.
+
+It works out the credentials and the hosts the connector may reach
+(`api.github.com`) from the connector, prints the `sat.yaml` it made and,
+once you confirm, writes it with `sat.lock` to
+`~/.config/constellation/sats/github-issues/`. `--advanced` asks about each
+of these too.
+
+To start from the reference sat instead, copy it in; it is already limited
+to one repository, which you set with `sat edit`:
 
 ```sh
-mkdir -p ~/sat-quickstart/secrets
-sat auth sats/github-issues --image constellation/sat-github-issues:dev \
-  --out ~/sat-quickstart/secrets/github-issues.json
-sudo chown 10001 ~/sat-quickstart/secrets/github-issues.json
-sudo chmod 0400 ~/sat-quickstart/secrets/github-issues.json
+mkdir -p ~/.config/constellation/sats
+cp -r sats/github-issues ~/.config/constellation/sats/
+sat edit github-issues
 ```
 
-Generate a compose file and start the sat with a bearer token for agents.
-Compose names the project `sat-quickstart` after the file's directory, and
-`--port-base 8090` publishes it on port 8090, so it runs alongside the
-`constellation` project of [`deploy/compose`](../deploy/compose), which uses
-8081-8083:
+## Save a token
+
+Create a fine-grained GitHub token for the repository with Issues: read and
+write, and Metadata: read. Then:
 
 ```sh
-sat compose sats/github-issues --allow-unpinned --port-base 8090 \
-  > ~/sat-quickstart/docker-compose.yaml
-cd ~/sat-quickstart
-export SAT_GITHUB_ISSUES_AUTH_TOKEN=$(openssl rand -hex 32)
-docker compose up -d --wait
+sat auth github-issues
 ```
 
-The sat serves MCP at `http://127.0.0.1:8090/mcp`. Point an MCP client
-there with `Authorization: Bearer $SAT_GITHUB_ISSUES_AUTH_TOKEN`, or call it
-with curl. The sat keeps MCP sessions, so open one first and send its ID with
-every call:
+`sat auth` prompts for the token without echoing it, checks it against
+GitHub through the connector and saves it to
+`~/.config/constellation/credentials/github-issues.json` with mode 0600. It
+saves nothing if the check fails.
+
+## Start it and connect Claude Code
 
 ```sh
+sat up
+sat connect claude-code
+```
+
+`sat up` starts every sat and prints its URL, such as
+`http://127.0.0.1:8081/mcp`. `sat connect claude-code` adds it to Claude
+Code's user config as `sat-github-issues`, with its bearer token. Start a new
+Claude Code session to use it.
+
+## Call it with curl
+
+`sat connect --json` prints each sat's URL and token:
+
+```sh
+sat connect --json github-issues
+```
+
+```json
+{
+  "mcpServers": {
+    "sat-github-issues": {
+      "type": "http",
+      "url": "http://127.0.0.1:8081/mcp",
+      "headers": {
+        "Authorization": "Bearer 3f9c…"
+      }
+    }
+  }
+}
+```
+
+Put both in variables. The sat keeps MCP sessions, so open one first and
+send its ID with every call:
+
+```sh
+URL=$(sat connect --json github-issues | jq -r '.mcpServers["sat-github-issues"].url')
+AUTH=$(sat connect --json github-issues | jq -r '.mcpServers["sat-github-issues"].headers.Authorization')
 mcp() {
-  curl -s http://127.0.0.1:8090/mcp \
-    -H "Authorization: Bearer $SAT_GITHUB_ISSUES_AUTH_TOKEN" \
+  curl -s "$URL" \
+    -H "Authorization: $AUTH" \
     -H "Mcp-Session-Id: $SID" \
     -H 'Content-Type: application/json' \
     -H 'Accept: application/json, text/event-stream' \
@@ -66,18 +108,28 @@ SID=$(mcp initialize '{"protocolVersion":"2025-11-25","capabilities":{},"clientI
 mcp tools/list
 mcp tools/call '{"name":"github.list_issues","arguments":{"owner":"<owner>","repo":"<repo>"}}'
 mcp tools/call '{"name":"github.list_issues","arguments":{"owner":"someone-else","repo":"<repo>"}}'
-curl -s -X DELETE http://127.0.0.1:8090/mcp \
-  -H "Authorization: Bearer $SAT_GITHUB_ISSUES_AUTH_TOKEN" -H "Mcp-Session-Id: $SID"
+curl -s -X DELETE "$URL" -H "Authorization: $AUTH" -H "Mcp-Session-Id: $SID"
 ```
 
-The second call is denied by the sat's policy and never reaches GitHub.
-`github.create_issue` needs approval, which curl cannot give, so it fails
-with `APPROVAL_REQUIRED`; an MCP client that supports elicitation asks you
-instead. The last line closes the session, which would otherwise hold one
-of the sat's `SAT_MAX_SESSIONS` slots until it has been idle for 30 minutes.
-`docker compose logs` shows one JSON line per call, with argument names but
-no values. `docker compose down` stops the sat.
+The second call is denied by the sat's policy and never reaches GitHub. A
+tool that needs approval, such as `github.create_issue` in the reference
+sat, fails with `APPROVAL_REQUIRED` from curl, which cannot give it; an MCP
+client that supports elicitation asks you instead. The last line closes the
+session, which would otherwise hold one of the sat's `SAT_MAX_SESSIONS`
+slots until it has been idle for 30 minutes.
 
-The other reference sats work the same way; see their READMEs under
-[`sats/`](../sats) for credentials and [`deploy/compose`](../deploy/compose) to run
-all three.
+## Logs and stopping
+
+`sat up` runs the sats with Docker Compose from
+`~/.config/constellation/run/docker-compose.yaml`. To see one JSON line per
+call, with argument names but no values:
+
+```sh
+docker compose --file ~/.config/constellation/run/docker-compose.yaml logs github-issues
+```
+
+`sat down` stops every sat. `sat rm github-issues` deletes the sat and its
+token and removes it from Claude Code.
+
+The other reference sats under [`sats/`](../sats) work the same way; their
+READMEs say which credentials they need.

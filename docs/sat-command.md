@@ -4,18 +4,142 @@
 make install    # sat and sat-runtime into ~/go/bin; set BINDIR to change
 ```
 
-| Command | What it does |
+`sat` keeps every sat in the sat home: `$CONSTELLATION_HOME`, else
+`$XDG_CONFIG_HOME/constellation`, else `~/.config/constellation`. Sats are
+named by their directory under `<home>/sats/`. A name is lowercase letters,
+digits and `-`, and starts with a letter.
+
+`sat` builds connector images from the checkout it was installed from. Set
+`CONSTELLATION_REPO` to use another checkout; without either, it looks for
+one above the current directory. Images are built only when missing:
+
+- `constellation/sat-base:dev`: the runtime, Python and the connector SDK.
+- `constellation/connector-<name>:dev`: sat-base plus one connector, e.g.
+  `constellation/connector-github:dev`. Every sat on that connector runs
+  this image, with its own sat directory mounted read-only at `/sat`.
+
+Exit codes: 0 success, 2 any error.
+
+## `sat init <connector> [--name <name>] [--advanced] [--rebuild]`
+
+Create a sat on a connector, named with or without its `connector-` prefix
+(`github` or `connector-github`). The sat is named after the connector
+unless `--name` is given; `sat init` fails if a sat of that name exists.
+
+It builds the images if they are missing, asks for the sat's access level
+(read only, read and write with approval for each write, or picked tools)
+and a value for each scope argument such as `owner` and `repo`, and infers
+the credentials and egress hosts from the connector. It prints the
+`sat.yaml`, asks before writing, and writes `sat.yaml` and `sat.lock` to
+`<home>/sats/<name>/`. It needs an interactive terminal.
+
+| Flag | Meaning |
 | --- | --- |
-| `sat init <sat-dir>` | Create or edit a sat by picking the connector, capabilities, pins, credentials and egress hosts in the terminal; writes `sat.yaml` and `sat.lock` and builds the image. Run it inside the checkout, or pass `--repo`. |
-| `sat lock <sat-dir> --image <ref>` | Write `sat.lock` from the capabilities the connector in the image declares. `--connector-dir <path>` runs a local connector instead. `--check` exits 1 if the lock is missing or stale. Fails if a capability `sat.yaml` declares `read` is one the connector marks destructive; the runtime refuses to start on the same mismatch. |
-| `sat diff <old> <new>` | List what changed between two `sat.yaml` files, each change marked as widening, narrowing or neutral. Exits 1 if anything widens. `--json` for machine output. |
-| `sat auth <sat-dir>` | Prompt for API-key fields or run the OAuth flow with the manifest's scopes, verify against the connector, and write the credentials (`--to file`, `docker` or `k8s`). |
-| `sat policy <sat-dir>` | Print the Cedar policy the manifest compiles to. |
-| `sat compose <sat-dir>...` | Print a hardened `docker-compose.yaml` for the sats. Images must be pinned by digest with `--image <sat>=<ref>@sha256:…`; `--allow-unpinned` accepts tags such as the `make images` dev builds. The file names no Compose project unless given `--project <name>`, so Compose names the project after the directory holding the file. |
-| `sat version` | Print the version. |
+| `--name <name>` | Name of the new sat. Default: the connector's name without `connector-`. |
+| `--advanced` | Also ask for each tool's effect, approval and argument pins, the credentials and the egress hosts. |
+| `--rebuild` | Rebuild the sat-base and connector images even if they exist. |
 
-Exit codes: 0 success, 1 a stale lock or a widening diff, 2 any error.
+## `sat edit <name> [--advanced] [--rebuild]`
 
-[`credentials.md`](credentials.md) describes the credentials file
-`sat auth` writes, for writing one by hand, e.g. for an OAuth sat on a server
-without a browser.
+Ask the `sat init` questions again, starting from the sat's current
+`sat.yaml`, list what changed with anything that widens access marked, and
+rewrite `sat.yaml` and `sat.lock`. Run it after editing `sat.yaml` by hand,
+or after the connector's tool schemas changed, to lock the sat again. Takes
+`--advanced` and `--rebuild` like `sat init`.
+
+## `sat auth <name>`
+
+Get the sat's credentials, check them against the service through the
+connector, and save them. For an `api_key` credential it prompts for each
+field without echoing it. For `oauth2` it opens the provider's consent page
+for the scopes in `sat.yaml` (and prints the URL), receives the redirect on a
+loopback port and keeps the access token, refresh token and client. It saves
+nothing if the check fails.
+
+Credentials go to `<home>/credentials/<name>.json` (mode 0600), or to Vault
+with `--vault`. See [`credentials.md`](credentials.md).
+
+| Flag | Meaning |
+| --- | --- |
+| `--provider <id>` | Credential provider to authorize when `sat.yaml` declares several. |
+| `--field <name>` | `api_key` field to prompt for; repeatable. Default `access_token`. |
+| `--client-id <id>` | OAuth client ID, or `$SAT_OAUTH_CLIENT_ID`. |
+| `--client-secret <secret>` | OAuth client secret, or `$SAT_OAUTH_CLIENT_SECRET`, which keeps it out of the process list. |
+| `--var <name>=<value>` | OAuth provider URL variable, e.g. `tenant=contoso`; repeatable. |
+| `--listen <addr>` | Loopback address for the OAuth redirect, e.g. `127.0.0.1:8085`. Default: a random port. |
+| `--timeout <duration>` | How long to wait for the OAuth redirect and the check. Default `5m`. |
+| `--no-verify` | Save without checking against the connector. |
+| `--vault <path>` | Save to this Vault KV v2 entry, e.g. `secret/team/app`, instead of a file. Later commands read the sat's credentials from there. |
+
+## `sat up [name...]`
+
+Start every sat, or the named ones. For each sat, `sat up`:
+
+1. checks that `sat.lock` matches `sat.yaml`, and that credentials are saved
+   if `sat.yaml` declares any;
+2. builds the connector image if it is missing;
+3. gives the sat a port on `127.0.0.1`, the first free one from 8081 up, and
+   a random 32-byte bearer token, both kept in `<home>/run/endpoints.json`
+   so they stay the same across runs;
+4. writes `<home>/run/docker-compose.yaml` (mode 0600);
+5. creates the container afresh, copies the credentials into it owned by UID
+   10001 with mode 0400, starts it and waits until it is healthy.
+
+It prints each sat's URL. A sat that fails a check or does not become
+healthy is reported with the reason, and the others still start.
+
+The generated Compose project is `constellation` for the default home and
+`constellation-<hash>` for any other, so two homes never share containers.
+Each container is read-only, has its own network, drops every capability
+except `SETUID`, `SETGID`, `SETPCAP` and `NET_ADMIN`, runs with
+`no-new-privileges`, and gets the memory and CPU limits from `sat.yaml`
+(default 256 MiB and half a CPU) and a limit of 512 processes.
+
+## `sat down [name...]`
+
+Stop and remove the containers of every sat, or of the named ones, with
+their copies of the credentials. Ports and tokens are kept.
+
+## `sat ls`
+
+List every sat with its connector, whether its credentials are `stored`,
+`missing` or `not needed`, its container state and its URL.
+
+## `sat connect claude-code [name...]`
+
+Register every started sat, or the named ones, with Claude Code in its user
+scope as `sat-<name>`: it runs `claude mcp remove --scope user sat-<name>`,
+then `claude mcp add --transport http --scope user sat-<name> <url> --header
+"Authorization: Bearer <token>"`.
+
+## `sat connect --json [name...]`
+
+Print an MCP config for other clients:
+
+```json
+{
+  "mcpServers": {
+    "sat-github-issues": {
+      "type": "http",
+      "url": "http://127.0.0.1:8081/mcp",
+      "headers": { "Authorization": "Bearer <token>" }
+    }
+  }
+}
+```
+
+## `sat inspect <name>`
+
+Print the sat's connector, tools with their effects, approvals and pins,
+whether its credentials are saved, its egress hosts and limits, and the Cedar
+policy `sat.yaml` compiles to.
+
+## `sat rm <name> [--yes]`
+
+Stop the sat, delete its directory, its credentials (from Vault too, if
+saved there) and its port and token, and remove `sat-<name>` from Claude
+Code if it is registered. Asks first unless `--yes` is given.
+
+## `sat version`
+
+Print the version.
