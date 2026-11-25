@@ -431,17 +431,21 @@ func firstNonEmpty(values ...string) string {
 	return ""
 }
 
-// terminalSecretReader reads values without echo from a terminal, or one
+// terminalSecretReader reads values from a terminal, masked except for
+// their last few characters, or one
 // line at a time from a pipe so they can be scripted.
 func terminalSecretReader(in *os.File, prompts io.Writer) func(string) (string, error) {
 	var lines *bufio.Reader
 	return func(prompt string) (string, error) {
 		fd := int(in.Fd())
 		if term.IsTerminal(fd) {
-			_, _ = fmt.Fprint(prompts, prompt)
-			b, err := term.ReadPassword(fd)
-			_, _ = fmt.Fprintln(prompts)
-			return string(b), err
+			state, err := term.MakeRaw(fd)
+			if err != nil {
+				return "", err
+			}
+			defer func() { _ = term.Restore(fd, state) }()
+			width, _, _ := term.GetSize(fd)
+			return readMasked(in, prompts, prompt, width)
 		}
 		if lines == nil {
 			lines = bufio.NewReader(in)
