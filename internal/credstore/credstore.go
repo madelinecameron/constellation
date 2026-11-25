@@ -26,16 +26,42 @@ type Store interface {
 	Delete(ctx context.Context, sat string) error
 }
 
-// For returns the store that holds sat's credentials.
+// For returns the store that holds sat's credentials: the Vault entry
+// named in <credentials dir>/<sat>.ref when there is one, else the file
+// store.
 func For(h home.Home, sat string) (Store, error) {
 	if err := home.ValidateName(sat); err != nil {
 		return nil, err
 	}
+	vs, err := readRef(h.CredentialsDir(), sat)
+	if err != nil {
+		return nil, err
+	}
+	if vs != nil {
+		return vs, nil
+	}
 	return &FileStore{Dir: h.CredentialsDir()}, nil
 }
 
+// Choose returns the store to save sat's credentials to: the Vault entry
+// at vaultPath, or the file store when vaultPath is empty. Its Put makes
+// it the store For returns from then on.
+func Choose(h home.Home, sat, vaultPath string) (Store, error) {
+	if err := home.ValidateName(sat); err != nil {
+		return nil, err
+	}
+	if vaultPath == "" {
+		return &FileStore{Dir: h.CredentialsDir()}, nil
+	}
+	if err := ValidateVaultPath(vaultPath); err != nil {
+		return nil, err
+	}
+	return &VaultStore{Path: vaultPath, RefDir: h.CredentialsDir()}, nil
+}
+
 // FileStore keeps each sat's credentials in <Dir>/<sat>.json. Dir is mode
-// 0700 and the files 0600.
+// 0700 and the files 0600. Put removes any <Dir>/<sat>.ref so the sat's
+// credentials are read from the file again.
 type FileStore struct {
 	Dir string
 }
@@ -64,13 +90,20 @@ func (s *FileStore) Put(_ context.Context, sat string, f *credentials.File) erro
 	if err != nil {
 		return err
 	}
-	if err := os.MkdirAll(s.Dir, 0o700); err != nil {
+	if err := ensureDir(s.Dir); err != nil {
 		return err
 	}
-	if err := os.Chmod(s.Dir, 0o700); err != nil {
+	if err := f.Write(path); err != nil {
 		return err
 	}
-	return f.Write(path)
+	return removeIfExists(filepath.Join(s.Dir, sat+".ref"))
+}
+
+func ensureDir(dir string) error {
+	if err := os.MkdirAll(dir, 0o700); err != nil {
+		return err
+	}
+	return os.Chmod(dir, 0o700)
 }
 
 func (s *FileStore) Delete(_ context.Context, sat string) error {
@@ -78,8 +111,5 @@ func (s *FileStore) Delete(_ context.Context, sat string) error {
 	if err != nil {
 		return err
 	}
-	if err := os.Remove(path); err != nil && !errors.Is(err, os.ErrNotExist) {
-		return err
-	}
-	return nil
+	return removeIfExists(path)
 }

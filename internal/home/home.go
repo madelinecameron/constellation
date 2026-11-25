@@ -17,7 +17,7 @@ const Env = "CONSTELLATION_HOME"
 // Home is the root of sat's state:
 //
 //	sats/<name>/sat.yaml, sat.lock
-//	credentials/<name>.json
+//	credentials/<name>.json, or <name>.ref naming a Vault field
 //	run/docker-compose.yaml, endpoints.json
 type Home struct {
 	Root string
