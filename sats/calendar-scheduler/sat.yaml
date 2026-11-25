@@ -9,7 +9,7 @@ connector:
   svc: svc-scheduling
   name: connector-calendly
   provider: calendly
-  image: ghcr.io/clawband/connector-calendly@sha256:e3a5bdf537dbca383af088126df33a2cb59fa5d59f50c35e739eb3da74b71d48
+  image: constellation/connector-calendly:dev
 
 capabilities:
   - name: calendly.get_current_user

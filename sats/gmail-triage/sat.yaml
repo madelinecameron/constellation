@@ -9,7 +9,7 @@ connector:
   svc: svc-email
   name: connector-gmail
   provider: gmail
-  image: ghcr.io/clawband/connector-gmail@sha256:306279d2178810566c632bec89ac31e4eb9571e367a084e855a2137515a7d0b9
+  image: constellation/connector-gmail:dev
 
 capabilities:
   - name: gmail.list_messages

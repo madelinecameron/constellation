@@ -1,6 +1,6 @@
 {
   "lockfile_version": 2,
-  "manifest_sha256": "d125daad1ab8fa6f7d366c94e103c9c6c29a86b5ac29ecfd7df79db51605f963",
+  "manifest_sha256": "d2a82332cc387b8c257c8bbf7f63210af2dd8c5aacd5dd3fa7ca80d72584aa3b",
   "capabilities": [
     {
       "name": "gmail.get_label",
