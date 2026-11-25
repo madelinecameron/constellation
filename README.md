@@ -61,7 +61,7 @@ the OAuth flow instead. The first time a provider needs an OAuth app,
 (`http://127.0.0.1:8976/callback`), then asks for its client ID and secret
 and keeps them for every later sat on that provider.
 
-`sat up` starts every sat on `127.0.0.1`, from port 8081 up, each with its
+`sat up` starts every sat on `127.0.0.1`, from port 20000 up, each with its
 own bearer token, and prints their URLs. `sat connect claude-code` registers
 each one with Claude Code as `sat-<name>`. For other MCP clients,
 `sat connect --json` prints the URLs and tokens as an `mcpServers` config.

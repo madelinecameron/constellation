@@ -100,7 +100,7 @@ Start every sat, or the named ones. For each sat, `sat up`:
 1. checks that `sat.lock` matches `sat.yaml`, and that credentials are saved
    if `sat.yaml` declares any;
 2. builds the connector image if it is missing;
-3. gives the sat a port on `127.0.0.1`, the first free one from 8081 up, and
+3. gives the sat a port on `127.0.0.1`, the first free one from 20000 up, and
    a random 32-byte bearer token, both kept in `<home>/run/endpoints.json`
    so they stay the same across runs;
 4. writes `<home>/run/docker-compose.yaml` (mode 0600);
@@ -143,7 +143,7 @@ Print an MCP config for other clients:
   "mcpServers": {
     "sat-github-issues": {
       "type": "http",
-      "url": "http://127.0.0.1:8081/mcp",
+      "url": "http://127.0.0.1:20000/mcp",
       "headers": { "Authorization": "Bearer <token>" }
     }
   }

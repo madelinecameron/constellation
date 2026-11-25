@@ -16,7 +16,7 @@ import (
 )
 
 // firstPort is where sat up starts looking for a free port for a sat.
-const firstPort = 8081
+const firstPort = 20000
 
 // Endpoint is where a started sat serves MCP and the bearer token it
 // requires.
