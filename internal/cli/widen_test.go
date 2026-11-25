@@ -138,6 +138,16 @@ func TestDiffNumbersCompareByValue(t *testing.T) {
 
 // The name picks the credentials a deployment mounts, so a renamed sat can
 // receive another sat's credentials.
+// in checks each element of a list argument, so in [a] admits [] and
+// [a, a], which eq a denies.
+func TestDiffEqToInOfTheSameValueWidens(t *testing.T) {
+	eq := parts{capabilities: pinned("      repo: {eq: a}\n")}
+	in := parts{capabilities: pinned("      repo: {in: [a]}\n")}
+	if !Widening(Diff(parseManifest(t, eq.yaml()), parseManifest(t, in.yaml()))) {
+		t.Fatal("eq a to in [a] does not widen")
+	}
+}
+
 func TestDiffNameChangeWidens(t *testing.T) {
 	old := parseManifest(t, parts{}.yaml())
 	new := parseManifest(t, strings.Replace(parts{}.yaml(), "name: demo", "name: demo-admin", 1))

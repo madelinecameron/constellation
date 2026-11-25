@@ -499,6 +499,91 @@ func TestEditAdvanced(t *testing.T) {
 	}
 }
 
+// newGitHubEditApp is an app holding the reference github-issues sat, whose
+// connector-github image declares the capabilities it uses and one that
+// deletes.
+func newGitHubEditApp(t *testing.T, answers map[string]any) *testApp {
+	t.Helper()
+	const (
+		repoSchema    = `{"type": "object", "properties": {"owner": {"type": "string"}, "repo": {"type": "string"}}}`
+		issueSchema   = `{"type": "object", "properties": {"owner": {"type": "string"}, "repo": {"type": "string"}, "number": {"type": "integer"}}}`
+		createSchema  = `{"type": "object", "properties": {"owner": {"type": "string"}, "repo": {"type": "string"}, "title": {"type": "string"}, "assignees": {"type": "array"}}}`
+		commentSchema = `{"type": "object", "properties": {"owner": {"type": "string"}, "repo": {"type": "string"}, "number": {"type": "integer"}, "body": {"type": "string"}}}`
+	)
+	resp := &connectorv1.GetCapabilitiesResponse{Capabilities: []*connectorv1.CapabilityDeclaration{
+		{CapabilityId: "github.get_authenticated_user", Provider: "github", ParameterSchemaJson: `{}`},
+		{CapabilityId: "github.get_repo", Provider: "github", ParameterSchemaJson: repoSchema},
+		{CapabilityId: "github.list_issues", Provider: "github", ParameterSchemaJson: repoSchema},
+		{CapabilityId: "github.get_issue", Provider: "github", ParameterSchemaJson: issueSchema},
+		{CapabilityId: "github.create_issue", Provider: "github", ParameterSchemaJson: createSchema},
+		{CapabilityId: "github.create_issue_comment", Provider: "github", ParameterSchemaJson: commentSchema},
+		{CapabilityId: "github.delete_repo", Provider: "github", Description: manifest.DestructivePrefix + "Delete a repository.", ParameterSchemaJson: repoSchema},
+	}}
+	caps, err := protojson.Marshal(resp)
+	if err != nil {
+		t.Fatal(err)
+	}
+	ta, _ := newInitAppWith(t, answers, nil)
+	ta.answer("docker run --rm --network none --entrypoint python constellation/connector-github:dev main.py --print-capabilities", caps)
+	if err := os.MkdirAll(filepath.Join(ta.env[repoEnv], "connectors", "svc-developer-tools", "connector-github"), 0o755); err != nil {
+		t.Fatal(err)
+	}
+	data, err := os.ReadFile("../../sats/github-issues/sat.yaml")
+	if err != nil {
+		t.Fatal(err)
+	}
+	ta.addSat(t, string(data))
+	return ta
+}
+
+func TestEditWithSameAnswersChangesNothing(t *testing.T) {
+	ta := newGitHubEditApp(t, nil)
+	old, err := manifest.Load(ta.home.ManifestPath("github-issues"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	slices.SortFunc(old.Capabilities, func(a, b manifest.Capability) int { return strings.Compare(a.Name, b.Name) })
+	m := runInit(t, ta, "edit", "github-issues")
+	if !reflect.DeepEqual(m, old) {
+		data, _ := os.ReadFile(ta.home.ManifestPath("github-issues"))
+		t.Fatalf("sat.yaml rewritten:\n%s", data)
+	}
+	if !strings.Contains(ta.stdout.String(), "no changes") {
+		t.Fatalf("diff = %s", ta.stdout)
+	}
+}
+
+func TestEditChangingTheScopeReportsIt(t *testing.T) {
+	for _, tt := range []struct {
+		answer, message string
+		class           Class
+	}{
+		{"other-repo", `added ["other-repo"], removed ["example-repo"]`, Widens},
+		{"example-repo, other-repo", `added ["other-repo"]`, Widens},
+	} {
+		t.Run(tt.answer, func(t *testing.T) {
+			ta := newGitHubEditApp(t, map[string]any{"Limit repo": tt.answer})
+			old, err := manifest.Load(ta.home.ManifestPath("github-issues"))
+			if err != nil {
+				t.Fatal(err)
+			}
+			m := runInit(t, ta, "edit", "github-issues")
+			changes := Diff(old, m)
+			if len(changes) != 5 {
+				t.Fatalf("changes = %+v", changes)
+			}
+			for _, c := range changes {
+				if c.Class != tt.class || !strings.HasSuffix(c.Path, ".pins.repo.in") || c.Message != tt.message {
+					t.Fatalf("change = %+v", c)
+				}
+			}
+			if !strings.Contains(ta.stdout.String(), "5 widening, 0 narrowing, 0 neutral") {
+				t.Fatalf("diff = %s", ta.stdout)
+			}
+		})
+	}
+}
+
 func TestEditUnknownSat(t *testing.T) {
 	ta, _ := newInitApp(t, nil)
 	if code := ta.run("edit", "demo"); code != ExitError {

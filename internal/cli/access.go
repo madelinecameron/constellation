@@ -131,9 +131,10 @@ func (w *wizard) scopeArguments(caps []manifest.Capability) []string {
 	return args
 }
 
-// scopePins asks once for each scope argument and pins it, with eq or in,
-// in every capability that takes it. An empty answer removes the pin.
-// Arguments already pinned some other way are left alone.
+// scopePins asks once for each scope argument and pins it in every
+// capability that takes it: with in when there are several values or the
+// argument is already pinned with in, else with eq. An empty answer removes
+// the pin. Arguments already pinned some other way are left alone.
 func (w *wizard) scopePins(caps []manifest.Capability) error {
 	for _, arg := range w.scopeArguments(caps) {
 		var with []int
@@ -148,6 +149,11 @@ func (w *wizard) scopePins(caps []manifest.Capability) error {
 		if !ok {
 			continue
 		}
+		useIn := slices.ContainsFunc(with, func(i int) bool {
+			leaf, _ := caps[i].Pins[arg].(map[string]any)
+			_, ok := leaf["in"]
+			return ok
+		})
 		desc := fmt.Sprintf("Limit %s to one value, or several separated by commas, in the %d tools that take it. Leave empty for any.", arg, len(with))
 		if about != "" {
 			desc = about + "\n" + desc
@@ -159,10 +165,10 @@ func (w *wizard) scopePins(caps []manifest.Capability) error {
 		values := splitList(answer)
 		for _, i := range with {
 			pins := caps[i].Pins
-			switch len(values) {
-			case 0:
+			switch {
+			case len(values) == 0:
 				delete(pins, arg)
-			case 1:
+			case len(values) == 1 && !useIn:
 				pins = setPin(pins, arg, map[string]any{"eq": values[0]})
 			default:
 				pins = setPin(pins, arg, map[string]any{"in": toAny(values)})
