@@ -26,7 +26,7 @@ type App struct {
 	Stdout io.Writer
 	Stderr io.Writer
 	Runner Runner
-	// ReadSecret reads one secret value without echoing it.
+	// ReadSecret reads one secret value, showing it only masked.
 	ReadSecret func(prompt string) (string, error)
 	// OpenBrowser opens a URL. Failures are reported but not fatal.
 	OpenBrowser func(url string) error

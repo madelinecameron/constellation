@@ -9,8 +9,8 @@ import (
 	"unicode/utf8"
 )
 
-// revealedTail is how many trailing characters of a secret stay visible
-// while it is typed, so the user can tell the paste landed.
+// revealedTail is how many trailing characters of a secret are shown once
+// it is entered, so the user can tell the right value landed.
 const revealedTail = 4
 
 // minRevealLength is the shortest secret whose tail is shown; shorter ones
@@ -38,9 +38,11 @@ func clampStars(n, width int) string {
 	return strings.Repeat("*", max(n, 0))
 }
 
-// readMasked reads one line from a terminal in raw mode, redrawing prompt
-// and the masked value after every keystroke. width is the terminal's
-// width in columns, or 0 when unknown.
+// readMasked reads one line from a terminal in raw mode. While the value is
+// typed it shows only one star per character, redrawn once the input
+// waiting to be read is drained so a paste draws once. After Enter it
+// draws the value once more with its last revealedTail characters. width
+// is the terminal's width in columns, or 0 when unknown.
 func readMasked(r io.Reader, w io.Writer, prompt string, width int) (string, error) {
 	in := bufio.NewReader(r)
 	var value []byte
@@ -48,22 +50,26 @@ func readMasked(r io.Reader, w io.Writer, prompt string, width int) (string, err
 	if width > 0 {
 		room = max(width-utf8.RuneCountInString(prompt)-1, revealedTail+1)
 	}
-	redraw := func() {
-		_, _ = fmt.Fprintf(w, "\r\x1b[K%s%s", prompt, maskSecret(string(value), room))
+	draw := func(masked string) {
+		_, _ = fmt.Fprintf(w, "\r\x1b[K%s%s", prompt, masked)
 	}
-	redraw()
+	finish := func() string {
+		draw(maskSecret(string(value), room))
+		_, _ = fmt.Fprint(w, "\r\n")
+		return string(value)
+	}
+	draw("")
 	for {
 		b, err := in.ReadByte()
 		if err != nil {
 			if errors.Is(err, io.EOF) && len(value) > 0 {
-				break
+				return finish(), nil
 			}
 			return "", err
 		}
 		switch b {
 		case '\r', '\n':
-			_, _ = fmt.Fprint(w, "\r\n")
-			return string(value), nil
+			return finish(), nil
 		case 3:
 			_, _ = fmt.Fprint(w, "\r\n")
 			return "", errInterrupted
@@ -86,10 +92,10 @@ func readMasked(r io.Reader, w io.Writer, prompt string, width int) (string, err
 				value = append(value, b)
 			}
 		}
-		redraw()
+		if in.Buffered() == 0 {
+			draw(clampStars(utf8.RuneCount(value), room))
+		}
 	}
-	_, _ = fmt.Fprint(w, "\r\n")
-	return string(value), nil
 }
 
 // skipEscape drops the rest of a CSI or SS3 sequence such as an arrow key

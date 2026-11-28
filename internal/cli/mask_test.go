@@ -5,6 +5,7 @@ import (
 	"io"
 	"strings"
 	"testing"
+	"testing/iotest"
 )
 
 func TestMaskSecret(t *testing.T) {
@@ -58,16 +59,49 @@ func TestReadMasked(t *testing.T) {
 	}
 }
 
-func TestReadMaskedShowsOnlyTheTail(t *testing.T) {
-	typed := "abc" + strings.Repeat("MIDDLE", 4) + "zz44a4"
-	var out strings.Builder
-	if _, err := readMasked(strings.NewReader(typed+"\r"), &out, "value: ", 80); err != nil {
-		t.Fatal(err)
-	}
-	if strings.Contains(out.String(), "MIDDLE") {
-		t.Fatalf("output shows more than the tail: %q", out.String())
-	}
-	if !strings.HasSuffix(out.String(), "*44a4\r\n") {
-		t.Fatalf("final line should end with the masked tail: %q", out.String())
+func TestReadMaskedRevealsOnlyTheFinalTail(t *testing.T) {
+	secret := "ghp_" + strings.Repeat("SECRETmiddle", 3) + "zz44a4"
+	for _, tc := range []struct {
+		name  string
+		input io.Reader
+		draws int
+	}{
+		{"paste", strings.NewReader("\x1b[200~" + secret + "\x1b[201~\r"), 2},
+		{"typed", iotest.OneByteReader(strings.NewReader(secret + "")), len(secret) + 2},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			var out strings.Builder
+			got, err := readMasked(tc.input, &out, "value: ", 80)
+			if err != nil {
+				t.Fatal(err)
+			}
+			if got != secret {
+				t.Fatalf("got %q, want the secret", got)
+			}
+			body, ok := strings.CutSuffix(out.String(), "\r\n")
+			if !ok {
+				t.Fatalf("output does not end the line: %q", out.String())
+			}
+			frames := strings.Split(body, "\r\x1b[K")[1:]
+			if len(frames) != tc.draws {
+				t.Fatalf("drew %d frames, want %d: %q", len(frames), tc.draws, out.String())
+			}
+			for i, frame := range frames {
+				shown, ok := strings.CutPrefix(frame, "value: ")
+				if !ok {
+					t.Fatalf("frame %d does not start with the prompt: %q", i, frame)
+				}
+				if i == len(frames)-1 {
+					want := strings.Repeat("*", len(secret)-4) + secret[len(secret)-4:]
+					if shown != want {
+						t.Fatalf("final frame = %q, want %q", shown, want)
+					}
+					continue
+				}
+				if strings.Trim(shown, "*") != "" {
+					t.Fatalf("frame %d shows more than stars: %q", i, shown)
+				}
+			}
+		})
 	}
 }

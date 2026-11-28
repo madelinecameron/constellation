@@ -50,9 +50,9 @@ sat auth github-issues
 `sat auth` opens GitHub's page for a new fine-grained token with its name,
 expiry (90 days), owner and permissions (Issues: read and write, Metadata:
 read) filled in from the sat's tools and pins. Choose the repository under
-Repository access, generate the token and paste it. `sat auth` reads it
-without echoing it, checks it against
-GitHub through the connector and saves it to
+Repository access, generate the token and paste it. `sat auth` shows only
+stars while you paste it, then the stars with its last four characters after
+Enter, checks it against GitHub through the connector and saves it to
 `~/.config/constellation/credentials/github-issues.json` with mode 0600. It
 saves nothing if the check fails.
 

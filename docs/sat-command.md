@@ -54,7 +54,9 @@ or after the connector's tool schemas changed, to lock the sat again. Takes
 
 Get the sat's credentials, check them against the service through the
 connector, and save them. For an `api_key` credential it prompts for each
-field without echoing it. For providers that take a personal token it first
+field and shows one star per character as it is typed or pasted; after
+Enter it shows the stars with the last four characters (values of 12 or
+more characters), so you can check the right value landed. For providers that take a personal token it first
 opens the page that creates one, and prints its URL. For GitHub that page is
 a new fine-grained token with the name, a 90-day expiry, the owner pin as
 resource owner and the least permissions the sat's tools need filled in; if a
@@ -69,7 +71,7 @@ The OAuth client comes from `--client-id` and `--client-secret`, else
 `$SAT_OAUTH_CLIENT_ID` and `$SAT_OAUTH_CLIENT_SECRET`, else the client saved
 for the provider in `<home>/oauth-clients/<provider>.json`. With none of
 these, `sat auth` prints where to create an OAuth app and the redirect URI to
-register, then asks for the client ID and the secret (without echo; providers
+register, then asks for the client ID and the secret (masked the same way; providers
 that take PKCE without a secret, such as GitLab and Microsoft, accept an
 empty one). Google services share one `google` client and Microsoft services
 one `microsoft` client. A client that signs in successfully replaces the saved
