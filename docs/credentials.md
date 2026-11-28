@@ -69,9 +69,13 @@ agent that has a shell and runs as you.
 - **The connector** runs as a different user in the container and cannot
   read the credentials. It can only reach the hosts in `sat.yaml`.
 - **Agents that only use MCP** get the sat's tools, not its credentials.
-- **The keychain** keeps credentials out of plain files, so they do not
-  show up when something reads your home directory: a `grep` or `cat` while
-  exploring, a dotfiles sync, a backup, another tool.
+- **The keychain** keeps a sat's credentials out of plain files, so they do
+  not show up when something reads your home directory: a `grep` or `cat`
+  while exploring, a dotfiles sync, a backup, another tool. It does not cover
+  OAuth clients: their client secrets stay in
+  `<home>/oauth-clients/<provider>.json` (see [OAuth clients](#oauth-clients)),
+  and a sat whose save fell back to a file has its credentials in
+  `<home>/credentials/<name>.json`.
 - **An agent with a shell that runs as you** can still get them. It can read
   the keychain the way `sat up` does, with the keychain's own command-line
   tool, which does not ask again once the keychain is unlocked. And if you
