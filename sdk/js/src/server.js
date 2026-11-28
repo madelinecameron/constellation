@@ -17,11 +17,82 @@ function toProtoEffect(cap) {
     if (!Object.prototype.hasOwnProperty.call(EFFECTS, cap.effect)) {
         throw new Error(`capability ${cap.capabilityId}: effect ${cap.effect} is not one of ${Object.keys(EFFECTS).join(', ')}`);
     }
+    if (cap.destructive === true && cap.effect !== 'destructive') {
+        throw new Error(`capability ${cap.capabilityId}: effect ${cap.effect} but marked destructive`);
+    }
     return EFFECTS[cap.effect];
 }
 
+function isPlainObject(value) {
+    return typeof value === 'object' && value !== null && !Array.isArray(value);
+}
+
+// Yields the path of every x-scope that is not on a top-level property. A key
+// directly inside a properties map is a parameter name, not a keyword.
+function* nestedScopes(node, path = []) {
+    if (Array.isArray(node)) {
+        for (let i = 0; i < node.length; i++) yield* nestedScopes(node[i], [...path, String(i)]);
+        return;
+    }
+    if (!isPlainObject(node)) return;
+    const inPropertiesMap = path.length > 0 && path[path.length - 1] === 'properties';
+    const topLevel = path.length === 2 && path[0] === 'properties';
+    if ('x-scope' in node && !inPropertiesMap && !topLevel) {
+        yield path.join('.') || '<root>';
+    }
+    for (const [key, value] of Object.entries(node)) yield* nestedScopes(value, [...path, key]);
+}
+
+// Throws if a capability's unscoped flag or x-scope annotations are malformed,
+// or an x-scope names a role that is not declared.
+function validateScopes(cap, roleNames) {
+    const id = cap.capabilityId;
+    const unscoped = cap.unscoped === undefined ? false : cap.unscoped;
+    if (typeof unscoped !== 'boolean') {
+        throw new Error(`capability ${id}: unscoped must be a boolean`);
+    }
+    const schema = cap.parameterSchema || {};
+    const properties = schema.properties || {};
+    const scoped = [];
+    for (const [name, prop] of Object.entries(properties)) {
+        if (!isPlainObject(prop) || !('x-scope' in prop)) continue;
+        const role = prop['x-scope'];
+        if (typeof role !== 'string' || !role) {
+            throw new Error(`capability ${id}: x-scope on ${name} must be a role name`);
+        }
+        if (prop.type !== 'string') {
+            throw new Error(`capability ${id}: x-scope on ${name} needs a string property, got type ${prop.type}`);
+        }
+        if (!roleNames.has(role)) {
+            throw new Error(`capability ${id}: x-scope on ${name} references undeclared scope role ${role}`);
+        }
+        scoped.push(name);
+    }
+    const nested = nestedScopes(schema).next();
+    if (!nested.done) {
+        throw new Error(`capability ${id}: x-scope at ${nested.value} is not on a top-level property`);
+    }
+    if (unscoped && scoped.length) {
+        throw new Error(`capability ${id}: unscoped but has x-scope on ${scoped.sort().join(', ')}`);
+    }
+}
+
 function toProtoScopeRoles(scopeRoles) {
-    return (scopeRoles || []).map(role => {
+    if (scopeRoles === undefined || scopeRoles === null) scopeRoles = [];
+    if (!Array.isArray(scopeRoles) || !scopeRoles.every(isPlainObject)) {
+        throw new Error('scopeRoles must be an array of objects');
+    }
+    const seen = new Set();
+    for (const role of scopeRoles) {
+        if (typeof role.name !== 'string' || !role.name) {
+            throw new Error(`scope role ${JSON.stringify(role)} has no name`);
+        }
+        if (seen.has(role.name)) {
+            throw new Error(`scope role ${role.name} is declared more than once`);
+        }
+        seen.add(role.name);
+    }
+    return scopeRoles.map(role => {
         const proto = new messages.ScopeRole();
         proto.setName(role.name);
         proto.setLabel(role.label || '');
@@ -54,9 +125,15 @@ function toProtoCapabilities(capabilities) {
 }
 
 function buildCapabilitiesResponse(capabilities, scopeRoles) {
+    // toProtoCapabilities serializes each schema, rejecting circular ones
+    // before validateScopes walks them.
+    const protos = toProtoCapabilities(capabilities);
+    const roles = toProtoScopeRoles(scopeRoles);
+    const roleNames = new Set(roles.map(r => r.getName()));
+    for (const cap of capabilities) validateScopes(cap, roleNames);
     const response = new messages.GetCapabilitiesResponse();
-    response.setCapabilitiesList(toProtoCapabilities(capabilities));
-    response.setScopeRolesList(toProtoScopeRoles(scopeRoles));
+    response.setCapabilitiesList(protos);
+    response.setScopeRolesList(roles);
     return response;
 }
 
