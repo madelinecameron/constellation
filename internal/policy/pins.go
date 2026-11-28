@@ -144,8 +144,8 @@ func (p *Policy) checkLeaf(path string, value any, ops map[string]any) []finding
 		case "present":
 			switch operand {
 			case "required", "anyOf":
-				if value == nil {
-					fail("must not be null")
+				if list, ok := value.([]any); value == nil || ok && len(list) == 0 {
+					fail("must not be null or empty")
 				}
 			case "forbidden":
 				fail("forbidden by policy")
@@ -170,7 +170,7 @@ func (p *Policy) checkLeaf(path string, value any, ops map[string]any) []finding
 				}
 				if !slices.ContainsFunc(list, func(allowed any) bool {
 					a, ok := allowed.(string)
-					return ok && strings.EqualFold(a, s)
+					return ok && FoldEqual(a, s)
 				}) {
 					fail("value not in allowed list")
 					break
@@ -234,6 +234,28 @@ func (p *Policy) checkLeaf(path string, value any, ops map[string]any) []finding
 		}
 	}
 	return found
+}
+
+// FoldEqual reports whether a and b are equal once ASCII letters are lower
+// cased. Other characters must match exactly: the Kelvin sign does not
+// equal k, nor long s equal s, as Unicode case folding would have it.
+func FoldEqual(a, b string) bool {
+	if len(a) != len(b) {
+		return false
+	}
+	for i := range len(a) {
+		if lowerASCII(a[i]) != lowerASCII(b[i]) {
+			return false
+		}
+	}
+	return true
+}
+
+func lowerASCII(c byte) byte {
+	if 'A' <= c && c <= 'Z' {
+		return c + 'a' - 'A'
+	}
+	return c
 }
 
 // elements returns the items of an array argument, or the value itself, so

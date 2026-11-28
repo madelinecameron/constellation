@@ -41,6 +41,7 @@ func TestPresentAnyOf(t *testing.T) {
 		{`{"org": "6rhinos", "filter": {}}`, false, "filter.owner,filter.team"},
 		{`{"username": "torvalds", "filter": {"owner": "a"}}`, false, "username"},
 		{`{"org": null, "filter": {"owner": "a"}}`, false, "org"},
+		{`{"org": [], "filter": {"owner": "a"}}`, false, "org"},
 	} {
 		d, err := p.Evaluate("github.list_repos", json.RawMessage(tc.args))
 		if err != nil {
@@ -65,6 +66,8 @@ func TestPresentAnyOfWithCedarPins(t *testing.T) {
 		`{"org": "other"}`:    false,
 		`{"username": "bob"}`: false,
 		`{"page": 2}`:         false,
+		`{"org": []}`:         false,
+		`{"username": []}`:    false,
 	} {
 		d, err := p.Evaluate("github.list_org_repos", json.RawMessage(args))
 		if err != nil {
