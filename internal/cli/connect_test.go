@@ -24,18 +24,26 @@ func TestConnectClaudeCode(t *testing.T) {
 	ta.runner.answers["claude mcp remove"] = func(c call) ([]byte, error) {
 		return nil, errors.New(`claude mcp remove: exit status 1: No MCP server named "sat-demo" in user scope`)
 	}
-	ta.runner.answers["claude mcp add"] = func(call) ([]byte, error) { return nil, nil }
+	ta.runner.answers["claude mcp add-json"] = func(call) ([]byte, error) { return nil, nil }
 	if code := ta.run("connect", "claude-code"); code != ExitOK {
 		t.Fatalf("exit = %d: %s", code, ta.stderr)
 	}
+	helper := func(sat string) string {
+		return "CONSTELLATION_HOME='" + ta.home.Root + "' '/opt/bin/sat' token '" + sat + "'"
+	}
 	want := []string{
 		"claude mcp remove --scope user sat-demo",
-		"claude mcp add --transport http --scope user sat-demo http://127.0.0.1:8081/mcp --header Authorization: Bearer " + bearerFixture,
+		`claude mcp add-json --scope user sat-demo {"type":"http","url":"http://127.0.0.1:8081/mcp","headersHelper":"` + helper("demo") + `"}`,
 		"claude mcp remove --scope user sat-other",
-		"claude mcp add --transport http --scope user sat-other http://127.0.0.1:8082/mcp --header Authorization: Bearer " + bearerFixture,
+		`claude mcp add-json --scope user sat-other {"type":"http","url":"http://127.0.0.1:8082/mcp","headersHelper":"` + helper("other") + `"}`,
 	}
 	if got := ta.commands(); !slices.Equal(got, want) {
 		t.Errorf("commands:\n%s\nwant:\n%s", strings.Join(got, "\n"), strings.Join(want, "\n"))
+	}
+	for _, c := range ta.runner.calls {
+		if strings.Contains(c.String(), bearerFixture) {
+			t.Errorf("the bearer token is on a command line: %s", c)
+		}
 	}
 	if !strings.Contains(ta.stderr.String(), "added demo to Claude Code as sat-demo") {
 		t.Errorf("stderr = %s", ta.stderr)
@@ -49,23 +57,37 @@ func TestConnectClaudeCodeNamedSat(t *testing.T) {
 	if code := ta.run("connect", "claude-code", "other"); code != ExitOK {
 		t.Fatalf("exit = %d: %s", code, ta.stderr)
 	}
-	if ta.runner.ran("claude mcp add --transport http --scope user sat-demo") {
+	if ta.runner.ran("claude mcp add-json --scope user sat-demo") {
 		t.Error("added a sat that was not named")
 	}
 }
 
-func TestConnectClaudeCodeErrorHidesToken(t *testing.T) {
+func TestToken(t *testing.T) {
 	ta := newTestApp(t)
 	ta.saveEndpoints(t, Endpoints{"demo": {Port: 8081, Token: bearerFixture}})
-	ta.runner.answers["claude mcp remove"] = func(call) ([]byte, error) { return nil, nil }
-	ta.runner.answers["claude mcp add"] = func(c call) ([]byte, error) {
-		return nil, errors.New(c.String() + ": exit status 1: boom")
+	if code := ta.run("token", "demo"); code != ExitOK {
+		t.Fatalf("exit = %d: %s", code, ta.stderr)
 	}
-	if code := ta.run("connect", "claude-code"); code != ExitError {
-		t.Fatalf("exit = %d", code)
+	var headers map[string]string
+	if err := json.Unmarshal(ta.stdout.Bytes(), &headers); err != nil {
+		t.Fatal(err)
 	}
-	if strings.Contains(ta.stderr.String(), bearerFixture) || !strings.Contains(ta.stderr.String(), "boom") {
-		t.Errorf("stderr = %s", ta.stderr)
+	if len(headers) != 1 || headers["Authorization"] != "Bearer "+bearerFixture {
+		t.Errorf("headers = %v", headers)
+	}
+	if code := ta.run("token", "other"); code != ExitError {
+		t.Errorf("token for a sat never started: exit = %d", code)
+	}
+	ta.stderr.Reset()
+	ta.App.usage()
+	if strings.Contains(ta.stderr.String(), "token") {
+		t.Errorf("usage lists the hidden token command:\n%s", ta.stderr)
+	}
+}
+
+func TestShellQuote(t *testing.T) {
+	if got := shellQuote("/a b/it's"); got != `'/a b/it'\''s'` {
+		t.Errorf("shellQuote = %s", got)
 	}
 }
 

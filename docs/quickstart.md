@@ -65,7 +65,8 @@ sat connect claude-code
 
 `sat up` starts every sat and prints its URL, such as
 `http://127.0.0.1:20000/mcp`. `sat connect claude-code` adds it to Claude
-Code's user config as `sat-github-issues`, with its bearer token. Start a new
+Code's user config as `sat-github-issues`; Claude Code runs
+`sat token github-issues` to get the bearer token each time it connects. Start a new
 Claude Code session to use it.
 
 ## Call it with curl

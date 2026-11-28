@@ -63,7 +63,9 @@ and keeps them for every later sat on that provider.
 
 `sat up` starts every sat on `127.0.0.1`, from port 20000 up, each with its
 own bearer token, and prints their URLs. `sat connect claude-code` registers
-each one with Claude Code as `sat-<name>`. For other MCP clients,
+each one with Claude Code as `sat-<name>`; Claude Code gets the token by
+running `sat token <name>` when it connects, so the token is not stored in
+its config. For other MCP clients,
 `sat connect --json` prints the URLs and tokens as an `mcpServers` config.
 
 `sat ls` shows every sat, whether its credentials are saved, whether it runs

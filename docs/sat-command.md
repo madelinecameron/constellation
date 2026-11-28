@@ -138,8 +138,18 @@ List every sat with its connector, whether its credentials are `stored`,
 
 Register every started sat, or the named ones, with Claude Code in its user
 scope as `sat-<name>`: it runs `claude mcp remove --scope user sat-<name>`,
-then `claude mcp add --transport http --scope user sat-<name> <url> --header
-"Authorization: Bearer <token>"`.
+then
+
+```sh
+claude mcp add-json --scope user sat-<name> \
+  '{"type":"http","url":"<url>","headersHelper":"CONSTELLATION_HOME=<home> <path to sat> token <name>"}'
+```
+
+The bearer token is in neither the command line nor Claude Code's config.
+Each time Claude Code connects to the sat it runs the `headersHelper`
+command, and `sat token <name>` prints `{"Authorization": "Bearer <token>"}`
+from `<home>/run/endpoints.json`. If you move the `sat` binary or the sat
+home, run `sat connect claude-code` again.
 
 ## `sat connect --json [name...]`
 

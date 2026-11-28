@@ -60,8 +60,12 @@ func (a *App) connect(ctx context.Context, args []string) (int, error) {
 		a.println(string(out))
 		return ExitOK, nil
 	}
+	exe, err := a.Executable()
+	if err != nil {
+		return 0, fmt.Errorf("finding the sat binary for Claude Code to run: %w", err)
+	}
 	for _, name := range slices.Sorted(maps.Keys(eps)) {
-		if err := a.addToClaudeCode(ctx, name, eps[name]); err != nil {
+		if err := a.addToClaudeCode(ctx, h, exe, name, eps[name]); err != nil {
 			return 0, err
 		}
 		a.logf("added %s to Claude Code as %s\n", name, mcpServerName(name))
@@ -96,18 +100,65 @@ func (a *App) startedEndpoints(h home.Home, names []string) (Endpoints, error) {
 	return eps, nil
 }
 
+// claudeCodeServer is a sat's entry in Claude Code's MCP config. Claude
+// Code runs HeadersHelper in a shell each time it connects and sends the
+// headers it prints, so the bearer token is in neither the config nor any
+// command line.
+type claudeCodeServer struct {
+	Type          string `json:"type"`
+	URL           string `json:"url"`
+	HeadersHelper string `json:"headersHelper"`
+}
+
 // addToClaudeCode registers the sat in Claude Code's user scope, replacing
-// any earlier registration whose port or token may differ.
-func (a *App) addToClaudeCode(ctx context.Context, sat string, ep Endpoint) error {
+// any earlier registration whose port may differ. exe is the sat binary
+// Claude Code runs as `sat token <name>` to get the bearer token.
+func (a *App) addToClaudeCode(ctx context.Context, h home.Home, exe, sat string, ep Endpoint) error {
 	if err := a.removeFromClaudeCode(ctx, sat); err != nil {
 		return err
 	}
-	_, err := a.Runner.Run(ctx, "", "claude", "mcp", "add", "--transport", "http", "--scope", "user",
-		mcpServerName(sat), ep.URL(), "--header", "Authorization: Bearer "+ep.Token)
+	cfg, err := json.Marshal(claudeCodeServer{
+		Type:          "http",
+		URL:           ep.URL(),
+		HeadersHelper: home.Env + "=" + shellQuote(h.Root) + " " + shellQuote(exe) + " token " + shellQuote(sat),
+	})
 	if err != nil {
-		return errors.New(strings.ReplaceAll(err.Error(), ep.Token, "<token>"))
+		return err
 	}
-	return nil
+	_, err = a.Runner.Run(ctx, "", "claude", "mcp", "add-json", "--scope", "user", mcpServerName(sat), string(cfg))
+	return err
+}
+
+// shellQuote quotes s as one word for a POSIX shell.
+func shellQuote(s string) string {
+	return "'" + strings.ReplaceAll(s, "'", `'\''`) + "'"
+}
+
+// token prints the Authorization header of a started sat as a JSON object,
+// which is what Claude Code expects from a headersHelper.
+func (a *App) token(_ context.Context, args []string) (int, error) {
+	fs := a.flagSet("token", "<name>")
+	pos, err := parse(fs, args)
+	if err != nil {
+		return 0, err
+	}
+	if len(pos) != 1 {
+		return 0, usageError(fs, "expected one sat name")
+	}
+	h, err := a.home()
+	if err != nil {
+		return 0, err
+	}
+	eps, err := a.startedEndpoints(h, pos)
+	if err != nil {
+		return 0, err
+	}
+	out, err := json.Marshal(map[string]string{"Authorization": "Bearer " + eps[pos[0]].Token})
+	if err != nil {
+		return 0, err
+	}
+	a.println(string(out))
+	return ExitOK, nil
 }
 
 // removeFromClaudeCode unregisters the sat from Claude Code's user scope.

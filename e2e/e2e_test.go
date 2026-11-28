@@ -156,6 +156,13 @@ func TestE2E(t *testing.T) {
 		}
 		urls[s.name] = server.URL
 		bearers[s.name] = strings.TrimPrefix(server.Headers["Authorization"], "Bearer ")
+		var helped map[string]string
+		if err := json.Unmarshal(satCmd(t, "token", s.name), &helped); err != nil {
+			t.Fatal(err)
+		}
+		if helped["Authorization"] != server.Headers["Authorization"] {
+			t.Errorf("sat token %s prints a different Authorization header than sat connect --json", s.name)
+		}
 		if !strings.Contains(string(up), server.URL) {
 			t.Errorf("sat up did not print %s", server.URL)
 		}

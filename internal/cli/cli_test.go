@@ -88,9 +88,10 @@ func newTestApp(t *testing.T) *testApp {
 	}
 	ta.env = map[string]string{home.Env: ta.home.Root}
 	ta.App = &App{
-		Stdout: ta.stdout,
-		Stderr: ta.stderr,
-		Runner: ta.runner,
+		Stdout:     ta.stdout,
+		Stderr:     ta.stderr,
+		Runner:     ta.runner,
+		Executable: func() (string, error) { return "/opt/bin/sat", nil },
 		ReadSecret: func(string) (string, error) {
 			t.Fatal("unexpected secret prompt")
 			return "", nil

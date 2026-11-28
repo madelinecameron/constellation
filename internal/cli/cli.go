@@ -36,6 +36,8 @@ type App struct {
 	// HTTPClient is used for OAuth token requests. Nil uses the oauth
 	// package's default.
 	HTTPClient *http.Client
+	// Executable returns the path of the running sat binary.
+	Executable func() (string, error)
 }
 
 // New returns an App wired to the process's stdio, environment and real
@@ -49,6 +51,7 @@ func New() *App {
 		OpenBrowser: openBrowser,
 		Getenv:      os.Getenv,
 		Prompter:    huhPrompter{},
+		Executable:  os.Executable,
 	}
 }
 
@@ -73,6 +76,14 @@ func commands() []command {
 	}
 }
 
+// hiddenCommands are left out of the usage, since only other programs run
+// them.
+func hiddenCommands() []command {
+	return []command{
+		{"token", "print a started sat's Authorization header as JSON, for Claude Code's headersHelper", (*App).token},
+	}
+}
+
 // errUsage marks an error whose message is a usage problem already explained.
 var errUsage = errors.New("usage")
 
@@ -86,7 +97,7 @@ func (a *App) Run(ctx context.Context, args []string) int {
 		}
 		return ExitOK
 	}
-	for _, c := range commands() {
+	for _, c := range append(commands(), hiddenCommands()...) {
 		if c.name != args[0] {
 			continue
 		}
