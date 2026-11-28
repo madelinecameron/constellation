@@ -4,11 +4,11 @@
   "capabilities": [
     {
       "name": "github.create_issue",
-      "schema_sha256": "ac5b1f76b0a95c1b6dd4f9a70230e2aaaa10afaf7e9858503c6345dffe2d781c"
+      "schema_sha256": "08946e9eef34d9214bb6e2008f5c81b1f5956c1226d6cbdcd90b2ab6cc80f217"
     },
     {
       "name": "github.create_issue_comment",
-      "schema_sha256": "4e708a3953fdf1832d87a21b43e83b8433eaa97d384f8ce4fcec22939dd9c3a9"
+      "schema_sha256": "04c5d8de8d1c784ea879742b28c12613f9ca20de5c71671fbb68025a053327dc"
     },
     {
       "name": "github.get_authenticated_user",
