@@ -111,7 +111,10 @@ Start every sat, or the named ones. For each sat, `sat up`:
 2. builds the connector image if it is missing;
 3. gives the sat a port on `127.0.0.1`, the first free one from 20000 up, and
    a random 32-byte bearer token, both kept in `<home>/run/endpoints.json`
-   so they stay the same across runs;
+   so they stay the same across runs. If another process has taken a
+   sat's port since, the sat moves to a free one and keeps its token; run
+   `sat connect` again for clients that use the old URL. Two `sat up` runs
+   at once take turns allocating ports, so they never hand out the same one;
 4. writes `<home>/run/docker-compose.yaml` (mode 0600);
 5. creates the container afresh, starts it, streams the credentials into
    its in-memory `/run/secrets` with `docker exec`, owned by UID 10001 with

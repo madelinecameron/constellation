@@ -11,6 +11,8 @@ import (
 	"path/filepath"
 	"strconv"
 
+	"golang.org/x/sys/unix"
+
 	"github.com/madelinecameron/constellation/internal/home"
 	"github.com/madelinecameron/constellation/internal/strictjson"
 )
@@ -79,6 +81,24 @@ func writeRunFile(h home.Home, path string, data []byte) error {
 	return os.Rename(tmp.Name(), path)
 }
 
+// lockEndpoints takes an exclusive lock on h's endpoints, held until the
+// returned function is called, so concurrent sat commands read, allocate
+// and write endpoints.json one at a time.
+func lockEndpoints(h home.Home) (func(), error) {
+	if err := os.MkdirAll(h.RunDir(), 0o700); err != nil {
+		return nil, err
+	}
+	f, err := os.OpenFile(filepath.Join(h.RunDir(), "endpoints.lock"), os.O_RDWR|os.O_CREATE, 0o600)
+	if err != nil {
+		return nil, err
+	}
+	if err := unix.Flock(int(f.Fd()), unix.LOCK_EX); err != nil {
+		_ = f.Close()
+		return nil, fmt.Errorf("locking %s: %w", f.Name(), err)
+	}
+	return func() { _ = f.Close() }, nil
+}
+
 // assign gives name a port and a token unless it has them. The port is the
 // first from firstPort up that no other sat has and that is free on
 // 127.0.0.1.
@@ -86,18 +106,9 @@ func (eps Endpoints) assign(name string) error {
 	if _, ok := eps[name]; ok {
 		return nil
 	}
-	taken := map[int]bool{}
-	for _, ep := range eps {
-		taken[ep.Port] = true
-	}
-	port := firstPort
-	for ; port <= 65535; port++ {
-		if !taken[port] && portFree(port) {
-			break
-		}
-	}
-	if port > 65535 {
-		return errors.New("no free port on 127.0.0.1")
+	port, err := eps.freePort()
+	if err != nil {
+		return err
 	}
 	token := make([]byte, 32)
 	if _, err := rand.Read(token); err != nil {
@@ -105,6 +116,31 @@ func (eps Endpoints) assign(name string) error {
 	}
 	eps[name] = Endpoint{Port: port, Token: hex.EncodeToString(token)}
 	return nil
+}
+
+// move gives name a new free port and keeps its token.
+func (eps Endpoints) move(name string) error {
+	port, err := eps.freePort()
+	if err != nil {
+		return err
+	}
+	ep := eps[name]
+	ep.Port = port
+	eps[name] = ep
+	return nil
+}
+
+func (eps Endpoints) freePort() (int, error) {
+	taken := map[int]bool{}
+	for _, ep := range eps {
+		taken[ep.Port] = true
+	}
+	for port := firstPort; port <= 65535; port++ {
+		if !taken[port] && portFree(port) {
+			return port, nil
+		}
+	}
+	return 0, errors.New("no free port on 127.0.0.1")
 }
 
 func portFree(port int) bool {

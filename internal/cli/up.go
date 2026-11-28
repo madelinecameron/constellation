@@ -97,28 +97,8 @@ func (a *App) up(ctx context.Context, args []string) (int, error) {
 		}
 	}
 
-	eps, err := loadEndpoints(h)
+	eps, err := a.allocateEndpoints(ctx, h, all, sats, targets)
 	if err != nil {
-		return 0, err
-	}
-	for name := range eps {
-		if !slices.Contains(all, name) {
-			delete(eps, name)
-		}
-	}
-	for _, m := range sats {
-		if err := eps.assign(m.Name); err != nil {
-			return 0, err
-		}
-	}
-	file, err := Compose(sats, ComposeOptions{Project: a.project(h), Home: h, Endpoints: eps})
-	if err != nil {
-		return 0, err
-	}
-	if err := eps.save(h); err != nil {
-		return 0, err
-	}
-	if err := writeRunFile(h, h.ComposePath(), file); err != nil {
 		return 0, err
 	}
 
@@ -159,6 +139,62 @@ func (a *App) up(ctx context.Context, args []string) (int, error) {
 		return 0, fmt.Errorf("%d of %d sats did not start", len(problems), len(targets))
 	}
 	return ExitOK, nil
+}
+
+// allocateEndpoints gives every loaded sat a port and token, moves a target
+// sat whose port another process now holds to a free one, and writes
+// endpoints.json and the compose file. It holds the endpoints lock
+// throughout, so two sat up runs never hand out the same port.
+func (a *App) allocateEndpoints(ctx context.Context, h home.Home, all []string, sats []*manifest.Manifest, targets []string) (Endpoints, error) {
+	unlock, err := lockEndpoints(h)
+	if err != nil {
+		return nil, err
+	}
+	defer unlock()
+	eps, err := loadEndpoints(h)
+	if err != nil {
+		return nil, err
+	}
+	for name := range eps {
+		if !slices.Contains(all, name) {
+			delete(eps, name)
+		}
+	}
+	var states map[string]string
+	for _, m := range sats {
+		ep, ok := eps[m.Name]
+		if !ok || !slices.Contains(targets, m.Name) || portFree(ep.Port) {
+			continue
+		}
+		if states == nil {
+			if states, err = a.states(ctx, h); err != nil {
+				return nil, fmt.Errorf("port %d of %s is in use and docker cannot say by what: %w", ep.Port, m.Name, err)
+			}
+		}
+		if strings.HasPrefix(states[m.Name], "running") {
+			continue
+		}
+		if err := eps.move(m.Name); err != nil {
+			return nil, err
+		}
+		a.logf("%s: port %d is taken by another process, so it moves to port %d; run sat connect again for clients that use it\n", m.Name, ep.Port, eps[m.Name].Port)
+	}
+	for _, m := range sats {
+		if err := eps.assign(m.Name); err != nil {
+			return nil, err
+		}
+	}
+	file, err := Compose(sats, ComposeOptions{Project: a.project(h), Home: h, Endpoints: eps})
+	if err != nil {
+		return nil, err
+	}
+	if err := eps.save(h); err != nil {
+		return nil, err
+	}
+	if err := writeRunFile(h, h.ComposePath(), file); err != nil {
+		return nil, err
+	}
+	return eps, nil
 }
 
 // prepare checks that m can start: its lock matches it, its credentials are

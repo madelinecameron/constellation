@@ -49,6 +49,11 @@ func (a *App) rm(ctx context.Context, args []string) (int, error) {
 		return 0, err
 	}
 
+	unlock, err := lockEndpoints(h)
+	if err != nil {
+		return 0, err
+	}
+	defer unlock()
 	eps, err := loadEndpoints(h)
 	if err != nil {
 		return 0, err
