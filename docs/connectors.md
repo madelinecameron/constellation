@@ -1,0 +1,98 @@
+# Connector annotations
+
+A connector can tell `sat init` and `sat edit` what each tool does and
+which arguments name the place it acts in. With this, `sat` does not have
+to guess from tool and argument names. A connector that declares nothing
+still works, and `sat` keeps guessing for it.
+
+## Effect
+
+Each capability dict in a connector's `CAPABILITIES` list can set
+`"effect"` to `"read"`, `"write"` or `"destructive"`:
+
+- `read` reads data and changes nothing.
+- `write` creates or changes data.
+- `destructive` deletes data or does something that cannot be undone.
+
+The older `"destructive": True` still means `destructive`.
+
+`sat` uses the declared effect when it sorts tools into Read only and Read
+and write. Without one, it uses the `DESTRUCTIVE:` description prefix, then
+the tool name: `get_`, `list_`, `search_` and similar read, and anything else
+writes. In `--advanced`, effects guessed from the name are marked
+`(guessed)`.
+
+`sat.lock` includes the declared effect. `sat` and the runtime refuse a tool
+that `sat.yaml` calls `read` when the connector declares it `write` or
+`destructive`.
+
+## Scope roles
+
+A scope role is a kind of place a sat can be limited to, such as a GitHub
+account or a repository. A connector declares its roles once:
+
+```python
+SCOPE_ROLES = [
+    {
+        "name": "account",
+        "label": "GitHub account",
+        "description": "The user or organization whose resources the tools act on.",
+        "case_insensitive": True,
+    },
+    {
+        "name": "repository",
+        "label": "Repository",
+        "description": "A repository name within the account.",
+        "case_insensitive": True,
+    },
+]
+
+serve(adapter=..., capabilities=CAPABILITIES, service_name=..., tags=..., scope_roles=SCOPE_ROLES)
+```
+
+An argument names a role with `"x-scope": "<role>"` on its property in
+`parameter_schema`. Only top-level arguments can have a role. A connector
+fails at startup if an `x-scope` names a role it does not declare.
+
+A capability that touches nothing a sat can be limited to sets
+`"unscoped": True`. Examples are the rate limit, emoji and license lists,
+and the profile of the user who owns the token.
+
+`clawband_connector.annotations.apply` adds all of this to a generated
+capability list without editing it:
+
+```python
+from clawband_connector import annotations
+
+CAPABILITIES = annotations.apply(_CAPABILITIES, {
+    "github.get_repo": {"effect": "read", "scopes": {"owner": "account", "repo": "repository"}},
+    "github.list_org_members": {"effect": "read", "scopes": {"org": "account"}},
+    "github.get_rate_limit": {"effect": "read", "unscoped": True},
+})
+```
+
+It copies each schema before it adds `x-scope`, so property dicts shared
+between capabilities are not changed. It raises `ValueError` for an unknown
+capability or argument.
+
+## What `sat` does with roles
+
+When a connector declares roles, `sat init` asks one `Limit <label>`
+question per role, before the access level. The role's description is shown
+with the question. When you answer with one or more values, every argument
+with that role is pinned in every tool that takes it, and the pin requires
+the argument:
+
+```yaml
+owner: {inFold: [madelinecameron, 6rhinos], present: required}
+```
+
+`inFold` matches without regard to case. It is used when the role sets
+`case_insensitive`. Otherwise `sat` writes `eq` for one value and `in` for
+several. An empty answer means no limit for that role.
+
+When a role is limited, Read only and Read and write leave out every tool
+that is not `unscoped` and takes no argument with that role, because such a
+tool could act outside the limit. `sat` prints how many tools it left out and
+their names. You can still add them with Pick tools. If you pick such a tool,
+`sat` keeps it and prints a warning that it cannot be limited.
