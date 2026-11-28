@@ -38,7 +38,7 @@ Every capability gets exactly one effect:
 | --- | --- | --- |
 | `read` | Reads and changes nothing | `get_*`, `list_*`, `search_*`, `check_*`, `compare_*`, `render_markdown` |
 | `write` | Creates or changes something that can be changed back or set again | create, update, set, add, merge, lock, star, follow, dispatch, rerun, mark as read |
-| `destructive` | Deletes, or takes away something that cannot be brought back with another call | `delete_*`, `remove_*`, `revoke_*`, `transfer_*`, `clear_*`, `replace_*` (replaces a whole list), `force_*` |
+| `destructive` | Deletes, rewrites history, or takes away something that cannot be brought back with another call | `delete_*`, `remove_*`, `revoke_*`, `transfer_*`, `clear_*`, `replace_*` (replaces a whole list), `force_*`, `update_refs`, `update_git_ref` |
 
 The effect decides what `sat init` offers by default:
 - **Read only** gets `read` tools.
@@ -57,11 +57,20 @@ Rules:
 - **Changing is not deleting.** If a later call can undo the change, use
   `write`. Examples: lock and unlock, archive and unarchive, star and
   unstar, follow and unfollow.
+- **Anything that can delete refs or rewrite history is destructive.**
+  This holds even when most calls only move a branch forward. GitHub's
+  `update_refs` and `update_git_ref` take `force` and can delete refs, so
+  both are `destructive`.
+- **Cancelling or revoking access is destructive.** Cancelling an
+  invitation, a sponsorship or a Copilot seat, or turning a member into an
+  outside collaborator, cannot be undone by another call. The invitation
+  or seat has to be granted again from scratch.
 - **Decide overwrites one at a time.** `set_*` and `put_*` that replace a
-  whole configuration lose the old value. GitHub marks those `write`
-  because setting the value again restores it. Use `destructive` when the
-  overwrite drops data that can't be set back, such as replacing all
-  labels on many items at once.
+  whole configuration lose the old value. GitHub marks configuration
+  setters `write`, because setting the value again restores it. Use
+  `destructive` when the overwrite drops data the caller may not have
+  seen, such as `set_issue_labels`, which replaces all of an issue's
+  labels.
 - **Treat the legacy flag as unreliable.** Older connectors put
   `"destructive": True` on every tool that changes anything.
   `annotations.apply` refuses any effect other than `destructive` on such a
@@ -118,18 +127,27 @@ not `username`.
 Rules:
 
 - **Only top-level string arguments can have a role.** Nested and
-  non-string arguments can't.
+  non-string arguments can't. The SDKs enforce this: `annotations.apply`,
+  the Python servicer and the JS server all refuse an `x-scope` anywhere
+  else.
 - **Mark alternatives, and don't require them.** If a tool takes several
   arguments with the same role and requires none of them, they are
   alternatives. `list_repos` takes `org` or `username`. Map them all, and
   leave them optional in the schema: `sat` then writes `present: anyOf`, so
   the agent must pass one and each one passed must match.
-- **Map optional arguments too.** If leaving out the argument makes the
-  call act on "everything the token can see", `sat`'s required presence is
-  what makes that call safe to keep.
-- **Know the two-pair limit.** Tools with two account/repository pairs
-  (`transfer_issue`, `create_repo_from_template`) are pinned one argument
-  at a time. Map them anyway, and mention them in the PR.
+- **Map optional arguments too.** When a role is limited, optional scope
+  arguments may be left out. Present means it must match; absent passes.
+  If leaving one out makes the call act on "everything the token can
+  see", mention the tool in the PR.
+- **Know the limits.** Mention these tools in the PR:
+  - Tools with two account/repository pairs (`transfer_issue`,
+    `create_repo_from_template`) are pinned one argument at a time. Map
+    them anyway.
+  - An argument that packs a scope into a larger value can't be pinned.
+    `create_pull`'s `head` takes `owner:branch`, so it stays unscoped.
+  - A list of scopes can't be pinned. `create_variant_analysis` takes
+    `repositories` and `repository_owners` as lists, so they stay
+    unscoped.
 
 ### Unscoped
 
@@ -153,9 +171,9 @@ D=connectors/svc-developer-tools/connector-github
 RUN="uv run -q --no-project --with ./sdk/python --with-requirements $D/requirements.txt"
 ```
 
-1. **Look at what you are annotating.** Each line of this output gives a
-   tool's id, description, legacy flag, and arguments with their types and
-   descriptions:
+1. **Look at what you are annotating.** This prints indented JSON with
+   one entry per tool, giving its id, description, legacy flag, and
+   arguments with their types and descriptions:
 
    ```sh
    $RUN python sdk/python/scripts/annotation_report.py summarize $D > /tmp/tools.json
@@ -246,8 +264,9 @@ RUN="uv run -q --no-project --with ./sdk/python --with-requirements $D/requireme
    Answer the role questions, then check that:
    - the questions read well
    - the left-out list is what you expect
-   - `sat inspect` shows `inFold` or `in` pins with `present: required`, or
-     `anyOf` for alternatives
+   - `sat inspect` shows `inFold` or `in` pins, with `present: required`
+     on required arguments, `anyOf` for alternatives, and no `present` on
+     other optional arguments
 
    Run `sat up` with a fake token and call a tool outside the limit: it
    must return `POLICY_DENIED`.
