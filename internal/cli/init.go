@@ -441,6 +441,18 @@ func schemaProperties(d *connectorv1.CapabilityDeclaration) map[string]schemaPro
 	return schema.Properties
 }
 
+// schemaRequired lists the top-level arguments d's parameter schema
+// requires.
+func schemaRequired(d *connectorv1.CapabilityDeclaration) []string {
+	var schema struct {
+		Required []string `json:"required"`
+	}
+	if json.Unmarshal([]byte(d.GetParameterSchemaJson()), &schema) != nil {
+		return nil
+	}
+	return schema.Required
+}
+
 // schemaProperty is the part of a JSON Schema property pins are built from.
 type schemaProperty struct {
 	Type        any    `json:"type"`
@@ -545,6 +557,7 @@ func (w *wizard) pinValue(path, op, kind string, p schemaProperty) (any, error) 
 		return w.p.Select(title, "", []choice{
 			{Label: "forbidden: the agent may not pass it", Value: "forbidden"},
 			{Label: "required: the agent must pass it", Value: "required"},
+			{Label: "anyOf: the agent must pass it or another argument marked anyOf", Value: "anyOf"},
 			{Label: "optional", Value: "optional"},
 		}, "forbidden")
 	case kind == "boolean":

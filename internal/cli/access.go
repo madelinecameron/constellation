@@ -241,7 +241,7 @@ func renderScope(raw any) (string, bool) {
 }
 
 // renderRoleScope is renderScope that also takes the pins role questions
-// write: inFold, and present: required.
+// write: inFold, and present: required or anyOf.
 func renderRoleScope(raw any) (string, bool) {
 	p, ok := parseScopePin(raw)
 	if !ok {
@@ -251,7 +251,7 @@ func renderRoleScope(raw any) (string, bool) {
 }
 
 // scopePin is a pin leaf of one eq, in or inFold of strings, optionally
-// with present: required.
+// with present: required or anyOf.
 type scopePin struct {
 	op       string
 	values   []string
@@ -267,7 +267,7 @@ func parseScopePin(raw any) (scopePin, bool) {
 	for op, v := range leaf {
 		switch op {
 		case "present":
-			if v != "required" {
+			if v != "required" && v != "anyOf" {
 				return scopePin{}, false
 			}
 			p.required = true

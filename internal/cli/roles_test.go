@@ -206,3 +206,40 @@ func TestPinnedValuesReadsRolePins(t *testing.T) {
 		t.Fatalf("owner = %v", got)
 	}
 }
+
+func TestInitAlternativeRoleArgumentsRequireOne(t *testing.T) {
+	resp := &connectorv1.GetCapabilitiesResponse{
+		Capabilities: []*connectorv1.CapabilityDeclaration{
+			{CapabilityId: "github.list_repos", Provider: "github", Description: "List repos.", Effect: read,
+				ParameterSchemaJson: `{"type": "object", "properties": {"org": {"type": "string", "x-scope": "account"}, "username": {"type": "string", "x-scope": "account"}}}`},
+			{CapabilityId: "github.create_fork", Provider: "github", Description: "Fork.", Effect: read,
+				ParameterSchemaJson: `{"type": "object", "properties": {"owner": {"type": "string", "x-scope": "account"}, "organization": {"type": "string", "x-scope": "account"}}, "required": ["owner"]}`},
+		},
+		ScopeRoles: []*connectorv1.ScopeRole{{Name: "account", Label: "GitHub account", CaseInsensitive: true}},
+	}
+	decls, err := protojson.Marshal(resp)
+	if err != nil {
+		t.Fatal(err)
+	}
+	ta, p := newInitAppWith(t, map[string]any{"Limit GitHub account": "madelinecameron, 6rhinos"}, decls)
+	m := runInit(t, ta, "init", "demo")
+
+	anyOf := map[string]any{"inFold": []any{"madelinecameron", "6rhinos"}, "present": "anyOf"}
+	want := []manifest.Capability{
+		{Name: "github.create_fork", Effect: manifest.EffectRead, Pins: map[string]any{"owner": accountPin, "organization": accountPin}},
+		{Name: "github.list_repos", Effect: manifest.EffectRead, Pins: map[string]any{"org": anyOf, "username": anyOf}},
+	}
+	if !reflect.DeepEqual(m.Capabilities, want) {
+		t.Fatalf("capabilities = %+v", m.Capabilities)
+	}
+
+	ta.stdout.Reset()
+	p.answers = nil
+	runInit(t, ta, "edit", "demo")
+	if p.defaults["Limit GitHub account"] != "madelinecameron, 6rhinos" {
+		t.Fatalf("Limit GitHub account default = %q", p.defaults["Limit GitHub account"])
+	}
+	if !strings.Contains(ta.stdout.String(), "no changes") {
+		t.Fatalf("diff = %s", ta.stdout)
+	}
+}

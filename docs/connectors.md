@@ -91,6 +91,17 @@ owner: {inFold: [madelinecameron, 6rhinos], present: required}
 `case_insensitive`. Otherwise `sat` writes `eq` for one value and `in` for
 several. An empty answer means no limit for that role.
 
+When a tool takes several arguments with the same role and its schema
+requires none of them, they are alternatives, like the `org` or `username`
+whose repositories `github.list_repos` lists. `sat` then writes
+`present: anyOf` on each of them instead, so the agent must pass at least one
+of them, and every one it passes must match:
+
+```yaml
+org: {inFold: [madelinecameron, 6rhinos], present: anyOf}
+username: {inFold: [madelinecameron, 6rhinos], present: anyOf}
+```
+
 When a role is limited, Read only and Read and write leave out every tool
 that is not `unscoped` and takes no argument with that role, because such a
 tool could act outside the limit. `sat` prints how many tools it left out and

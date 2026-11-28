@@ -161,8 +161,8 @@ func (w *wizard) reportUnlimited(limits []roleLimit, picked []string) {
 // rolePins pins every argument with a limited role, in every capability
 // that takes one, to the role's values: with inFold when the role ignores
 // case, else with eq for one value unless an in is already there, else in;
-// always with present: required. A role answered with no values removes
-// its pins.
+// always with the presence rolePresence gives. A role answered with no
+// values removes its pins.
 func (w *wizard) rolePins(caps []manifest.Capability, limits []roleLimit) {
 	for _, l := range limits {
 		if l.keep {
@@ -177,16 +177,17 @@ func (w *wizard) rolePins(caps []manifest.Capability, limits []roleLimit) {
 				}
 			}
 		}
-		leaf := func() map[string]any {
+		leaf := func(present string) map[string]any {
 			switch {
 			case l.role.GetCaseInsensitive():
-				return map[string]any{"inFold": toAny(l.values), "present": "required"}
+				return map[string]any{"inFold": toAny(l.values), "present": present}
 			case len(l.values) == 1 && !useIn:
-				return map[string]any{"eq": l.values[0], "present": "required"}
+				return map[string]any{"eq": l.values[0], "present": present}
 			}
-			return map[string]any{"in": toAny(l.values), "present": "required"}
+			return map[string]any{"in": toAny(l.values), "present": present}
 		}
 		for i := range caps {
+			present := rolePresence(w.decls[caps[i].Name], name)
 			for arg, r := range roleArguments(w.decls[caps[i].Name]) {
 				if r != name {
 					continue
@@ -195,7 +196,7 @@ func (w *wizard) rolePins(caps []manifest.Capability, limits []roleLimit) {
 				if len(l.values) == 0 {
 					delete(pins, arg)
 				} else {
-					pins = setPin(pins, arg, leaf())
+					pins = setPin(pins, arg, leaf(present))
 				}
 				if len(pins) == 0 {
 					pins = nil
@@ -204,6 +205,28 @@ func (w *wizard) rolePins(caps []manifest.Capability, limits []roleLimit) {
 			}
 		}
 	}
+}
+
+// rolePresence is the present value of d's pins on arguments with role:
+// anyOf when d takes several and requires none of them, since they are
+// then alternatives, such as the org or username to list repositories of;
+// otherwise required.
+func rolePresence(d *connectorv1.CapabilityDeclaration, role string) string {
+	required := schemaRequired(d)
+	n := 0
+	for arg, r := range roleArguments(d) {
+		if r != role {
+			continue
+		}
+		if slices.Contains(required, arg) {
+			return "required"
+		}
+		n++
+	}
+	if n > 1 {
+		return "anyOf"
+	}
+	return "required"
 }
 
 func plural(n int, word string) string {
