@@ -75,11 +75,11 @@ func TestAuthSavesToKeychainByDefault(t *testing.T) {
 		t.Fatalf("exit = %d: %s", code, ta.stderr)
 	}
 	ta.assertNoSentinel(t)
-	key := ta.project(ta.home) + "/" + sat
+	key := ta.keychain(ta.home).Service + "/" + sat
 	if !strings.Contains(kr.entries[key], sentinel) {
 		t.Fatalf("keychain = %v", kr.entries)
 	}
-	if !strings.Contains(ta.stderr.String(), "to keychain://"+ta.project(ta.home)+"#"+sat) {
+	if !strings.Contains(ta.stderr.String(), "to keychain://"+ta.keychain(ta.home).Service+"#"+sat) {
 		t.Fatalf("stderr = %s", ta.stderr)
 	}
 	if _, err := os.Stat(ta.credentialsFile(sat)); !errors.Is(err, os.ErrNotExist) {
@@ -317,5 +317,45 @@ func TestAuthMoveWarnsWhenKeychainDeleteFails(t *testing.T) {
 	}
 	if len(kr.entries) != 1 {
 		t.Errorf("keychain = %v", kr.entries)
+	}
+}
+
+func TestKeychainServiceIsHashedForEveryHome(t *testing.T) {
+	ta := newTestApp(t)
+	ta.env = map[string]string{"XDG_CONFIG_HOME": "/xdg"}
+	def, err := ta.App.home()
+	if err != nil {
+		t.Fatal(err)
+	}
+	if ta.project(def) != "constellation" {
+		t.Fatalf("project of the default home = %s", ta.project(def))
+	}
+	s := ta.keychain(def).Service
+	if !strings.HasPrefix(s, "constellation-") || s == ta.keychain(ta.home).Service {
+		t.Errorf("keychain service of the default home = %s, of another = %s", s, ta.keychain(ta.home).Service)
+	}
+}
+
+func TestAuthKeychainMovesEntryFromAnotherService(t *testing.T) {
+	ta := newTestApp(t)
+	kr := ta.useKeychain()
+	ta.answerPrompts(t, map[string]string{"access_token": sentinel})
+	sat := ta.addSat(t, demoSat)
+	old := &credstore.KeychainStore{Keyring: kr, Service: "constellation", RefDir: ta.home.CredentialsDir()}
+	f := &credentials.File{Version: credentials.Version, Provider: "demo", Kind: manifest.CredentialAPIKey, Credentials: map[string]string{"access_token": "old"}}
+	if err := old.Put(context.Background(), sat, f); err != nil {
+		t.Fatal(err)
+	}
+	if code := ta.run("auth", sat, "--no-verify", "--keychain"); code != ExitOK {
+		t.Fatalf("exit = %d: %s", code, ta.stderr)
+	}
+	if _, ok := kr.entries["constellation/"+sat]; ok {
+		t.Errorf("entry under the old service left behind: %v", kr.entries)
+	}
+	if !strings.Contains(kr.entries[ta.keychain(ta.home).Service+"/"+sat], sentinel) {
+		t.Errorf("keychain = %v", kr.entries)
+	}
+	if !strings.Contains(ta.stderr.String(), "deleted the old copy from keychain://constellation#"+sat) {
+		t.Errorf("stderr = %s", ta.stderr)
 	}
 }

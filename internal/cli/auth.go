@@ -160,10 +160,11 @@ func (a *App) deleteOldCopy(ctx context.Context, sat string, prev, store credsto
 	a.logf("deleted the old copy from %s\n", from)
 }
 
-// keychain is the keychain h's new credentials go to. Its service is the
-// Compose project name, so two sat homes never share entries.
+// keychain is the keychain h's new credentials go to. Its service is
+// hashed from h's root even for the default home, so two sat homes never
+// share entries.
 func (a *App) keychain(h home.Home) credstore.Keychain {
-	return credstore.Keychain{Keyring: a.Keyring, Service: a.project(h)}
+	return credstore.Keychain{Keyring: a.Keyring, Service: hashedName(h)}
 }
 
 func countTrue(bs ...bool) int {

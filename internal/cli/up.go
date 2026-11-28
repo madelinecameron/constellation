@@ -41,6 +41,12 @@ func (a *App) project(h home.Home) string {
 	if err == nil && def.Root == h.Root {
 		return defaultProject
 	}
+	return hashedName(h)
+}
+
+// hashedName is constellation-<hash of h's root>, a name no other sat
+// home shares.
+func hashedName(h home.Home) string {
 	sum := sha256.Sum256([]byte(h.Root))
 	return defaultProject + "-" + hex.EncodeToString(sum[:4])
 }

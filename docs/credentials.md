@@ -10,9 +10,9 @@ only, each time it starts the sat.
 
 By default a new sat's credentials are kept in the system keychain: the
 macOS Keychain, the Secret Service (GNOME Keyring or KWallet) on Linux, or
-the Windows Credential Manager. The entry's service is `constellation`
-(`constellation-<hash>` for a sat home other than the default) and its
-account is the sat's name. `sat auth` then writes
+the Windows Credential Manager. The entry's service is
+`constellation-<hash>`, where the hash comes from the sat home's path, so two
+sat homes never share entries. Its account is the sat's name. `sat auth` then writes
 `<home>/credentials/<name>.ref`, which holds the reference:
 
 ```
