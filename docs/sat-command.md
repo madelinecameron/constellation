@@ -106,8 +106,9 @@ Start every sat, or the named ones. For each sat, `sat up`:
    a random 32-byte bearer token, both kept in `<home>/run/endpoints.json`
    so they stay the same across runs;
 4. writes `<home>/run/docker-compose.yaml` (mode 0600);
-5. creates the container afresh, copies the credentials into it owned by UID
-   10001 with mode 0400, starts it and waits until it is healthy.
+5. creates the container afresh, starts it, streams the credentials into
+   its in-memory `/run/secrets` with `docker exec`, owned by UID 10001 with
+   mode 0400, and waits until it is healthy.
 
 It prints each sat's URL. A sat that fails a check or does not become
 healthy is reported with the reason, and the others still start.
@@ -117,7 +118,9 @@ The generated Compose project is `constellation` for the default home and
 Each container is read-only, has its own network, drops every capability
 except `SETUID`, `SETGID`, `SETPCAP` and `NET_ADMIN`, runs with
 `no-new-privileges`, and gets the memory and CPU limits from `sat.yaml`
-(default 256 MiB and half a CPU) and a limit of 512 processes.
+(default 256 MiB and half a CPU) and a limit of 512 processes. A sat with
+credentials is not restarted by Docker, since its credentials are gone once
+its container stops; run `sat up` again after a reboot.
 
 ## `sat down [name...]`
 

@@ -3,8 +3,8 @@
 A sat that declares `credentials` in `sat.yaml` needs one credentials file.
 `sat auth <name>` makes it: it prompts for API-key fields or runs the OAuth
 flow, checks the result against the connector and saves it in the sat's
-credential store. `sat up` copies it into the sat's container each time it
-starts the sat.
+credential store. `sat up` writes it into the sat's container, in memory
+only, each time it starts the sat.
 
 ## Where they are kept
 
@@ -135,8 +135,19 @@ A Google OAuth token for `gmail-triage`:
 ## Owner and mode in the container
 
 Inside the container the file is `/run/secrets/sat-credentials` (or
-`SAT_CREDENTIALS_FILE`). `sat up` copies it there owned by UID 10001 with
-mode 0400; no `sudo` or `chown` is needed on the host. The runtime starts as
+`SAT_CREDENTIALS_FILE`). `/run/secrets` is a tmpfs owned by UID 10001 with
+mode 0700, so the file lives only in memory: it is never written to the
+host's disk and is gone when the container stops, crashes or the host
+reboots. Docker cannot copy into a tmpfs, so `sat up` starts the container
+first and then streams the file over standard input to
+`docker exec --user 10001:10001 <container> sat-runtime write-credentials`,
+which checks that it parses and writes it with mode 0400. No `sudo` or
+`chown` is needed on the host. The runtime waits up to 60 seconds for the
+file before it gives up.
+
+Because the credentials are gone once the container stops, a sat that has
+credentials is not restarted by Docker on its own (its restart policy is
+`no`). After a reboot or a crash, run `sat up` again. The runtime starts as
 root, reads the file as UID 10001 and runs the connector as UID 10002 with
 group 10002 and no supplementary groups. A sat started as root refuses to
 start if UID 10002 can open the file, so the connector never sees the

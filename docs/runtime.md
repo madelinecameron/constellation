@@ -35,9 +35,13 @@ processes; run it without `docker run --init`, whose init cannot signal it
 once it has dropped root.
 
 `sat up` mounts the sat's directory read-only at `/sat`, so the runtime
-finds `sat.yaml` and `sat.lock` at their default paths, and copies the
-credentials into the container at `/run/secrets/sat-credentials` before it
-starts.
+finds `sat.yaml` and `sat.lock` at their default paths. `/run/secrets` is a
+tmpfs that only UID 10001 can enter. Once the container has started,
+`sat up` runs `sat-runtime write-credentials` in it as UID 10001 with
+`docker exec`, which reads the credentials from standard input and writes
+them to `/run/secrets/sat-credentials` with mode 0400. A runtime whose
+`sat.yaml` declares credentials waits up to 60 seconds for that file before
+it exits.
 
 Started as root, as the images and `sat up` do, the runtime reads the
 credentials file as UID 10001, starts the connector as UID 10002 with no

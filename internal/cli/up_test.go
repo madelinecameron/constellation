@@ -1,12 +1,9 @@
 package cli
 
 import (
-	"archive/tar"
-	"bytes"
 	"context"
 	"encoding/hex"
 	"errors"
-	"io"
 	"os"
 	"slices"
 	"strings"
@@ -61,7 +58,7 @@ func (ta *testApp) answerDocker() {
 	ta.runner.answers[ta.composePrefix()+" down"] = ok
 	ta.runner.answers[ta.composePrefix()+" create"] = ok
 	ta.runner.answers[ta.composePrefix()+" ps --all --quiet"] = func(call) ([]byte, error) { return []byte("abc123\n"), nil }
-	ta.runner.answers["docker cp"] = ok
+	ta.runner.answers["docker exec"] = ok
 	ta.runner.answers[ta.composePrefix()+" start"] = ok
 }
 
@@ -87,14 +84,15 @@ func TestUp(t *testing.T) {
 		"docker image inspect --format {{.Id}} constellation/connector-demo:dev",
 		"down --volumes --timeout 10 demo",
 		"create --pull never demo",
+		"start demo",
 		"ps --all --quiet demo",
-		"docker cp - abc123:/run/secrets/",
+		"docker exec --interactive --user 10001:10001 abc123 /usr/local/bin/sat-runtime write-credentials",
 		"start --wait --wait-timeout 120 demo",
 	}
 	if got := ta.commands(); !slices.Equal(got, want) {
 		t.Errorf("commands:\n%s\nwant:\n%s", strings.Join(got, "\n"), strings.Join(want, "\n"))
 	}
-	checkCredentialsArchive(t, ta.runner.calls[5].input)
+	checkCredentialsInput(t, ta.runner.calls[6].input)
 
 	eps, err := loadEndpoints(ta.home)
 	if err != nil {
@@ -142,29 +140,14 @@ func TestUp(t *testing.T) {
 	}
 }
 
-func checkCredentialsArchive(t *testing.T, data []byte) {
+func checkCredentialsInput(t *testing.T, data []byte) {
 	t.Helper()
-	tr := tar.NewReader(bytes.NewReader(data))
-	hdr, err := tr.Next()
-	if err != nil {
-		t.Fatal(err)
-	}
-	if hdr.Name != "sat-credentials" || hdr.Uid != 10001 || hdr.Gid != 10001 || hdr.Mode != 0o400 {
-		t.Errorf("header = %s uid %d gid %d mode %o", hdr.Name, hdr.Uid, hdr.Gid, hdr.Mode)
-	}
-	body, err := io.ReadAll(tr)
-	if err != nil {
-		t.Fatal(err)
-	}
-	f, err := credentials.Parse(body)
+	f, err := credentials.Parse(data)
 	if err != nil {
 		t.Fatal(err)
 	}
 	if f.Credentials["access_token"] != "secret-value" {
 		t.Errorf("credentials = %v", f.Credentials)
-	}
-	if _, err := tr.Next(); !errors.Is(err, io.EOF) {
-		t.Errorf("archive has more than one file: %v", err)
 	}
 }
 
@@ -175,7 +158,7 @@ func TestUpWithoutCredentialsNeedsNoCopy(t *testing.T) {
 	if code := ta.run("up", "demo"); code != ExitOK {
 		t.Fatalf("exit = %d: %s", code, ta.stderr)
 	}
-	if ta.runner.ran("docker cp") {
+	if ta.runner.ran("docker exec") {
 		t.Error("copied credentials for a sat that declares none")
 	}
 }
@@ -261,7 +244,7 @@ func TestUpReportsUnhealthySat(t *testing.T) {
 	ta.addLockedSat(t, demoSat)
 	ta.storeCredentials(t, "demo")
 	ta.answerDocker()
-	ta.runner.answers[ta.composePrefix()+" start"] = func(call) ([]byte, error) {
+	ta.runner.answers[ta.composePrefix()+" start --wait"] = func(call) ([]byte, error) {
 		return nil, errors.New("container is unhealthy")
 	}
 	ta.runner.answers[ta.composePrefix()+" ps --all --format"] = func(call) ([]byte, error) {

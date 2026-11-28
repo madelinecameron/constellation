@@ -169,6 +169,7 @@ func TestE2E(t *testing.T) {
 			checkLogs(t, compose(t, "logs", "--no-log-prefix", "--no-color", s.name), s, slices.Collect(maps.Values(bearers)))
 			container := strings.TrimSpace(string(compose(t, "ps", "-q", s.name)))
 			checkUsers(t, container)
+			checkSecretsInMemory(t, container)
 			checkEgress(t, container, h.ManifestPath(s.name))
 		})
 	}
@@ -342,6 +343,32 @@ func checkUsers(t *testing.T, container string) {
 	}
 	for args := range want {
 		t.Errorf("no %s process in:\n%s", args, out)
+	}
+}
+
+// checkSecretsInMemory wants the credentials file on a tmpfs, owned by the
+// runtime's user with mode 0400, and nowhere on disk: no volume is mounted
+// and the container's writable layer does not hold it.
+func checkSecretsInMemory(t *testing.T, container string) {
+	var mounts []struct{ Type, Destination string }
+	if err := json.Unmarshal(run(t, "", nil, "", "docker", "inspect", "--format", "{{json .Mounts}}", container), &mounts); err != nil {
+		t.Fatal(err)
+	}
+	for _, m := range mounts {
+		if m.Type != "bind" || m.Destination != "/sat" {
+			t.Errorf("unexpected %s mount at %s", m.Type, m.Destination)
+		}
+	}
+	procMounts := run(t, "", nil, "", "docker", "exec", container, "cat", "/proc/mounts")
+	if !strings.Contains(string(procMounts), "tmpfs /run/secrets tmpfs ") {
+		t.Errorf("/run/secrets is not a tmpfs:\n%s", procMounts)
+	}
+	stat := run(t, "", nil, "", "docker", "exec", "--user", "10001", container, "stat", "-c", "%u %g %a", "/run/secrets/sat-credentials")
+	if got := strings.TrimSpace(string(stat)); got != "10001 10001 400" {
+		t.Errorf("credentials file owner and mode = %q, want 10001 10001 400", got)
+	}
+	if diff := run(t, "", nil, "", "docker", "diff", container); strings.Contains(string(diff), "/run/secrets/") {
+		t.Errorf("the container's writable layer holds files under /run/secrets:\n%s", diff)
 	}
 }
 

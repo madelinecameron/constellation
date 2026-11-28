@@ -9,11 +9,11 @@ services:
     cap_drop: [ALL]
     cap_add: [SETUID, SETGID, SETPCAP, NET_ADMIN]
     security_opt: ['no-new-privileges:true']
-    tmpfs: [/tmp]
+    tmpfs: [/tmp, '/run/secrets:mode=0700,uid=10001,gid=10001,size=1m']
     mem_limit: 256m
     cpus: 0.5
     pids_limit: 512
-    restart: unless-stopped
+    restart: "no"
     healthcheck:
       start_period: 60s
       start_interval: 1s
@@ -24,8 +24,6 @@ services:
         source: /home/user/.config/constellation/sats/calendar-scheduler
         target: /sat
         read_only: true
-      - type: volume
-        target: /run/secrets
     environment:
       SAT_AUTH_TOKEN: cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc
   github-issues:
@@ -35,11 +33,11 @@ services:
     cap_drop: [ALL]
     cap_add: [SETUID, SETGID, SETPCAP, NET_ADMIN]
     security_opt: ['no-new-privileges:true']
-    tmpfs: [/tmp]
+    tmpfs: [/tmp, '/run/secrets:mode=0700,uid=10001,gid=10001,size=1m']
     mem_limit: 256m
     cpus: 0.5
     pids_limit: 512
-    restart: unless-stopped
+    restart: "no"
     healthcheck:
       start_period: 60s
       start_interval: 1s
@@ -50,8 +48,6 @@ services:
         source: /home/user/.config/constellation/sats/github-issues
         target: /sat
         read_only: true
-      - type: volume
-        target: /run/secrets
     environment:
       SAT_AUTH_TOKEN: bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb
   gmail-triage:
@@ -61,11 +57,11 @@ services:
     cap_drop: [ALL]
     cap_add: [SETUID, SETGID, SETPCAP, NET_ADMIN]
     security_opt: ['no-new-privileges:true']
-    tmpfs: [/tmp]
+    tmpfs: [/tmp, '/run/secrets:mode=0700,uid=10001,gid=10001,size=1m']
     mem_limit: 256m
     cpus: 0.5
     pids_limit: 512
-    restart: unless-stopped
+    restart: "no"
     healthcheck:
       start_period: 60s
       start_interval: 1s
@@ -76,8 +72,6 @@ services:
         source: /home/user/.config/constellation/sats/gmail-triage
         target: /sat
         read_only: true
-      - type: volume
-        target: /run/secrets
     environment:
       SAT_AUTH_TOKEN: aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
 networks:

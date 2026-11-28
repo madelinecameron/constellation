@@ -2,7 +2,9 @@
 // connector named by SAT_CONNECTOR_CMD and serves its declared capabilities
 // over MCP. `sat-runtime healthcheck` exits 0 when a runtime listening on
 // SAT_LISTEN_ADDR is ready and 1 otherwise; started as root, it first drops
-// to the runtime's user.
+// to the runtime's user. `sat-runtime write-credentials`, run as the
+// runtime's user, writes the credentials file from standard input; sat up
+// runs it with docker exec once the container has started.
 package main
 
 import (
@@ -14,6 +16,7 @@ import (
 	"syscall"
 	"time"
 
+	"github.com/madelinecameron/constellation/internal/credentials"
 	"github.com/madelinecameron/constellation/internal/satruntime"
 )
 
@@ -23,8 +26,10 @@ func main() {
 		run()
 	case len(os.Args) == 2 && os.Args[1] == "healthcheck":
 		healthcheck()
+	case len(os.Args) == 2 && os.Args[1] == "write-credentials":
+		writeCredentials()
 	default:
-		fmt.Fprintln(os.Stderr, "usage: sat-runtime [healthcheck]")
+		fmt.Fprintln(os.Stderr, "usage: sat-runtime [healthcheck | write-credentials]")
 		os.Exit(2)
 	}
 }
@@ -59,6 +64,21 @@ func healthcheck() {
 	defer cancel()
 	if err := satruntime.Healthcheck(ctx, addr); err != nil {
 		fmt.Fprintln(os.Stderr, "not ready:", err)
+		os.Exit(1)
+	}
+}
+
+func writeCredentials() {
+	if uid := os.Geteuid(); uid != satruntime.RuntimeUID {
+		fmt.Fprintf(os.Stderr, "write-credentials must run as uid %d, not %d\n", satruntime.RuntimeUID, uid)
+		os.Exit(2)
+	}
+	path := os.Getenv(credentials.PathEnv)
+	if path == "" {
+		path = credentials.DefaultPath
+	}
+	if err := satruntime.WriteCredentials(os.Stdin, path); err != nil {
+		fmt.Fprintln(os.Stderr, "writing the credentials file:", err)
 		os.Exit(1)
 	}
 }

@@ -1,7 +1,6 @@
 package cli
 
 import (
-	"archive/tar"
 	"bytes"
 	"context"
 	"crypto/sha256"
@@ -9,12 +8,10 @@ import (
 	"errors"
 	"fmt"
 	"os"
-	"path"
 	"slices"
 	"strings"
 	"text/tabwriter"
 
-	"github.com/madelinecameron/constellation/internal/credentials"
 	"github.com/madelinecameron/constellation/internal/credstore"
 	"github.com/madelinecameron/constellation/internal/home"
 	"github.com/madelinecameron/constellation/internal/manifest"
@@ -208,13 +205,11 @@ func (a *App) prepare(ctx context.Context, h home.Home, m *manifest.Manifest) ([
 	return data, nil
 }
 
-// start creates the containers of names afresh, copies in their
-// credentials, starts them and waits until they are healthy. It stops the
+// start creates the containers of names afresh, starts them, writes their
+// credentials into them and waits until they are healthy. It stops the
 // sats that do not become healthy and returns them. Old containers are
 // removed rather than recreated, so the runtime rereads sat.yaml and the
-// credentials, and their credentials volumes go with them: Compose would
-// hand a recreated container the old volume, which down --volumes then
-// leaves behind.
+// credentials.
 func (a *App) start(ctx context.Context, h home.Home, names []string, creds map[string][]byte) ([]string, error) {
 	if err := a.stop(ctx, h, names...); err != nil {
 		return nil, err
@@ -222,13 +217,16 @@ func (a *App) start(ctx context.Context, h home.Home, names []string, creds map[
 	if _, err := a.compose(ctx, h, append([]string{"create", "--pull", "never"}, names...)...); err != nil {
 		return nil, err
 	}
+	if _, err := a.compose(ctx, h, append([]string{"start"}, names...)...); err != nil {
+		return nil, err
+	}
 	for _, name := range names {
 		data, ok := creds[name]
 		if !ok {
 			continue
 		}
-		if err := a.copyCredentials(ctx, h, name, data); err != nil {
-			return nil, fmt.Errorf("%s: copying credentials: %w", name, err)
+		if err := a.writeCredentials(ctx, h, name, data); err != nil {
+			return nil, fmt.Errorf("%s: writing credentials: %w", name, err)
 		}
 	}
 	_, err := a.compose(ctx, h, append([]string{"start", "--wait", "--wait-timeout", waitTimeout}, names...)...)
@@ -245,9 +243,10 @@ func (a *App) start(ctx context.Context, h home.Home, names []string, creds map[
 	return unhealthy, nil
 }
 
-// copyCredentials writes data into the stopped container of sat at
-// credentials.DefaultPath, readable only by the runtime's user.
-func (a *App) copyCredentials(ctx context.Context, h home.Home, sat string, data []byte) error {
+// writeCredentials streams data into the running container of sat, where
+// sat-runtime write-credentials, run as the runtime's user, puts it on the
+// container's tmpfs at credentials.DefaultPath with mode 0400.
+func (a *App) writeCredentials(ctx context.Context, h home.Home, sat string, data []byte) error {
 	out, err := a.compose(ctx, h, "ps", "--all", "--quiet", sat)
 	if err != nil {
 		return err
@@ -256,37 +255,12 @@ func (a *App) copyCredentials(ctx context.Context, h home.Home, sat string, data
 	if container == "" || strings.ContainsAny(container, "\n-") {
 		return fmt.Errorf("docker compose ps printed %q, not one container ID", container)
 	}
-	archive, err := credentialsArchive(data)
-	if err != nil {
-		return err
+	user := fmt.Sprintf("%d:%d", satruntime.RuntimeUID, satruntime.RuntimeUID)
+	_, err = a.Runner.RunInput(ctx, bytes.NewReader(data), "", "docker", "exec", "--interactive", "--user", user, container, "/usr/local/bin/sat-runtime", "write-credentials")
+	if err != nil && strings.Contains(err.Error(), "usage: sat-runtime") {
+		return fmt.Errorf("%w; the connector image is older than sat; rebuild it with: sat edit %s --rebuild", err, sat)
 	}
-	_, err = a.Runner.RunInput(ctx, bytes.NewReader(archive), "", "docker", "cp", "-", container+":"+path.Dir(credentials.DefaultPath)+"/")
 	return err
-}
-
-// credentialsArchive is a tar of the credentials file owned by the
-// runtime's user with mode 0400, so docker cp needs no chown and the
-// runtime's check that the connector cannot read it passes.
-func credentialsArchive(data []byte) ([]byte, error) {
-	var buf bytes.Buffer
-	tw := tar.NewWriter(&buf)
-	if err := tw.WriteHeader(&tar.Header{
-		Typeflag: tar.TypeReg,
-		Name:     path.Base(credentials.DefaultPath),
-		Mode:     0o400,
-		Uid:      satruntime.RuntimeUID,
-		Gid:      satruntime.RuntimeUID,
-		Size:     int64(len(data)),
-	}); err != nil {
-		return nil, err
-	}
-	if _, err := tw.Write(data); err != nil {
-		return nil, err
-	}
-	if err := tw.Close(); err != nil {
-		return nil, err
-	}
-	return buf.Bytes(), nil
 }
 
 // reportUnhealthy prints the state and last log lines of each sat in names

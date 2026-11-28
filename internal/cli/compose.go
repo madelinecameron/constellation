@@ -12,6 +12,7 @@ import (
 	"github.com/madelinecameron/constellation/internal/credentials"
 	"github.com/madelinecameron/constellation/internal/home"
 	"github.com/madelinecameron/constellation/internal/manifest"
+	"github.com/madelinecameron/constellation/internal/satruntime"
 )
 
 // satUser is the user sat containers start as. The runtime needs root only
@@ -83,9 +84,12 @@ type ComposeOptions struct {
 // the connector's egress and start it as another user with an empty
 // bounding set before it drops root, with the manifest's memory and CPU
 // limits (or defaults) and a PID limit. The sat's directory is mounted
-// read-only at /sat. An anonymous volume holds the directory of
-// credentials.DefaultPath, the one writable place sat up can copy the
-// credentials into before the container starts. The runtime is PID 1 and
+// read-only at /sat. The directory of credentials.DefaultPath is a tmpfs
+// that only the runtime's user can enter, which sat up writes the
+// credentials into once the container has started, so they are held in
+// memory only and are gone once the container stops. For the same reason a
+// sat with credentials is not restarted on its own: it would wait for
+// credentials that never come. The runtime is PID 1 and
 // reaps orphans itself: an init would lack the CAP_KILL it needs to signal
 // the runtime.
 func Compose(sats []*manifest.Manifest, opts ComposeOptions) ([]byte, error) {
@@ -109,15 +113,14 @@ func Compose(sats []*manifest.Manifest, opts ComposeOptions) ([]byte, error) {
 			CapDrop:     []string{"ALL"},
 			CapAdd:      []string{"SETUID", "SETGID", "SETPCAP", "NET_ADMIN"},
 			SecurityOpt: []string{"no-new-privileges:true"},
-			Tmpfs:       []string{"/tmp"},
+			Tmpfs:       []string{"/tmp", secretsTmpfs},
 			PidsLimit:   defaultPidsLimit,
-			Restart:     "unless-stopped",
+			Restart:     restartPolicy(m),
 			Healthcheck: composeHealthcheck{StartPeriod: "60s", StartInterval: "1s"},
 			Ports:       []string{fmt.Sprintf("127.0.0.1:%d:8080", ep.Port)},
 			Networks:    []string{m.Name},
 			Volumes: []composeVolume{
 				{Type: "bind", Source: composeEscape(opts.Home.SatDir(m.Name)), Target: "/sat", ReadOnly: true},
-				{Type: "volume", Target: path.Dir(credentials.DefaultPath)},
 			},
 			Environment: map[string]string{"SAT_AUTH_TOKEN": ep.Token},
 		}
@@ -144,6 +147,17 @@ func Compose(sats []*manifest.Manifest, opts ComposeOptions) ([]byte, error) {
 		return nil, err
 	}
 	return buf.Bytes(), nil
+}
+
+// secretsTmpfs mounts the directory of credentials.DefaultPath as a small
+// tmpfs owned by the runtime's user with mode 0700.
+var secretsTmpfs = fmt.Sprintf("%s:mode=0700,uid=%d,gid=%d,size=1m", path.Dir(credentials.DefaultPath), satruntime.RuntimeUID, satruntime.RuntimeUID)
+
+func restartPolicy(m *manifest.Manifest) string {
+	if len(m.Credentials) > 0 {
+		return "no"
+	}
+	return "unless-stopped"
 }
 
 // composeEscape keeps Compose from interpolating a $ in s.

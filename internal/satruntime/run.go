@@ -50,6 +50,10 @@ const (
 	// for this long. A call waiting for approval keeps its session open.
 	DefaultSessionIdleTimeout = 30 * time.Minute
 
+	// DefaultCredentialsWait is how long a runtime configured from the
+	// environment waits for its credentials file.
+	DefaultCredentialsWait = 60 * time.Second
+
 	// MinAuthTokenLen is the shortest EnvAuthToken the runtime accepts.
 	MinAuthTokenLen = 32
 )
@@ -88,6 +92,11 @@ type Config struct {
 	MaxSessions        int
 	SessionIdleTimeout time.Duration
 
+	// CredentialsWait is how long the runtime waits for a missing
+	// credentials file to appear, for a sat whose credentials are written
+	// into the container after it starts.
+	CredentialsWait time.Duration
+
 	// DialTimeout bounds how long the connector has to start serving.
 	DialTimeout time.Duration
 	// ShutdownTimeout bounds how long the connector has to exit after a
@@ -119,6 +128,7 @@ func ConfigFromEnv(getenv func(string) string, environ []string) (Config, error)
 		ListenAddr:      orDefault(getenv(EnvListenAddr), DefaultListenAddr),
 		AuthToken:       getenv(EnvAuthToken),
 		MaxRequestBytes: DefaultMaxRequest,
+		CredentialsWait: DefaultCredentialsWait,
 		Reap:            os.Getpid() == 1,
 	}
 	var problems []string
@@ -299,8 +309,31 @@ func Run(ctx context.Context, cfg Config, signals <-chan os.Signal) error {
 	var egress *egressFilter
 	var s *sat
 	load := func() (err error) {
-		s, err = loadSat(cfg.ManifestPath, cfg.LockPath, cfg.CredentialsPath, cfg.HTTPClient, cfg.Now)
-		return err
+		deadline := time.Now().Add(cfg.CredentialsWait)
+		logged := false
+		for {
+			s, err = loadSat(cfg.ManifestPath, cfg.LockPath, cfg.CredentialsPath, cfg.HTTPClient, cfg.Now)
+			if !errors.Is(err, errCredentialsMissing) {
+				return err
+			}
+			if !time.Now().Before(deadline) {
+				if cfg.CredentialsWait > 0 {
+					return fmt.Errorf("%w after waiting %s; sat up writes it once the container has started, so start the sat with sat up", err, cfg.CredentialsWait)
+				}
+				return err
+			}
+			if !logged {
+				log.Info("waiting for the credentials file", slog.String("path", cfg.CredentialsPath))
+				logged = true
+			}
+			select {
+			case <-ctx.Done():
+				return ctx.Err()
+			case sig := <-signals:
+				return fmt.Errorf("stopped by %v while waiting for the credentials file", sig)
+			case <-time.After(200 * time.Millisecond):
+			}
+		}
 	}
 	var cred *syscall.Credential
 	if root {

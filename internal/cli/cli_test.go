@@ -47,10 +47,14 @@ func (f *fakeRunner) RunInput(_ context.Context, input io.Reader, dir, name stri
 	f.calls = append(f.calls, c)
 	f.mu.Unlock()
 	line := c.String()
-	for prefix, answer := range f.answers {
-		if strings.HasPrefix(line, prefix) {
-			return answer(c)
+	best := ""
+	for prefix := range f.answers {
+		if strings.HasPrefix(line, prefix) && len(prefix) > len(best) {
+			best = prefix
 		}
+	}
+	if answer, ok := f.answers[best]; ok && best != "" {
+		return answer(c)
 	}
 	return nil, fmt.Errorf("unexpected command %q", line)
 }
