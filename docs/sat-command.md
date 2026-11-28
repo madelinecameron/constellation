@@ -45,10 +45,12 @@ The limit questions depend on the connector:
   question per role before the access level, such as `Limit GitHub account`
   and `Limit Repository`. Answer with one value, or several separated by
   commas. Every argument with that role is pinned in every tool that takes
-  it, and the argument becomes required. When a tool takes several optional
-  arguments with the role, at least one of them becomes required
-  (`present: anyOf`). Case is ignored (`inFold`) when the
-  role is case-insensitive. An empty answer means no limit. When a role is
+  it. An argument the tool requires stays required (`present: required`); an
+  optional one may be left out but must match when given. When a tool takes
+  several optional arguments with the role and requires none of them, at
+  least one of them becomes required (`present: anyOf`). ASCII case is
+  ignored (`inFold`) when the role is case-insensitive. An empty answer means
+  no limit. When a role is
   limited, Read only and Read and write leave out tools that cannot be
   limited to it, and `sat` prints how many and which ones. You can add them
   with Pick tools, but `sat` warns that they can act outside the limit.
@@ -75,6 +77,12 @@ widens, `sat edit` says so and the "Write?" question defaults to no. Run it
 after editing `sat.yaml` by hand, or after the connector's tool schemas
 changed, to lock the sat again. Takes `--advanced` and `--rebuild` like
 `sat init`.
+
+Each role question defaults to every value the sat pins that role to, in
+any tool, and the answer replaces every pin of that role. A kept tool whose
+connector now declares a higher effect is raised to it, with approval unless
+it only reads, and listed as widening. Changing an `in` pin to `inFold`
+widens even with the same values, since case variants then match.
 
 ## `sat auth <name>`
 

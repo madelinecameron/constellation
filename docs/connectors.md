@@ -20,14 +20,17 @@ Each capability dict in a connector's `CAPABILITIES` list can set
 The older `"destructive": True` still means `destructive`.
 
 `sat` uses the declared effect when it sorts tools into Read only and Read
-and write. Without one, it uses the `DESTRUCTIVE:` description prefix, then
+and write. Without one, it uses the
+`[Destructive — confirm with user before invoking] ` description prefix, then
 the tool name: `get_`, `list_`, `search_` and similar read, and anything else
 writes. In `--advanced`, effects guessed from the name are marked
 `(guessed)`.
 
 `sat.lock` includes the declared effect. `sat` and the runtime refuse a tool
 that `sat.yaml` calls `read` when the connector declares it `write` or
-`destructive`.
+`destructive`. `sat edit` raises a kept tool's effect to the one the connector
+now declares when that is higher, turns on approval unless it is `read`, and
+lists the change as widening.
 
 ## Scope roles
 
@@ -83,16 +86,24 @@ capability or argument.
 When a connector declares roles, `sat init` asks one `Limit <label>`
 question per role, before the access level. The role's description is shown
 with the question. When you answer with one or more values, every argument
-with that role is pinned in every tool that takes it, and the pin requires
-the argument:
+with that role is pinned in every tool that takes it. When the schema
+requires the argument, so does the pin:
 
 ```yaml
 owner: {inFold: [madelinecameron, 6rhinos], present: required}
 ```
 
-`inFold` matches without regard to case. It is used when the role sets
-`case_insensitive`. Otherwise `sat` writes `eq` for one value and `in` for
-several. An empty answer means no limit for that role.
+`inFold` matches without regard to ASCII case: `6Rhinos` matches `6rhinos`,
+but other characters must match exactly, so the Kelvin sign `K` does not
+match `k`. It is used when the role sets `case_insensitive`. Otherwise `sat`
+writes `eq` for one value and `in` for several. An empty answer means no limit
+for that role. A list argument must match in every element, and under
+`present: required` or `anyOf` an empty list is refused.
+
+When the schema does not require the argument, the pin has no `present`: the
+agent may leave the argument out, and when it passes it, it must match. This
+is a tool such as `github.list_followers`, whose `username` defaults to the
+signed-in user.
 
 When a tool takes several arguments with the same role and its schema
 requires none of them, they are alternatives, like the `org` or `username`
@@ -104,6 +115,15 @@ of them, and every one it passes must match:
 org: {inFold: [madelinecameron, 6rhinos], present: anyOf}
 username: {inFold: [madelinecameron, 6rhinos], present: anyOf}
 ```
+
+`anyOf` makes one group of all such arguments at the same level of the pins.
+So when one tool has alternatives for two roles, `sat` writes
+`present: required` on each of them instead of joining them into one group.
+
+`sat edit` asks every role question again. Its default is every value the
+sat pins arguments with that role to, in any tool. The answer replaces every
+pin of that role, and the diff marks anything that gives a tool more values
+as `WIDENS`.
 
 When a role is limited, Read only and Read and write leave out every tool
 that is not `unscoped` and takes no argument with that role, because such a
