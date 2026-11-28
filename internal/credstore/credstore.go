@@ -95,8 +95,14 @@ func Choose(h home.Home, kc Keychain, sat string, to Destination) (Store, error)
 		}
 		return &VaultStore{Path: to.Vault, RefDir: dir}, nil
 	}
-	if exists(filepath.Join(dir, sat+".ref")) || exists(filepath.Join(dir, sat+".json")) {
-		return For(h, kc.Keyring, sat)
+	for _, name := range []string{sat + ".ref", sat + ".json"} {
+		ok, err := exists(filepath.Join(dir, name))
+		if err != nil {
+			return nil, err
+		}
+		if ok {
+			return For(h, kc.Keyring, sat)
+		}
 	}
 	if kc.Keyring != nil {
 		return &KeychainStore{Keyring: kc.Keyring, Service: kc.Service, RefDir: dir}, nil
@@ -104,9 +110,12 @@ func Choose(h home.Home, kc Keychain, sat string, to Destination) (Store, error)
 	return &FileStore{Dir: dir}, nil
 }
 
-func exists(path string) bool {
+func exists(path string) (bool, error) {
 	_, err := os.Stat(path)
-	return err == nil
+	if errors.Is(err, os.ErrNotExist) {
+		return false, nil
+	}
+	return err == nil, err
 }
 
 // FileStore keeps each sat's credentials in <Dir>/<sat>.json. Dir is mode

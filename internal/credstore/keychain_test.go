@@ -165,6 +165,24 @@ func TestChooseKeepsExistingFile(t *testing.T) {
 	}
 }
 
+func TestChooseReportsAnUnreadableCredentialsDir(t *testing.T) {
+	if os.Geteuid() == 0 {
+		t.Skip("root reads any directory")
+	}
+	h := home.Home{Root: t.TempDir()}
+	if err := os.MkdirAll(h.CredentialsDir(), 0o700); err != nil {
+		t.Fatal(err)
+	}
+	if err := os.Chmod(h.CredentialsDir(), 0); err != nil {
+		t.Fatal(err)
+	}
+	t.Cleanup(func() { _ = os.Chmod(h.CredentialsDir(), 0o700) })
+	kc := Keychain{Keyring: newMemKeyring(), Service: "constellation"}
+	if s, err := Choose(h, kc, "gh", Destination{}); !errors.Is(err, os.ErrPermission) {
+		t.Fatalf("Choose = %#v, %v; want a permission error", s, err)
+	}
+}
+
 func TestKeychainPutRemovesFile(t *testing.T) {
 	h := home.Home{Root: t.TempDir()}
 	kc := Keychain{Keyring: newMemKeyring(), Service: "constellation"}
