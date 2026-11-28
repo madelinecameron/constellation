@@ -20,11 +20,13 @@ type memKeyring struct {
 	broken  bool
 	// dropSets makes Set report success without saving anything.
 	dropSets bool
+	gets     int
 }
 
 func newMemKeyring() *memKeyring { return &memKeyring{entries: map[string]string{}} }
 
 func (k *memKeyring) Get(service, account string) (string, error) {
+	k.gets++
 	if k.broken {
 		return "", errors.New("no secret service")
 	}
@@ -117,17 +119,34 @@ func TestChooseDefaultsToKeychain(t *testing.T) {
 
 func TestChooseFallsBackToFileWithoutKeychain(t *testing.T) {
 	h := home.Home{Root: t.TempDir()}
-	for _, kc := range []Keychain{{}, {Keyring: &memKeyring{broken: true}, Service: "constellation"}} {
-		s, err := Choose(h, kc, "gh", Destination{})
-		if err != nil {
-			t.Fatal(err)
-		}
-		if !isFileStore(s) {
-			t.Fatalf("Choose = %#v, want the file store", s)
-		}
+	s, err := Choose(h, Keychain{}, "gh", Destination{})
+	if err != nil {
+		t.Fatal(err)
+	}
+	if !isFileStore(s) {
+		t.Fatalf("Choose = %#v, want the file store", s)
+	}
+	broken := &memKeyring{broken: true}
+	if _, err := Choose(h, Keychain{Keyring: broken, Service: "constellation"}, "gh", Destination{Keychain: true}); err == nil {
+		t.Fatal("Choose put credentials in a keychain that does not answer")
 	}
 	if _, err := Choose(h, Keychain{}, "gh", Destination{Keychain: true}); err == nil {
 		t.Fatal("Choose put credentials in a keychain that is not there")
+	}
+}
+
+func TestChooseDoesNotLookUpTheDefaultKeychain(t *testing.T) {
+	h := home.Home{Root: t.TempDir()}
+	kr := &memKeyring{broken: true}
+	s, err := Choose(h, Keychain{Keyring: kr, Service: "constellation"}, "gh", Destination{})
+	if err != nil {
+		t.Fatal(err)
+	}
+	if _, ok := s.(*KeychainStore); !ok {
+		t.Fatalf("Choose = %#v, want the keychain", s)
+	}
+	if kr.gets != 0 {
+		t.Fatalf("Choose looked up the keychain %d times before anything was saved", kr.gets)
 	}
 }
 

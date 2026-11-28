@@ -112,7 +112,7 @@ func TestAuthFallsBackToFileWhenTooBig(t *testing.T) {
 func TestAuthFallsBackToFileWhenKeychainFails(t *testing.T) {
 	ta := newTestApp(t)
 	kr := ta.useKeychain()
-	kr.setErr = errLocked
+	kr.getErr, kr.setErr = errLocked, errLocked
 	ta.answerPrompts(t, map[string]string{"access_token": sentinel})
 	sat := ta.addSat(t, demoSat)
 	if code := ta.run("auth", sat, "--no-verify"); code != ExitOK {

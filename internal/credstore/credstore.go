@@ -63,8 +63,10 @@ type Destination struct {
 
 // Choose returns the store to save sat's credentials to. Without a
 // destination it keeps the sat in the store For returns when it has
-// credentials there, and otherwise picks kc when it is available and the
-// file store when not. Its Put makes it the store For returns from then on.
+// credentials there, and otherwise picks kc when it has a Keyring and the
+// file store when not. It looks kc up only for to.Keychain, so a locked
+// keychain asks to be unlocked when the credentials are saved, not before
+// they are obtained. Its Put makes it the store For returns from then on.
 func Choose(h home.Home, kc Keychain, sat string, to Destination) (Store, error) {
 	if err := home.ValidateName(sat); err != nil {
 		return nil, err
@@ -96,7 +98,7 @@ func Choose(h home.Home, kc Keychain, sat string, to Destination) (Store, error)
 	if exists(filepath.Join(dir, sat+".ref")) || exists(filepath.Join(dir, sat+".json")) {
 		return For(h, kc.Keyring, sat)
 	}
-	if kc.Available() {
+	if kc.Keyring != nil {
 		return &KeychainStore{Keyring: kc.Keyring, Service: kc.Service, RefDir: dir}, nil
 	}
 	return &FileStore{Dir: dir}, nil
