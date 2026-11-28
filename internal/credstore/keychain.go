@@ -25,6 +25,14 @@ const probeAccount = ".constellation-probe"
 // ErrTooBig is returned by a Keyring that cannot hold a value that large.
 var ErrTooBig = errors.New("too large for the system keychain")
 
+// ErrUnavailable is wrapped by errors from a keychain that is locked, not
+// running or refused the request.
+var ErrUnavailable = errors.New("the system keychain is locked or unavailable")
+
+func unavailable(err error) error {
+	return fmt.Errorf("%w (%v)", ErrUnavailable, err)
+}
+
 // ErrNotKept is returned when a keychain reports a write succeeded but the
 // entry read back afterwards differs.
 var ErrNotKept = errors.New("the system keychain did not keep the entry it reported saving")
@@ -100,7 +108,7 @@ func (s *KeychainStore) check(sat string) error {
 		return err
 	}
 	if s.Keyring == nil {
-		return errors.New("no system keychain is available")
+		return fmt.Errorf("%w: no keyring is configured", ErrUnavailable)
 	}
 	if !servicePattern.MatchString(s.Service) {
 		return fmt.Errorf("keychain service %q must be lowercase letters, digits and dashes", s.Service)
@@ -122,7 +130,7 @@ func (s *KeychainStore) Get(_ context.Context, sat string) (*credentials.File, e
 		return nil, fmt.Errorf("%s: %w in %s", sat, ErrNotFound, s.Ref(sat))
 	}
 	if err != nil {
-		return nil, fmt.Errorf("%s: %w", s.Ref(sat), err)
+		return nil, fmt.Errorf("%w; unlock it, or move the sat with: sat auth %s --file", unavailable(err), sat)
 	}
 	f, err := credentials.Parse([]byte(value))
 	if err != nil {
@@ -144,11 +152,14 @@ func (s *KeychainStore) Put(_ context.Context, sat string, f *credentials.File) 
 	}
 	value := strings.TrimSpace(string(data))
 	if err := s.Keyring.Set(s.Service, sat, value); err != nil {
-		return fmt.Errorf("%s: %w", s.Ref(sat), err)
+		if errors.Is(err, ErrTooBig) {
+			return fmt.Errorf("%s: %w", s.Ref(sat), err)
+		}
+		return unavailable(err)
 	}
 	got, err := s.Keyring.Get(s.Service, sat)
 	if err != nil && !errors.Is(err, ErrNotFound) {
-		return fmt.Errorf("%s: reading the entry back: %w", s.Ref(sat), err)
+		return fmt.Errorf("reading the entry back: %w", unavailable(err))
 	}
 	if got != value {
 		return fmt.Errorf("%s: %w", s.Ref(sat), ErrNotKept)
@@ -179,7 +190,7 @@ func (s *KeychainStore) DeleteSecret(_ context.Context, sat string) error {
 		return err
 	}
 	if err := s.Keyring.Delete(s.Service, sat); err != nil && !errors.Is(err, ErrNotFound) {
-		return fmt.Errorf("%s: %w", s.Ref(sat), err)
+		return unavailable(err)
 	}
 	return nil
 }

@@ -1,13 +1,16 @@
 package cli
 
 import (
+	"context"
 	"errors"
 	"os"
 	"path/filepath"
 	"strings"
 	"testing"
 
+	"github.com/madelinecameron/constellation/internal/credentials"
 	"github.com/madelinecameron/constellation/internal/credstore"
+	"github.com/madelinecameron/constellation/internal/manifest"
 )
 
 type memKeyring struct {
@@ -150,7 +153,7 @@ func TestAuthKeychainFlagWithoutKeychain(t *testing.T) {
 	if code := ta.run("auth", ta.addSat(t, demoSat), "--no-verify", "--keychain"); code == ExitOK {
 		t.Fatal("accepted --keychain with no keychain")
 	}
-	if !strings.Contains(ta.stderr.String(), "no system keychain") {
+	if !strings.Contains(ta.stderr.String(), "the system keychain is locked or unavailable; unlock it") {
 		t.Fatalf("stderr = %s", ta.stderr)
 	}
 }
@@ -208,5 +211,80 @@ func TestRmDeletesKeychainEntry(t *testing.T) {
 	}
 	if len(kr.entries) != 0 {
 		t.Fatalf("keychain entry left behind: %v", kr.entries)
+	}
+}
+
+// lockedKeychainSat adds a locked sat whose credentials are in a keychain
+// entry, then makes the keychain fail as a locked one does.
+func (ta *testApp) lockedKeychainSat(t *testing.T) *memKeyring {
+	t.Helper()
+	kr := ta.useKeychain()
+	ta.addLockedSat(t, demoSat)
+	s := &credstore.KeychainStore{Keyring: kr, Service: ta.keychain(ta.home).Service, RefDir: ta.home.CredentialsDir()}
+	f := &credentials.File{Version: credentials.Version, Provider: "demo", Kind: manifest.CredentialAPIKey, Credentials: map[string]string{"access_token": sentinel}}
+	if err := s.Put(context.Background(), "demo", f); err != nil {
+		t.Fatal(err)
+	}
+	kr.getErr, kr.setErr, kr.deleteErr = errLocked, errLocked, errLocked
+	return kr
+}
+
+func TestUpWithLockedKeychain(t *testing.T) {
+	ta := newTestApp(t)
+	ta.lockedKeychainSat(t)
+	ta.answerDocker()
+	if code := ta.run("up"); code != ExitError {
+		t.Fatalf("exit = %d", code)
+	}
+	want := "the system keychain is locked or unavailable (" + errLocked.Error() + "); unlock it, or move the sat with: sat auth demo --file"
+	if !strings.Contains(ta.stderr.String(), want) {
+		t.Errorf("stderr lacks %q:\n%s", want, ta.stderr)
+	}
+	if ta.runner.ran(ta.composePrefix() + " create") {
+		t.Error("created containers")
+	}
+}
+
+func TestLsWithLockedKeychain(t *testing.T) {
+	ta := newTestApp(t)
+	ta.lockedKeychainSat(t)
+	ta.runner.answers["docker ps --all --filter label=com.docker.compose.project="+ta.project(ta.home)] = func(call) ([]byte, error) { return nil, nil }
+	if code := ta.run("ls"); code != ExitOK {
+		t.Fatalf("exit = %d: %s", code, ta.stderr)
+	}
+	if !strings.Contains(ta.stdout.String(), "demo  demo       error: the system keychain is locked") {
+		t.Errorf("ls:\n%s", ta.stdout)
+	}
+	if !strings.Contains(ta.stderr.String(), "demo: checking its credentials: the system keychain is locked or unavailable") {
+		t.Errorf("stderr = %s", ta.stderr)
+	}
+}
+
+func TestRmWithLockedKeychain(t *testing.T) {
+	ta := newTestApp(t)
+	kr := ta.lockedKeychainSat(t)
+	ta.runner.answers["claude mcp remove"] = func(call) ([]byte, error) { return nil, nil }
+	if code := ta.run("rm", "demo", "--yes"); code != ExitError {
+		t.Fatalf("exit = %d", code)
+	}
+	for _, want := range []string{"the system keychain is locked or unavailable", "nothing was removed", "--keep-credentials"} {
+		if !strings.Contains(ta.stderr.String(), want) {
+			t.Errorf("stderr lacks %q:\n%s", want, ta.stderr)
+		}
+	}
+	if _, err := os.Stat(ta.home.SatDir("demo")); err != nil {
+		t.Fatalf("sat removed although its credentials were not: %v", err)
+	}
+
+	ta.stderr.Reset()
+	if code := ta.run("rm", "demo", "--yes", "--keep-credentials"); code != ExitOK {
+		t.Fatalf("--keep-credentials: exit = %d: %s", code, ta.stderr)
+	}
+	ref := "keychain://" + ta.keychain(ta.home).Service + "#demo"
+	if !strings.Contains(ta.stderr.String(), "leaving demo's credentials in "+ref+"; delete them later with: ") {
+		t.Errorf("stderr = %s", ta.stderr)
+	}
+	if len(kr.entries) != 1 {
+		t.Errorf("keychain = %v", kr.entries)
 	}
 }

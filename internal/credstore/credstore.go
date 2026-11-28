@@ -86,7 +86,7 @@ func Choose(h home.Home, kc Keychain, sat string, to Destination) (Store, error)
 		return &FileStore{Dir: dir}, nil
 	case to.Keychain:
 		if !kc.Available() {
-			return nil, errors.New("no system keychain is available")
+			return nil, fmt.Errorf("%w; unlock it and run sat auth again, or save to a file with --file", ErrUnavailable)
 		}
 		return &KeychainStore{Keyring: kc.Keyring, Service: kc.Service, RefDir: dir}, nil
 	case to.Vault != "":
