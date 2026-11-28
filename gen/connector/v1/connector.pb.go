@@ -21,6 +21,59 @@ const (
 	_ = protoimpl.EnforceVersion(protoimpl.MaxVersion - 20)
 )
 
+// What a capability does to the resources it touches.
+type Effect int32
+
+const (
+	Effect_EFFECT_UNSPECIFIED Effect = 0
+	Effect_EFFECT_READ        Effect = 1
+	Effect_EFFECT_WRITE       Effect = 2
+	Effect_EFFECT_DESTRUCTIVE Effect = 3
+)
+
+// Enum value maps for Effect.
+var (
+	Effect_name = map[int32]string{
+		0: "EFFECT_UNSPECIFIED",
+		1: "EFFECT_READ",
+		2: "EFFECT_WRITE",
+		3: "EFFECT_DESTRUCTIVE",
+	}
+	Effect_value = map[string]int32{
+		"EFFECT_UNSPECIFIED": 0,
+		"EFFECT_READ":        1,
+		"EFFECT_WRITE":       2,
+		"EFFECT_DESTRUCTIVE": 3,
+	}
+)
+
+func (x Effect) Enum() *Effect {
+	p := new(Effect)
+	*p = x
+	return p
+}
+
+func (x Effect) String() string {
+	return protoimpl.X.EnumStringOf(x.Descriptor(), protoreflect.EnumNumber(x))
+}
+
+func (Effect) Descriptor() protoreflect.EnumDescriptor {
+	return file_connector_v1_connector_proto_enumTypes[0].Descriptor()
+}
+
+func (Effect) Type() protoreflect.EnumType {
+	return &file_connector_v1_connector_proto_enumTypes[0]
+}
+
+func (x Effect) Number() protoreflect.EnumNumber {
+	return protoreflect.EnumNumber(x)
+}
+
+// Deprecated: Use Effect.Descriptor instead.
+func (Effect) EnumDescriptor() ([]byte, []int) {
+	return file_connector_v1_connector_proto_rawDescGZIP(), []int{0}
+}
+
 type GetCapabilitiesRequest struct {
 	state         protoimpl.MessageState `protogen:"open.v1"`
 	unknownFields protoimpl.UnknownFields
@@ -58,8 +111,10 @@ func (*GetCapabilitiesRequest) Descriptor() ([]byte, []int) {
 }
 
 type GetCapabilitiesResponse struct {
-	state         protoimpl.MessageState   `protogen:"open.v1"`
-	Capabilities  []*CapabilityDeclaration `protobuf:"bytes,1,rep,name=capabilities,proto3" json:"capabilities,omitempty"`
+	state        protoimpl.MessageState   `protogen:"open.v1"`
+	Capabilities []*CapabilityDeclaration `protobuf:"bytes,1,rep,name=capabilities,proto3" json:"capabilities,omitempty"`
+	// Roles a parameter schema property may name with "x-scope".
+	ScopeRoles    []*ScopeRole `protobuf:"bytes,2,rep,name=scope_roles,json=scopeRoles,proto3" json:"scope_roles,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -101,6 +156,84 @@ func (x *GetCapabilitiesResponse) GetCapabilities() []*CapabilityDeclaration {
 	return nil
 }
 
+func (x *GetCapabilitiesResponse) GetScopeRoles() []*ScopeRole {
+	if x != nil {
+		return x.ScopeRoles
+	}
+	return nil
+}
+
+// A kind of scope a sat can be pinned to, such as a GitHub account. A
+// parameter_schema_json property carrying "x-scope": "<name>" names the scope
+// the call acts within.
+type ScopeRole struct {
+	state           protoimpl.MessageState `protogen:"open.v1"`
+	Name            string                 `protobuf:"bytes,1,opt,name=name,proto3" json:"name,omitempty"`   // e.g. "account"
+	Label           string                 `protobuf:"bytes,2,opt,name=label,proto3" json:"label,omitempty"` // e.g. "GitHub account"
+	Description     string                 `protobuf:"bytes,3,opt,name=description,proto3" json:"description,omitempty"`
+	CaseInsensitive bool                   `protobuf:"varint,4,opt,name=case_insensitive,json=caseInsensitive,proto3" json:"case_insensitive,omitempty"` // Whether values compare case-insensitively
+	unknownFields   protoimpl.UnknownFields
+	sizeCache       protoimpl.SizeCache
+}
+
+func (x *ScopeRole) Reset() {
+	*x = ScopeRole{}
+	mi := &file_connector_v1_connector_proto_msgTypes[2]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *ScopeRole) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*ScopeRole) ProtoMessage() {}
+
+func (x *ScopeRole) ProtoReflect() protoreflect.Message {
+	mi := &file_connector_v1_connector_proto_msgTypes[2]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use ScopeRole.ProtoReflect.Descriptor instead.
+func (*ScopeRole) Descriptor() ([]byte, []int) {
+	return file_connector_v1_connector_proto_rawDescGZIP(), []int{2}
+}
+
+func (x *ScopeRole) GetName() string {
+	if x != nil {
+		return x.Name
+	}
+	return ""
+}
+
+func (x *ScopeRole) GetLabel() string {
+	if x != nil {
+		return x.Label
+	}
+	return ""
+}
+
+func (x *ScopeRole) GetDescription() string {
+	if x != nil {
+		return x.Description
+	}
+	return ""
+}
+
+func (x *ScopeRole) GetCaseInsensitive() bool {
+	if x != nil {
+		return x.CaseInsensitive
+	}
+	return false
+}
+
 type CapabilityDeclaration struct {
 	state               protoimpl.MessageState `protogen:"open.v1"`
 	CapabilityId        string                 `protobuf:"bytes,1,opt,name=capability_id,json=capabilityId,proto3" json:"capability_id,omitempty"` // e.g. "gmail.read_subjects"
@@ -110,13 +243,15 @@ type CapabilityDeclaration struct {
 	TimeoutOverrideMs   int32                  `protobuf:"varint,6,opt,name=timeout_override_ms,json=timeoutOverrideMs,proto3" json:"timeout_override_ms,omitempty"`
 	RequiredScopes      []string               `protobuf:"bytes,7,rep,name=required_scopes,json=requiredScopes,proto3" json:"required_scopes,omitempty"` // OAuth scopes this capability requires
 	ScopeOptions        []*ScopeOption         `protobuf:"bytes,8,rep,name=scope_options,json=scopeOptions,proto3" json:"scope_options,omitempty"`       // Scope-to-capability mapping for OAuth UI
+	Effect              Effect                 `protobuf:"varint,9,opt,name=effect,proto3,enum=clawband.connector.v1.Effect" json:"effect,omitempty"`
+	Unscoped            bool                   `protobuf:"varint,10,opt,name=unscoped,proto3" json:"unscoped,omitempty"` // Touches nothing a sat can be scoped to
 	unknownFields       protoimpl.UnknownFields
 	sizeCache           protoimpl.SizeCache
 }
 
 func (x *CapabilityDeclaration) Reset() {
 	*x = CapabilityDeclaration{}
-	mi := &file_connector_v1_connector_proto_msgTypes[2]
+	mi := &file_connector_v1_connector_proto_msgTypes[3]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -128,7 +263,7 @@ func (x *CapabilityDeclaration) String() string {
 func (*CapabilityDeclaration) ProtoMessage() {}
 
 func (x *CapabilityDeclaration) ProtoReflect() protoreflect.Message {
-	mi := &file_connector_v1_connector_proto_msgTypes[2]
+	mi := &file_connector_v1_connector_proto_msgTypes[3]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -141,7 +276,7 @@ func (x *CapabilityDeclaration) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use CapabilityDeclaration.ProtoReflect.Descriptor instead.
 func (*CapabilityDeclaration) Descriptor() ([]byte, []int) {
-	return file_connector_v1_connector_proto_rawDescGZIP(), []int{2}
+	return file_connector_v1_connector_proto_rawDescGZIP(), []int{3}
 }
 
 func (x *CapabilityDeclaration) GetCapabilityId() string {
@@ -193,6 +328,20 @@ func (x *CapabilityDeclaration) GetScopeOptions() []*ScopeOption {
 	return nil
 }
 
+func (x *CapabilityDeclaration) GetEffect() Effect {
+	if x != nil {
+		return x.Effect
+	}
+	return Effect_EFFECT_UNSPECIFIED
+}
+
+func (x *CapabilityDeclaration) GetUnscoped() bool {
+	if x != nil {
+		return x.Unscoped
+	}
+	return false
+}
+
 type ScopeOption struct {
 	state         protoimpl.MessageState `protogen:"open.v1"`
 	Scope         string                 `protobuf:"bytes,1,opt,name=scope,proto3" json:"scope,omitempty"`               // OAuth scope string
@@ -205,7 +354,7 @@ type ScopeOption struct {
 
 func (x *ScopeOption) Reset() {
 	*x = ScopeOption{}
-	mi := &file_connector_v1_connector_proto_msgTypes[3]
+	mi := &file_connector_v1_connector_proto_msgTypes[4]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -217,7 +366,7 @@ func (x *ScopeOption) String() string {
 func (*ScopeOption) ProtoMessage() {}
 
 func (x *ScopeOption) ProtoReflect() protoreflect.Message {
-	mi := &file_connector_v1_connector_proto_msgTypes[3]
+	mi := &file_connector_v1_connector_proto_msgTypes[4]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -230,7 +379,7 @@ func (x *ScopeOption) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ScopeOption.ProtoReflect.Descriptor instead.
 func (*ScopeOption) Descriptor() ([]byte, []int) {
-	return file_connector_v1_connector_proto_rawDescGZIP(), []int{3}
+	return file_connector_v1_connector_proto_rawDescGZIP(), []int{4}
 }
 
 func (x *ScopeOption) GetScope() string {
@@ -279,7 +428,7 @@ type ExecuteRequest struct {
 
 func (x *ExecuteRequest) Reset() {
 	*x = ExecuteRequest{}
-	mi := &file_connector_v1_connector_proto_msgTypes[4]
+	mi := &file_connector_v1_connector_proto_msgTypes[5]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -291,7 +440,7 @@ func (x *ExecuteRequest) String() string {
 func (*ExecuteRequest) ProtoMessage() {}
 
 func (x *ExecuteRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_connector_v1_connector_proto_msgTypes[4]
+	mi := &file_connector_v1_connector_proto_msgTypes[5]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -304,7 +453,7 @@ func (x *ExecuteRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ExecuteRequest.ProtoReflect.Descriptor instead.
 func (*ExecuteRequest) Descriptor() ([]byte, []int) {
-	return file_connector_v1_connector_proto_rawDescGZIP(), []int{4}
+	return file_connector_v1_connector_proto_rawDescGZIP(), []int{5}
 }
 
 func (x *ExecuteRequest) GetCapability() string {
@@ -352,7 +501,7 @@ type OAuthToken struct {
 
 func (x *OAuthToken) Reset() {
 	*x = OAuthToken{}
-	mi := &file_connector_v1_connector_proto_msgTypes[5]
+	mi := &file_connector_v1_connector_proto_msgTypes[6]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -364,7 +513,7 @@ func (x *OAuthToken) String() string {
 func (*OAuthToken) ProtoMessage() {}
 
 func (x *OAuthToken) ProtoReflect() protoreflect.Message {
-	mi := &file_connector_v1_connector_proto_msgTypes[5]
+	mi := &file_connector_v1_connector_proto_msgTypes[6]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -377,7 +526,7 @@ func (x *OAuthToken) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use OAuthToken.ProtoReflect.Descriptor instead.
 func (*OAuthToken) Descriptor() ([]byte, []int) {
-	return file_connector_v1_connector_proto_rawDescGZIP(), []int{5}
+	return file_connector_v1_connector_proto_rawDescGZIP(), []int{6}
 }
 
 func (x *OAuthToken) GetAccessToken() string {
@@ -404,7 +553,7 @@ type ExecuteResponse struct {
 
 func (x *ExecuteResponse) Reset() {
 	*x = ExecuteResponse{}
-	mi := &file_connector_v1_connector_proto_msgTypes[6]
+	mi := &file_connector_v1_connector_proto_msgTypes[7]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -416,7 +565,7 @@ func (x *ExecuteResponse) String() string {
 func (*ExecuteResponse) ProtoMessage() {}
 
 func (x *ExecuteResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_connector_v1_connector_proto_msgTypes[6]
+	mi := &file_connector_v1_connector_proto_msgTypes[7]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -429,7 +578,7 @@ func (x *ExecuteResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ExecuteResponse.ProtoReflect.Descriptor instead.
 func (*ExecuteResponse) Descriptor() ([]byte, []int) {
-	return file_connector_v1_connector_proto_rawDescGZIP(), []int{6}
+	return file_connector_v1_connector_proto_rawDescGZIP(), []int{7}
 }
 
 func (x *ExecuteResponse) GetResultJson() string {
@@ -457,7 +606,7 @@ type ExecuteError struct {
 
 func (x *ExecuteError) Reset() {
 	*x = ExecuteError{}
-	mi := &file_connector_v1_connector_proto_msgTypes[7]
+	mi := &file_connector_v1_connector_proto_msgTypes[8]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -469,7 +618,7 @@ func (x *ExecuteError) String() string {
 func (*ExecuteError) ProtoMessage() {}
 
 func (x *ExecuteError) ProtoReflect() protoreflect.Message {
-	mi := &file_connector_v1_connector_proto_msgTypes[7]
+	mi := &file_connector_v1_connector_proto_msgTypes[8]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -482,7 +631,7 @@ func (x *ExecuteError) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ExecuteError.ProtoReflect.Descriptor instead.
 func (*ExecuteError) Descriptor() ([]byte, []int) {
-	return file_connector_v1_connector_proto_rawDescGZIP(), []int{7}
+	return file_connector_v1_connector_proto_rawDescGZIP(), []int{8}
 }
 
 func (x *ExecuteError) GetCode() string {
@@ -520,7 +669,7 @@ type VerifyRequest struct {
 
 func (x *VerifyRequest) Reset() {
 	*x = VerifyRequest{}
-	mi := &file_connector_v1_connector_proto_msgTypes[8]
+	mi := &file_connector_v1_connector_proto_msgTypes[9]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -532,7 +681,7 @@ func (x *VerifyRequest) String() string {
 func (*VerifyRequest) ProtoMessage() {}
 
 func (x *VerifyRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_connector_v1_connector_proto_msgTypes[8]
+	mi := &file_connector_v1_connector_proto_msgTypes[9]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -545,7 +694,7 @@ func (x *VerifyRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use VerifyRequest.ProtoReflect.Descriptor instead.
 func (*VerifyRequest) Descriptor() ([]byte, []int) {
-	return file_connector_v1_connector_proto_rawDescGZIP(), []int{8}
+	return file_connector_v1_connector_proto_rawDescGZIP(), []int{9}
 }
 
 func (x *VerifyRequest) GetCredentials() map[string]string {
@@ -574,7 +723,7 @@ type VerifyResponse struct {
 
 func (x *VerifyResponse) Reset() {
 	*x = VerifyResponse{}
-	mi := &file_connector_v1_connector_proto_msgTypes[9]
+	mi := &file_connector_v1_connector_proto_msgTypes[10]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -586,7 +735,7 @@ func (x *VerifyResponse) String() string {
 func (*VerifyResponse) ProtoMessage() {}
 
 func (x *VerifyResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_connector_v1_connector_proto_msgTypes[9]
+	mi := &file_connector_v1_connector_proto_msgTypes[10]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -599,7 +748,7 @@ func (x *VerifyResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use VerifyResponse.ProtoReflect.Descriptor instead.
 func (*VerifyResponse) Descriptor() ([]byte, []int) {
-	return file_connector_v1_connector_proto_rawDescGZIP(), []int{9}
+	return file_connector_v1_connector_proto_rawDescGZIP(), []int{10}
 }
 
 func (x *VerifyResponse) GetVerified() bool {
@@ -635,9 +784,16 @@ var File_connector_v1_connector_proto protoreflect.FileDescriptor
 const file_connector_v1_connector_proto_rawDesc = "" +
 	"\n" +
 	"\x1cconnector/v1/connector.proto\x12\x15clawband.connector.v1\"\x18\n" +
-	"\x16GetCapabilitiesRequest\"k\n" +
+	"\x16GetCapabilitiesRequest\"\xae\x01\n" +
 	"\x17GetCapabilitiesResponse\x12P\n" +
-	"\fcapabilities\x18\x01 \x03(\v2,.clawband.connector.v1.CapabilityDeclarationR\fcapabilities\"\xec\x02\n" +
+	"\fcapabilities\x18\x01 \x03(\v2,.clawband.connector.v1.CapabilityDeclarationR\fcapabilities\x12A\n" +
+	"\vscope_roles\x18\x02 \x03(\v2 .clawband.connector.v1.ScopeRoleR\n" +
+	"scopeRoles\"\x82\x01\n" +
+	"\tScopeRole\x12\x12\n" +
+	"\x04name\x18\x01 \x01(\tR\x04name\x12\x14\n" +
+	"\x05label\x18\x02 \x01(\tR\x05label\x12 \n" +
+	"\vdescription\x18\x03 \x01(\tR\vdescription\x12)\n" +
+	"\x10case_insensitive\x18\x04 \x01(\bR\x0fcaseInsensitive\"\xbf\x03\n" +
 	"\x15CapabilityDeclaration\x12#\n" +
 	"\rcapability_id\x18\x01 \x01(\tR\fcapabilityId\x12\x1a\n" +
 	"\bprovider\x18\x02 \x01(\tR\bprovider\x12 \n" +
@@ -645,7 +801,10 @@ const file_connector_v1_connector_proto_rawDesc = "" +
 	"\x15parameter_schema_json\x18\x04 \x01(\tR\x13parameterSchemaJson\x12.\n" +
 	"\x13timeout_override_ms\x18\x06 \x01(\x05R\x11timeoutOverrideMs\x12'\n" +
 	"\x0frequired_scopes\x18\a \x03(\tR\x0erequiredScopes\x12G\n" +
-	"\rscope_options\x18\b \x03(\v2\".clawband.connector.v1.ScopeOptionR\fscopeOptionsJ\x04\b\x05\x10\x06R\x14redaction_rules_json\"w\n" +
+	"\rscope_options\x18\b \x03(\v2\".clawband.connector.v1.ScopeOptionR\fscopeOptions\x125\n" +
+	"\x06effect\x18\t \x01(\x0e2\x1d.clawband.connector.v1.EffectR\x06effect\x12\x1a\n" +
+	"\bunscoped\x18\n" +
+	" \x01(\bR\bunscopedJ\x04\b\x05\x10\x06R\x14redaction_rules_json\"w\n" +
 	"\vScopeOption\x12\x14\n" +
 	"\x05scope\x18\x01 \x01(\tR\x05scope\x12\x14\n" +
 	"\x05label\x18\x02 \x01(\tR\x05label\x12\"\n" +
@@ -688,7 +847,12 @@ const file_connector_v1_connector_proto_rawDesc = "" +
 	"\x0eupstream_error\x18\x02 \x01(\tR\rupstreamError\x124\n" +
 	"\x16verified_capability_id\x18\x03 \x01(\tR\x14verifiedCapabilityId\x12\x1d\n" +
 	"\n" +
-	"error_code\x18\x04 \x01(\tR\terrorCode2\xb5\x02\n" +
+	"error_code\x18\x04 \x01(\tR\terrorCode*[\n" +
+	"\x06Effect\x12\x16\n" +
+	"\x12EFFECT_UNSPECIFIED\x10\x00\x12\x0f\n" +
+	"\vEFFECT_READ\x10\x01\x12\x10\n" +
+	"\fEFFECT_WRITE\x10\x02\x12\x16\n" +
+	"\x12EFFECT_DESTRUCTIVE\x10\x032\xb5\x02\n" +
 	"\x10ConnectorService\x12p\n" +
 	"\x0fGetCapabilities\x12-.clawband.connector.v1.GetCapabilitiesRequest\x1a..clawband.connector.v1.GetCapabilitiesResponse\x12X\n" +
 	"\aExecute\x12%.clawband.connector.v1.ExecuteRequest\x1a&.clawband.connector.v1.ExecuteResponse\x12U\n" +
@@ -706,39 +870,44 @@ func file_connector_v1_connector_proto_rawDescGZIP() []byte {
 	return file_connector_v1_connector_proto_rawDescData
 }
 
-var file_connector_v1_connector_proto_msgTypes = make([]protoimpl.MessageInfo, 12)
+var file_connector_v1_connector_proto_enumTypes = make([]protoimpl.EnumInfo, 1)
+var file_connector_v1_connector_proto_msgTypes = make([]protoimpl.MessageInfo, 13)
 var file_connector_v1_connector_proto_goTypes = []any{
-	(*GetCapabilitiesRequest)(nil),  // 0: clawband.connector.v1.GetCapabilitiesRequest
-	(*GetCapabilitiesResponse)(nil), // 1: clawband.connector.v1.GetCapabilitiesResponse
-	(*CapabilityDeclaration)(nil),   // 2: clawband.connector.v1.CapabilityDeclaration
-	(*ScopeOption)(nil),             // 3: clawband.connector.v1.ScopeOption
-	(*ExecuteRequest)(nil),          // 4: clawband.connector.v1.ExecuteRequest
-	(*OAuthToken)(nil),              // 5: clawband.connector.v1.OAuthToken
-	(*ExecuteResponse)(nil),         // 6: clawband.connector.v1.ExecuteResponse
-	(*ExecuteError)(nil),            // 7: clawband.connector.v1.ExecuteError
-	(*VerifyRequest)(nil),           // 8: clawband.connector.v1.VerifyRequest
-	(*VerifyResponse)(nil),          // 9: clawband.connector.v1.VerifyResponse
-	nil,                             // 10: clawband.connector.v1.ExecuteRequest.CredentialsEntry
-	nil,                             // 11: clawband.connector.v1.VerifyRequest.CredentialsEntry
+	(Effect)(0),                     // 0: clawband.connector.v1.Effect
+	(*GetCapabilitiesRequest)(nil),  // 1: clawband.connector.v1.GetCapabilitiesRequest
+	(*GetCapabilitiesResponse)(nil), // 2: clawband.connector.v1.GetCapabilitiesResponse
+	(*ScopeRole)(nil),               // 3: clawband.connector.v1.ScopeRole
+	(*CapabilityDeclaration)(nil),   // 4: clawband.connector.v1.CapabilityDeclaration
+	(*ScopeOption)(nil),             // 5: clawband.connector.v1.ScopeOption
+	(*ExecuteRequest)(nil),          // 6: clawband.connector.v1.ExecuteRequest
+	(*OAuthToken)(nil),              // 7: clawband.connector.v1.OAuthToken
+	(*ExecuteResponse)(nil),         // 8: clawband.connector.v1.ExecuteResponse
+	(*ExecuteError)(nil),            // 9: clawband.connector.v1.ExecuteError
+	(*VerifyRequest)(nil),           // 10: clawband.connector.v1.VerifyRequest
+	(*VerifyResponse)(nil),          // 11: clawband.connector.v1.VerifyResponse
+	nil,                             // 12: clawband.connector.v1.ExecuteRequest.CredentialsEntry
+	nil,                             // 13: clawband.connector.v1.VerifyRequest.CredentialsEntry
 }
 var file_connector_v1_connector_proto_depIdxs = []int32{
-	2,  // 0: clawband.connector.v1.GetCapabilitiesResponse.capabilities:type_name -> clawband.connector.v1.CapabilityDeclaration
-	3,  // 1: clawband.connector.v1.CapabilityDeclaration.scope_options:type_name -> clawband.connector.v1.ScopeOption
-	5,  // 2: clawband.connector.v1.ExecuteRequest.token:type_name -> clawband.connector.v1.OAuthToken
-	10, // 3: clawband.connector.v1.ExecuteRequest.credentials:type_name -> clawband.connector.v1.ExecuteRequest.CredentialsEntry
-	7,  // 4: clawband.connector.v1.ExecuteResponse.error:type_name -> clawband.connector.v1.ExecuteError
-	11, // 5: clawband.connector.v1.VerifyRequest.credentials:type_name -> clawband.connector.v1.VerifyRequest.CredentialsEntry
-	0,  // 6: clawband.connector.v1.ConnectorService.GetCapabilities:input_type -> clawband.connector.v1.GetCapabilitiesRequest
-	4,  // 7: clawband.connector.v1.ConnectorService.Execute:input_type -> clawband.connector.v1.ExecuteRequest
-	8,  // 8: clawband.connector.v1.ConnectorService.Verify:input_type -> clawband.connector.v1.VerifyRequest
-	1,  // 9: clawband.connector.v1.ConnectorService.GetCapabilities:output_type -> clawband.connector.v1.GetCapabilitiesResponse
-	6,  // 10: clawband.connector.v1.ConnectorService.Execute:output_type -> clawband.connector.v1.ExecuteResponse
-	9,  // 11: clawband.connector.v1.ConnectorService.Verify:output_type -> clawband.connector.v1.VerifyResponse
-	9,  // [9:12] is the sub-list for method output_type
-	6,  // [6:9] is the sub-list for method input_type
-	6,  // [6:6] is the sub-list for extension type_name
-	6,  // [6:6] is the sub-list for extension extendee
-	0,  // [0:6] is the sub-list for field type_name
+	4,  // 0: clawband.connector.v1.GetCapabilitiesResponse.capabilities:type_name -> clawband.connector.v1.CapabilityDeclaration
+	3,  // 1: clawband.connector.v1.GetCapabilitiesResponse.scope_roles:type_name -> clawband.connector.v1.ScopeRole
+	5,  // 2: clawband.connector.v1.CapabilityDeclaration.scope_options:type_name -> clawband.connector.v1.ScopeOption
+	0,  // 3: clawband.connector.v1.CapabilityDeclaration.effect:type_name -> clawband.connector.v1.Effect
+	7,  // 4: clawband.connector.v1.ExecuteRequest.token:type_name -> clawband.connector.v1.OAuthToken
+	12, // 5: clawband.connector.v1.ExecuteRequest.credentials:type_name -> clawband.connector.v1.ExecuteRequest.CredentialsEntry
+	9,  // 6: clawband.connector.v1.ExecuteResponse.error:type_name -> clawband.connector.v1.ExecuteError
+	13, // 7: clawband.connector.v1.VerifyRequest.credentials:type_name -> clawband.connector.v1.VerifyRequest.CredentialsEntry
+	1,  // 8: clawband.connector.v1.ConnectorService.GetCapabilities:input_type -> clawband.connector.v1.GetCapabilitiesRequest
+	6,  // 9: clawband.connector.v1.ConnectorService.Execute:input_type -> clawband.connector.v1.ExecuteRequest
+	10, // 10: clawband.connector.v1.ConnectorService.Verify:input_type -> clawband.connector.v1.VerifyRequest
+	2,  // 11: clawband.connector.v1.ConnectorService.GetCapabilities:output_type -> clawband.connector.v1.GetCapabilitiesResponse
+	8,  // 12: clawband.connector.v1.ConnectorService.Execute:output_type -> clawband.connector.v1.ExecuteResponse
+	11, // 13: clawband.connector.v1.ConnectorService.Verify:output_type -> clawband.connector.v1.VerifyResponse
+	11, // [11:14] is the sub-list for method output_type
+	8,  // [8:11] is the sub-list for method input_type
+	8,  // [8:8] is the sub-list for extension type_name
+	8,  // [8:8] is the sub-list for extension extendee
+	0,  // [0:8] is the sub-list for field type_name
 }
 
 func init() { file_connector_v1_connector_proto_init() }
@@ -751,13 +920,14 @@ func file_connector_v1_connector_proto_init() {
 		File: protoimpl.DescBuilder{
 			GoPackagePath: reflect.TypeOf(x{}).PkgPath(),
 			RawDescriptor: unsafe.Slice(unsafe.StringData(file_connector_v1_connector_proto_rawDesc), len(file_connector_v1_connector_proto_rawDesc)),
-			NumEnums:      0,
-			NumMessages:   12,
+			NumEnums:      1,
+			NumMessages:   13,
 			NumExtensions: 0,
 			NumServices:   1,
 		},
 		GoTypes:           file_connector_v1_connector_proto_goTypes,
 		DependencyIndexes: file_connector_v1_connector_proto_depIdxs,
+		EnumInfos:         file_connector_v1_connector_proto_enumTypes,
 		MessageInfos:      file_connector_v1_connector_proto_msgTypes,
 	}.Build()
 	File_connector_v1_connector_proto = out.File
