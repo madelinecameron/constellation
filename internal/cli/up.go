@@ -141,20 +141,14 @@ func (a *App) up(ctx context.Context, args []string) (int, error) {
 	}
 
 	if len(ready) > 0 {
-		unhealthy, err := a.start(ctx, h, ready, creds)
-		if err != nil {
-			return 0, err
-		}
+		started, failed := a.start(ctx, h, ready, creds)
+		problems = append(problems, failed...)
 		tw := tabwriter.NewWriter(a.Stdout, 0, 4, 2, ' ', 0)
-		for _, name := range ready {
-			if slices.Contains(unhealthy, name) {
-				problems = append(problems, satProblem{name, errors.New("did not become healthy and was stopped")})
-				continue
-			}
+		for _, name := range started {
 			_, _ = fmt.Fprintf(tw, "%s\t%s\n", name, eps[name].URL())
 		}
 		_ = tw.Flush()
-		if len(unhealthy) < len(ready) {
+		if len(started) > 0 {
 			a.logln("connect Claude Code to them with: sat connect claude-code")
 		}
 	}
@@ -205,42 +199,59 @@ func (a *App) prepare(ctx context.Context, h home.Home, m *manifest.Manifest) ([
 	return data, nil
 }
 
-// start creates the containers of names afresh, starts them, writes their
-// credentials into them and waits until they are healthy. It stops the
-// sats that do not become healthy and returns them. Old containers are
-// removed rather than recreated, so the runtime rereads sat.yaml and the
-// credentials.
-func (a *App) start(ctx context.Context, h home.Home, names []string, creds map[string][]byte) ([]string, error) {
-	if err := a.stop(ctx, h, names...); err != nil {
-		return nil, err
-	}
-	if _, err := a.compose(ctx, h, append([]string{"create", "--pull", "never"}, names...)...); err != nil {
-		return nil, err
-	}
-	if _, err := a.compose(ctx, h, append([]string{"start"}, names...)...); err != nil {
-		return nil, err
+// start starts each sat in names on its own, so one that fails leaves the
+// others running. Each sat's old container is removed rather than
+// recreated, so the runtime rereads sat.yaml and the credentials; then a
+// new one is created and started, its credentials are written into it and
+// sat up waits until it is healthy. A sat that fails any step is removed
+// again, so no container is left holding credentials. start returns the
+// sats that started and why the others did not.
+func (a *App) start(ctx context.Context, h home.Home, names []string, creds map[string][]byte) ([]string, []satProblem) {
+	var launched []string
+	var problems []satProblem
+	fail := func(name string, err error) {
+		problems = append(problems, satProblem{name, err})
+		if err := a.stop(ctx, h, name); err != nil {
+			a.logf("%s: removing its container: %v\n", name, err)
+		}
 	}
 	for _, name := range names {
-		data, ok := creds[name]
-		if !ok {
+		if err := a.launch(ctx, h, name, creds[name]); err != nil {
+			fail(name, err)
 			continue
 		}
-		if err := a.writeCredentials(ctx, h, name, data); err != nil {
-			return nil, fmt.Errorf("%s: writing credentials: %w", name, err)
+		launched = append(launched, name)
+	}
+	var started []string
+	for _, name := range launched {
+		if _, err := a.compose(ctx, h, "start", "--wait", "--wait-timeout", waitTimeout, name); err != nil {
+			a.reportUnhealthy(ctx, h, []string{name})
+			fail(name, fmt.Errorf("did not become healthy and was removed: %w", err))
+			continue
+		}
+		started = append(started, name)
+	}
+	return started, problems
+}
+
+// launch replaces the container of sat with a new, started one and writes
+// data into it as its credentials, unless data is nil.
+func (a *App) launch(ctx context.Context, h home.Home, sat string, data []byte) error {
+	if err := a.stop(ctx, h, sat); err != nil {
+		return err
+	}
+	if _, err := a.compose(ctx, h, "create", "--pull", "never", sat); err != nil {
+		return err
+	}
+	if _, err := a.compose(ctx, h, "start", sat); err != nil {
+		return err
+	}
+	if data != nil {
+		if err := a.writeCredentials(ctx, h, sat, data); err != nil {
+			return fmt.Errorf("writing credentials: %w", err)
 		}
 	}
-	_, err := a.compose(ctx, h, append([]string{"start", "--wait", "--wait-timeout", waitTimeout}, names...)...)
-	if err == nil {
-		return nil, nil
-	}
-	unhealthy := a.reportUnhealthy(ctx, h, names)
-	if len(unhealthy) == 0 {
-		return nil, err
-	}
-	if _, err := a.compose(ctx, h, append([]string{"stop", "--timeout", "10"}, unhealthy...)...); err != nil {
-		a.logf("stopping %s: %v\n", strings.Join(unhealthy, ", "), err)
-	}
-	return unhealthy, nil
+	return nil
 }
 
 // writeCredentials streams data into the running container of sat, where
@@ -264,14 +275,13 @@ func (a *App) writeCredentials(ctx context.Context, h home.Home, sat string, dat
 }
 
 // reportUnhealthy prints the state and last log lines of each sat in names
-// that is not running and healthy, and returns those sats.
-func (a *App) reportUnhealthy(ctx context.Context, h home.Home, names []string) []string {
+// that is not running and healthy.
+func (a *App) reportUnhealthy(ctx context.Context, h home.Home, names []string) {
 	out, err := a.compose(ctx, h, append([]string{"ps", "--all", "--format", "{{.Service}}\t{{.State}}\t{{.Health}}"}, names...)...)
 	if err != nil {
 		a.logf("listing containers: %v\n", err)
-		return nil
+		return
 	}
-	var unhealthy []string
 	for line := range strings.Lines(string(out)) {
 		fields := strings.Split(strings.TrimSuffix(line, "\n"), "\t")
 		if len(fields) != 3 || (fields[1] == "running" && fields[2] == "healthy") {
@@ -281,7 +291,6 @@ func (a *App) reportUnhealthy(ctx context.Context, h home.Home, names []string) 
 		if fields[2] != "" {
 			state += " (" + fields[2] + ")"
 		}
-		unhealthy = append(unhealthy, sat)
 		logs, err := a.compose(ctx, h, "logs", "--no-color", "--no-log-prefix", "--tail", "10", sat)
 		if err != nil {
 			a.logf("%s is %s; reading its logs: %v\n", sat, state, err)
@@ -292,7 +301,6 @@ func (a *App) reportUnhealthy(ctx context.Context, h home.Home, names []string) 
 			a.logf("if its connector changed, relock it with: sat edit %s\n", sat)
 		}
 	}
-	return unhealthy
 }
 
 func (a *App) down(ctx context.Context, args []string) (int, error) {

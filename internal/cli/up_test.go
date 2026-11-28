@@ -253,7 +253,6 @@ func TestUpReportsUnhealthySat(t *testing.T) {
 	ta.runner.answers[ta.composePrefix()+" logs"] = func(call) ([]byte, error) {
 		return []byte(`{"msg":"sat runtime stopped","error":"connector does not match sat.lock"}` + "\n"), nil
 	}
-	ta.runner.answers[ta.composePrefix()+" stop"] = func(call) ([]byte, error) { return nil, nil }
 	if code := ta.run("up"); code != ExitError {
 		t.Fatalf("exit = %d", code)
 	}
@@ -261,17 +260,69 @@ func TestUpReportsUnhealthySat(t *testing.T) {
 		"demo is restarting (starting)",
 		"connector does not match sat.lock",
 		"relock it with: sat edit demo",
-		"demo: did not become healthy and was stopped",
+		"demo: did not become healthy and was removed",
 	} {
 		if !strings.Contains(ta.stderr.String(), want) {
 			t.Errorf("stderr lacks %q:\n%s", want, ta.stderr)
 		}
 	}
-	if !ta.runner.ran(ta.composePrefix() + " stop --timeout 10 demo") {
-		t.Error("did not stop the unhealthy sat")
+	if got := ta.commands(); got[len(got)-1] != "down --volumes --timeout 10 demo" {
+		t.Errorf("did not remove the unhealthy sat; commands:\n%s", strings.Join(got, "\n"))
 	}
 	if strings.Contains(ta.stdout.String(), "http://") {
 		t.Errorf("printed a URL for an unhealthy sat: %s", ta.stdout)
+	}
+}
+
+func TestUpStartsEachSatOnItsOwn(t *testing.T) {
+	for _, failing := range []string{"create", "start demo", "docker exec", "start --wait"} {
+		t.Run(failing, func(t *testing.T) {
+			ta := newTestApp(t)
+			ta.addLockedSat(t, demoSat)
+			ta.addLockedSat(t, strings.Replace(demoSat, "name: demo", "name: other", 1))
+			ta.storeCredentials(t, "demo")
+			ta.storeCredentials(t, "other")
+			ta.answerDocker()
+			ta.runner.answers[ta.composePrefix()+" ps --all --format"] = func(call) ([]byte, error) { return nil, nil }
+			prefix := ta.composePrefix() + " " + failing
+			if strings.HasPrefix(failing, "docker ") {
+				prefix = failing
+			}
+			ta.runner.answers[prefix] = func(c call) ([]byte, error) {
+				if slices.Contains(c.args, "demo") || slices.Contains(c.args, "abc123") {
+					return nil, errors.New("boom")
+				}
+				return nil, nil
+			}
+			ta.runner.answers[ta.composePrefix()+" ps --all --quiet"] = func(c call) ([]byte, error) {
+				return []byte(map[bool]string{true: "abc123\n", false: "def456\n"}[slices.Contains(c.args, "demo")]), nil
+			}
+			if code := ta.run("up"); code != ExitError {
+				t.Fatalf("exit = %d: %s", code, ta.stderr)
+			}
+			if !strings.Contains(ta.stderr.String(), "demo: ") || !strings.Contains(ta.stderr.String(), "1 of 2 sats did not start") {
+				t.Errorf("stderr = %s", ta.stderr)
+			}
+			if strings.Contains(ta.stdout.String(), "demo ") || !strings.Contains(ta.stdout.String(), "other ") {
+				t.Errorf("stdout = %s", ta.stdout)
+			}
+			got := ta.commands()
+			if !slices.Contains(got, "start --wait --wait-timeout 120 other") {
+				t.Errorf("other was not started; commands:\n%s", strings.Join(got, "\n"))
+			}
+			downs := 0
+			for _, c := range got {
+				if c == "down --volumes --timeout 10 demo" {
+					downs++
+				}
+			}
+			if downs != 2 {
+				t.Errorf("demo was taken down %d times, want before and after the failure; commands:\n%s", downs, strings.Join(got, "\n"))
+			}
+			if slices.Contains(got, "down --volumes --timeout 10 other") && slices.Index(got, "down --volumes --timeout 10 other") > slices.Index(got, "create --pull never other") {
+				t.Errorf("other was taken down after it was created; commands:\n%s", strings.Join(got, "\n"))
+			}
+		})
 	}
 }
 

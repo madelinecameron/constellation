@@ -110,8 +110,10 @@ Start every sat, or the named ones. For each sat, `sat up`:
    its in-memory `/run/secrets` with `docker exec`, owned by UID 10001 with
    mode 0400, and waits until it is healthy.
 
-It prints each sat's URL. A sat that fails a check or does not become
-healthy is reported with the reason, and the others still start.
+It starts the sats one at a time and prints each one's URL. A sat that
+fails a check, fails to start or does not become healthy is reported with
+the reason and its container is removed; the others still start, and
+`sat up` exits non-zero.
 
 The generated Compose project is `constellation` for the default home and
 `constellation-<hash>` for any other, so two homes never share containers.
