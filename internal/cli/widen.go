@@ -50,7 +50,8 @@ type Change struct {
 //     lte or maxLength raised widens, lowered narrows; gte or minLength
 //     lowered widens, raised narrows; matches changed widens; present moving
 //     towards optional or between required and forbidden widens, from
-//     optional narrows. A missing present means optional.
+//     optional or from anyOf to required narrows. A missing present means
+//     optional.
 //   - A credential added widens, removed narrows, kind changed widens; a
 //     scope added widens, removed narrows.
 //   - An egress host added widens, removed narrows.
@@ -316,7 +317,7 @@ func (d *differ) present(path, old, new string) {
 		return
 	}
 	class := Widens
-	if old == "optional" {
+	if old == "optional" || (old == "anyOf" && new == "required") {
 		class = Narrows
 	}
 	d.add(class, path, old, new, "present changed from %s to %s", old, new)

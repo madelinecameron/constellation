@@ -53,14 +53,18 @@ type finding struct {
 
 // check applies parampolicy-form pins to params and returns every violation.
 // A pin on an argument that was not supplied passes unless it says
-// present: required; nested pins on a missing object are still checked so
-// their present: required leaves fire.
+// present: required, or present: anyOf and no other argument at its level
+// with present: anyOf was supplied either; nested pins on a missing object
+// are still checked so their presence leaves fire.
 func (p *Policy) check(params map[string]any, pins map[string]any) []finding {
 	return p.checkAt(params, pins, "")
 }
 
 func (p *Policy) checkAt(params map[string]any, pins map[string]any, prefix string) []finding {
 	var found []finding
+	if f, ok := missingAnyOf(params, pins, prefix); ok {
+		found = append(found, f)
+	}
 	for _, name := range slices.Sorted(maps.Keys(pins)) {
 		node, ok := pins[name].(map[string]any)
 		if !ok {
@@ -93,6 +97,32 @@ func (p *Policy) checkAt(params map[string]any, pins map[string]any, prefix stri
 	return found
 }
 
+// missingAnyOf is the violation of the present: anyOf leaves in pins when
+// params supplies none of their arguments.
+func missingAnyOf(params map[string]any, pins map[string]any, prefix string) (finding, bool) {
+	var group []string
+	for _, name := range slices.Sorted(maps.Keys(pins)) {
+		node, _ := pins[name].(map[string]any)
+		if node["present"] != "anyOf" || !parampolicy.IsLeaf(node) {
+			continue
+		}
+		if _, supplied := params[name]; supplied {
+			return finding{}, false
+		}
+		if prefix != "" {
+			name = prefix + "." + name
+		}
+		group = append(group, name)
+	}
+	if len(group) == 0 {
+		return finding{}, false
+	}
+	return finding{
+		Violation: Violation{Param: strings.Join(group, ","), Rule: "present"},
+		reason:    fmt.Sprintf("parameters %s: one is required by policy", strings.Join(group, ", ")),
+	}, true
+}
+
 func violated(path, rule, format string, args ...any) finding {
 	return finding{
 		Violation: Violation{Param: path, Rule: rule},
@@ -113,7 +143,7 @@ func (p *Policy) checkLeaf(path string, value any, ops map[string]any) []finding
 		switch op {
 		case "present":
 			switch operand {
-			case "required":
+			case "required", "anyOf":
 				if value == nil {
 					fail("must not be null")
 				}

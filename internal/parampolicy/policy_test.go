@@ -31,6 +31,7 @@ func TestAcceptInFold(t *testing.T) {
 		`{"owner":{"inFold":["acme","Example"]}}`,
 		`{"owner":{"inFold":["acme"],"present":"required"}}`,
 		`{"owner":{"inFold":[]}}`,
+		`{"org":{"inFold":["acme"],"present":"anyOf"},"username":{"inFold":["acme"],"present":"anyOf"}}`,
 	} {
 		var policy interface{}
 		if err := json.Unmarshal([]byte(raw), &policy); err != nil {

@@ -44,10 +44,11 @@ type Decision struct {
 
 // Violation is one parameter pin a call broke.
 type Violation struct {
-	// Param is the dotted path of the parameter, such as headers.reply_to.
+	// Param is the dotted path of the parameter, such as headers.reply_to,
+	// or the paths of a present: anyOf group joined by commas.
 	Param string
 	// Rule is the pin operator, such as in or notIn, "present" for
-	// present: required or forbidden, or "object" when a parameter with
+	// present: required, anyOf or forbidden, or "object" when a parameter with
 	// nested pins is not an object.
 	Rule string
 }

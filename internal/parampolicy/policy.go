@@ -108,7 +108,7 @@ func validate(policy map[string]interface{}, prefix string, depth int) error {
 					return fmt.Errorf("policy %s has invalid regex pattern", path)
 				}
 			case "present":
-				valid = value == "required" || value == "optional" || value == "forbidden"
+				valid = value == "required" || value == "anyOf" || value == "optional" || value == "forbidden"
 			default:
 				return fmt.Errorf("policy %s contains unknown or mixed operator %q", path, op)
 			}
