@@ -197,9 +197,20 @@ func (s *VaultStore) Put(ctx context.Context, sat string, f *credentials.File) e
 	return removeIfExists(filepath.Join(s.RefDir, sat+".json"))
 }
 
-// Delete removes the field with a JSON merge patch, leaving the entry's
-// other fields, then removes the reference when RefDir is set.
+// Delete removes the field, then removes the reference when RefDir is set.
 func (s *VaultStore) Delete(ctx context.Context, sat string) error {
+	if err := s.DeleteSecret(ctx, sat); err != nil {
+		return err
+	}
+	if s.RefDir == "" {
+		return nil
+	}
+	return removeIfExists(filepath.Join(s.RefDir, sat+".ref"))
+}
+
+// DeleteSecret removes the field with a JSON merge patch, leaving the
+// entry's other fields and the reference.
+func (s *VaultStore) DeleteSecret(ctx context.Context, sat string) error {
 	field, err := s.field(sat)
 	if err != nil {
 		return err
@@ -207,21 +218,36 @@ func (s *VaultStore) Delete(ctx context.Context, sat string) error {
 	_, err = s.cli().Run(ctx, nil, "kv", "get", "-format=json", "-field="+field, s.Path)
 	switch {
 	case notFound(err):
+		return nil
 	case err != nil:
 		return err
-	default:
-		patch, err := json.Marshal(map[string]any{field: nil})
-		if err != nil {
-			return err
-		}
-		if _, err := s.cli().Run(ctx, patch, "kv", "patch", "-method=patch", s.Path, "-"); err != nil {
-			return err
-		}
 	}
-	if s.RefDir == "" {
-		return nil
+	patch, err := s.deletePatch(field)
+	if err != nil {
+		return err
 	}
-	return removeIfExists(filepath.Join(s.RefDir, sat+".ref"))
+	_, err = s.cli().Run(ctx, patch, "kv", "patch", "-method=patch", s.Path, "-")
+	return err
+}
+
+func (s *VaultStore) deletePatch(field string) ([]byte, error) {
+	return json.Marshal(map[string]any{field: nil})
+}
+
+// Location is the vault://<path>#<field> reference for sat.
+func (s *VaultStore) Location(sat string) (string, error) { return s.Ref(sat) }
+
+// DeleteCommand is a shell command that deletes sat's field by hand.
+func (s *VaultStore) DeleteCommand(sat string) string {
+	field, err := s.field(sat)
+	if err != nil {
+		return ""
+	}
+	patch, err := s.deletePatch(field)
+	if err != nil {
+		return ""
+	}
+	return fmt.Sprintf("echo '%s' | vault kv patch -method=patch %s -", patch, s.Path)
 }
 
 // ParseRef splits vault://<path>#<field> into its path and field.

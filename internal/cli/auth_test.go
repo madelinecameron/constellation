@@ -544,9 +544,18 @@ func TestAuthRemovesContainerWhenDockerRunFails(t *testing.T) {
 // fakeVaultBin puts a vault script on PATH that records its arguments and
 // keeps what it reads from stdin, and returns the directory both land in.
 func fakeVaultBin(t *testing.T) string {
+	return fakeVaultBinFailing(t, "")
+}
+
+// fakeVaultBinFailing is fakeVaultBin, except that commands whose
+// arguments contain failOn exit 1.
+func fakeVaultBinFailing(t *testing.T, failOn string) string {
 	t.Helper()
 	dir := t.TempDir()
-	script := "#!/bin/sh\necho \"$*\" >> " + dir + "/calls\ncat > " + dir + "/stdin\n"
+	script := "#!/bin/sh\necho \"$*\" >> " + dir + "/calls\ncat >> " + dir + "/stdin\n"
+	if failOn != "" {
+		script += "case \"$*\" in *" + failOn + "*) echo 'permission denied' >&2; exit 1;; esac\n"
+	}
 	if err := os.WriteFile(filepath.Join(dir, "vault"), []byte(script), 0o755); err != nil {
 		t.Fatal(err)
 	}
@@ -642,6 +651,7 @@ func TestAuthKeepsCredentialsInVault(t *testing.T) {
 }
 
 func TestAuthFileMovesCredentialsOutOfVault(t *testing.T) {
+	vault := fakeVaultBin(t)
 	ta := newTestApp(t)
 	ta.answerPrompts(t, map[string]string{"access_token": sentinel})
 	sat := ta.addSat(t, demoSat)
@@ -661,6 +671,85 @@ func TestAuthFileMovesCredentialsOutOfVault(t *testing.T) {
 	if f := ta.stored(t, sat); f.Credentials["access_token"] != sentinel {
 		t.Fatalf("stored %v", f.Credentials)
 	}
+	checkVault(t, vault,
+		"kv get -format=json -field=demo_credentials kv/team/app\n"+
+			"kv get -format=json -field=demo_credentials kv/team/app\n"+
+			"kv patch -method=patch kv/team/app -\n",
+		`{"demo_credentials":null}`)
+	if !strings.Contains(ta.stderr.String(), "deleted the old copy from vault://kv/team/app#demo_credentials") {
+		t.Errorf("stderr = %s", ta.stderr)
+	}
+}
+
+func checkVault(t *testing.T, dir, wantCalls, wantStdin string) {
+	t.Helper()
+	calls, err := os.ReadFile(filepath.Join(dir, "calls"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	if string(calls) != wantCalls {
+		t.Errorf("vault calls = %q, want %q", calls, wantCalls)
+	}
+	stdin, _ := os.ReadFile(filepath.Join(dir, "stdin"))
+	if wantStdin != "" && !strings.Contains(string(stdin), wantStdin) {
+		t.Errorf("vault stdin lacks %s", wantStdin)
+	}
+}
+
+func TestAuthVaultMovesBetweenEntries(t *testing.T) {
+	vault := fakeVaultBin(t)
+	ta := newTestApp(t)
+	ta.answerPrompts(t, map[string]string{"access_token": sentinel})
+	sat := ta.addSat(t, demoSat)
+	ref := filepath.Join(ta.home.CredentialsDir(), sat+".ref")
+	if err := os.MkdirAll(ta.home.CredentialsDir(), 0o700); err != nil {
+		t.Fatal(err)
+	}
+	if err := os.WriteFile(ref, []byte("vault://kv/team/a#demo_credentials\n"), 0o600); err != nil {
+		t.Fatal(err)
+	}
+	if code := ta.run("auth", sat, "--no-verify", "--vault", "kv/team/b"); code != ExitOK {
+		t.Fatalf("exit = %d: %s", code, ta.stderr)
+	}
+	checkVault(t, vault,
+		"kv patch kv/team/b demo_credentials=-\n"+
+			"kv get -format=json -field=demo_credentials kv/team/a\n"+
+			"kv get -format=json -field=demo_credentials kv/team/a\n"+
+			"kv patch -method=patch kv/team/a -\n",
+		`{"demo_credentials":null}`)
+	if got, err := os.ReadFile(ref); err != nil || string(got) != "vault://kv/team/b#demo_credentials\n" {
+		t.Fatalf("ref = %q, %v", got, err)
+	}
+}
+
+func TestAuthWarnsWhenTheOldCopyRemains(t *testing.T) {
+	fakeVaultBinFailing(t, "-method=patch")
+	ta := newTestApp(t)
+	ta.answerPrompts(t, map[string]string{"access_token": sentinel})
+	sat := ta.addSat(t, demoSat)
+	ref := filepath.Join(ta.home.CredentialsDir(), sat+".ref")
+	if err := os.MkdirAll(ta.home.CredentialsDir(), 0o700); err != nil {
+		t.Fatal(err)
+	}
+	if err := os.WriteFile(ref, []byte("vault://kv/team/app#demo_credentials\n"), 0o600); err != nil {
+		t.Fatal(err)
+	}
+	if code := ta.run("auth", sat, "--no-verify", "--file"); code != ExitOK {
+		t.Fatalf("exit = %d: %s", code, ta.stderr)
+	}
+	if f := ta.stored(t, sat); f.Credentials["access_token"] != sentinel {
+		t.Fatalf("stored %v", f.Credentials)
+	}
+	for _, want := range []string{
+		"saved credentials for demo",
+		"the old copy of demo's credentials in vault://kv/team/app#demo_credentials was not deleted",
+		`delete it with: echo '{"demo_credentials":null}' | vault kv patch -method=patch kv/team/app -`,
+	} {
+		if !strings.Contains(ta.stderr.String(), want) {
+			t.Errorf("stderr lacks %q:\n%s", want, ta.stderr)
+		}
+	}
+	ta.assertNoSentinel(t)
 }
 
 func TestAuthRejectsVaultAndFile(t *testing.T) {

@@ -28,6 +28,11 @@ and deletes any `<name>.json`. Every later command (`sat up`, `sat ls`,
 Running `sat auth` again without `--vault` keeps the credentials where they
 are, in the same Vault field. To move the sat back to a file, run
 `sat auth <name> --file`, which writes `<name>.json` and deletes the `.ref`.
+Whenever `sat auth` saves a sat's credentials somewhere new (to a file from
+Vault, to Vault from a file, or to another Vault entry), it then deletes the
+old copy. If that fails, for example because Vault is unreachable, the new
+credentials stay saved and `sat auth` prints where the old copy is and the
+command that deletes it.
 `sat` calls the `vault` CLI, which reads `VAULT_ADDR`, `VAULT_TOKEN` and the
 rest of its configuration from the environment.
 

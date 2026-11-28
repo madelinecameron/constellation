@@ -84,6 +84,7 @@ func (a *App) auth(ctx context.Context, args []string) (int, error) {
 	if err != nil {
 		return 0, err
 	}
+	prev, prevErr := credstore.For(h, m.Name)
 	var image string
 	if !o.noVerify {
 		conn := connectorRef{Svc: m.Connector.Svc, Name: m.Connector.Name}
@@ -125,7 +126,34 @@ func (a *App) auth(ctx context.Context, args []string) (int, error) {
 	} else {
 		a.logf("saved credentials for %s\n", m.Name)
 	}
+	if prevErr != nil {
+		a.logf("warning: cannot tell where %s's credentials were kept before (%v); an old copy may remain there\n", m.Name, prevErr)
+		return ExitOK, nil
+	}
+	a.deleteOldCopy(ctx, m.Name, prev, store)
 	return ExitOK, nil
+}
+
+// deleteOldCopy deletes sat's credentials from prev, the store they were in
+// before they were saved to store, when the two are different places. It
+// only warns when that fails, since the new credentials are saved.
+func (a *App) deleteOldCopy(ctx context.Context, sat string, prev, store credstore.Store) {
+	from, err := prev.Location(sat)
+	if err != nil {
+		a.logf("warning: an old copy of %s's credentials may remain: %v\n", sat, err)
+		return
+	}
+	if to, err := store.Location(sat); err == nil && to == from {
+		return
+	}
+	if _, err := prev.Get(ctx, sat); errors.Is(err, credstore.ErrNotFound) {
+		return
+	}
+	if err := prev.DeleteSecret(ctx, sat); err != nil {
+		a.logf("warning: the old copy of %s's credentials in %s was not deleted: %v\ndelete it with: %s\n", sat, from, err, prev.DeleteCommand(sat))
+		return
+	}
+	a.logf("deleted the old copy from %s\n", from)
 }
 
 func pickCredential(m *manifest.Manifest, provider string) (manifest.Credential, error) {

@@ -24,6 +24,16 @@ type Store interface {
 	// Delete removes the sat's credentials. Deleting absent credentials is
 	// not an error.
 	Delete(ctx context.Context, sat string) error
+	// DeleteSecret removes only the sat's credentials, leaving any
+	// <sat>.ref file, which the store the sat moved to has already written
+	// or removed. Deleting absent credentials is not an error.
+	DeleteSecret(ctx context.Context, sat string) error
+	// Location names where the store keeps the sat's credentials; two
+	// stores with the same location are the same place.
+	Location(sat string) (string, error)
+	// DeleteCommand is a shell command that deletes the sat's credentials
+	// by hand.
+	DeleteCommand(sat string) string
 }
 
 // For returns the store that holds sat's credentials: the Vault entry
@@ -118,4 +128,18 @@ func (s *FileStore) Delete(_ context.Context, sat string) error {
 		return err
 	}
 	return removeIfExists(path)
+}
+
+// DeleteSecret is Delete: the file store never writes a reference.
+func (s *FileStore) DeleteSecret(ctx context.Context, sat string) error { return s.Delete(ctx, sat) }
+
+// Location is the path of sat's credentials file.
+func (s *FileStore) Location(sat string) (string, error) { return s.path(sat) }
+
+func (s *FileStore) DeleteCommand(sat string) string {
+	path, err := s.path(sat)
+	if err != nil {
+		return ""
+	}
+	return "rm '" + path + "'"
 }

@@ -211,6 +211,36 @@ func TestFileStorePutSwitchesBackFromVault(t *testing.T) {
 	}
 }
 
+func TestVaultStoreDeleteSecretKeepsTheRef(t *testing.T) {
+	ctx := context.Background()
+	h := home.Home{Root: t.TempDir()}
+	fv := newFakeVault()
+	a := &VaultStore{Path: "kv/team/a", CLI: fv, RefDir: h.CredentialsDir()}
+	if err := a.Put(ctx, "gh", apiKey("a")); err != nil {
+		t.Fatal(err)
+	}
+	b := &VaultStore{Path: "kv/team/b", CLI: fv, RefDir: h.CredentialsDir()}
+	if err := b.Put(ctx, "gh", apiKey("b")); err != nil {
+		t.Fatal(err)
+	}
+	if err := a.DeleteSecret(ctx, "gh"); err != nil {
+		t.Fatal(err)
+	}
+	if _, ok := fv.entries["kv/team/a"]["gh_credentials"]; ok {
+		t.Fatal("DeleteSecret left the field")
+	}
+	ref, err := os.ReadFile(refPath(h, "gh"))
+	if err != nil || string(ref) != "vault://kv/team/b#gh_credentials\n" {
+		t.Fatalf("ref = %q, %v", ref, err)
+	}
+	if la, _ := a.Location("gh"); la != "vault://kv/team/a#gh_credentials" {
+		t.Errorf("location = %s", la)
+	}
+	if lb, _ := b.Location("gh"); lb == "vault://kv/team/a#gh_credentials" {
+		t.Error("two entries share a location")
+	}
+}
+
 func TestChooseKeepsTheCurrentStore(t *testing.T) {
 	ctx := context.Background()
 	h := home.Home{Root: t.TempDir()}
