@@ -45,10 +45,14 @@ name OAuth scopes. It prints the
 ## `sat edit <name> [--advanced] [--rebuild]`
 
 Ask the `sat init` questions again, starting from the sat's current
-`sat.yaml`, list what changed with anything that widens access marked, and
-rewrite `sat.yaml` and `sat.lock`. Run it after editing `sat.yaml` by hand,
-or after the connector's tool schemas changed, to lock the sat again. Takes
-`--advanced` and `--rebuild` like `sat init`.
+`sat.yaml`, list what changed with anything that widens access marked
+`WIDENS`, and rewrite `sat.yaml` and `sat.lock`. A tool whose parameter
+schema in the connector changed since the sat was locked is listed as
+widening too, since it may now take arguments no pin covers. When anything
+widens, `sat edit` says so and the "Write?" question defaults to no. Run it
+after editing `sat.yaml` by hand, or after the connector's tool schemas
+changed, to lock the sat again. Takes `--advanced` and `--rebuild` like
+`sat init`.
 
 ## `sat auth <name>`
 

@@ -140,11 +140,22 @@ func (a *App) configure(ctx context.Context, h home.Home, repo string, conn conn
 	}
 
 	a.logf("\n%s\n", data)
+	confirmDefault := true
+	description := "And lock it to the capabilities " + image + " declares."
 	if old != nil {
-		writeChanges(a, Diff(old, m))
+		changes := Diff(old, m)
+		if oldLock, err := manifest.LoadLock(h.LockPath(name)); err == nil {
+			changes = append(changes, schemaChanges(oldLock, l)...)
+		}
+		writeChanges(a, changes)
+		if Widening(changes) {
+			confirmDefault = false
+			a.logln("\nThese changes give the sat more access than it has now. Read the WIDENS lines before you write them.")
+			description = "This gives the sat more access. " + description
+		}
 	}
 	path := h.ManifestPath(name)
-	ok, err := a.Prompter.Confirm("Write "+path+"?", "And lock it to the capabilities "+image+" declares.", true)
+	ok, err := a.Prompter.Confirm("Write "+path+"?", description, confirmDefault)
 	if err != nil {
 		return 0, err
 	}

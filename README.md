@@ -82,7 +82,8 @@ sat up github-issues
 ```
 
 `sat edit` asks the same questions as `sat init`, starting from the current
-answers, shows anything that gives the sat more access, and rewrites
+answers, shows anything that gives the sat more access (then asks before
+writing, defaulting to no), and rewrites
 `sat.yaml` and `sat.lock`. `sat up` restarts the sat with the change. Add
 `--advanced` to `sat init` or `sat edit` to also set each tool's effect,
 approval and argument pins, the credentials and the allowed hosts.

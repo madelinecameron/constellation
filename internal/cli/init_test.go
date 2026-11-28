@@ -7,6 +7,7 @@ import (
 	"path/filepath"
 	"reflect"
 	"slices"
+	"strconv"
 	"strings"
 	"testing"
 
@@ -81,7 +82,13 @@ func (p *scriptedPrompter) Input(title, _, def string, validate func(string) err
 	return v, nil
 }
 
+// Confirm answers a "Write <path>?" question from the answer "Write" and
+// records its default under that name too.
 func (p *scriptedPrompter) Confirm(title, _ string, def bool) (bool, error) {
+	if strings.HasPrefix(title, "Write ") {
+		title = "Write"
+	}
+	p.recordDefault(title, strconv.FormatBool(def))
 	if v, ok := p.answer(title); ok {
 		return v.(bool), nil
 	}
@@ -205,7 +212,7 @@ func TestInitDefaultsToReadOnly(t *testing.T) {
 		data, _ := os.ReadFile(ta.home.ManifestPath("demo"))
 		t.Fatalf("sat.yaml:\n%s", data)
 	}
-	if wantAsked := []string{"Access", "Limit project", "Write " + ta.home.ManifestPath("demo") + "?"}; !slices.Equal(p.asked, wantAsked) {
+	if wantAsked := []string{"Access", "Limit project", "Write"}; !slices.Equal(p.asked, wantAsked) {
 		t.Fatalf("asked %q, want %q", p.asked, wantAsked)
 	}
 	if p.defaults["Access"] != string(accessRead) {
@@ -438,9 +445,13 @@ func TestInitErrors(t *testing.T) {
 func TestEditStartsFromTheSat(t *testing.T) {
 	ta, p := newInitApp(t, map[string]any{
 		"Capabilities": []string{"demo.create", "demo.delete"},
+		"Write":        true,
 	})
 	ta.addSat(t, demoSat)
 	m := runInit(t, ta, "edit", "demo")
+	if p.defaults["Write"] != "false" {
+		t.Errorf("a widening edit defaults Write to %s, want false", p.defaults["Write"])
+	}
 
 	if p.defaults["Access"] != string(accessPick) || p.defaults["Limit project"] != "alpha" {
 		t.Fatalf("defaults = %v", p.defaults)
@@ -474,7 +485,7 @@ func TestEditStartsFromTheSat(t *testing.T) {
 }
 
 func TestEditDefaultsToTheSatsAccessLevel(t *testing.T) {
-	ta, p := newInitApp(t, map[string]any{"Limit project": ""})
+	ta, p := newInitApp(t, map[string]any{"Limit project": "", "Write": true})
 	ta.addSat(t, `name: demo
 version: 0.1.0
 connector: {svc: svc-demo, name: connector-demo, provider: demo, image: constellation/connector-demo:dev}
@@ -503,6 +514,7 @@ egress: [api.demo.dev]
 func TestEditAdvanced(t *testing.T) {
 	ta, p := newInitApp(t, map[string]any{
 		"Capabilities": []string{"demo.create", "demo.delete"},
+		"Write":        true,
 	})
 	ta.addSat(t, demoSat)
 	m := runInit(t, ta, "edit", "demo", "--advanced")
@@ -585,7 +597,7 @@ func TestEditChangingTheScopeReportsIt(t *testing.T) {
 		{"example-repo, other-repo", `added ["other-repo"]`, Widens},
 	} {
 		t.Run(tt.answer, func(t *testing.T) {
-			ta := newGitHubEditApp(t, map[string]any{"Limit repo": tt.answer})
+			ta := newGitHubEditApp(t, map[string]any{"Limit repo": tt.answer, "Write": true})
 			old, err := manifest.Load(ta.home.ManifestPath("github-issues"))
 			if err != nil {
 				t.Fatal(err)
@@ -607,6 +619,54 @@ func TestEditChangingTheScopeReportsIt(t *testing.T) {
 	}
 }
 
+func TestEditWideningDefaultsToNotWriting(t *testing.T) {
+	ta := newGitHubEditApp(t, map[string]any{"Limit repo": "other-repo"})
+	before, err := os.ReadFile(ta.home.ManifestPath("github-issues"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	if code := ta.run("edit", "github-issues"); code != ExitOK {
+		t.Fatalf("exit = %d: %s", code, ta.stderr)
+	}
+	if !strings.Contains(ta.stderr.String(), "more access") || !strings.Contains(ta.stderr.String(), "nothing written") {
+		t.Fatalf("stderr = %s", ta.stderr)
+	}
+	after, _ := os.ReadFile(ta.home.ManifestPath("github-issues"))
+	if string(after) != string(before) {
+		t.Fatal("sat.yaml written although the widening confirm defaults to no")
+	}
+}
+
+func TestEditShowsSchemaChanges(t *testing.T) {
+	ta := newGitHubEditApp(t, nil)
+	runInit(t, ta, "edit", "github-issues")
+	lock, err := manifest.LoadLock(ta.home.LockPath("github-issues"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	for i, c := range lock.Capabilities {
+		if c.Name == "github.create_issue_comment" {
+			lock.Capabilities[i].SchemaSHA256 = strings.Repeat("0", 64)
+		}
+	}
+	if err := manifest.WriteLock(ta.home.LockPath("github-issues"), lock); err != nil {
+		t.Fatal(err)
+	}
+	ta.stdout.Reset()
+	if code := ta.run("edit", "github-issues"); code != ExitOK {
+		t.Fatalf("exit = %d: %s", code, ta.stderr)
+	}
+	if !strings.Contains(ta.stdout.String(), "WIDENS   capabilities[github.create_issue_comment].schema") {
+		t.Fatalf("schema change not shown: %s", ta.stdout)
+	}
+	if strings.Contains(ta.stdout.String(), "no changes") {
+		t.Fatalf("a schema change shows as no changes: %s", ta.stdout)
+	}
+	if !strings.Contains(ta.stderr.String(), "nothing written") {
+		t.Fatalf("stderr = %s", ta.stderr)
+	}
+}
+
 func TestEditUnknownSat(t *testing.T) {
 	ta, _ := newInitApp(t, nil)
 	if code := ta.run("edit", "demo"); code != ExitError {
@@ -619,7 +679,7 @@ func TestEditUnknownSat(t *testing.T) {
 
 func TestInitWritesNothingWhenDeclined(t *testing.T) {
 	ta, _ := newInitApp(t, map[string]any{})
-	ta.Prompter.(*scriptedPrompter).answers["Write "+ta.home.ManifestPath("demo")+"?"] = false
+	ta.Prompter.(*scriptedPrompter).answers["Write"] = false
 	if code := ta.run("init", "demo"); code != ExitOK {
 		t.Fatalf("exit = %d: %s", code, ta.stderr)
 	}

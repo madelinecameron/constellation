@@ -138,30 +138,33 @@ func TestBuildLockRejectsBadOutput(t *testing.T) {
 	}
 }
 
-func TestLockDrift(t *testing.T) {
+func TestSchemaChanges(t *testing.T) {
 	_, have, err := lockDemo(t, demoSat, demoCapabilities(t))
 	if err != nil {
 		t.Fatal(err)
 	}
-	tests := []struct {
-		name   string
-		yaml   string
-		schema string
-		want   string
+	for _, tt := range []struct {
+		name, yaml, schema, want string
 	}{
 		{"up to date", demoSat, listSchema, ""},
-		{"schema changed", demoSat, `{"type":"object"}`, "capability demo.list schema is"},
-		{"manifest changed", strings.Replace(demoSat, "eq: alpha", "eq: beta", 1), listSchema, "manifest_sha256 is"},
-	}
-	for _, tt := range tests {
+		{"schema changed", demoSat, `{"type":"object"}`, "capabilities[demo.list].schema"},
+		{"only the manifest changed", strings.Replace(demoSat, "eq: alpha", "eq: beta", 1), listSchema, ""},
+	} {
 		t.Run(tt.name, func(t *testing.T) {
 			_, want, err := lockDemo(t, tt.yaml, capabilitiesJSON(t, map[string]string{"demo.list": tt.schema, "demo.create": createSchema}))
 			if err != nil {
 				t.Fatal(err)
 			}
-			problems := strings.Join(lockDrift(have, want), "\n")
-			if tt.want == "" && problems != "" || !strings.Contains(problems, tt.want) {
-				t.Fatalf("drift = %q, want %q", problems, tt.want)
+			changes := schemaChanges(have, want)
+			var paths []string
+			for _, c := range changes {
+				if c.Class != Widens {
+					t.Errorf("%s is %s, want widens", c.Path, c.Class)
+				}
+				paths = append(paths, c.Path)
+			}
+			if got := strings.Join(paths, ","); got != tt.want {
+				t.Fatalf("schema changes = %q, want %q", got, tt.want)
 			}
 		})
 	}
