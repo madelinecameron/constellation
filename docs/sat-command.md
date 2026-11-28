@@ -123,7 +123,9 @@ Start every sat, or the named ones. For each sat, `sat up`:
 It starts the sats one at a time and prints each one's URL. A sat that
 fails a check, fails to start or does not become healthy is reported with
 the reason and its container is removed; the others still start, and
-`sat up` exits non-zero.
+`sat up` exits non-zero. A sat whose `sat.yaml` no longer loads is left out
+of the compose file; if a container from an earlier `sat up` still runs for
+it, `sat up` stops it, since it no longer matches `sat.yaml`.
 
 The generated Compose project is `constellation` for the default home and
 `constellation-<hash>` for any other, so two homes never share containers.
@@ -137,7 +139,10 @@ its container stops; run `sat up` again after a reboot.
 ## `sat down [name...]`
 
 Stop and remove the containers of every sat, or of the named ones, with
-their copies of the credentials. Ports and tokens are kept.
+their copies of the credentials. Ports and tokens are kept. A named sat
+that is not in the compose file, such as one whose `sat.yaml` stopped
+loading after it was started, is found by its Compose labels and removed
+too.
 
 ## `sat ls`
 

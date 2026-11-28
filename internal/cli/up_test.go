@@ -326,6 +326,66 @@ func TestUpStartsEachSatOnItsOwn(t *testing.T) {
 	}
 }
 
+// addBrokenSat adds a sat named broken whose sat.yaml does not parse, and
+// makes docker list one old container for it.
+func (ta *testApp) addBrokenSat(t *testing.T) {
+	t.Helper()
+	if err := os.MkdirAll(ta.home.SatDir("broken"), 0o755); err != nil {
+		t.Fatal(err)
+	}
+	if err := os.WriteFile(ta.home.ManifestPath("broken"), []byte("name: [\n"), 0o644); err != nil {
+		t.Fatal(err)
+	}
+	ta.runner.answers["docker ps --all --quiet --filter label=com.docker.compose.project="+ta.project(ta.home)+" --filter label=com.docker.compose.service=broken"] = func(call) ([]byte, error) {
+		return []byte("old123\n"), nil
+	}
+	ta.runner.answers["docker rm --force --volumes old123"] = func(call) ([]byte, error) { return nil, nil }
+}
+
+func TestUpStopsTheOldContainerOfASatThatNoLongerLoads(t *testing.T) {
+	ta := newTestApp(t)
+	ta.addLockedSat(t, demoSat)
+	ta.storeCredentials(t, "demo")
+	ta.addBrokenSat(t)
+	ta.answerDocker()
+	if code := ta.run("up"); code != ExitError {
+		t.Fatalf("exit = %d: %s", code, ta.stderr)
+	}
+	if !ta.runner.ran("docker rm --force --volumes old123") {
+		t.Errorf("old container left running; commands:\n%s", strings.Join(ta.commands(), "\n"))
+	}
+	if !strings.Contains(ta.stderr.String(), "broken: ") || !strings.Contains(ta.stderr.String(), "its old container was stopped") {
+		t.Errorf("stderr = %s", ta.stderr)
+	}
+	if !strings.Contains(ta.stdout.String(), "demo ") {
+		t.Errorf("demo did not start: %s", ta.stdout)
+	}
+}
+
+func TestDownRemovesASatMissingFromTheComposeFile(t *testing.T) {
+	ta := newTestApp(t)
+	ta.addLockedSat(t, demoSat)
+	ta.storeCredentials(t, "demo")
+	ta.answerDocker()
+	if code := ta.run("up"); code != ExitOK {
+		t.Fatalf("up: exit = %d: %s", code, ta.stderr)
+	}
+	eps, err := loadEndpoints(ta.home)
+	if err != nil {
+		t.Fatal(err)
+	}
+	eps["broken"] = Endpoint{Port: 20100, Token: bearerFixture}
+	ta.saveEndpoints(t, eps)
+	ta.addBrokenSat(t)
+	ta.runner.calls = nil
+	if code := ta.run("down", "broken"); code != ExitOK {
+		t.Fatalf("down broken: exit = %d: %s", code, ta.stderr)
+	}
+	if got := ta.commands(); len(got) != 2 || got[1] != "docker rm --force --volumes old123" {
+		t.Errorf("commands:\n%s", strings.Join(got, "\n"))
+	}
+}
+
 func TestDown(t *testing.T) {
 	ta := newTestApp(t)
 	if code := ta.run("down"); code != ExitOK {

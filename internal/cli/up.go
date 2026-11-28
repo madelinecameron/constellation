@@ -12,6 +12,8 @@ import (
 	"strings"
 	"text/tabwriter"
 
+	"go.yaml.in/yaml/v3"
+
 	"github.com/madelinecameron/constellation/internal/credstore"
 	"github.com/madelinecameron/constellation/internal/home"
 	"github.com/madelinecameron/constellation/internal/manifest"
@@ -83,6 +85,11 @@ func (a *App) up(ctx context.Context, args []string) (int, error) {
 		m, err := loadSat(h, name)
 		if err != nil {
 			if slices.Contains(targets, name) {
+				if removed, rerr := a.removeContainers(ctx, h, name); rerr != nil {
+					a.logf("%s: removing its old container: %v\n", name, rerr)
+				} else if removed {
+					err = fmt.Errorf("%w; its old container was stopped, since it no longer matches sat.yaml", err)
+				}
 				problems = append(problems, satProblem{name, err})
 			}
 			continue
@@ -365,15 +372,65 @@ func (a *App) down(ctx context.Context, args []string) (int, error) {
 	return ExitOK, a.stop(ctx, h, names...)
 }
 
-// stop removes the containers of names, or of every sat, and the volumes
-// holding their credentials.
+// stop removes the containers of names, or of every sat, with their
+// anonymous volumes. A named sat that is not in the compose file, such as
+// one whose sat.yaml stopped loading after it was started, is removed by
+// its Compose labels instead, since docker compose down would not know it.
 func (a *App) stop(ctx context.Context, h home.Home, names ...string) error {
 	args := []string{"down", "--volumes", "--timeout", "10"}
 	if len(names) == 0 {
-		args = append(args, "--remove-orphans")
+		_, err := a.compose(ctx, h, append(args, "--remove-orphans")...)
+		return err
 	}
-	_, err := a.compose(ctx, h, append(args, names...)...)
+	services := composeServices(h)
+	var inFile []string
+	for _, name := range names {
+		if services[name] {
+			inFile = append(inFile, name)
+		} else if _, err := a.removeContainers(ctx, h, name); err != nil {
+			return err
+		}
+	}
+	if len(inFile) == 0 {
+		return nil
+	}
+	_, err := a.compose(ctx, h, append(args, inFile...)...)
 	return err
+}
+
+// composeServices is the set of services in h's compose file, empty when
+// there is none.
+func composeServices(h home.Home) map[string]bool {
+	var f struct {
+		Services map[string]any `yaml:"services"`
+	}
+	data, err := os.ReadFile(h.ComposePath())
+	if err != nil || yaml.Unmarshal(data, &f) != nil {
+		return map[string]bool{}
+	}
+	services := map[string]bool{}
+	for name := range f.Services {
+		services[name] = true
+	}
+	return services
+}
+
+// removeContainers force-removes the containers of h's project labelled as
+// sat's service, with their anonymous volumes, and reports whether there
+// were any.
+func (a *App) removeContainers(ctx context.Context, h home.Home, sat string) (bool, error) {
+	out, err := a.Runner.Run(ctx, "", "docker", "ps", "--all", "--quiet",
+		"--filter", "label=com.docker.compose.project="+a.project(h),
+		"--filter", "label=com.docker.compose.service="+sat)
+	if err != nil {
+		return false, err
+	}
+	ids := strings.Fields(string(out))
+	if len(ids) == 0 {
+		return false, nil
+	}
+	_, err = a.Runner.Run(ctx, "", "docker", append([]string{"rm", "--force", "--volumes"}, ids...)...)
+	return err == nil, err
 }
 
 func (a *App) ls(ctx context.Context, args []string) (int, error) {

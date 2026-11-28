@@ -135,7 +135,7 @@ func TestRmWhenTheCredentialStoreIsUnreachable(t *testing.T) {
 	if err := (Endpoints{"demo": {Port: 20000, Token: bearerFixture}}).save(ta.home); err != nil {
 		t.Fatal(err)
 	}
-	if err := os.WriteFile(ta.home.ComposePath(), []byte("services: {}\n"), 0o600); err != nil {
+	if err := os.WriteFile(ta.home.ComposePath(), []byte("services:\n  demo: {}\n"), 0o600); err != nil {
 		t.Fatal(err)
 	}
 	ta.answerDocker()
