@@ -3,6 +3,34 @@ const { ExecutionError } = require('./errors');
 const messages = require('./generated/clawband/connector/v1/connector_pb');
 const services = require('./generated/clawband/connector/v1/connector_grpc_pb');
 
+const EFFECTS = {
+    read: messages.Effect.EFFECT_READ,
+    write: messages.Effect.EFFECT_WRITE,
+    destructive: messages.Effect.EFFECT_DESTRUCTIVE,
+};
+
+// A legacy destructive: true means destructive when effect is unset.
+function toProtoEffect(cap) {
+    if (cap.effect === undefined) {
+        return cap.destructive === true ? messages.Effect.EFFECT_DESTRUCTIVE : messages.Effect.EFFECT_UNSPECIFIED;
+    }
+    if (!Object.prototype.hasOwnProperty.call(EFFECTS, cap.effect)) {
+        throw new Error(`capability ${cap.capabilityId}: effect ${cap.effect} is not one of ${Object.keys(EFFECTS).join(', ')}`);
+    }
+    return EFFECTS[cap.effect];
+}
+
+function toProtoScopeRoles(scopeRoles) {
+    return (scopeRoles || []).map(role => {
+        const proto = new messages.ScopeRole();
+        proto.setName(role.name);
+        proto.setLabel(role.label || '');
+        proto.setDescription(role.description || '');
+        proto.setCaseInsensitive(role.caseInsensitive || false);
+        return proto;
+    });
+}
+
 function toProtoCapabilities(capabilities) {
     return capabilities.map(cap => {
         const proto = new messages.CapabilityDeclaration();
@@ -19,14 +47,28 @@ function toProtoCapabilities(capabilities) {
             opt.setDefault(so.default || false);
             return opt;
         }));
+        proto.setEffect(toProtoEffect(cap));
+        proto.setUnscoped(cap.unscoped || false);
         return proto;
     });
 }
 
-function buildCapabilitiesResponse(capabilities) {
+function buildCapabilitiesResponse(capabilities, scopeRoles) {
     const response = new messages.GetCapabilitiesResponse();
     response.setCapabilitiesList(toProtoCapabilities(capabilities));
+    response.setScopeRolesList(toProtoScopeRoles(scopeRoles));
     return response;
+}
+
+const EFFECT_NAMES = Object.fromEntries(Object.entries(messages.Effect).map(([name, value]) => [value, name]));
+
+function scopeRoleToJson(role) {
+    const json = {};
+    if (role.getName()) json.name = role.getName();
+    if (role.getLabel()) json.label = role.getLabel();
+    if (role.getDescription()) json.description = role.getDescription();
+    if (role.getCaseInsensitive()) json.caseInsensitive = true;
+    return json;
 }
 
 function scopeOptionToJson(option) {
@@ -49,6 +91,8 @@ function capabilityToJson(cap) {
     if (cap.getScopeOptionsList().length) {
         json.scopeOptions = cap.getScopeOptionsList().map(scopeOptionToJson);
     }
+    if (cap.getEffect()) json.effect = EFFECT_NAMES[cap.getEffect()];
+    if (cap.getUnscoped()) json.unscoped = true;
     return json;
 }
 
@@ -58,11 +102,14 @@ function capabilitiesResponseToJson(response) {
     if (response.getCapabilitiesList().length) {
         json.capabilities = response.getCapabilitiesList().map(capabilityToJson);
     }
+    if (response.getScopeRolesList().length) {
+        json.scopeRoles = response.getScopeRolesList().map(scopeRoleToJson);
+    }
     return json;
 }
 
-function createConnectorService(adapter, capabilities) {
-    const capabilitiesResponse = buildCapabilitiesResponse(capabilities);
+function createConnectorService(adapter, capabilities, scopeRoles) {
+    const capabilitiesResponse = buildCapabilitiesResponse(capabilities, scopeRoles);
 
     return {
         getCapabilities(call, callback) {
