@@ -4,27 +4,27 @@
   "capabilities": [
     {
       "name": "github.create_issue",
-      "schema_sha256": "2631e8ae19bd74d9fb780de0e6430569a029a5c6b5e4803268d457af1fe13815"
+      "schema_sha256": "2912e432b893670ee9a50b4a02fa9f623959657d2065e93ffce08c1512f546ee"
     },
     {
       "name": "github.create_issue_comment",
-      "schema_sha256": "be3207e9be6fefbf4d098df0d03f7b6e76202d1dc56da337942e211a815094e3"
+      "schema_sha256": "89a68c0f580e8e478bbd70bcb655a200c77755cab9efe3ca7659cf52d403f20c"
     },
     {
       "name": "github.get_authenticated_user",
-      "schema_sha256": "caeee77c653cbc1b77bdc9159a7cf573dfc078dc5ddb033740c12ff2a6de0619"
+      "schema_sha256": "94a2c171195a4e34a5d25c40832664e47309c191ba524c4f64305864ed65d37d"
     },
     {
       "name": "github.get_issue",
-      "schema_sha256": "c9400f392d46df8596e7d06a6af478afa334b508e6aedf75a4b039745b24382c"
+      "schema_sha256": "d3b485df7edfdce28f07752a7ea002dda658e588199f407f1195b38dfde2230e"
     },
     {
       "name": "github.get_repo",
-      "schema_sha256": "940f6e97b5db7577fa51ce3065cefae13192e0ebe2a171118fe6489a7a61c778"
+      "schema_sha256": "6f6258e9bbbddf2cad9cb3c505f5f453daee606ee95d77d902ca061f56d2357a"
     },
     {
       "name": "github.list_issues",
-      "schema_sha256": "aee4fa28ddb3c389f71aab6c6e6d5f4521fe325fc3e9f6ab9fe99bbb54b6f812"
+      "schema_sha256": "9596ec2a4096f6823d523d23b8adc4d51e8929df0c55f83af2f982d9044c60e3"
     }
   ]
 }

@@ -48,12 +48,16 @@ func SchemaHash(schema []byte) (string, error) {
 	return hashBytes(canonical), nil
 }
 
+// capabilityHashTag starts what CapabilityHash hashes for an annotated
+// declaration, so that can never equal the canonical JSON of a schema.
+const capabilityHashTag = "constellation.capability.v2\n"
+
 // CapabilityHash is what sat.lock pins for a connector's declaration of a
 // capability. A declaration with no effect that is not unscoped hashes to
-// SchemaHash of its input schema, so locks of connectors without these
-// annotations stay valid. Otherwise it is the hex SHA-256 of the canonical
-// JSON of {"effect": ..., "schema": <schema>, "unscoped": ...}, so a
-// connector changing either annotation changes the hash.
+// SchemaHash of its input schema. Otherwise it is the hex SHA-256 of
+// capabilityHashTag followed by the canonical JSON of {"effect": ...,
+// "schema": <schema>, "unscoped": ...}, so a connector changing either
+// annotation changes the hash.
 func CapabilityHash(d *connectorv1.CapabilityDeclaration) (string, error) {
 	schema := []byte(d.GetParameterSchemaJson())
 	if d.GetEffect() == connectorv1.Effect_EFFECT_UNSPECIFIED && !d.GetUnscoped() {
@@ -79,7 +83,7 @@ func CapabilityHash(d *connectorv1.CapabilityDeclaration) (string, error) {
 	if err != nil {
 		return "", err
 	}
-	return hashBytes(canonical), nil
+	return hashBytes(append([]byte(capabilityHashTag), canonical...)), nil
 }
 
 var connectorEffects = map[connectorv1.Effect]string{

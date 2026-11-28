@@ -242,9 +242,13 @@ func TestCapabilityHash(t *testing.T) {
 		}
 		seen[got] = tt.name
 	}
-	want := hashBytes([]byte(`{"effect":"read","schema":{"properties":{"owner":{"type":"string","x-scope":"account"}},"type":"object"},"unscoped":false}`))
+	body := `{"effect":"read","schema":{"properties":{"owner":{"type":"string","x-scope":"account"}},"type":"object"},"unscoped":false}`
+	want := hashBytes([]byte("constellation.capability.v2\n" + body))
 	if got := hash(connectorv1.Effect_EFFECT_READ, false); got != want {
 		t.Errorf("read hash = %s, want %s", got, want)
+	}
+	if collide, err := SchemaHash([]byte(body)); err != nil || collide == want {
+		t.Errorf("a schema shaped like an annotated declaration hashes the same: %s, %v", collide, err)
 	}
 	if _, err := CapabilityHash(&connectorv1.CapabilityDeclaration{ParameterSchemaJson: `{}`, Effect: 9}); err == nil {
 		t.Error("unknown effect hashed")
