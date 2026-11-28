@@ -490,7 +490,7 @@ class TestEffectAndScopes:
             FakeAdapter(), self._caps(effect="destructive"), self.ROLES
         )
         assert servicer.capabilities[0].description.startswith(_DESTRUCTIVE_PREFIX)
-        assert servicer._destructive_ids == frozenset({"test.op"})
+        assert servicer._unsafe_probe_ids == frozenset({"test.op"})
 
     def test_invalid_effect_raises(self):
         with pytest.raises(ValueError, match="delete"):
@@ -503,11 +503,10 @@ class TestEffectAndScopes:
             )
 
     def test_unscoped(self):
-        servicer = ConnectorServicer(
-            FakeAdapter(), self._caps(unscoped=True), self.ROLES
-        )
+        caps = self._caps(unscoped=True, parameter_schema={"type": "object"})
+        servicer = ConnectorServicer(FakeAdapter(), caps, self.ROLES)
         assert servicer.capabilities[0].unscoped is True
-        with pytest.raises(ValueError, match="unscoped"):
+        with pytest.raises(ValueError, match="unscoped must be a bool"):
             ConnectorServicer(FakeAdapter(), self._caps(unscoped=1), self.ROLES)
 
     def test_scope_roles_in_response(self):
@@ -531,6 +530,82 @@ class TestEffectAndScopes:
             ConnectorServicer(FakeAdapter(), self._caps(), self.ROLES * 2)
         with pytest.raises(ValueError, match="no name"):
             ConnectorServicer(FakeAdapter(), self._caps(), [{"label": "x"}])
+
+    @pytest.mark.parametrize(
+        "extra,refused",
+        [
+            ({"effect": "read"}, False),
+            ({"effect": "write"}, True),
+            ({"effect": "destructive"}, True),
+            ({}, False),
+            ({"destructive": True}, True),
+        ],
+    )
+    def test_probe_guard_refuses_all_but_read(self, extra, refused):
+        servicer = ConnectorServicer(FakeAdapter(), self._caps(**extra), self.ROLES)
+        assert ("test.op" in servicer._unsafe_probe_ids) is refused
+
+    def test_write_probe_is_refused(self):
+        class WriteProbe(_VerifyAdapter):
+            def verify(self, credentials):
+                return probe_verify(self, "test.op", credentials)
+
+        adapter = WriteProbe()
+        servicer = ConnectorServicer(adapter, self._caps(effect="write"), self.ROLES)
+        resp = servicer.Verify(
+            connector_pb2.VerifyRequest(credentials={}, provider_id="test"),
+            FakeContext(),
+        )
+        assert resp.error_code == DESTRUCTIVE_PROBE
+        assert adapter.calls == []
+
+    def _with_props(self, props, **extra):
+        return self._caps(
+            parameter_schema={"type": "object", "properties": props}, **extra
+        )
+
+    def test_unscoped_with_x_scope_raises(self):
+        with pytest.raises(ValueError, match="unscoped but has x-scope on owner"):
+            ConnectorServicer(FakeAdapter(), self._caps(unscoped=True), self.ROLES)
+
+    def test_nested_x_scope_raises(self):
+        props = {
+            "filter": {
+                "type": "object",
+                "properties": {"owner": {"type": "string", "x-scope": "account"}},
+            }
+        }
+        with pytest.raises(ValueError, match="properties.filter.properties.owner"):
+            ConnectorServicer(FakeAdapter(), self._with_props(props), self.ROLES)
+
+    def test_x_scope_in_array_items_raises(self):
+        props = {
+            "owners": {
+                "type": "array",
+                "items": {"type": "string", "x-scope": "account"},
+            }
+        }
+        with pytest.raises(ValueError, match="not on a top-level property"):
+            ConnectorServicer(FakeAdapter(), self._with_props(props), self.ROLES)
+
+    def test_x_scope_on_non_string_raises(self):
+        props = {"owner": {"type": "integer", "x-scope": "account"}}
+        with pytest.raises(ValueError, match="needs a string property"):
+            ConnectorServicer(FakeAdapter(), self._with_props(props), self.ROLES)
+
+    def test_non_string_x_scope_value_raises(self):
+        props = {"owner": {"type": "string", "x-scope": ["account"]}}
+        with pytest.raises(ValueError, match="must be a role name"):
+            ConnectorServicer(FakeAdapter(), self._with_props(props), self.ROLES)
+
+    def test_property_named_x_scope_is_allowed(self):
+        props = {"x-scope": {"type": "string"}}
+        ConnectorServicer(FakeAdapter(), self._with_props(props), self.ROLES)
+
+    @pytest.mark.parametrize("roles", [{"name": "account"}, "account", ["account"]])
+    def test_scope_roles_must_be_list_of_dicts(self, roles):
+        with pytest.raises(ValueError, match="list of dicts"):
+            ConnectorServicer(FakeAdapter(), self._caps(), roles)
 
     def test_without_annotations_is_unchanged(self):
         resp = ConnectorServicer(FakeAdapter(), SAMPLE_CAPABILITIES).GetCapabilities(

@@ -1,6 +1,7 @@
 import json
 import grpc
-from .adapter import destructive_capability_ids, no_verify_method_result
+from . import annotations
+from .adapter import no_verify_method_result, unsafe_probe_ids
 from .errors import ExecutionError
 from .generated.clawband.connector.v1 import connector_pb2, connector_pb2_grpc
 
@@ -49,12 +50,26 @@ def _is_destructive(cap):
     return cap.get("destructive") is True or cap.get("effect") == "destructive"
 
 
+def _is_unsafe_probe(cap):
+    """A verify probe must be read-only: a declared effect other than read is
+    refused, and an undeclared capability is refused when marked destructive."""
+    if "effect" in cap:
+        return cap["effect"] != "read"
+    return cap.get("destructive") is True
+
+
 def _to_proto_scope_roles(scope_roles):
     """Convert SCOPE_ROLES dicts to proto ScopeRole messages. Names must be
     present and unique."""
+    if scope_roles is None:
+        scope_roles = []
+    if not isinstance(scope_roles, list) or not all(
+        isinstance(r, dict) for r in scope_roles
+    ):
+        raise ValueError("scope_roles must be a list of dicts")
     protos = []
     seen = set()
-    for role in scope_roles or []:
+    for role in scope_roles:
         name = role.get("name")
         if not isinstance(name, str) or not name:
             raise ValueError(f"scope role {role!r} has no name")
@@ -72,25 +87,19 @@ def _to_proto_scope_roles(scope_roles):
     return protos
 
 
-def _validate_scope_references(capabilities, role_names):
-    """Raise ValueError if any parameter_schema node's x-scope names a role
-    the connector does not declare in its scope roles."""
-
-    def _walk(node, owner_id):
-        if isinstance(node, dict):
-            if "x-scope" in node and node["x-scope"] not in role_names:
-                raise ValueError(
-                    f"capability {owner_id!r}: x-scope references undeclared "
-                    f"scope role {node['x-scope']!r}"
-                )
-            for value in node.values():
-                _walk(value, owner_id)
-        elif isinstance(node, list):
-            for item in node:
-                _walk(item, owner_id)
-
+def _validate_scopes(capabilities, role_names):
+    """Raise ValueError if a capability's unscoped flag or x-scope annotations
+    are malformed, or an x-scope names a role the connector does not declare."""
     for cap in capabilities:
-        _walk(cap.get("parameter_schema", {}), cap.get("capability_id", ""))
+        annotations.validate(cap)
+        properties = (cap.get("parameter_schema") or {}).get("properties") or {}
+        for name, prop in properties.items():
+            role = prop.get("x-scope") if isinstance(prop, dict) else None
+            if role is not None and role not in role_names:
+                raise ValueError(
+                    f"capability {cap.get('capability_id')!r}: x-scope on "
+                    f"{name!r} references undeclared scope role {role!r}"
+                )
 
 
 def _validate_enum_from_references(capabilities):
@@ -132,15 +141,6 @@ def _decorated_description(cap):
     return desc
 
 
-def _unscoped(cap):
-    unscoped = cap.get("unscoped", False)
-    if not isinstance(unscoped, bool):
-        raise ValueError(
-            f"capability {cap.get('capability_id')!r}: unscoped must be a bool"
-        )
-    return unscoped
-
-
 def _to_proto_capabilities(capabilities):
     """Convert plain dicts to proto CapabilityDeclaration messages."""
     protos = []
@@ -164,7 +164,7 @@ def _to_proto_capabilities(capabilities):
                 required_scopes=cap.get("required_scopes", []),
                 scope_options=scope_options,
                 effect=_effect(cap),
-                unscoped=_unscoped(cap),
+                unscoped=cap.get("unscoped", False),
             )
         )
     return protos
@@ -181,14 +181,12 @@ class ConnectorServicer(connector_pb2_grpc.ConnectorServiceServicer):
     def __init__(self, adapter, capabilities, scope_roles=None):
         self.adapter = adapter
         self._capability_dicts = list(capabilities)
-        self._destructive_ids = frozenset(
-            c["capability_id"] for c in self._capability_dicts if _is_destructive(c)
+        self._unsafe_probe_ids = frozenset(
+            c["capability_id"] for c in self._capability_dicts if _is_unsafe_probe(c)
         )
         _validate_enum_from_references(self._capability_dicts)
         self.scope_roles = _to_proto_scope_roles(scope_roles)
-        _validate_scope_references(
-            self._capability_dicts, {r.name for r in self.scope_roles}
-        )
+        _validate_scopes(self._capability_dicts, {r.name for r in self.scope_roles})
         self.capabilities = _to_proto_capabilities(capabilities)
 
     def GetCapabilities(self, request, context):
@@ -202,7 +200,7 @@ class ConnectorServicer(connector_pb2_grpc.ConnectorServiceServicer):
         if not callable(verify):
             result = no_verify_method_result()
         else:
-            guard = destructive_capability_ids.set(self._destructive_ids)
+            guard = unsafe_probe_ids.set(self._unsafe_probe_ids)
             try:
                 result = verify(credentials)
             except Exception as e:  # noqa: BLE001 — defensive against adapter bugs
@@ -213,7 +211,7 @@ class ConnectorServicer(connector_pb2_grpc.ConnectorServiceServicer):
                     "error_code": "UPSTREAM_ERROR",
                 }
             finally:
-                destructive_capability_ids.reset(guard)
+                unsafe_probe_ids.reset(guard)
 
         return connector_pb2.VerifyResponse(
             verified=bool(result.get("verified", False)),

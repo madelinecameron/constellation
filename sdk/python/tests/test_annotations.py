@@ -111,3 +111,73 @@ def test_effect_contradicting_destructive_raises():
 def test_non_bool_unscoped_raises():
     with pytest.raises(ValueError, match="unscoped"):
         annotations.apply(CAPS, {"gh.rate_limit": {"unscoped": "yes"}})
+
+
+def test_unscoped_with_scopes_raises():
+    with pytest.raises(ValueError, match="unscoped but has x-scope on owner"):
+        annotations.apply(
+            CAPS, {"gh.get_repo": {"unscoped": True, "scopes": {"owner": "account"}}}
+        )
+
+
+def test_unscoped_with_existing_x_scope_raises():
+    caps = [
+        {
+            "capability_id": "gh.op",
+            "provider": "gh",
+            "parameter_schema": {
+                "type": "object",
+                "properties": {"owner": {"type": "string", "x-scope": "account"}},
+            },
+        }
+    ]
+    with pytest.raises(ValueError, match="unscoped"):
+        annotations.apply(caps, {"gh.op": {"unscoped": True}})
+
+
+def test_non_dict_scopes_raises():
+    with pytest.raises(ValueError, match="scopes must be a dict"):
+        annotations.apply(CAPS, {"gh.get_repo": {"scopes": ["owner"]}})
+
+
+def test_non_string_role_raises():
+    with pytest.raises(ValueError, match="must be a name"):
+        annotations.apply(CAPS, {"gh.get_repo": {"scopes": {"owner": 1}}})
+
+
+def test_scope_on_non_string_property_raises():
+    caps = [
+        {
+            "capability_id": "gh.op",
+            "provider": "gh",
+            "parameter_schema": {
+                "type": "object",
+                "properties": {"id": {"type": "integer"}},
+            },
+        }
+    ]
+    with pytest.raises(ValueError, match="needs a string property"):
+        annotations.apply(caps, {"gh.op": {"scopes": {"id": "account"}}})
+
+
+def test_nested_x_scope_raises():
+    caps = [
+        {
+            "capability_id": "gh.op",
+            "provider": "gh",
+            "parameter_schema": {
+                "type": "object",
+                "properties": {
+                    "owner": {"type": "string"},
+                    "filter": {
+                        "type": "object",
+                        "properties": {
+                            "repo": {"type": "string", "x-scope": "repository"}
+                        },
+                    },
+                },
+            },
+        }
+    ]
+    with pytest.raises(ValueError, match="properties.filter.properties.repo"):
+        annotations.apply(caps, {"gh.op": {"scopes": {"owner": "account"}}})

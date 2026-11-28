@@ -7,7 +7,7 @@ from clawband_connector.adapter import (
     DESTRUCTIVE_PROBE,
     NETWORK_ERROR,
     NO_VERIFY_METHOD,
-    destructive_capability_ids,
+    unsafe_probe_ids,
     probe_verify,
 )
 from clawband_connector.errors import (
@@ -80,11 +80,11 @@ class TestProbeVerify:
 
     def test_refuses_destructive_capability(self):
         adapter = _RecordingAdapter()
-        token = destructive_capability_ids.set(frozenset({"a.delete_all"}))
+        token = unsafe_probe_ids.set(frozenset({"a.delete_all"}))
         try:
             result = probe_verify(adapter, "a.delete_all", {})
         finally:
-            destructive_capability_ids.reset(token)
+            unsafe_probe_ids.reset(token)
         assert result["verified"] is False
         assert result["error_code"] == DESTRUCTIVE_PROBE
         assert adapter.calls == []
