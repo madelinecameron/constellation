@@ -284,13 +284,13 @@ func (w *wizard) pickCapabilities() ([]string, error) {
 		d := w.decls[name]
 		_, had := w.oldCapability(name)
 		options[i] = choice{
-			Label:    fmt.Sprintf("%-12s %s  %s", "["+string(guessEffect(d))+"]", name, truncate(plainDescription(d), 70)),
+			Label:    fmt.Sprintf("%-23s %s  %s", effectLabel(d), name, truncate(plainDescription(d), 70)),
 			Value:    name,
 			Selected: had,
 		}
 	}
 	picked, err := w.p.MultiSelect("Capabilities",
-		"Space selects, / filters, enter confirms. Anything not selected is denied. Effects in brackets are guesses until you confirm them.",
+		"Space selects, / filters, enter confirms. Anything not selected is denied. Effects marked (guessed) come from the tool's name, not the connector.",
 		options, func(v []string) error {
 			if len(v) == 0 {
 				return errors.New("pick at least one capability")
@@ -376,7 +376,11 @@ func (w *wizard) effect(d *connectorv1.CapabilityDeclaration) (manifest.Capabili
 		}, options...)
 		def = "write"
 	}
-	answer, err := w.p.Select(name, plainDescription(d)+"\nApproval asks you in your MCP client before the call runs.", options, def)
+	about := "The connector declares it " + string(c.Effect) + "."
+	if _, ok := declaredEffect(d); !ok {
+		about = "Effect " + string(c.Effect) + " (guessed) from the name."
+	}
+	answer, err := w.p.Select(name, plainDescription(d)+"\n"+about+" Approval asks you in your MCP client before the call runs.", options, def)
 	if err != nil {
 		return c, err
 	}
@@ -492,6 +496,7 @@ var pinOperators = map[string][]choice{
 	"string": {
 		{Label: "eq: must equal", Value: "eq"},
 		{Label: "in: must be one of", Value: "in"},
+		{Label: "inFold: must be one of, ignoring case", Value: "inFold"},
 		{Label: "notIn: must not be any of", Value: "notIn"},
 		{Label: "maxLength: at most N characters", Value: "maxLength"},
 		{Label: "matches: must match a regular expression", Value: "matches"},
@@ -560,7 +565,7 @@ func (w *wizard) pinValue(path, op, kind string, p schemaProperty) (any, error) 
 	case len(enum) > 0 && (op == "in" || op == "notIn"):
 		v, err := w.p.MultiSelect(title, "", choices(enum), nonEmpty)
 		return toAny(v), err
-	case op == "in" || op == "notIn":
+	case op == "in" || op == "notIn" || op == "inFold":
 		v, err := w.p.Input(title, "Comma-separated values.", "", func(s string) error {
 			_, err := parseList(s, kind)
 			return err
@@ -778,16 +783,44 @@ func connectorMarksDestructive(d *connectorv1.CapabilityDeclaration) bool {
 
 var readVerb = regexp.MustCompile(`\.(get|list|search|read|query|find|fetch|download|export|describe|count|check|lookup)(_|$)`)
 
-// guessEffect is the connector's own destructive marking, or a guess from
-// the capability name.
+// declaredEffect is the effect the connector declares for d, or its legacy
+// destructive description prefix. It is not ok when the connector says
+// nothing about d's effect.
+func declaredEffect(d *connectorv1.CapabilityDeclaration) (manifest.Effect, bool) {
+	switch d.GetEffect() {
+	case connectorv1.Effect_EFFECT_READ:
+		return manifest.EffectRead, true
+	case connectorv1.Effect_EFFECT_WRITE:
+		return manifest.EffectWrite, true
+	case connectorv1.Effect_EFFECT_DESTRUCTIVE:
+		return manifest.EffectDestructive, true
+	}
+	if connectorMarksDestructive(d) {
+		return manifest.EffectDestructive, true
+	}
+	return "", false
+}
+
+// guessEffect is the connector's declared effect, or a guess from the
+// capability name.
 func guessEffect(d *connectorv1.CapabilityDeclaration) manifest.Effect {
-	switch {
-	case connectorMarksDestructive(d):
-		return manifest.EffectDestructive
-	case readVerb.MatchString(d.GetCapabilityId()):
+	if e, ok := declaredEffect(d); ok {
+		return e
+	}
+	if readVerb.MatchString(d.GetCapabilityId()) {
 		return manifest.EffectRead
 	}
 	return manifest.EffectWrite
+}
+
+// effectLabel is d's effect in brackets, marked when it is guessed from the
+// name.
+func effectLabel(d *connectorv1.CapabilityDeclaration) string {
+	label := "[" + string(guessEffect(d)) + "]"
+	if _, ok := declaredEffect(d); !ok {
+		label += " (guessed)"
+	}
+	return label
 }
 
 func plainDescription(d *connectorv1.CapabilityDeclaration) string {
