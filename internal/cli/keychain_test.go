@@ -288,3 +288,34 @@ func TestRmWithLockedKeychain(t *testing.T) {
 		t.Errorf("keychain = %v", kr.entries)
 	}
 }
+
+func TestAuthMoveWarnsWhenKeychainDeleteFails(t *testing.T) {
+	ta := newTestApp(t)
+	kr := ta.useKeychain()
+	ta.answerPrompts(t, map[string]string{"access_token": sentinel})
+	sat := ta.addSat(t, demoSat)
+	if code := ta.run("auth", sat, "--no-verify"); code != ExitOK {
+		t.Fatalf("exit = %d: %s", code, ta.stderr)
+	}
+	kr.deleteErr = errLocked
+	ta.stderr.Reset()
+	if code := ta.run("auth", sat, "--no-verify", "--file"); code != ExitOK {
+		t.Fatalf("exit = %d: %s", code, ta.stderr)
+	}
+	ref := "keychain://" + ta.keychain(ta.home).Service + "#" + sat
+	for _, want := range []string{
+		"saved credentials for " + sat + " to " + ta.credentialsFile(sat),
+		"warning: the old copy of " + sat + "'s credentials in " + ref + " was not deleted",
+		"delete it with: ",
+	} {
+		if !strings.Contains(ta.stderr.String(), want) {
+			t.Errorf("stderr lacks %q:\n%s", want, ta.stderr)
+		}
+	}
+	if f := ta.stored(t, sat); f.Credentials["access_token"] != sentinel {
+		t.Fatalf("stored %v", f.Credentials)
+	}
+	if len(kr.entries) != 1 {
+		t.Errorf("keychain = %v", kr.entries)
+	}
+}
