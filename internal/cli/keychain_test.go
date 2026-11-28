@@ -13,9 +13,17 @@ import (
 type memKeyring struct {
 	entries map[string]string
 	limit   int
+	// getErr, setErr and deleteErr, when set, are returned by Get, Set and
+	// Delete, as a locked or missing keychain would.
+	getErr, setErr, deleteErr error
 }
 
+var errLocked = errors.New("org.freedesktop.Secret.Error.IsLocked: Cannot unlock collection")
+
 func (k *memKeyring) Get(service, account string) (string, error) {
+	if k.getErr != nil {
+		return "", k.getErr
+	}
 	v, ok := k.entries[service+"/"+account]
 	if !ok {
 		return "", credstore.ErrNotFound
@@ -27,11 +35,17 @@ func (k *memKeyring) Set(service, account, secret string) error {
 	if k.limit > 0 && len(secret) > k.limit {
 		return credstore.ErrTooBig
 	}
+	if k.setErr != nil {
+		return k.setErr
+	}
 	k.entries[service+"/"+account] = secret
 	return nil
 }
 
 func (k *memKeyring) Delete(service, account string) error {
+	if k.deleteErr != nil {
+		return k.deleteErr
+	}
 	if _, ok := k.entries[service+"/"+account]; !ok {
 		return credstore.ErrNotFound
 	}
@@ -85,9 +99,31 @@ func TestAuthFallsBackToFileWhenTooBig(t *testing.T) {
 	if len(kr.entries) != 0 {
 		t.Fatalf("keychain = %v", kr.entries)
 	}
-	if !strings.Contains(ta.stderr.String(), "saving them to a file instead") {
-		t.Fatalf("stderr = %s", ta.stderr)
+	for _, want := range []string{"too large for the system keychain", "saving to a file instead", "to " + ta.credentialsFile(sat)} {
+		if !strings.Contains(ta.stderr.String(), want) {
+			t.Errorf("stderr lacks %q:\n%s", want, ta.stderr)
+		}
 	}
+	if f := ta.stored(t, sat); f.Credentials["access_token"] != sentinel {
+		t.Fatalf("stored %v", f.Credentials)
+	}
+}
+
+func TestAuthFallsBackToFileWhenKeychainFails(t *testing.T) {
+	ta := newTestApp(t)
+	kr := ta.useKeychain()
+	kr.setErr = errLocked
+	ta.answerPrompts(t, map[string]string{"access_token": sentinel})
+	sat := ta.addSat(t, demoSat)
+	if code := ta.run("auth", sat, "--no-verify"); code != ExitOK {
+		t.Fatalf("exit = %d: %s", code, ta.stderr)
+	}
+	for _, want := range []string{"could not save to the system keychain", "IsLocked", "saving to a file instead", "to " + ta.credentialsFile(sat)} {
+		if !strings.Contains(ta.stderr.String(), want) {
+			t.Errorf("stderr lacks %q:\n%s", want, ta.stderr)
+		}
+	}
+	ta.assertNoSentinel(t)
 	if f := ta.stored(t, sat); f.Credentials["access_token"] != sentinel {
 		t.Fatalf("stored %v", f.Credentials)
 	}
@@ -97,8 +133,15 @@ func TestAuthKeychainFlagFailsWhenTooBig(t *testing.T) {
 	ta := newTestApp(t)
 	ta.useKeychain().limit = 10
 	ta.answerPrompts(t, map[string]string{"access_token": sentinel})
-	if code := ta.run("auth", ta.addSat(t, demoSat), "--no-verify", "--keychain"); code == ExitOK {
+	sat := ta.addSat(t, demoSat)
+	if code := ta.run("auth", sat, "--no-verify", "--keychain"); code == ExitOK {
 		t.Fatal("--keychain saved somewhere else")
+	}
+	if !strings.Contains(ta.stderr.String(), "nothing was saved; run sat auth "+sat+" again, with --file") {
+		t.Errorf("stderr = %s", ta.stderr)
+	}
+	if _, err := os.Stat(ta.credentialsFile(sat)); !errors.Is(err, os.ErrNotExist) {
+		t.Fatalf("--keychain wrote a file: %v", err)
 	}
 }
 

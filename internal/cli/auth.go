@@ -117,13 +117,13 @@ func (a *App) auth(ctx context.Context, args []string) (int, error) {
 		return 0, fmt.Errorf("%w; nothing was saved (use --no-verify to save anyway)", err)
 	}
 	err = store.Put(ctx, m.Name, f)
-	if _, ok := store.(*credstore.KeychainStore); ok && errors.Is(err, credstore.ErrTooBig) && !o.keychain {
-		a.logf("these credentials are %v; saving them to a file instead\n", credstore.ErrTooBig)
+	if _, ok := store.(*credstore.KeychainStore); ok && err != nil && !o.keychain {
+		a.logf("could not save to the system keychain (%v); saving to a file instead\n", err)
 		store = &credstore.FileStore{Dir: h.CredentialsDir()}
 		err = store.Put(ctx, m.Name, f)
 	}
 	if err != nil {
-		return 0, err
+		return 0, fmt.Errorf("%w\nnothing was saved; run sat auth %s again, with --file to save to a file", err, m.Name)
 	}
 	where, err := store.Location(m.Name)
 	if err != nil {

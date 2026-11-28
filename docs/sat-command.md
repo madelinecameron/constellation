@@ -85,9 +85,11 @@ one `microsoft` client. A client that signs in successfully replaces the saved
 one. Without a terminal, `sat auth` fails with the same steps and the flags to
 pass instead.
 
-A new sat's credentials go to the system keychain, or to
-`<home>/credentials/<name>.json` (mode 0600) when there is no keychain or they
-are too large for it. With none of `--keychain`, `--vault` or `--file`, a sat
+A new sat's credentials go to the system keychain. When saving there fails,
+for example because there is no keychain, it is locked or the credentials are
+too large for it, `sat auth` says why and saves them to
+`<home>/credentials/<name>.json` (mode 0600) instead. It always prints where
+it saved them. With none of `--keychain`, `--vault` or `--file`, a sat
 that already has credentials keeps them where they are. See [`credentials.md`](credentials.md).
 
 | Flag | Meaning |
@@ -100,12 +102,13 @@ that already has credentials keeps them where they are. See [`credentials.md`](c
 | `--listen <addr>` | Loopback address for the OAuth redirect. Default `127.0.0.1:8976`, so the redirect URI is `http://127.0.0.1:8976/callback`. Use another when that port is taken, and register `http://<addr>/callback` with the provider. |
 | `--timeout <duration>` | How long to wait for the OAuth redirect and the check. Default `5m`. |
 | `--no-verify` | Save without checking against the connector. |
-| `--keychain` | Save to the system keychain. Fails when there is none, or the credentials are too large for it. |
+| `--keychain` | Save to the system keychain. Fails when that does not work, and then saves nothing: run `sat auth` again, with `--file` to save to a file. |
 | `--vault <path>` | Save to this Vault KV v2 entry, e.g. `secret/team/app`. Later commands read the sat's credentials from there. |
 | `--file` | Save to `<home>/credentials/<name>.json`. |
 
 Only one of `--keychain`, `--vault` and `--file` can be given. Moving a sat
-out of the keychain deletes its keychain entry.
+to another store deletes the old copy; when that fails, `sat auth` prints
+where the old copy is and the command that deletes it.
 
 ## `sat up [name...]`
 

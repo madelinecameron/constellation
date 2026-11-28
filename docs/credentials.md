@@ -19,16 +19,20 @@ account is the sat's name. `sat auth` then writes
 keychain://<service>#<name>
 ```
 
-When there is no keychain, or it is locked and cannot ask you to unlock it
-(a Linux machine reached over SSH, for example), the credentials are kept in
-the sat home at `<home>/credentials/<name>.json` instead. The directory is
-mode 0700 and the files 0600. They also go to the file when they are too
-large for the keychain: Windows takes about 2.5 KB and macOS about 3 KB, which
-a large OAuth token can exceed.
+When saving to the keychain fails, the credentials are kept in the sat home
+at `<home>/credentials/<name>.json` instead. The directory is mode 0700 and
+the files 0600. That happens when there is no keychain, when it is locked and
+you dismiss the unlock prompt or it cannot show one (a Linux machine reached
+over SSH, for example), and when the credentials are too large for it:
+Windows takes about 2.5 KB and macOS about 3 KB, which a large OAuth token
+can exceed. `sat auth` says why it did not use the keychain and prints where
+it saved the credentials. After writing to the keychain, `sat auth` reads the
+entry back and uses the file if it does not match.
 
 `sat auth <name> --keychain` moves a sat into the keychain and `--file` moves
-it to the file. Running `sat auth` with neither keeps the credentials where
-they are.
+it to the file. With `--keychain`, a failed save is an error and nothing is
+saved; run `sat auth` again, with `--file` to save to a file. Running
+`sat auth` with neither flag keeps the credentials where they are.
 
 With `sat auth <name> --vault <path>`, they are kept in HashiCorp Vault
 instead, as a JSON string in one field of a KV v2 entry. The field is the
