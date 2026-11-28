@@ -130,6 +130,7 @@ class TestPrintCapabilities:
             "scope_options": [{"scope": "read", "label": "Read", "default": True}],
         }
     ]
+    ROLES = [{"name": "account", "label": "Account"}]
 
     @patch("clawband_connector.serve.grpc.server")
     @patch("clawband_connector.serve.start_registration")
@@ -151,15 +152,17 @@ class TestPrintCapabilities:
                     self.CAPS,
                     service_name="test-svc",
                     argv=["--print-capabilities"],
+                    scope_roles=self.ROLES,
                 )
 
         assert exc.value.code == 0
         out = capsys.readouterr().out
         printed = json_format.Parse(out, connector_pb2.GetCapabilitiesResponse())
-        expected = ConnectorServicer(adapter, self.CAPS).GetCapabilities(
+        expected = ConnectorServicer(adapter, self.CAPS, self.ROLES).GetCapabilities(
             connector_pb2.GetCapabilitiesRequest(), None
         )
         assert printed == expected
+        assert printed.scope_roles[0].name == "account"
         assert printed.capabilities[0].capability_id == "test.op"
         assert printed.capabilities[0].scope_options[0].default is True
 

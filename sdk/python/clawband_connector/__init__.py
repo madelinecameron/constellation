@@ -24,10 +24,12 @@ from .errors import (
 )
 from .http import HTTPClient, path_segment
 from .oauth import OAuth2Client, OAuth2Token, from_credentials
-from . import scrub
+from . import annotations, scrub
 from .serve import serve
 
 __all__ = [
+    # annotations
+    "annotations",
     # adapter
     "Adapter",
     "probe_verify",

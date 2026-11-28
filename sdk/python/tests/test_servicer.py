@@ -442,3 +442,100 @@ class TestEnumFromValidation:
         ]
         with pytest.raises(ValueError):
             ConnectorServicer(FakeAdapter(), capabilities)
+
+
+class TestEffectAndScopes:
+    ROLES = [
+        {
+            "name": "account",
+            "label": "GitHub account",
+            "description": "Owner login",
+            "case_insensitive": True,
+        },
+    ]
+
+    def _caps(self, **extra):
+        cap = {
+            "capability_id": "test.op",
+            "provider": "test",
+            "description": "Op",
+            "parameter_schema": {
+                "type": "object",
+                "properties": {"owner": {"type": "string", "x-scope": "account"}},
+            },
+        }
+        cap.update(extra)
+        return [cap]
+
+    @pytest.mark.parametrize(
+        "extra,want",
+        [
+            ({}, connector_pb2.EFFECT_UNSPECIFIED),
+            ({"effect": "read"}, connector_pb2.EFFECT_READ),
+            ({"effect": "write"}, connector_pb2.EFFECT_WRITE),
+            ({"effect": "destructive"}, connector_pb2.EFFECT_DESTRUCTIVE),
+            ({"destructive": True}, connector_pb2.EFFECT_DESTRUCTIVE),
+            (
+                {"destructive": True, "effect": "destructive"},
+                connector_pb2.EFFECT_DESTRUCTIVE,
+            ),
+        ],
+    )
+    def test_effect(self, extra, want):
+        servicer = ConnectorServicer(FakeAdapter(), self._caps(**extra), self.ROLES)
+        assert servicer.capabilities[0].effect == want
+
+    def test_effect_destructive_gets_prefix_and_probe_guard(self):
+        servicer = ConnectorServicer(
+            FakeAdapter(), self._caps(effect="destructive"), self.ROLES
+        )
+        assert servicer.capabilities[0].description.startswith(_DESTRUCTIVE_PREFIX)
+        assert servicer._destructive_ids == frozenset({"test.op"})
+
+    def test_invalid_effect_raises(self):
+        with pytest.raises(ValueError, match="delete"):
+            ConnectorServicer(FakeAdapter(), self._caps(effect="delete"), self.ROLES)
+
+    def test_effect_contradicting_destructive_raises(self):
+        with pytest.raises(ValueError, match="destructive"):
+            ConnectorServicer(
+                FakeAdapter(), self._caps(effect="read", destructive=True), self.ROLES
+            )
+
+    def test_unscoped(self):
+        servicer = ConnectorServicer(
+            FakeAdapter(), self._caps(unscoped=True), self.ROLES
+        )
+        assert servicer.capabilities[0].unscoped is True
+        with pytest.raises(ValueError, match="unscoped"):
+            ConnectorServicer(FakeAdapter(), self._caps(unscoped=1), self.ROLES)
+
+    def test_scope_roles_in_response(self):
+        servicer = ConnectorServicer(FakeAdapter(), self._caps(), self.ROLES)
+        resp = servicer.GetCapabilities(connector_pb2.GetCapabilitiesRequest(), None)
+        assert len(resp.scope_roles) == 1
+        role = resp.scope_roles[0]
+        assert role.name == "account"
+        assert role.label == "GitHub account"
+        assert role.description == "Owner login"
+        assert role.case_insensitive is True
+        schema = json.loads(resp.capabilities[0].parameter_schema_json)
+        assert schema["properties"]["owner"]["x-scope"] == "account"
+
+    def test_undeclared_scope_role_raises(self):
+        with pytest.raises(ValueError, match="account"):
+            ConnectorServicer(FakeAdapter(), self._caps())
+
+    def test_duplicate_or_unnamed_scope_role_raises(self):
+        with pytest.raises(ValueError, match="more than once"):
+            ConnectorServicer(FakeAdapter(), self._caps(), self.ROLES * 2)
+        with pytest.raises(ValueError, match="no name"):
+            ConnectorServicer(FakeAdapter(), self._caps(), [{"label": "x"}])
+
+    def test_without_annotations_is_unchanged(self):
+        resp = ConnectorServicer(FakeAdapter(), SAMPLE_CAPABILITIES).GetCapabilities(
+            connector_pb2.GetCapabilitiesRequest(), None
+        )
+        assert list(resp.scope_roles) == []
+        assert resp.capabilities[0].effect == connector_pb2.EFFECT_UNSPECIFIED
+        assert resp.capabilities[0].unscoped is False
