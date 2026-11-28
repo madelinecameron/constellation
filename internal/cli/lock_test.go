@@ -40,7 +40,7 @@ func (ta *testApp) answer(prefix string, out []byte) {
 
 func mustHash(t *testing.T, schema string) string {
 	t.Helper()
-	h, err := manifest.SchemaHash([]byte(schema))
+	h, err := manifest.CapabilityHash(&connectorv1.CapabilityDeclaration{ParameterSchemaJson: schema})
 	if err != nil {
 		t.Fatal(err)
 	}

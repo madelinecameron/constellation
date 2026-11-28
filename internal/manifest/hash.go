@@ -38,31 +38,17 @@ func encodeCanonical(value any) ([]byte, error) {
 	return bytes.TrimSuffix(buf.Bytes(), []byte("\n")), nil
 }
 
-// SchemaHash is the hex SHA-256 of the canonical JSON of a capability's input
-// schema.
-func SchemaHash(schema []byte) (string, error) {
-	canonical, err := CanonicalJSON(schema)
-	if err != nil {
-		return "", fmt.Errorf("schema: %w", err)
-	}
-	return hashBytes(canonical), nil
-}
-
-// capabilityHashTag starts what CapabilityHash hashes for an annotated
-// declaration, so that can never equal the canonical JSON of a schema.
+// capabilityHashTag starts what CapabilityHash hashes, so the hashed bytes
+// can never equal the canonical JSON of a schema.
 const capabilityHashTag = "constellation.capability.v2\n"
 
 // CapabilityHash is what sat.lock pins for a connector's declaration of a
-// capability. A declaration with no effect that is not unscoped hashes to
-// SchemaHash of its input schema. Otherwise it is the hex SHA-256 of
-// capabilityHashTag followed by the canonical JSON of {"effect": ...,
-// "schema": <schema>, "unscoped": ...}, so a connector changing either
-// annotation changes the hash.
+// capability: the hex SHA-256 of capabilityHashTag followed by the
+// canonical JSON of {"effect": ..., "schema": <schema>, "unscoped": ...}.
+// The effect is "" when the connector declares none. A connector changing
+// its schema or either annotation changes the hash.
 func CapabilityHash(d *connectorv1.CapabilityDeclaration) (string, error) {
 	schema := []byte(d.GetParameterSchemaJson())
-	if d.GetEffect() == connectorv1.Effect_EFFECT_UNSPECIFIED && !d.GetUnscoped() {
-		return SchemaHash(schema)
-	}
 	effect, ok := connectorEffects[d.GetEffect()]
 	if !ok {
 		return "", fmt.Errorf("unknown effect %d", d.GetEffect())

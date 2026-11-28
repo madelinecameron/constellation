@@ -172,11 +172,10 @@ func TestManifestSHA256IgnoresFormatting(t *testing.T) {
 	}
 }
 
-func TestSchemaHash(t *testing.T) {
-	// parameter_schema_json of gmail.modify_labels in Clawband's catalog, which
-	// is already canonical, and the SHA-256 of those exact bytes.
+func TestCanonicalJSON(t *testing.T) {
+	// parameter_schema_json of gmail.modify_labels in Clawband's catalog,
+	// which is already canonical.
 	catalog := `{"properties":{"add_labels":{"items":{"type":"string","x-enum-from":"gmail.list_labels","x-enum-label-path":"$.labels[*].name","x-enum-value-path":"$.labels[*].id"},"type":"array"},"message_id":{"type":"string"},"remove_labels":{"items":{"type":"string","x-enum-from":"gmail.list_labels","x-enum-label-path":"$.labels[*].name","x-enum-value-path":"$.labels[*].id"},"type":"array"}},"required":["message_id"],"type":"object"}`
-	catalogSum := "253eb8b275656e75243f9a80ab8533c0416b1241f54a9e2ca2442e45cb4d66a5"
 	properties := catalog[len(`{"properties":`):strings.LastIndex(catalog, `,"required"`)]
 
 	tests := []struct {
@@ -184,35 +183,31 @@ func TestSchemaHash(t *testing.T) {
 		schema string
 		want   string
 	}{
-		{"catalog bytes", catalog, catalogSum},
-		{"reordered and indented", "{\n  \"type\": \"object\",\n  \"required\": [\"message_id\"],\n  \"properties\": " + properties + "\n}", catalogSum},
-		{"html characters stay unescaped", `{"pattern":"<a&b>"}`, hashBytes([]byte(`{"pattern":"<a&b>"}`))},
-		{"numbers kept as written", `{"maximum": 1.50}`, hashBytes([]byte(`{"maximum":1.50}`))},
+		{"catalog bytes", catalog, catalog},
+		{"reordered and indented", "{\n  \"type\": \"object\",\n  \"required\": [\"message_id\"],\n  \"properties\": " + properties + "\n}", catalog},
+		{"html characters stay unescaped", `{"pattern":"<a&b>"}`, `{"pattern":"<a&b>"}`},
+		{"numbers kept as written", `{"maximum": 1.50}`, `{"maximum":1.50}`},
 	}
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
-			got, err := SchemaHash([]byte(tt.schema))
+			got, err := CanonicalJSON([]byte(tt.schema))
 			if err != nil {
 				t.Fatal(err)
 			}
-			if got != tt.want {
+			if string(got) != tt.want {
 				t.Fatalf("got %s, want %s", got, tt.want)
 			}
 		})
 	}
 	for _, bad := range []string{``, `{`, `{} {}`} {
-		if _, err := SchemaHash([]byte(bad)); err == nil {
-			t.Errorf("SchemaHash(%q) succeeded", bad)
+		if _, err := CanonicalJSON([]byte(bad)); err == nil {
+			t.Errorf("CanonicalJSON(%q) succeeded", bad)
 		}
 	}
 }
 
 func TestCapabilityHash(t *testing.T) {
 	schema := `{"type": "object", "properties": {"owner": {"type": "string", "x-scope": "account"}}}`
-	plain, err := SchemaHash([]byte(schema))
-	if err != nil {
-		t.Fatal(err)
-	}
 	hash := func(effect connectorv1.Effect, unscoped bool) string {
 		t.Helper()
 		got, err := CapabilityHash(&connectorv1.CapabilityDeclaration{ParameterSchemaJson: schema, Effect: effect, Unscoped: unscoped})
@@ -221,15 +216,13 @@ func TestCapabilityHash(t *testing.T) {
 		}
 		return got
 	}
-	if got := hash(connectorv1.Effect_EFFECT_UNSPECIFIED, false); got != plain {
-		t.Errorf("unannotated hash = %s, want SchemaHash %s", got, plain)
-	}
-	seen := map[string]string{plain: "unannotated"}
+	seen := map[string]string{}
 	for _, tt := range []struct {
 		name     string
 		effect   connectorv1.Effect
 		unscoped bool
 	}{
+		{"unannotated", connectorv1.Effect_EFFECT_UNSPECIFIED, false},
 		{"read", connectorv1.Effect_EFFECT_READ, false},
 		{"write", connectorv1.Effect_EFFECT_WRITE, false},
 		{"destructive", connectorv1.Effect_EFFECT_DESTRUCTIVE, false},
@@ -247,8 +240,9 @@ func TestCapabilityHash(t *testing.T) {
 	if got := hash(connectorv1.Effect_EFFECT_READ, false); got != want {
 		t.Errorf("read hash = %s, want %s", got, want)
 	}
-	if collide, err := SchemaHash([]byte(body)); err != nil || collide == want {
-		t.Errorf("a schema shaped like an annotated declaration hashes the same: %s, %v", collide, err)
+	plain := `{"effect":"","schema":{"properties":{"owner":{"type":"string","x-scope":"account"}},"type":"object"},"unscoped":false}`
+	if got, want := hash(connectorv1.Effect_EFFECT_UNSPECIFIED, false), hashBytes([]byte("constellation.capability.v2\n"+plain)); got != want {
+		t.Errorf("unannotated hash = %s, want %s", got, want)
 	}
 	if _, err := CapabilityHash(&connectorv1.CapabilityDeclaration{ParameterSchemaJson: `{}`, Effect: 9}); err == nil {
 		t.Error("unknown effect hashed")
