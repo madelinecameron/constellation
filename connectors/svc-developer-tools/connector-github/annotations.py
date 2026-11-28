@@ -169,15 +169,15 @@ ANNOTATIONS = {
     "github.block_org_user": {"effect": "write", "scopes": {"org": "account"}},
     "github.block_user": {"effect": "write"},
     "github.cancel_copilot_seat_assignment_for_teams": {
-        "effect": "write",
+        "effect": "destructive",
         "scopes": {"org": "account"},
     },
     "github.cancel_copilot_seat_assignment_for_users": {
-        "effect": "write",
+        "effect": "destructive",
         "scopes": {"org": "account"},
     },
     "github.cancel_org_invitation": {
-        "effect": "write",
+        "effect": "destructive",
         "scopes": {"org": "account"},
     },
     "github.cancel_pages_deployment": {
@@ -185,7 +185,7 @@ ANNOTATIONS = {
         "scopes": {"owner": "account", "repo": "repository"},
     },
     "github.cancel_sponsorship": {
-        "effect": "write",
+        "effect": "destructive",
         "scopes": {"sponsor_login": "account"},
     },
     "github.cancel_workflow_run": {
@@ -267,7 +267,7 @@ ANNOTATIONS = {
         "scopes": {"org": "account"},
     },
     "github.convert_org_member_to_outside_collaborator": {
-        "effect": "write",
+        "effect": "destructive",
         "scopes": {"org": "account"},
     },
     "github.convert_project_draft_item": {
@@ -1106,7 +1106,7 @@ ANNOTATIONS = {
         "scopes": {"org": "account"},
     },
     "github.disable_deployment_protection_rule": {
-        "effect": "write",
+        "effect": "destructive",
         "scopes": {"owner": "account", "repo": "repository"},
     },
     "github.disable_immutable_releases": {
@@ -2032,7 +2032,7 @@ ANNOTATIONS = {
     },
     "github.get_user_billing_usage_summary": {
         "effect": "read",
-        "scopes": {"repository": "repository", "username": "account"},
+        "scopes": {"username": "account"},
     },
     "github.get_user_by_id": {"effect": "read"},
     "github.get_user_copilot_space": {
@@ -3444,7 +3444,7 @@ ANNOTATIONS = {
     "github.search_issues": {"effect": "read"},
     "github.search_labels": {"effect": "read"},
     "github.search_repositories": {"effect": "read"},
-    "github.search_topics": {"effect": "read"},
+    "github.search_topics": {"effect": "read", "unscoped": True},
     "github.search_users": {"effect": "read"},
     "github.set_actions_cache_retention_limit_for_org": {
         "effect": "write",
@@ -3579,7 +3579,7 @@ ANNOTATIONS = {
         "scopes": {"owner": "account", "repo": "repository"},
     },
     "github.set_issue_labels": {
-        "effect": "write",
+        "effect": "destructive",
         "scopes": {"owner": "account", "repo": "repository"},
     },
     "github.set_issue_subscription": {
@@ -3852,7 +3852,7 @@ ANNOTATIONS = {
     "github.update_gist": {"effect": "write"},
     "github.update_gist_comment": {"effect": "write"},
     "github.update_git_ref": {
-        "effect": "write",
+        "effect": "destructive",
         "scopes": {"owner": "account", "repo": "repository"},
     },
     "github.update_hosted_runner_for_org": {
@@ -3996,7 +3996,7 @@ ANNOTATIONS = {
         "scopes": {"owner": "account", "repo": "repository"},
     },
     "github.update_refs": {
-        "effect": "write",
+        "effect": "destructive",
         "scopes": {"owner": "account", "repo": "repository"},
     },
     "github.update_release": {

@@ -66,3 +66,27 @@ def test_collaborator_username_is_not_a_scope():
 
 def test_servicer_accepts_annotations_and_roles():
     ConnectorServicer(object(), CAPABILITIES, scope_roles=SCOPE_ROLES)
+
+
+def test_ref_rewrites_and_revocations_are_destructive():
+    for cap_id in (
+        "github.update_refs",
+        "github.update_git_ref",
+        "github.cancel_copilot_seat_assignment_for_users",
+        "github.cancel_copilot_seat_assignment_for_teams",
+        "github.cancel_org_invitation",
+        "github.cancel_sponsorship",
+        "github.disable_deployment_protection_rule",
+        "github.convert_org_member_to_outside_collaborator",
+        "github.set_issue_labels",
+    ):
+        assert BY_ID[cap_id]["effect"] == "destructive", cap_id
+
+
+def test_user_billing_summary_scopes_only_username():
+    assert _scopes("github.get_user_billing_usage_summary") == {"username": "account"}
+
+
+def test_search_topics_is_unscoped():
+    assert BY_ID["github.search_topics"].get("unscoped") is True
+    assert _scopes("github.search_topics") == {}
