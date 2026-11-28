@@ -43,15 +43,17 @@ type Change struct {
 //   - A pin operator added narrows and removed widens, applied to arguments
 //     and nested arguments alike. Changed operators:
 //     eq to another value widens; in gaining any value widens, only losing
-//     values narrows; inFold likewise, ignoring case; in becoming inFold
-//     of the same values is neutral, inFold becoming in or eq narrows, and
-//     eq becoming inFold widens like eq becoming in; notIn losing any value widens, only gaining narrows,
+//     values narrows; inFold likewise, ignoring ASCII case; eq or in
+//     becoming inFold widens, even with the same values, since case
+//     variants now match; inFold becoming in or eq narrows unless it gains
+//     a value; notIn losing any value widens, only gaining narrows,
 //     comparing values as the policy does, so case-only changes are neutral;
 //     lte or maxLength raised widens, lowered narrows; gte or minLength
 //     lowered widens, raised narrows; matches changed widens; present moving
 //     towards optional or between required and forbidden widens, from
 //     optional or from anyOf to required narrows. A missing present means
-//     optional.
+//     optional. A pin becoming present: anyOf at a level that already has
+//     anyOf pins widens, since calls may then leave out the others.
 //   - A credential added widens, removed narrows, kind changed widens; a
 //     scope added widens, removed narrows.
 //   - An egress host added widens, removed narrows.
@@ -154,11 +156,14 @@ func (d *differ) capabilities(old, new []manifest.Capability) {
 
 // pins compares two pin trees keyed by argument name.
 func (d *differ) pins(path string, old, new map[string]any) {
+	anyOfBefore := hasAnyOf(old)
 	for _, arg := range slices.Sorted(maps.Keys(union(old, new))) {
 		argPath := path + "." + arg
 		o, inOld := old[arg].(map[string]any)
 		n, inNew := new[arg].(map[string]any)
 		switch {
+		case !inOld && anyOfBefore && parampolicy.IsLeaf(n) && presence(n) == "anyOf":
+			d.add(Widens, argPath, nil, n, "pin on %s added as another present: anyOf alternative, so calls may leave out the others", arg)
 		case !inOld:
 			d.add(Narrows, argPath, nil, n, "pin on %s added", arg)
 		case !inNew:
@@ -167,14 +172,26 @@ func (d *differ) pins(path string, old, new map[string]any) {
 			d.add(Widens, argPath, o, nil, "pin on %s replaced", arg)
 			d.add(Narrows, argPath, nil, n, "pin on %s replaced", arg)
 		case parampolicy.IsLeaf(o):
-			d.leaf(argPath, o, n)
+			d.leaf(argPath, o, n, anyOfBefore)
 		default:
 			d.pins(argPath, o, n)
 		}
 	}
 }
 
-func (d *differ) leaf(path string, old, new map[string]any) {
+// hasAnyOf reports whether any leaf directly in pins has present: anyOf.
+func hasAnyOf(pins map[string]any) bool {
+	for _, raw := range pins {
+		if leaf, ok := raw.(map[string]any); ok && parampolicy.IsLeaf(leaf) && presence(leaf) == "anyOf" {
+			return true
+		}
+	}
+	return false
+}
+
+// leaf compares two pin leaves. anyOfBefore says whether old's level had
+// present: anyOf pins.
+func (d *differ) leaf(path string, old, new map[string]any, anyOfBefore bool) {
 	ops := union(old, new)
 	if d.membership(path, old, new) {
 		delete(ops, "eq")
@@ -183,7 +200,7 @@ func (d *differ) leaf(path string, old, new map[string]any) {
 	}
 	for _, op := range slices.Sorted(maps.Keys(ops)) {
 		if op == "present" {
-			d.present(path+".present", presence(old), presence(new))
+			d.present(path+".present", presence(old), presence(new), anyOfBefore)
 			continue
 		}
 		opPath := path + "." + op
@@ -213,25 +230,19 @@ func (d *differ) leaf(path string, old, new map[string]any) {
 }
 
 // membership compares a leaf whose one eq, in or inFold became another of
-// them, where one is inFold. Values are matched ignoring case. Gaining a
-// value widens, as does leaving eq, since in and inFold check each element
-// of a list argument. Otherwise losing a value or no longer ignoring case
-// narrows, and starting to ignore case is neutral. It reports whether it
-// compared the leaf.
+// them, where one is inFold. Values are matched ignoring ASCII case.
+// Gaining a value or starting to ignore case widens, since case variants of
+// the old values now match, whatever values are lost. Otherwise, no longer
+// ignoring case narrows. It reports whether it compared the leaf.
 func (d *differ) membership(path string, old, new map[string]any) bool {
 	oldOp, oldValues, okOld := membershipOperand(old)
 	newOp, newValues, okNew := membershipOperand(new)
 	if !okOld || !okNew || oldOp == newOp || (oldOp != "inFold" && newOp != "inFold") {
 		return false
 	}
-	added := difference(newValues, oldValues, foldEqual)
-	removed := difference(oldValues, newValues, foldEqual)
-	class := Neutral
-	switch {
-	case len(added) > 0 || oldOp == "eq":
+	class := Narrows
+	if newOp == "inFold" || len(difference(newValues, oldValues, foldEqual)) > 0 {
 		class = Widens
-	case len(removed) > 0 || oldOp == "inFold":
-		class = Narrows
 	}
 	d.add(class, path+"."+newOp, old[oldOp], new[newOp], "%s %s became %s %s", oldOp, show(old[oldOp]), newOp, show(new[newOp]))
 	return true
@@ -256,13 +267,13 @@ func membershipOperand(leaf map[string]any) (string, []any, bool) {
 	return op, values, n == 1
 }
 
-// foldEqual compares strings ignoring case, as inFold does, and other
-// values with sameValue.
+// foldEqual compares strings ignoring ASCII case, as inFold does, and
+// other values with sameValue.
 func foldEqual(a, b any) bool {
 	sa, okA := a.(string)
 	sb, okB := b.(string)
 	if okA && okB {
-		return strings.EqualFold(sa, sb)
+		return policy.FoldEqual(sa, sb)
 	}
 	return sameValue(a, b)
 }
@@ -312,12 +323,14 @@ func (d *differ) bound(path, op string, old, new any, raised Class) {
 	}
 }
 
-func (d *differ) present(path, old, new string) {
+// present compares presence values. anyOfBefore says whether the level
+// had present: anyOf pins, which a new anyOf member gives an alternative.
+func (d *differ) present(path, old, new string, anyOfBefore bool) {
 	if old == new {
 		return
 	}
 	class := Widens
-	if old == "optional" || (old == "anyOf" && new == "required") {
+	if (old == "optional" && !(new == "anyOf" && anyOfBefore)) || (old == "anyOf" && new == "required") {
 		class = Narrows
 	}
 	d.add(class, path, old, new, "present changed from %s to %s", old, new)

@@ -71,9 +71,14 @@ func TestDiffRules(t *testing.T) {
 		{"inFold grows", parts{capabilities: pinned("      owner: {inFold: [a]}\n")}, parts{capabilities: pinned("      owner: {inFold: [a, b]}\n")}, Widens, "capabilities[demo.list].pins.owner.inFold"},
 		{"inFold shrinks", parts{capabilities: pinned("      owner: {inFold: [a, b]}\n")}, parts{capabilities: pinned("      owner: {inFold: [B]}\n")}, Narrows, "capabilities[demo.list].pins.owner.inFold"},
 		{"inFold swaps", parts{capabilities: pinned("      owner: {inFold: [a]}\n")}, parts{capabilities: pinned("      owner: {inFold: [b]}\n")}, Widens, "capabilities[demo.list].pins.owner.inFold"},
-		{"in to inFold of the same values", parts{capabilities: pinned("      owner: {in: [a, b]}\n")}, parts{capabilities: pinned("      owner: {inFold: [A, b]}\n")}, Neutral, "capabilities[demo.list].pins.owner.inFold"},
+		{"in to inFold of the same values", parts{capabilities: pinned("      owner: {in: [a, b]}\n")}, parts{capabilities: pinned("      owner: {inFold: [A, b]}\n")}, Widens, "capabilities[demo.list].pins.owner.inFold"},
 		{"in to inFold gaining a value", parts{capabilities: pinned("      owner: {in: [a]}\n")}, parts{capabilities: pinned("      owner: {inFold: [a, b]}\n")}, Widens, "capabilities[demo.list].pins.owner.inFold"},
-		{"in to inFold losing a value", parts{capabilities: pinned("      owner: {in: [a, b]}\n")}, parts{capabilities: pinned("      owner: {inFold: [a]}\n")}, Narrows, "capabilities[demo.list].pins.owner.inFold"},
+		{"in to inFold losing a value", parts{capabilities: pinned("      owner: {in: [a, b]}\n")}, parts{capabilities: pinned("      owner: {inFold: [a]}\n")}, Widens, "capabilities[demo.list].pins.owner.inFold"},
+		{"inFold to in gaining a value", parts{capabilities: pinned("      owner: {inFold: [a]}\n")}, parts{capabilities: pinned("      owner: {in: [a, b]}\n")}, Widens, "capabilities[demo.list].pins.owner.in"},
+		{"inFold of a Kelvin sign to inFold of k", parts{capabilities: pinned("      owner: {inFold: [\"\u212a\"]}\n")}, parts{capabilities: pinned("      owner: {inFold: [k]}\n")}, Widens, "capabilities[demo.list].pins.owner.inFold"},
+		{"anyOf member added beside anyOf", parts{capabilities: pinned("      org: {inFold: [a], present: anyOf}\n")}, parts{capabilities: pinned("      org: {inFold: [a], present: anyOf}\n      username: {inFold: [a], present: anyOf}\n")}, Widens, "capabilities[demo.list].pins.username"},
+		{"optional pin joins anyOf", parts{capabilities: pinned("      org: {inFold: [a], present: anyOf}\n      username: {inFold: [a]}\n")}, parts{capabilities: pinned("      org: {inFold: [a], present: anyOf}\n      username: {inFold: [a], present: anyOf}\n")}, Widens, "capabilities[demo.list].pins.username.present"},
+		{"anyOf pins added together", parts{}, parts{capabilities: pinned("      org: {inFold: [a], present: anyOf}\n      username: {inFold: [a], present: anyOf}\n")}, Narrows, "capabilities[demo.list].pins.org"},
 		{"inFold to in", parts{capabilities: pinned("      owner: {inFold: [a]}\n")}, parts{capabilities: pinned("      owner: {in: [a]}\n")}, Narrows, "capabilities[demo.list].pins.owner.in"},
 		{"inFold to eq", parts{capabilities: pinned("      owner: {inFold: [a]}\n")}, parts{capabilities: pinned("      owner: {eq: a}\n")}, Narrows, "capabilities[demo.list].pins.owner.eq"},
 		{"eq to inFold", parts{capabilities: pinned("      owner: {eq: a}\n")}, parts{capabilities: pinned("      owner: {inFold: [a]}\n")}, Widens, "capabilities[demo.list].pins.owner.inFold"},
@@ -223,11 +228,11 @@ func TestWriteChanges(t *testing.T) {
 	}
 }
 
-func TestDiffInToRequiredInFoldDoesNotWiden(t *testing.T) {
+func TestDiffInToRequiredInFoldWidens(t *testing.T) {
 	old := parts{capabilities: pinned("      owner: {in: [Example-Org]}\n")}
 	new := parts{capabilities: pinned("      owner: {inFold: [example-org], present: required}\n")}
 	changes := Diff(parseManifest(t, old.yaml()), parseManifest(t, new.yaml()))
-	if len(changes) != 2 || Widening(changes) {
+	if len(changes) != 2 || !Widening(changes) {
 		t.Fatalf("changes = %+v", changes)
 	}
 }
