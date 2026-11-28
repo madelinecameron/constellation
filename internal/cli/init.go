@@ -113,7 +113,7 @@ func (a *App) configure(ctx context.Context, h home.Home, repo string, conn conn
 	if err != nil {
 		return 0, fmt.Errorf("reading connector capabilities: %w", err)
 	}
-	decls, err := parseCapabilities(out)
+	decls, roles, err := parseConnector(out)
 	if err != nil {
 		return 0, err
 	}
@@ -121,7 +121,7 @@ func (a *App) configure(ctx context.Context, h home.Home, repo string, conn conn
 		return 0, fmt.Errorf("%s declares no capabilities", conn.Name)
 	}
 
-	w := &wizard{p: a.Prompter, decls: decls, old: old, conn: conn, connDir: conn.dir(repo), advanced: advanced}
+	w := &wizard{p: a.Prompter, logf: a.logf, decls: decls, roles: roles, old: old, conn: conn, connDir: conn.dir(repo), advanced: advanced}
 	m, err := w.run(name)
 	if err != nil {
 		return 0, err
@@ -193,7 +193,9 @@ func (a *App) configure(ctx context.Context, h home.Home, repo string, conn conn
 // infers the rest.
 type wizard struct {
 	p        Prompter
+	logf     func(format string, args ...any)
 	decls    map[string]*connectorv1.CapabilityDeclaration
+	roles    []*connectorv1.ScopeRole
 	old      *manifest.Manifest
 	conn     connectorRef
 	connDir  string
@@ -444,6 +446,7 @@ type schemaProperty struct {
 	Type        any    `json:"type"`
 	Description string `json:"description"`
 	Enum        []any  `json:"enum"`
+	Scope       string `json:"x-scope"`
 }
 
 func (p schemaProperty) kind() string {
