@@ -340,7 +340,7 @@ func (w *wizard) capabilities() ([]manifest.Capability, error) {
 	var fresh []string
 	for _, name := range picked {
 		if old, ok := w.oldCapability(name); ok && !redo[name] {
-			caps = append(caps, old)
+			caps = append(caps, w.raiseEffect(old))
 			continue
 		}
 		c, err := w.effect(w.decls[name])

@@ -33,7 +33,8 @@ func (l accessLevel) describe(service string) string {
 }
 
 // access asks for an access level and returns the capabilities it grants,
-// with scope pins. Capabilities already in sat.yaml keep their settings;
+// with scope pins. Capabilities already in sat.yaml keep their settings,
+// with their effect raised to the connector's if it declares a higher one;
 // new ones get their effect, and approval unless they only read. When the
 // connector declares scope roles, it asks for them first and leaves out of
 // Read only and Read and write the tools that cannot be limited to them.
@@ -113,7 +114,7 @@ func (w *wizard) access() (accessLevel, []manifest.Capability, error) {
 	for _, name := range names {
 		if old, ok := w.oldCapability(name); ok {
 			old.Pins = maps.Clone(old.Pins)
-			caps = append(caps, old)
+			caps = append(caps, w.raiseEffect(old))
 			continue
 		}
 		c := manifest.Capability{Name: name, Effect: guessEffect(w.decls[name])}
@@ -126,6 +127,20 @@ func (w *wizard) access() (accessLevel, []manifest.Capability, error) {
 		return "", nil, err
 	}
 	return level, caps, nil
+}
+
+// raiseEffect raises c's effect to the one the connector declares for it
+// when that is higher, and then requires approval unless c only reads. The
+// diff against the old sat.yaml reports it as widening.
+func (w *wizard) raiseEffect(c manifest.Capability) manifest.Capability {
+	declared, ok := declaredEffect(w.decls[c.Name])
+	if !ok || effectRank[declared] <= effectRank[c.Effect] {
+		return c
+	}
+	w.logf("%s: the connector now declares effect %s, raised from %s\n", c.Name, declared, c.Effect)
+	c.Effect = declared
+	c.RequireApproval = c.RequireApproval || declared != manifest.EffectRead
+	return c
 }
 
 var scopeArgument = regexp.MustCompile(`^(owner|repo|repository|org|organization|workspace|team|project|account|calendar|folder|drive|channel|zone|site|board|base|space|bucket|domain|database|namespace|environment|store|shop|mailbox|server|guild)(_?(id|name|slug|key|gid))?$`)

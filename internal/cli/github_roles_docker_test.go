@@ -53,9 +53,7 @@ func TestDockerGitHubReadOnlyLimitedToAccounts(t *testing.T) {
 		t.Fatal(err)
 	}
 
-	accounts := func(present string) map[string]any {
-		return map[string]any{"inFold": []any{"madelinecameron", "6rhinos"}, "present": present}
-	}
+	accounts := []any{"madelinecameron", "6rhinos"}
 	unscoped := 0
 	for _, c := range m.Capabilities {
 		d := decls[c.Name]
@@ -71,7 +69,8 @@ func TestDockerGitHubReadOnlyLimitedToAccounts(t *testing.T) {
 			if role != "account" {
 				continue
 			}
-			if !reflect.DeepEqual(c.Pins[arg], accounts(rolePresence(d, "account"))) {
+			leaf, _ := c.Pins[arg].(map[string]any)
+			if !reflect.DeepEqual(leaf["inFold"], accounts) {
 				t.Errorf("%s: %s pin = %v", c.Name, arg, c.Pins[arg])
 			}
 			pinned = true
@@ -81,13 +80,25 @@ func TestDockerGitHubReadOnlyLimitedToAccounts(t *testing.T) {
 		}
 	}
 
-	repos, ok := m.Capability("github.list_repos")
-	if !ok {
-		t.Fatal("github.list_repos was left out")
-	}
-	for _, arg := range []string{"org", "username"} {
-		if !reflect.DeepEqual(repos.Pins[arg], accounts("anyOf")) {
-			t.Errorf("list_repos %s pin = %v", arg, repos.Pins[arg])
+	for _, tt := range []struct {
+		capability, arg, present string
+	}{
+		{"github.list_repos", "org", "anyOf"},
+		{"github.list_repos", "username", "anyOf"},
+		{"github.get_repo", "owner", "required"},
+		{"github.list_followers", "username", ""},
+	} {
+		c, ok := m.Capability(tt.capability)
+		if !ok {
+			t.Errorf("%s was left out", tt.capability)
+			continue
+		}
+		want := map[string]any{"inFold": accounts}
+		if tt.present != "" {
+			want["present"] = tt.present
+		}
+		if !reflect.DeepEqual(c.Pins[tt.arg], want) {
+			t.Errorf("%s %s pin = %v, want %v", tt.capability, tt.arg, c.Pins[tt.arg], want)
 		}
 	}
 	if _, ok := m.Capability("github.get_rate_limit"); !ok {

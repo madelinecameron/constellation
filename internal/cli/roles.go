@@ -12,16 +12,13 @@ import (
 )
 
 // roleLimit is the answer to the question about one scope role: the values
-// the sat is limited to, none for no limit. keep means the sat's pins for
-// the role differ between tools, so the question was not asked and they
-// stay as they are.
+// the sat is limited to, none for no limit.
 type roleLimit struct {
 	role   *connectorv1.ScopeRole
 	values []string
-	keep   bool
 }
 
-func (l roleLimit) limited() bool { return !l.keep && len(l.values) > 0 }
+func (l roleLimit) limited() bool { return len(l.values) > 0 }
 
 func roleLabel(r *connectorv1.ScopeRole) string {
 	return cmp.Or(r.GetLabel(), r.GetName())
@@ -44,7 +41,7 @@ func takesRole(d *connectorv1.CapabilityDeclaration, role string) bool {
 }
 
 // askRoles asks once for each scope role that any tool takes, defaulting
-// to what the sat already pins it to.
+// to every value the sat already pins it to.
 func (w *wizard) askRoles() ([]roleLimit, error) {
 	var limits []roleLimit
 	for _, role := range w.roles {
@@ -57,11 +54,7 @@ func (w *wizard) askRoles() ([]roleLimit, error) {
 		if n == 0 {
 			continue
 		}
-		def, ok := w.oldRoleValue(role.GetName())
-		if !ok {
-			limits = append(limits, roleLimit{role: role, keep: true})
-			continue
-		}
+		def := strings.Join(w.oldRoleValues(role.GetName()), ", ")
 		desc := fmt.Sprintf("One value, or several separated by commas, for the %d tools that take one. Leave empty for no limit. "+
 			"Read only and Read and write then leave out tools that cannot be limited to it.", n)
 		if role.GetCaseInsensitive() {
@@ -79,32 +72,32 @@ func (w *wizard) askRoles() ([]roleLimit, error) {
 	return limits, nil
 }
 
-// oldRoleValue is the value the sat being edited pins role's arguments to,
-// as the role question shows it. It is not ok when the pins differ between
-// tools or use other operators.
-func (w *wizard) oldRoleValue(role string) (string, bool) {
+// oldRoleValues are the values the sat being edited pins arguments with
+// role to, in any tool, in the order first seen.
+func (w *wizard) oldRoleValues(role string) []string {
 	if w.old == nil {
-		return "", true
+		return nil
 	}
-	value, seen := "", false
+	var values []string
 	for _, c := range w.old.Capabilities {
 		d, ok := w.decls[c.Name]
 		if !ok {
 			continue
 		}
-		for arg, r := range roleArguments(d) {
-			raw, pinned := c.Pins[arg]
-			if r != role || !pinned {
+		args := roleArguments(d)
+		for _, arg := range slices.Sorted(maps.Keys(args)) {
+			p, ok := parseScopePin(c.Pins[arg])
+			if args[arg] != role || !ok {
 				continue
 			}
-			v, ok := renderRoleScope(raw)
-			if !ok || (seen && v != value) {
-				return "", false
+			for _, v := range p.values {
+				if !slices.Contains(values, v) {
+					values = append(values, v)
+				}
 			}
-			value, seen = v, true
 		}
 	}
-	return value, true
+	return values
 }
 
 // unlimitedRoles are the limited roles d cannot be limited to: d takes no
@@ -161,13 +154,10 @@ func (w *wizard) reportUnlimited(limits []roleLimit, picked []string) {
 // rolePins pins every argument with a limited role, in every capability
 // that takes one, to the role's values: with inFold when the role ignores
 // case, else with eq for one value unless an in is already there, else in;
-// always with the presence rolePresence gives. A role answered with no
-// values removes its pins.
+// with the presence rolePresence gives. It replaces whatever pinned those
+// arguments before. A role answered with no values removes its pins.
 func (w *wizard) rolePins(caps []manifest.Capability, limits []roleLimit) {
 	for _, l := range limits {
-		if l.keep {
-			continue
-		}
 		name := l.role.GetName()
 		useIn := false
 		for _, c := range caps {
@@ -178,17 +168,23 @@ func (w *wizard) rolePins(caps []manifest.Capability, limits []roleLimit) {
 			}
 		}
 		leaf := func(present string) map[string]any {
+			var leaf map[string]any
 			switch {
 			case l.role.GetCaseInsensitive():
-				return map[string]any{"inFold": toAny(l.values), "present": present}
+				leaf = map[string]any{"inFold": toAny(l.values)}
 			case len(l.values) == 1 && !useIn:
-				return map[string]any{"eq": l.values[0], "present": present}
+				leaf = map[string]any{"eq": l.values[0]}
+			default:
+				leaf = map[string]any{"in": toAny(l.values)}
 			}
-			return map[string]any{"in": toAny(l.values), "present": present}
+			if present != "" {
+				leaf["present"] = present
+			}
+			return leaf
 		}
 		for i := range caps {
-			present := rolePresence(w.decls[caps[i].Name], name)
-			for arg, r := range roleArguments(w.decls[caps[i].Name]) {
+			d := w.decls[caps[i].Name]
+			for arg, r := range roleArguments(d) {
 				if r != name {
 					continue
 				}
@@ -196,7 +192,7 @@ func (w *wizard) rolePins(caps []manifest.Capability, limits []roleLimit) {
 				if len(l.values) == 0 {
 					delete(pins, arg)
 				} else {
-					pins = setPin(pins, arg, leaf(present))
+					pins = setPin(pins, arg, leaf(rolePresence(d, arg)))
 				}
 				if len(pins) == 0 {
 					pins = nil
@@ -207,26 +203,47 @@ func (w *wizard) rolePins(caps []manifest.Capability, limits []roleLimit) {
 	}
 }
 
-// rolePresence is the present value of d's pins on arguments with role:
-// anyOf when d takes several and requires none of them, since they are
-// then alternatives, such as the org or username to list repositories of;
-// otherwise required.
-func rolePresence(d *connectorv1.CapabilityDeclaration, role string) string {
+// rolePresence is the present value of the pin on arg, an argument of d
+// with a scope role. A required argument is required. Two or more optional
+// arguments with the same role and none required with it are alternatives,
+// such as the org or username to list repositories of, so one of them is
+// required: anyOf. anyOf joins every such argument at its level into one
+// group, so when d has alternatives for more than one role each of them is
+// required instead. Any other optional argument has no presence: it may be
+// left out, and must match when given.
+func rolePresence(d *connectorv1.CapabilityDeclaration, arg string) string {
+	if slices.Contains(schemaRequired(d), arg) {
+		return "required"
+	}
+	groups := alternativeRoles(d)
+	switch {
+	case !groups[roleArguments(d)[arg]]:
+		return ""
+	case len(groups) > 1:
+		return "required"
+	}
+	return "anyOf"
+}
+
+// alternativeRoles are the roles d takes two or more arguments with, none
+// of them required.
+func alternativeRoles(d *connectorv1.CapabilityDeclaration) map[string]bool {
 	required := schemaRequired(d)
-	n := 0
-	for arg, r := range roleArguments(d) {
-		if r != role {
-			continue
-		}
+	count := map[string]int{}
+	hasRequired := map[string]bool{}
+	for arg, role := range roleArguments(d) {
+		count[role]++
 		if slices.Contains(required, arg) {
-			return "required"
+			hasRequired[role] = true
 		}
-		n++
 	}
-	if n > 1 {
-		return "anyOf"
+	groups := map[string]bool{}
+	for role, n := range count {
+		if n > 1 && !hasRequired[role] {
+			groups[role] = true
+		}
 	}
-	return "required"
+	return groups
 }
 
 func plural(n int, word string) string {

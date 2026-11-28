@@ -1,6 +1,7 @@
 package cli
 
 import (
+	"os"
 	"reflect"
 	"slices"
 	"strings"
@@ -13,11 +14,11 @@ import (
 )
 
 const (
-	repoRoleSchema   = `{"type": "object", "properties": {"owner": {"type": "string", "x-scope": "account"}, "repo": {"type": "string", "x-scope": "repository"}}}`
+	repoRoleSchema   = `{"type": "object", "properties": {"owner": {"type": "string", "x-scope": "account"}, "repo": {"type": "string", "x-scope": "repository"}}, "required": ["owner", "repo"]}`
 	orgRoleSchema    = `{"type": "object", "properties": {"org": {"type": "string", "x-scope": "account"}, "page": {"type": "integer"}}}`
 	userRoleSchema   = `{"type": "object", "properties": {"username": {"type": "string", "x-scope": "account"}}}`
 	searchRoleSchema = `{"type": "object", "properties": {"q": {"type": "string"}}}`
-	issueRoleSchema  = `{"type": "object", "properties": {"owner": {"type": "string", "x-scope": "account"}, "repo": {"type": "string", "x-scope": "repository"}, "title": {"type": "string"}}}`
+	issueRoleSchema  = `{"type": "object", "properties": {"owner": {"type": "string", "x-scope": "account"}, "repo": {"type": "string", "x-scope": "repository"}, "title": {"type": "string"}}, "required": ["owner", "repo"]}`
 )
 
 var (
@@ -57,7 +58,10 @@ func roleDecls(t *testing.T, repositoryIgnoresCase bool) []byte {
 	return out
 }
 
-var accountPin = map[string]any{"inFold": []any{"madelinecameron", "6rhinos"}, "present": "required"}
+var (
+	accountPin         = map[string]any{"inFold": []any{"madelinecameron", "6rhinos"}, "present": "required"}
+	optionalAccountPin = map[string]any{"inFold": []any{"madelinecameron", "6rhinos"}}
+)
 
 func TestInitAsksOncePerScopeRole(t *testing.T) {
 	ta, p := newInitAppWith(t, map[string]any{"Limit GitHub account": "madelinecameron, 6rhinos"}, roleDecls(t, true))
@@ -69,8 +73,8 @@ func TestInitAsksOncePerScopeRole(t *testing.T) {
 	want := []manifest.Capability{
 		{Name: "github.get_rate_limit", Effect: manifest.EffectRead},
 		{Name: "github.get_repo", Effect: manifest.EffectRead, Pins: map[string]any{"owner": accountPin}},
-		{Name: "github.get_user", Effect: manifest.EffectRead, Pins: map[string]any{"username": accountPin}},
-		{Name: "github.list_org_members", Effect: manifest.EffectRead, Pins: map[string]any{"org": accountPin}},
+		{Name: "github.get_user", Effect: manifest.EffectRead, Pins: map[string]any{"username": optionalAccountPin}},
+		{Name: "github.list_org_members", Effect: manifest.EffectRead, Pins: map[string]any{"org": optionalAccountPin}},
 	}
 	if !reflect.DeepEqual(m.Capabilities, want) {
 		t.Fatalf("capabilities = %+v", m.Capabilities)
@@ -214,8 +218,13 @@ func TestInitAlternativeRoleArgumentsRequireOne(t *testing.T) {
 				ParameterSchemaJson: `{"type": "object", "properties": {"org": {"type": "string", "x-scope": "account"}, "username": {"type": "string", "x-scope": "account"}}}`},
 			{CapabilityId: "github.create_fork", Provider: "github", Description: "Fork.", Effect: read,
 				ParameterSchemaJson: `{"type": "object", "properties": {"owner": {"type": "string", "x-scope": "account"}, "organization": {"type": "string", "x-scope": "account"}}, "required": ["owner"]}`},
+			{CapabilityId: "github.compare", Provider: "github", Description: "Compare.", Effect: read,
+				ParameterSchemaJson: `{"type": "object", "properties": {"org": {"type": "string", "x-scope": "account"}, "username": {"type": "string", "x-scope": "account"}, "repo": {"type": "string", "x-scope": "repository"}, "fork": {"type": "string", "x-scope": "repository"}}}`},
 		},
-		ScopeRoles: []*connectorv1.ScopeRole{{Name: "account", Label: "GitHub account", CaseInsensitive: true}},
+		ScopeRoles: []*connectorv1.ScopeRole{
+			{Name: "account", Label: "GitHub account", CaseInsensitive: true},
+			{Name: "repository", Label: "Repository", CaseInsensitive: true},
+		},
 	}
 	decls, err := protojson.Marshal(resp)
 	if err != nil {
@@ -226,7 +235,8 @@ func TestInitAlternativeRoleArgumentsRequireOne(t *testing.T) {
 
 	anyOf := map[string]any{"inFold": []any{"madelinecameron", "6rhinos"}, "present": "anyOf"}
 	want := []manifest.Capability{
-		{Name: "github.create_fork", Effect: manifest.EffectRead, Pins: map[string]any{"owner": accountPin, "organization": accountPin}},
+		{Name: "github.compare", Effect: manifest.EffectRead, Pins: map[string]any{"org": accountPin, "username": accountPin}},
+		{Name: "github.create_fork", Effect: manifest.EffectRead, Pins: map[string]any{"owner": accountPin, "organization": optionalAccountPin}},
 		{Name: "github.list_repos", Effect: manifest.EffectRead, Pins: map[string]any{"org": anyOf, "username": anyOf}},
 	}
 	if !reflect.DeepEqual(m.Capabilities, want) {
@@ -241,5 +251,73 @@ func TestInitAlternativeRoleArgumentsRequireOne(t *testing.T) {
 	}
 	if !strings.Contains(ta.stdout.String(), "no changes") {
 		t.Fatalf("diff = %s", ta.stdout)
+	}
+}
+
+// rewriteSat changes the sat.yaml of demo in ta's home with change.
+func rewriteSat(t *testing.T, ta *testApp, change func(m *manifest.Manifest)) {
+	t.Helper()
+	m, err := manifest.Load(ta.home.ManifestPath("demo"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	change(m)
+	data, err := m.MarshalYAML()
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := os.WriteFile(ta.home.ManifestPath("demo"), data, 0o644); err != nil {
+		t.Fatal(err)
+	}
+}
+
+func TestEditRoleQuestionDefaultsToEveryPinnedValue(t *testing.T) {
+	ta, p := newInitAppWith(t, map[string]any{"Limit GitHub account": "madelinecameron, 6rhinos"}, roleDecls(t, true))
+	runInit(t, ta, "init", "demo")
+	rewriteSat(t, ta, func(m *manifest.Manifest) {
+		for i, c := range m.Capabilities {
+			if c.Name == "github.get_user" {
+				m.Capabilities[i].Pins = map[string]any{"username": map[string]any{"inFold": []any{"octocat"}}}
+			}
+		}
+	})
+	ta.stdout.Reset()
+
+	p.answers = map[string]any{"Write": true}
+	m := runInit(t, ta, "edit", "demo")
+	if got := p.defaults["Limit GitHub account"]; got != "madelinecameron, 6rhinos, octocat" {
+		t.Fatalf("Limit GitHub account default = %q", got)
+	}
+	if !strings.Contains(ta.stdout.String(), "WIDENS   capabilities[github.get_repo].pins.owner.inFold: added [\"octocat\"]") {
+		t.Fatalf("diff = %s", ta.stdout)
+	}
+	user, _ := m.Capability("github.get_user")
+	want := map[string]any{"username": map[string]any{"inFold": []any{"madelinecameron", "6rhinos", "octocat"}}}
+	if !reflect.DeepEqual(user.Pins, want) {
+		t.Fatalf("get_user pins = %v", user.Pins)
+	}
+}
+
+func TestEditRaisesEffectToTheConnectors(t *testing.T) {
+	ta, p := newInitAppWith(t, map[string]any{"Access": string(accessReadWrite)}, roleDecls(t, true))
+	runInit(t, ta, "init", "demo")
+	rewriteSat(t, ta, func(m *manifest.Manifest) {
+		for i, c := range m.Capabilities {
+			if c.Name == "github.create_issue" {
+				m.Capabilities[i].Effect = manifest.EffectRead
+				m.Capabilities[i].RequireApproval = false
+			}
+		}
+	})
+	ta.stdout.Reset()
+
+	p.answers = map[string]any{"Write": true}
+	m := runInit(t, ta, "edit", "demo")
+	if !strings.Contains(ta.stdout.String(), "WIDENS   capabilities[github.create_issue].effect: effect changed from read to write") {
+		t.Fatalf("diff = %s", ta.stdout)
+	}
+	issue, _ := m.Capability("github.create_issue")
+	if issue.Effect != manifest.EffectWrite || !issue.RequireApproval {
+		t.Fatalf("create_issue = %+v", issue)
 	}
 }
