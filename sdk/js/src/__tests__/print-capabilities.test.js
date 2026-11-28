@@ -78,6 +78,37 @@ describe('printCapabilities', () => {
         });
     });
 
+    it('includes effect, unscoped and scope roles', async () => {
+        const stdout = collector();
+        const stderr = collector();
+        const caps = [
+            { capabilityId: 'a.read', provider: 'a', effect: 'read', unscoped: true },
+            { capabilityId: 'a.drop', provider: 'a', destructive: true },
+        ];
+        const scopeRoles = [{ name: 'account', label: 'Account', caseInsensitive: true }];
+
+        const code = await printCapabilities(caps, { stdout, stderr, scopeRoles });
+
+        expect(code).toBe(0);
+        expect(JSON.parse(stdout.text())).toEqual({
+            capabilities: [
+                { capabilityId: 'a.read', provider: 'a', parameterSchemaJson: '{}', effect: 'EFFECT_READ', unscoped: true },
+                { capabilityId: 'a.drop', provider: 'a', parameterSchemaJson: '{}', effect: 'EFFECT_DESTRUCTIVE' },
+            ],
+            scopeRoles: [{ name: 'account', label: 'Account', caseInsensitive: true }],
+        });
+    });
+
+    it('resolves 1 for an unknown effect', async () => {
+        const stdout = collector();
+        const stderr = collector();
+
+        const code = await printCapabilities([{ capabilityId: 'a.b', provider: 'a', effect: 'delete' }], { stdout, stderr });
+
+        expect(code).toBe(1);
+        expect(stderr.text()).toMatch(/effect delete/);
+    });
+
     it('resolves 1 when stdout fails', async () => {
         const stdout = new Writable({
             write(chunk, enc, cb) {
