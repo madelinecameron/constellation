@@ -448,7 +448,7 @@ func writeFakeCredentials(t *testing.T, h home.Home, name string) {
 	default:
 		f.Credentials = map[string]string{"access_token": fake(t)}
 	}
-	store, err := credstore.For(h, name)
+	store, err := credstore.For(h, nil, name)
 	if err != nil {
 		t.Fatal(err)
 	}

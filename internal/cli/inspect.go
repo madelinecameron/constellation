@@ -32,7 +32,7 @@ func (a *App) inspect(ctx context.Context, args []string) (int, error) {
 	if err != nil {
 		return 0, err
 	}
-	store, err := credstore.For(h, m.Name)
+	store, err := credstore.For(h, a.Keyring, m.Name)
 	if err != nil {
 		return 0, err
 	}

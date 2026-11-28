@@ -91,7 +91,7 @@ func (ta *testApp) verifyWith(addr string) {
 
 func (ta *testApp) stored(t *testing.T, sat string) *credentials.File {
 	t.Helper()
-	store, err := credstore.For(ta.home, sat)
+	store, err := credstore.For(ta.home, ta.Keyring, sat)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -104,7 +104,7 @@ func (ta *testApp) stored(t *testing.T, sat string) *credentials.File {
 
 func (ta *testApp) assertNothingStored(t *testing.T, sat string) {
 	t.Helper()
-	store, err := credstore.For(ta.home, sat)
+	store, err := credstore.For(ta.home, ta.Keyring, sat)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -611,7 +611,7 @@ func TestAuthSavesToVault(t *testing.T) {
 	if _, err := os.Stat(filepath.Join(ta.home.CredentialsDir(), sat+".json")); !errors.Is(err, os.ErrNotExist) {
 		t.Fatalf("credentials file left behind: %v", err)
 	}
-	store, err := credstore.For(ta.home, sat)
+	store, err := credstore.For(ta.home, ta.Keyring, sat)
 	if err != nil {
 		t.Fatal(err)
 	}

@@ -55,7 +55,7 @@ func TestRm(t *testing.T) {
 	if _, err := os.Stat(ta.home.SatDir("demo")); !errors.Is(err, os.ErrNotExist) {
 		t.Errorf("sat dir: %v", err)
 	}
-	store, err := credstore.For(ta.home, "demo")
+	store, err := credstore.For(ta.home, ta.Keyring, "demo")
 	if err != nil {
 		t.Fatal(err)
 	}

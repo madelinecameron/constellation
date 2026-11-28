@@ -99,7 +99,7 @@ func TestVaultStoreLifecycle(t *testing.T) {
 	if err := (&FileStore{Dir: h.CredentialsDir()}).Put(ctx, "my-gh", apiKey("old")); err != nil {
 		t.Fatal(err)
 	}
-	s, err := Choose(h, "my-gh", "kv/team/app", false)
+	s, err := Choose(h, Keychain{}, "my-gh", Destination{Vault: "kv/team/app"})
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -124,7 +124,7 @@ func TestVaultStoreLifecycle(t *testing.T) {
 		t.Fatalf("credentials file left behind: %v", err)
 	}
 
-	got, err := For(h, "my-gh")
+	got, err := For(h, nil, "my-gh")
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -156,7 +156,7 @@ func TestVaultStoreLifecycle(t *testing.T) {
 	if err := vs.Delete(ctx, "my-gh"); err != nil {
 		t.Fatalf("second delete: %v", err)
 	}
-	if after, _ := For(h, "my-gh"); !isFileStore(after) {
+	if after, _ := For(h, nil, "my-gh"); !isFileStore(after) {
 		t.Fatalf("For after delete = %#v", after)
 	}
 }
@@ -191,14 +191,14 @@ func TestFileStorePutSwitchesBackFromVault(t *testing.T) {
 	if err := vs.Put(ctx, "gh", apiKey("v")); err != nil {
 		t.Fatal(err)
 	}
-	fs, err := Choose(h, "gh", "", true)
+	fs, err := Choose(h, Keychain{}, "gh", Destination{File: true})
 	if err != nil {
 		t.Fatal(err)
 	}
 	if err := fs.Put(ctx, "gh", apiKey("f")); err != nil {
 		t.Fatal(err)
 	}
-	s, err := For(h, "gh")
+	s, err := For(h, nil, "gh")
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -244,7 +244,7 @@ func TestVaultStoreDeleteSecretKeepsTheRef(t *testing.T) {
 func TestChooseKeepsTheCurrentStore(t *testing.T) {
 	ctx := context.Background()
 	h := home.Home{Root: t.TempDir()}
-	s, err := Choose(h, "gh", "", false)
+	s, err := Choose(h, Keychain{}, "gh", Destination{})
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -255,14 +255,14 @@ func TestChooseKeepsTheCurrentStore(t *testing.T) {
 	if err := vs.Put(ctx, "gh", apiKey("v")); err != nil {
 		t.Fatal(err)
 	}
-	s, err = Choose(h, "gh", "", false)
+	s, err = Choose(h, Keychain{}, "gh", Destination{})
 	if err != nil {
 		t.Fatal(err)
 	}
 	if got, ok := s.(*VaultStore); !ok || got.Path != "kv/team/app" || got.Field != "shared_gh" || got.RefDir != h.CredentialsDir() {
 		t.Fatalf("Choose with a ref = %#v", s)
 	}
-	if _, err := Choose(h, "gh", "kv/team/app", true); err == nil {
+	if _, err := Choose(h, Keychain{}, "gh", Destination{Vault: "kv/team/app", File: true}); err == nil {
 		t.Fatal("Choose accepted both a Vault path and the file store")
 	}
 }
@@ -321,10 +321,10 @@ func TestForRejectsBadRef(t *testing.T) {
 	if err := os.WriteFile(refPath(h, "gh"), []byte("garbage\n"), 0o600); err != nil {
 		t.Fatal(err)
 	}
-	if _, err := For(h, "gh"); err == nil {
+	if _, err := For(h, nil, "gh"); err == nil {
 		t.Fatal("For accepted a malformed ref")
 	}
-	if _, err := Choose(h, "gh", "-x", false); err == nil {
+	if _, err := Choose(h, Keychain{}, "gh", Destination{Vault: "-x"}); err == nil {
 		t.Fatal("Choose accepted a flag as a path")
 	}
 }
@@ -354,7 +354,7 @@ func TestVaultIntegration(t *testing.T) {
 		}
 	}
 
-	s, err := Choose(h, "my-gh", path, false)
+	s, err := Choose(h, Keychain{}, "my-gh", Destination{Vault: path})
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -362,7 +362,7 @@ func TestVaultIntegration(t *testing.T) {
 		t.Fatal(err)
 	}
 	otherKept()
-	got, err := For(h, "my-gh")
+	got, err := For(h, nil, "my-gh")
 	if err != nil {
 		t.Fatal(err)
 	}

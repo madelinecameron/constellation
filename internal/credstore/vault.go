@@ -269,7 +269,9 @@ func ParseRef(ref string) (path, field string, err error) {
 	return path, field, nil
 }
 
-func readRef(dir, sat string) (*VaultStore, error) {
+// readRef returns the store <dir>/<sat>.ref names, or nil when there is
+// no reference. kr reads keychain references.
+func readRef(dir, sat string, kr Keyring) (Store, error) {
 	path := filepath.Join(dir, sat+".ref")
 	data, err := os.ReadFile(path)
 	if errors.Is(err, os.ErrNotExist) {
@@ -278,7 +280,18 @@ func readRef(dir, sat string) (*VaultStore, error) {
 	if err != nil {
 		return nil, err
 	}
-	vaultPath, field, err := ParseRef(string(data))
+	ref := string(data)
+	if strings.HasPrefix(strings.TrimSpace(ref), keychainScheme) {
+		service, account, err := parseKeychainRef(ref)
+		if err != nil {
+			return nil, fmt.Errorf("%s: %w", path, err)
+		}
+		if account != sat {
+			return nil, fmt.Errorf("%s: names the keychain entry of %s, not %s", path, account, sat)
+		}
+		return &KeychainStore{Keyring: kr, Service: service, RefDir: dir}, nil
+	}
+	vaultPath, field, err := ParseRef(ref)
 	if err != nil {
 		return nil, fmt.Errorf("%s: %w", path, err)
 	}

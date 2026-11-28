@@ -221,7 +221,7 @@ func (a *App) prepare(ctx context.Context, h home.Home, m *manifest.Manifest) ([
 	}
 	var data []byte
 	if len(m.Credentials) > 0 {
-		store, err := credstore.For(h, m.Name)
+		store, err := credstore.For(h, a.Keyring, m.Name)
 		if err != nil {
 			return nil, err
 		}
@@ -505,7 +505,7 @@ func (a *App) credentialsState(ctx context.Context, h home.Home, m *manifest.Man
 	if len(m.Credentials) == 0 {
 		return "not needed", nil
 	}
-	store, err := credstore.For(h, m.Name)
+	store, err := credstore.For(h, a.Keyring, m.Name)
 	if err != nil {
 		return "", err
 	}

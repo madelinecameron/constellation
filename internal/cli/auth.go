@@ -42,11 +42,12 @@ type authOptions struct {
 	noVerify     bool
 	vault        string
 	file         bool
+	keychain     bool
 	timeout      time.Duration
 }
 
 func (a *App) auth(ctx context.Context, args []string) (int, error) {
-	fs := a.flagSet("auth", "<name> [--provider <id>] [--field <name>]... [--client-id <id> --client-secret <secret>] [--no-verify] [--vault <path> | --file]")
+	fs := a.flagSet("auth", "<name> [--provider <id>] [--field <name>]... [--client-id <id> --client-secret <secret>] [--no-verify] [--keychain | --vault <path> | --file]")
 	var o authOptions
 	fs.StringVar(&o.provider, "provider", "", "credential provider to authorize when the manifest declares several")
 	fs.Var(&o.fields, "field", "api_key credential field to prompt for; repeatable (default access_token)")
@@ -55,8 +56,9 @@ func (a *App) auth(ctx context.Context, args []string) (int, error) {
 	fs.StringVar(&o.clientSecret, "client-secret", "", "OAuth client secret (or $"+oauthEnvPrefix+"CLIENT_SECRET, which keeps it out of the process list)")
 	fs.StringVar(&o.listen, "listen", "", "loopback address for the OAuth redirect (default "+defaultListenAddr+")")
 	fs.BoolVar(&o.noVerify, "no-verify", false, "save the credentials without verifying them against the connector")
+	fs.BoolVar(&o.keychain, "keychain", false, "save to the system keychain (the default for a new sat when there is one)")
 	fs.StringVar(&o.vault, "vault", "", "save to this Vault KV v2 entry, e.g. secret/team/app; later commands read the sat's credentials from there (default where they are now)")
-	fs.BoolVar(&o.file, "file", false, "save to a file in the sat home, moving the sat's credentials out of Vault")
+	fs.BoolVar(&o.file, "file", false, "save to a file in the sat home")
 	fs.DurationVar(&o.timeout, "timeout", 5*time.Minute, "how long to wait for the OAuth redirect and verification")
 	pos, err := parse(fs, args)
 	if err != nil {
@@ -65,8 +67,8 @@ func (a *App) auth(ctx context.Context, args []string) (int, error) {
 	if len(pos) != 1 {
 		return 0, usageError(fs, "expected one sat name")
 	}
-	if o.vault != "" && o.file {
-		return 0, usageError(fs, "--vault and --file are mutually exclusive")
+	if n := countTrue(o.vault != "", o.file, o.keychain); n > 1 {
+		return 0, usageError(fs, "--keychain, --vault and --file are mutually exclusive")
 	}
 	h, err := a.home()
 	if err != nil {
@@ -80,11 +82,11 @@ func (a *App) auth(ctx context.Context, args []string) (int, error) {
 	if err != nil {
 		return 0, err
 	}
-	store, err := credstore.Choose(h, m.Name, o.vault, o.file)
+	store, err := credstore.Choose(h, a.keychain(h), m.Name, credstore.Destination{Vault: o.vault, File: o.file, Keychain: o.keychain})
 	if err != nil {
 		return 0, err
 	}
-	prev, prevErr := credstore.For(h, m.Name)
+	prev, prevErr := credstore.For(h, a.Keyring, m.Name)
 	var image string
 	if !o.noVerify {
 		conn := connectorRef{Svc: m.Connector.Svc, Name: m.Connector.Name}
@@ -114,18 +116,20 @@ func (a *App) auth(ctx context.Context, args []string) (int, error) {
 	} else if err := a.verify(ctx, f, image); err != nil {
 		return 0, fmt.Errorf("%w; nothing was saved (use --no-verify to save anyway)", err)
 	}
-	if err := store.Put(ctx, m.Name, f); err != nil {
+	err = store.Put(ctx, m.Name, f)
+	if _, ok := store.(*credstore.KeychainStore); ok && errors.Is(err, credstore.ErrTooBig) && !o.keychain {
+		a.logf("these credentials are %v; saving them to a file instead\n", credstore.ErrTooBig)
+		store = &credstore.FileStore{Dir: h.CredentialsDir()}
+		err = store.Put(ctx, m.Name, f)
+	}
+	if err != nil {
 		return 0, err
 	}
-	if vs, ok := store.(*credstore.VaultStore); ok {
-		ref, err := vs.Ref(m.Name)
-		if err != nil {
-			return 0, err
-		}
-		a.logf("saved credentials for %s to %s\n", m.Name, ref)
-	} else {
-		a.logf("saved credentials for %s\n", m.Name)
+	where, err := store.Location(m.Name)
+	if err != nil {
+		return 0, err
 	}
+	a.logf("saved credentials for %s to %s\n", m.Name, where)
 	if prevErr != nil {
 		a.logf("warning: cannot tell where %s's credentials were kept before (%v); an old copy may remain there\n", m.Name, prevErr)
 		return ExitOK, nil
@@ -154,6 +158,22 @@ func (a *App) deleteOldCopy(ctx context.Context, sat string, prev, store credsto
 		return
 	}
 	a.logf("deleted the old copy from %s\n", from)
+}
+
+// keychain is the keychain h's new credentials go to. Its service is the
+// Compose project name, so two sat homes never share entries.
+func (a *App) keychain(h home.Home) credstore.Keychain {
+	return credstore.Keychain{Keyring: a.Keyring, Service: a.project(h)}
+}
+
+func countTrue(bs ...bool) int {
+	n := 0
+	for _, b := range bs {
+		if b {
+			n++
+		}
+	}
+	return n
 }
 
 func pickCredential(m *manifest.Manifest, provider string) (manifest.Credential, error) {
