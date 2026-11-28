@@ -59,13 +59,13 @@ runs `sat-runtime healthcheck`, which exits 0 once `/readyz` reports ready.
 
 | Path | Contents |
 | --- | --- |
-| `connectors/svc-*` | Python connectors imported from Clawband, grouped by service |
+| `connectors/svc-*` | Python connectors imported from Clawband, grouped by service; see [`connectors.md`](connectors.md) for effect and scope annotations and [`annotating-connectors.md`](annotating-connectors.md) for adding them |
 | `sdk/python`, `sdk/go`, `sdk/js` | Connector SDKs imported from Clawband |
 | `proto/connector/v1` | Connector gRPC contract (package `clawband.connector.v1`) |
 | `gen/` | Go code generated from `proto/` with `make generate` |
 | `cmd/sat`, `internal/cli` | The `sat` command, one file per concern: |
 | `internal/cli/cli.go` | Command table, flag parsing, loading a sat by name |
-| `internal/cli/init.go`, `access.go`, `prompt.go` | `sat init` and `sat edit`: the wizard, access levels and scope pins, terminal prompts |
+| `internal/cli/init.go`, `access.go`, `roles.go`, `prompt.go` | `sat init` and `sat edit`: the wizard, access levels, scope pins from connector roles or argument names, terminal prompts |
 | `internal/cli/build.go` | Finding the checkout and connectors, building images |
 | `internal/cli/lock.go` | Building `sat.lock` from a connector's capabilities |
 | `internal/cli/widen.go` | Diffing two manifests and classifying changes as widening, narrowing or neutral |

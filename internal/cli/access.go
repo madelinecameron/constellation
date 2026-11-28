@@ -33,12 +33,27 @@ func (l accessLevel) describe(service string) string {
 }
 
 // access asks for an access level and returns the capabilities it grants,
-// with scope pins. Capabilities already in sat.yaml keep their settings;
-// new ones get their guessed effect, and approval unless they only read.
+// with scope pins. Capabilities already in sat.yaml keep their settings,
+// with their effect raised to the connector's if it declares a higher one;
+// new ones get their effect, and approval unless they only read. When the
+// connector declares scope roles, it asks for them first and leaves out of
+// Read only and Read and write the tools that cannot be limited to them.
 func (w *wizard) access() (accessLevel, []manifest.Capability, error) {
-	var reads, writes []string
+	var limits []roleLimit
+	if len(w.roles) > 0 {
+		var err error
+		if limits, err = w.askRoles(); err != nil {
+			return "", nil, err
+		}
+	}
+	var reads, writes, leftOut []string
 	for _, name := range slices.Sorted(maps.Keys(w.decls)) {
-		switch guessEffect(w.decls[name]) {
+		effect := guessEffect(w.decls[name])
+		if effect != manifest.EffectDestructive && len(unlimitedRoles(w.decls[name], limits)) > 0 {
+			leftOut = append(leftOut, name)
+			continue
+		}
+		switch effect {
 		case manifest.EffectRead:
 			reads = append(reads, name)
 		case manifest.EffectWrite:
@@ -82,29 +97,50 @@ func (w *wizard) access() (accessLevel, []manifest.Capability, error) {
 	switch level {
 	case accessRead:
 		names = reads
+		w.reportLeftOut(limits, slices.DeleteFunc(leftOut, func(name string) bool {
+			return guessEffect(w.decls[name]) != manifest.EffectRead
+		}))
 	case accessReadWrite:
 		names = readWrite
+		w.reportLeftOut(limits, leftOut)
 	default:
 		if names, err = w.pickCapabilities(); err != nil {
 			return "", nil, err
 		}
+		w.reportUnlimited(limits, names)
 	}
 
 	caps := make([]manifest.Capability, 0, len(names))
 	for _, name := range names {
 		if old, ok := w.oldCapability(name); ok {
 			old.Pins = maps.Clone(old.Pins)
-			caps = append(caps, old)
+			caps = append(caps, w.raiseEffect(old))
 			continue
 		}
 		c := manifest.Capability{Name: name, Effect: guessEffect(w.decls[name])}
 		c.RequireApproval = c.Effect != manifest.EffectRead
 		caps = append(caps, c)
 	}
-	if err := w.scopePins(caps); err != nil {
+	if len(w.roles) > 0 {
+		w.rolePins(caps, limits)
+	} else if err := w.scopePins(caps); err != nil {
 		return "", nil, err
 	}
 	return level, caps, nil
+}
+
+// raiseEffect raises c's effect to the one the connector declares for it
+// when that is higher, and then requires approval unless c only reads. The
+// diff against the old sat.yaml reports it as widening.
+func (w *wizard) raiseEffect(c manifest.Capability) manifest.Capability {
+	declared, ok := declaredEffect(w.decls[c.Name])
+	if !ok || effectRank[declared] <= effectRank[c.Effect] {
+		return c
+	}
+	w.logf("%s: the connector now declares effect %s, raised from %s\n", c.Name, declared, c.Effect)
+	c.Effect = declared
+	c.RequireApproval = c.RequireApproval || declared != manifest.EffectRead
+	return c
 }
 
 var scopeArgument = regexp.MustCompile(`^(owner|repo|repository|org|organization|workspace|team|project|account|calendar|folder|drive|channel|zone|site|board|base|space|bucket|domain|database|namespace|environment|store|shop|mailbox|server|guild)(_?(id|name|slug|key|gid))?$`)
@@ -209,25 +245,69 @@ func scopeValue(caps []manifest.Capability, with []int, arg string) (string, boo
 	return value, true
 }
 
+// renderScope is the value a scope question shows for a pin with a single
+// eq or in, as the heuristic scope questions write it.
 func renderScope(raw any) (string, bool) {
-	leaf, ok := raw.(map[string]any)
-	if !ok || len(leaf) != 1 {
+	p, ok := parseScopePin(raw)
+	if !ok || p.required || p.op == "inFold" {
 		return "", false
 	}
-	if v, ok := leaf["eq"].(string); ok {
-		return v, true
-	}
-	list, ok := leaf["in"].([]any)
+	return strings.Join(p.values, ", "), true
+}
+
+// renderRoleScope is renderScope that also takes the pins role questions
+// write: inFold, and present: required or anyOf.
+func renderRoleScope(raw any) (string, bool) {
+	p, ok := parseScopePin(raw)
 	if !ok {
 		return "", false
 	}
-	values := make([]string, len(list))
-	for i, v := range list {
-		if values[i], ok = v.(string); !ok {
-			return "", false
+	return strings.Join(p.values, ", "), true
+}
+
+// scopePin is a pin leaf of one eq, in or inFold of strings, optionally
+// with present: required or anyOf.
+type scopePin struct {
+	op       string
+	values   []string
+	required bool
+}
+
+func parseScopePin(raw any) (scopePin, bool) {
+	leaf, ok := raw.(map[string]any)
+	if !ok {
+		return scopePin{}, false
+	}
+	var p scopePin
+	for op, v := range leaf {
+		switch op {
+		case "present":
+			if v != "required" && v != "anyOf" {
+				return scopePin{}, false
+			}
+			p.required = true
+		case "eq":
+			s, ok := v.(string)
+			if !ok || p.op != "" {
+				return scopePin{}, false
+			}
+			p.op, p.values = op, []string{s}
+		case "in", "inFold":
+			list, ok := v.([]any)
+			if !ok || p.op != "" {
+				return scopePin{}, false
+			}
+			p.op, p.values = op, make([]string, len(list))
+			for i, v := range list {
+				if p.values[i], ok = v.(string); !ok {
+					return scopePin{}, false
+				}
+			}
+		default:
+			return scopePin{}, false
 		}
 	}
-	return strings.Join(values, ", "), true
+	return p, p.op != ""
 }
 
 // defaultCredentialKind is oauth2 when the capabilities declare scopes,

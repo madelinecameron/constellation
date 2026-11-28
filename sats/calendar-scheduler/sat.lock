@@ -4,7 +4,7 @@
   "capabilities": [
     {
       "name": "calendly.create_single_use_scheduling_link",
-      "schema_sha256": "66f070316af6a407d83b02875232c293d90dc1b1452c04570eab99f4773bfbca"
+      "schema_sha256": "d2b4519b08375d4a0da1be3b92215554573280ba53975b5299c2c021dcaf62eb"
     },
     {
       "name": "calendly.get_current_user",

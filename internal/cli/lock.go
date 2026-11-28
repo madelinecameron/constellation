@@ -13,22 +13,29 @@ import (
 // parseCapabilities decodes --print-capabilities output, the protobuf JSON
 // form of GetCapabilitiesResponse.
 func parseCapabilities(out []byte) (map[string]*connectorv1.CapabilityDeclaration, error) {
+	decls, _, err := parseConnector(out)
+	return decls, err
+}
+
+// parseConnector is parseCapabilities that also returns the scope roles
+// the connector declares.
+func parseConnector(out []byte) (map[string]*connectorv1.CapabilityDeclaration, []*connectorv1.ScopeRole, error) {
 	var resp connectorv1.GetCapabilitiesResponse
 	if err := protojson.Unmarshal(out, &resp); err != nil {
-		return nil, fmt.Errorf("parsing connector capabilities: %w", err)
+		return nil, nil, fmt.Errorf("parsing connector capabilities: %w", err)
 	}
 	decls := map[string]*connectorv1.CapabilityDeclaration{}
 	for _, d := range resp.GetCapabilities() {
 		if _, dup := decls[d.GetCapabilityId()]; dup {
-			return nil, fmt.Errorf("connector declares capability %s more than once", d.GetCapabilityId())
+			return nil, nil, fmt.Errorf("connector declares capability %s more than once", d.GetCapabilityId())
 		}
 		decls[d.GetCapabilityId()] = d
 	}
-	return decls, nil
+	return decls, resp.GetScopeRoles(), nil
 }
 
-// buildLock locks every capability m declares to the hash of the connector's
-// parameter_schema_json for it. The runtime hashes the same string from
+// buildLock locks every capability m declares to manifest.CapabilityHash of
+// the connector's declaration of it. The runtime hashes the declaration from
 // GetCapabilities with the same function.
 func buildLock(m *manifest.Manifest, decls map[string]*connectorv1.CapabilityDeclaration) (*manifest.Lock, error) {
 	sum, err := m.SHA256()
@@ -46,7 +53,10 @@ func buildLock(m *manifest.Manifest, decls map[string]*connectorv1.CapabilityDec
 		if err := c.CheckConnectorDescription(d.GetDescription()); err != nil {
 			return nil, err
 		}
-		hash, err := manifest.SchemaHash([]byte(d.GetParameterSchemaJson()))
+		if err := c.CheckConnectorEffect(d.GetEffect()); err != nil {
+			return nil, err
+		}
+		hash, err := manifest.CapabilityHash(d)
 		if err != nil {
 			return nil, fmt.Errorf("capability %s: %w", c.Name, err)
 		}

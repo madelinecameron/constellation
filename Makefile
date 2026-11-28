@@ -1,4 +1,4 @@
-.PHONY: build install test lint vet fmt fmt-check generate proto-lint secrets image-base e2e
+.PHONY: build install test lint vet fmt fmt-check generate proto-lint secrets image-base e2e relock
 
 GO       := go
 GO_FILES := $(shell find . -name '*.go' -not -path './.git/*' -not -path './connectors/*' -not -path './sdk/*' -not -path './gen/*')
@@ -59,3 +59,8 @@ image-connector-%: image-base
 # the sats' APIs.
 e2e: $(addprefix image-connector-,$(E2E_CONNECTORS))
 	SAT_E2E=1 $(GO) test -count=1 -v ./e2e/
+
+# Rewrites the sat.lock of each reference sat from freshly built connector
+# images. Run it after changing a connector the reference sats use.
+relock: $(addprefix image-connector-,$(E2E_CONNECTORS))
+	SAT_RELOCK=1 $(GO) test -count=1 -run TestRelockReferenceSats -v ./internal/cli/

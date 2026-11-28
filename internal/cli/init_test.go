@@ -710,3 +710,25 @@ func TestConnectorHostsSkipsTestsAndExamples(t *testing.T) {
 		t.Fatalf("hosts = %v", hosts)
 	}
 }
+
+func TestDeclaredEffectBeatsTheName(t *testing.T) {
+	for _, tt := range []struct {
+		d     *connectorv1.CapabilityDeclaration
+		want  manifest.Effect
+		label string
+	}{
+		{&connectorv1.CapabilityDeclaration{CapabilityId: "x.get_token", Effect: connectorv1.Effect_EFFECT_WRITE}, manifest.EffectWrite, "[write]"},
+		{&connectorv1.CapabilityDeclaration{CapabilityId: "x.sync", Effect: connectorv1.Effect_EFFECT_READ}, manifest.EffectRead, "[read]"},
+		{&connectorv1.CapabilityDeclaration{CapabilityId: "x.get_thing", Effect: connectorv1.Effect_EFFECT_DESTRUCTIVE}, manifest.EffectDestructive, "[destructive]"},
+		{&connectorv1.CapabilityDeclaration{CapabilityId: "x.purge", Description: manifest.DestructivePrefix + "Purge."}, manifest.EffectDestructive, "[destructive]"},
+		{&connectorv1.CapabilityDeclaration{CapabilityId: "x.get_thing"}, manifest.EffectRead, "[read] (guessed)"},
+		{&connectorv1.CapabilityDeclaration{CapabilityId: "x.sync"}, manifest.EffectWrite, "[write] (guessed)"},
+	} {
+		if got := guessEffect(tt.d); got != tt.want {
+			t.Errorf("%s effect = %s, want %s", tt.d.GetCapabilityId(), got, tt.want)
+		}
+		if got := effectLabel(tt.d); got != tt.label {
+			t.Errorf("%s label = %q, want %q", tt.d.GetCapabilityId(), got, tt.label)
+		}
+	}
+}

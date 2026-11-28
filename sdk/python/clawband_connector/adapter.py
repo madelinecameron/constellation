@@ -34,9 +34,10 @@ DESTRUCTIVE_PROBE = "DESTRUCTIVE_PROBE"
 _NO_VERIFY_MESSAGE = "Connector does not define verify()."
 
 # Set by the servicer for the duration of a Verify RPC to the ids of the
-# connector's destructive capabilities, so probe_verify can refuse them.
-destructive_capability_ids: contextvars.ContextVar[frozenset] = contextvars.ContextVar(
-    "destructive_capability_ids", default=frozenset()
+# connector's capabilities that are not read-only, so probe_verify can refuse
+# them.
+unsafe_probe_ids: contextvars.ContextVar[frozenset] = contextvars.ContextVar(
+    "unsafe_probe_ids", default=frozenset()
 )
 
 
@@ -82,16 +83,17 @@ def probe_verify(
 
     Calls ``adapter.execute(capability_id, params or {}, credentials)``.
     Success means verified. Any error is returned as the result; no other
-    capability is tried. Refuses capabilities the connector marks destructive.
+    capability is tried. Refuses any capability that is not read-only: one
+    declared write or destructive, or an undeclared one marked destructive.
 
     ``check`` receives the capability's result for providers that report a
     bad credential in a 2xx body. Returning a message fails the verify as
     INVALID_TOKEN; returning None accepts it.
     """
-    if capability_id in destructive_capability_ids.get():
+    if capability_id in unsafe_probe_ids.get():
         return _failure(
             DESTRUCTIVE_PROBE,
-            f"verify probe {capability_id} is destructive; refusing to run it",
+            f"verify probe {capability_id} is not read-only; refusing to run it",
             capability_id,
         )
     try:
@@ -135,7 +137,7 @@ __all__ = [
     "Adapter",
     "probe_verify",
     "no_verify_method_result",
-    "destructive_capability_ids",
+    "unsafe_probe_ids",
     "DESTRUCTIVE_PROBE",
     "NETWORK_ERROR",
     "NO_VERIFY_METHOD",

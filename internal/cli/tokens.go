@@ -195,7 +195,7 @@ func pinnedValues(m *manifest.Manifest, arg string) []string {
 		if !ok {
 			continue
 		}
-		v, ok := renderScope(raw)
+		v, ok := renderRoleScope(raw)
 		if !ok {
 			return nil
 		}

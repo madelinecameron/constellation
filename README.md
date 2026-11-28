@@ -49,10 +49,10 @@ sat up                                 # start every sat
 sat connect claude-code                # add them to Claude Code
 ```
 
-`sat init` builds the connector image the first time, asks what access the
-sat should have (read only, read and write, or picked tools) and which
-repository to limit it to, and writes `sat.yaml` and `sat.lock`. It needs an
-interactive terminal.
+`sat init` builds the connector image the first time, asks which accounts
+and repositories to limit the sat to and what access it should have (read
+only, read and write, or picked tools), and writes `sat.yaml` and
+`sat.lock`. It needs an interactive terminal.
 
 `sat auth` opens the page that creates the token, with its permissions
 filled in where the service allows it (GitHub and GitLab), asks for the

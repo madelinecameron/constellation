@@ -18,6 +18,26 @@ message GetCapabilitiesRequest {}
 
 message GetCapabilitiesResponse {
   repeated CapabilityDeclaration capabilities = 1;
+  // Roles a parameter schema property may name with "x-scope".
+  repeated ScopeRole scope_roles = 2;
+}
+
+// What a capability does to the resources it touches.
+enum Effect {
+  EFFECT_UNSPECIFIED = 0;
+  EFFECT_READ = 1;
+  EFFECT_WRITE = 2;
+  EFFECT_DESTRUCTIVE = 3;
+}
+
+// A kind of scope a sat can be pinned to, such as a GitHub account. A
+// parameter_schema_json property carrying "x-scope": "<name>" names the scope
+// the call acts within.
+message ScopeRole {
+  string name = 1;                     // e.g. "account"
+  string label = 2;                    // e.g. "GitHub account"
+  string description = 3;
+  bool case_insensitive = 4;           // Whether values compare case-insensitively
 }
 
 message CapabilityDeclaration {
@@ -30,6 +50,8 @@ message CapabilityDeclaration {
   int32 timeout_override_ms = 6;
   repeated string required_scopes = 7; // OAuth scopes this capability requires
   repeated ScopeOption scope_options = 8; // Scope-to-capability mapping for OAuth UI
+  Effect effect = 9;
+  bool unscoped = 10;                  // Touches nothing a sat can be scoped to
 }
 
 message ScopeOption {

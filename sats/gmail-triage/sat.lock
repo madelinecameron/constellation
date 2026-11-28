@@ -32,7 +32,7 @@
     },
     {
       "name": "gmail.modify_labels",
-      "schema_sha256": "253eb8b275656e75243f9a80ab8533c0416b1241f54a9e2ca2442e45cb4d66a5"
+      "schema_sha256": "ce898914196f72e8063f8cad20ce466d330b0a4adec3eb2420603c51267b1d7a"
     },
     {
       "name": "gmail.read_body",
