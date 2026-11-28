@@ -118,7 +118,7 @@ func (a *App) auth(ctx context.Context, args []string) (int, error) {
 	}
 	err = store.Put(ctx, m.Name, f)
 	if _, ok := store.(*credstore.KeychainStore); ok && err != nil && !o.keychain {
-		a.logf("could not save to the system keychain (%v); saving to a file instead\n", err)
+		a.logf("%v; saving to a file instead\n", err)
 		store = &credstore.FileStore{Dir: h.CredentialsDir()}
 		err = store.Put(ctx, m.Name, f)
 	}

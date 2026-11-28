@@ -121,7 +121,7 @@ func TestAuthFallsBackToFileWhenKeychainFails(t *testing.T) {
 	if code := ta.run("auth", sat, "--no-verify"); code != ExitOK {
 		t.Fatalf("exit = %d: %s", code, ta.stderr)
 	}
-	for _, want := range []string{"could not save to the system keychain", "IsLocked", "saving to a file instead", "to " + ta.credentialsFile(sat)} {
+	for _, want := range []string{"the system keychain is locked or unavailable (" + errLocked.Error() + "); saving to a file instead", "to " + ta.credentialsFile(sat)} {
 		if !strings.Contains(ta.stderr.String(), want) {
 			t.Errorf("stderr lacks %q:\n%s", want, ta.stderr)
 		}
