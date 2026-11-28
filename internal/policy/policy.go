@@ -6,7 +6,8 @@
 // capability gets one permit; anything else is denied by Cedar's default.
 //
 // Cedar carries the eq and in pins on top-level arguments. Every other pin
-// (notIn, present, lte, gte, minLength, maxLength, matches, nested arguments)
+// (inFold, notIn, present, lte, gte, minLength, maxLength, matches, nested
+// arguments)
 // is checked in Go after Cedar allows the call, as is any Cedar pin whose
 // argument is not a string, boolean or integer at call time.
 package policy
@@ -43,10 +44,11 @@ type Decision struct {
 
 // Violation is one parameter pin a call broke.
 type Violation struct {
-	// Param is the dotted path of the parameter, such as headers.reply_to.
+	// Param is the dotted path of the parameter, such as headers.reply_to,
+	// or the paths of a present: anyOf group joined by commas.
 	Param string
 	// Rule is the pin operator, such as in or notIn, "present" for
-	// present: required or forbidden, or "object" when a parameter with
+	// present: required, anyOf or forbidden, or "object" when a parameter with
 	// nested pins is not an object.
 	Rule string
 }

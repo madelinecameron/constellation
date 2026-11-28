@@ -133,6 +133,43 @@ func TestCheckCapabilitiesReadMarkedDestructive(t *testing.T) {
 	}
 }
 
+func TestCheckCapabilitiesEffectChangesHash(t *testing.T) {
+	decls := demoCapabilities()
+	decls[0].Effect = connectorv1.Effect_EFFECT_READ
+	err := checkDemo(t, decls)
+	if err == nil || !strings.Contains(err.Error(), "demo.list_items: schema sha256 is") {
+		t.Fatalf("err = %v, want a hash mismatch from the new effect", err)
+	}
+}
+
+func TestCheckCapabilitiesReadDeclaredWrite(t *testing.T) {
+	decls := demoCapabilities()
+	decls[0].Effect = connectorv1.Effect_EFFECT_WRITE
+	files := writeSat(t, demoManifest, decls, time.Now().Add(time.Hour))
+	s, err := loadDemo(t, files)
+	if err != nil {
+		t.Fatal(err)
+	}
+	_, err = checkCapabilities(s.manifest, s.lock, decls)
+	if err == nil || !strings.Contains(err.Error(), "sat.yaml declares demo.list_items with effect read, but the connector declares effect write") {
+		t.Fatalf("err = %v, want a read capability the connector declares write", err)
+	}
+}
+
+func TestCheckCapabilitiesAnnotated(t *testing.T) {
+	decls := demoCapabilities()
+	decls[0].Effect = connectorv1.Effect_EFFECT_READ
+	decls[0].Unscoped = true
+	files := writeSat(t, demoManifest, decls, time.Now().Add(time.Hour))
+	s, err := loadDemo(t, files)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if _, err := checkCapabilities(s.manifest, s.lock, decls); err != nil {
+		t.Fatal(err)
+	}
+}
+
 func TestCheckCapabilitiesDuplicate(t *testing.T) {
 	decls := append(demoCapabilities(), demoCapabilities()[0])
 	err := checkDemo(t, decls)

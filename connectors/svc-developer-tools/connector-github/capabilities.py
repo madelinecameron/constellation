@@ -4,6 +4,10 @@ GitHub uses OAuth 2.0 — ``required_scopes`` map to GitHub's classic OAuth
 scope strings and are surfaced verbatim in the authorize URL.
 """
 
+from clawband_connector import annotations as _annotations
+
+from annotations import ANNOTATIONS
+
 # Reusable property fragments — keep the table-style schemas DRY.
 _OWNER = {"type": "string", "description": "Repository owner (user or org)"}
 _REPO = {"type": "string", "description": "Repository name"}
@@ -2094,7 +2098,6 @@ CAPABILITIES = [
             "required": ["owner", "repo", "number", "body"],
         },
         "required_scopes": ["repo"],
-        "destructive": True,
     },
     # --- Issues ---
     {
@@ -2153,7 +2156,6 @@ CAPABILITIES = [
             "required": ["owner", "repo", "title"],
         },
         "required_scopes": ["repo"],
-        "destructive": True,
     },
     {
         "capability_id": "github.create_issue_comment",
@@ -2170,7 +2172,6 @@ CAPABILITIES = [
             "required": ["owner", "repo", "number", "body"],
         },
         "required_scopes": ["repo"],
-        "destructive": True,
     },
     # --- User ---
     {
@@ -2277,7 +2278,6 @@ CAPABILITIES = [
             "required": ["owner", "repo", "tag_name"],
         },
         "required_scopes": ["repo"],
-        "destructive": True,
     },
     # --- Actions / workflows ---
     {
@@ -2398,7 +2398,6 @@ CAPABILITIES = [
             "required": ["owner", "repo", "run_id"],
         },
         "required_scopes": ["repo"],
-        "destructive": True,
     },
     {
         "capability_id": "github.rerun_failed_jobs",
@@ -2418,7 +2417,6 @@ CAPABILITIES = [
             "required": ["owner", "repo", "run_id"],
         },
         "required_scopes": ["repo"],
-        "destructive": True,
     },
     {
         "capability_id": "github.cancel_workflow_run",
@@ -2438,7 +2436,6 @@ CAPABILITIES = [
             "required": ["owner", "repo", "run_id"],
         },
         "required_scopes": ["repo"],
-        "destructive": True,
     },
     {
         "capability_id": "github.dispatch_workflow",
@@ -2463,7 +2460,6 @@ CAPABILITIES = [
             "required": ["owner", "repo", "workflow_id", "ref"],
         },
         "required_scopes": ["workflow"],
-        "destructive": True,
     },
     # --- Deployments ---
     {
@@ -2504,7 +2500,6 @@ CAPABILITIES = [
             "required": ["owner", "repo", "ref"],
         },
         "required_scopes": ["repo"],
-        "destructive": True,
     },
     {
         "capability_id": "github.create_deployment_status",
@@ -2539,7 +2534,6 @@ CAPABILITIES = [
             "required": ["owner", "repo", "deployment_id", "state"],
         },
         "required_scopes": ["repo"],
-        "destructive": True,
     },
     # --- PR review comments / reviews ---
     {
@@ -2587,7 +2581,6 @@ CAPABILITIES = [
             ],
         },
         "required_scopes": ["repo"],
-        "destructive": True,
     },
     {
         "capability_id": "github.create_review",
@@ -2613,7 +2606,6 @@ CAPABILITIES = [
             "required": ["owner", "repo", "number"],
         },
         "required_scopes": ["repo"],
-        "destructive": True,
     },
     {
         "capability_id": "github.merge_pull",
@@ -2639,7 +2631,6 @@ CAPABILITIES = [
             "required": ["owner", "repo", "number"],
         },
         "required_scopes": ["repo"],
-        "destructive": True,
     },
     {
         "capability_id": "github.update_pull",
@@ -2659,7 +2650,6 @@ CAPABILITIES = [
             "required": ["owner", "repo", "number"],
         },
         "required_scopes": ["repo"],
-        "destructive": True,
     },
     # --- Search ---
     {
@@ -2758,7 +2748,6 @@ CAPABILITIES = [
             "required": ["files"],
         },
         "required_scopes": ["gist"],
-        "destructive": True,
     },
     {
         "capability_id": "github.update_gist",
@@ -2774,7 +2763,6 @@ CAPABILITIES = [
             "required": ["gist_id"],
         },
         "required_scopes": ["gist"],
-        "destructive": True,
     },
     {
         "capability_id": "github.delete_gist",
@@ -2822,7 +2810,6 @@ CAPABILITIES = [
             "required": ["owner", "repo", "path", "message", "content"],
         },
         "required_scopes": ["repo"],
-        "destructive": True,
     },
     {
         "capability_id": "github.delete_file",
@@ -2879,7 +2866,6 @@ CAPABILITIES = [
             "required": ["owner", "repo", "number"],
         },
         "required_scopes": ["repo"],
-        "destructive": True,
     },
     {
         "capability_id": "github.list_user_issues",
@@ -3036,7 +3022,6 @@ CAPABILITIES = [
             "required": ["owner", "repo", "comment_id", "body"],
         },
         "required_scopes": ["repo"],
-        "destructive": True,
     },
     {
         "capability_id": "github.delete_issue_comment",
@@ -3143,7 +3128,6 @@ CAPABILITIES = [
             "required": ["owner", "repo", "number"],
         },
         "required_scopes": ["repo"],
-        "destructive": True,
     },
     {
         "capability_id": "github.unlock_issue",
@@ -3159,7 +3143,6 @@ CAPABILITIES = [
             "required": ["owner", "repo", "number"],
         },
         "required_scopes": ["repo"],
-        "destructive": True,
     },
     {
         "capability_id": "github.list_assignees",
@@ -3210,7 +3193,6 @@ CAPABILITIES = [
             "required": ["owner", "repo", "number", "assignees"],
         },
         "required_scopes": ["repo"],
-        "destructive": True,
     },
     {
         "capability_id": "github.remove_assignees",
@@ -3262,7 +3244,6 @@ CAPABILITIES = [
             "required": ["owner", "repo", "number", "labels"],
         },
         "required_scopes": ["repo"],
-        "destructive": True,
     },
     {
         "capability_id": "github.set_issue_labels",
@@ -3279,7 +3260,6 @@ CAPABILITIES = [
             "required": ["owner", "repo", "number", "labels"],
         },
         "required_scopes": ["repo"],
-        "destructive": True,
     },
     {
         "capability_id": "github.remove_issue_label",
@@ -3368,7 +3348,6 @@ CAPABILITIES = [
             "required": ["owner", "repo", "name"],
         },
         "required_scopes": ["repo"],
-        "destructive": True,
     },
     {
         "capability_id": "github.update_label",
@@ -3393,7 +3372,6 @@ CAPABILITIES = [
             "required": ["owner", "repo", "name"],
         },
         "required_scopes": ["repo"],
-        "destructive": True,
     },
     {
         "capability_id": "github.delete_label",
@@ -3481,7 +3459,6 @@ CAPABILITIES = [
             "required": ["owner", "repo", "title"],
         },
         "required_scopes": ["repo"],
-        "destructive": True,
     },
     {
         "capability_id": "github.update_milestone",
@@ -3511,7 +3488,6 @@ CAPABILITIES = [
             "required": ["owner", "repo", "milestone_number"],
         },
         "required_scopes": ["repo"],
-        "destructive": True,
     },
     {
         "capability_id": "github.delete_milestone",
@@ -3598,7 +3574,6 @@ CAPABILITIES = [
             "required": ["owner", "repo", "number", "sub_issue_id"],
         },
         "required_scopes": ["repo"],
-        "destructive": True,
     },
     {
         "capability_id": "github.remove_sub_issue",
@@ -3640,7 +3615,6 @@ CAPABILITIES = [
             "required": ["owner", "repo", "number", "sub_issue_id"],
         },
         "required_scopes": ["repo"],
-        "destructive": True,
     },
     {
         "capability_id": "github.list_issue_blocked_by",
@@ -3691,7 +3665,6 @@ CAPABILITIES = [
             "required": ["owner", "repo", "number", "issue_id"],
         },
         "required_scopes": ["repo"],
-        "destructive": True,
     },
     {
         "capability_id": "github.remove_issue_blocked_by",
@@ -3754,7 +3727,6 @@ CAPABILITIES = [
             "required": ["owner", "repo", "head", "base"],
         },
         "required_scopes": ["repo"],
-        "destructive": True,
     },
     {
         "capability_id": "github.list_pull_commits",
@@ -3823,7 +3795,6 @@ CAPABILITIES = [
             "required": ["owner", "repo", "number"],
         },
         "required_scopes": ["repo"],
-        "destructive": True,
     },
     # --- Pulls: reviews ---
     {
@@ -3878,7 +3849,6 @@ CAPABILITIES = [
             "required": ["owner", "repo", "number", "review_id", "body"],
         },
         "required_scopes": ["repo"],
-        "destructive": True,
     },
     {
         "capability_id": "github.delete_pending_review",
@@ -3918,7 +3888,6 @@ CAPABILITIES = [
             "required": ["owner", "repo", "number", "review_id", "event"],
         },
         "required_scopes": ["repo"],
-        "destructive": True,
     },
     {
         "capability_id": "github.dismiss_review",
@@ -3939,7 +3908,6 @@ CAPABILITIES = [
             "required": ["owner", "repo", "number", "review_id", "message"],
         },
         "required_scopes": ["repo"],
-        "destructive": True,
     },
     {
         "capability_id": "github.list_review_comments_for_review",
@@ -4013,7 +3981,6 @@ CAPABILITIES = [
             "required": ["owner", "repo", "comment_id", "body"],
         },
         "required_scopes": ["repo"],
-        "destructive": True,
     },
     {
         "capability_id": "github.delete_review_comment",
@@ -4047,7 +4014,6 @@ CAPABILITIES = [
             "required": ["owner", "repo", "number", "comment_id", "body"],
         },
         "required_scopes": ["repo"],
-        "destructive": True,
     },
     # --- Pulls: requested reviewers ---
     {
@@ -4085,7 +4051,6 @@ CAPABILITIES = [
             "required": ["owner", "repo", "number"],
         },
         "required_scopes": ["repo"],
-        "destructive": True,
     },
     {
         "capability_id": "github.remove_requested_reviewers",
@@ -4132,7 +4097,6 @@ CAPABILITIES = [
             "required": ["owner", "repo", "content"],
         },
         "required_scopes": ["repo"],
-        "destructive": True,
     },
     {
         "capability_id": "github.get_git_blob",
@@ -4181,7 +4145,6 @@ CAPABILITIES = [
             "required": ["owner", "repo", "message", "tree"],
         },
         "required_scopes": ["repo"],
-        "destructive": True,
     },
     {
         "capability_id": "github.get_git_commit",
@@ -4258,7 +4221,6 @@ CAPABILITIES = [
             "required": ["owner", "repo", "ref", "sha"],
         },
         "required_scopes": ["repo"],
-        "destructive": True,
     },
     {
         "capability_id": "github.update_git_ref",
@@ -4285,7 +4247,6 @@ CAPABILITIES = [
             "required": ["owner", "repo", "ref", "sha"],
         },
         "required_scopes": ["repo"],
-        "destructive": True,
     },
     {
         "capability_id": "github.delete_git_ref",
@@ -4331,7 +4292,6 @@ CAPABILITIES = [
             "required": ["owner", "repo", "tag", "message", "object", "type"],
         },
         "required_scopes": ["repo"],
-        "destructive": True,
     },
     {
         "capability_id": "github.get_git_tag",
@@ -4373,7 +4333,6 @@ CAPABILITIES = [
             "required": ["owner", "repo", "tree"],
         },
         "required_scopes": ["repo"],
-        "destructive": True,
     },
     {
         "capability_id": "github.get_git_tree",
@@ -4580,7 +4539,6 @@ CAPABILITIES = [
             "required": ["owner", "repo", "auto_trigger_checks"],
         },
         "required_scopes": ["repo"],
-        "destructive": True,
     },
     {
         "capability_id": "github.get_combined_status",
@@ -4656,7 +4614,6 @@ CAPABILITIES = [
             "required": ["owner", "repo", "sha", "state"],
         },
         "required_scopes": ["repo"],
-        "destructive": True,
     },
     # --- Commit comments ---
     {
@@ -4722,7 +4679,6 @@ CAPABILITIES = [
             "required": ["owner", "repo", "commit_sha", "body"],
         },
         "required_scopes": ["repo"],
-        "destructive": True,
     },
     {
         "capability_id": "github.get_commit_comment",
@@ -4754,7 +4710,6 @@ CAPABILITIES = [
             "required": ["owner", "repo", "comment_id", "body"],
         },
         "required_scopes": ["repo"],
-        "destructive": True,
     },
     {
         "capability_id": "github.delete_commit_comment",
@@ -4806,7 +4761,6 @@ CAPABILITIES = [
             "required": ["owner", "repo", "number", "content"],
         },
         "required_scopes": ["repo"],
-        "destructive": True,
     },
     {
         "capability_id": "github.delete_issue_reaction",
@@ -4863,7 +4817,6 @@ CAPABILITIES = [
             "required": ["owner", "repo", "comment_id", "content"],
         },
         "required_scopes": ["repo"],
-        "destructive": True,
     },
     {
         "capability_id": "github.delete_issue_comment_reaction",
@@ -4920,7 +4873,6 @@ CAPABILITIES = [
             "required": ["owner", "repo", "comment_id", "content"],
         },
         "required_scopes": ["repo"],
-        "destructive": True,
     },
     {
         "capability_id": "github.delete_commit_comment_reaction",
@@ -4977,7 +4929,6 @@ CAPABILITIES = [
             "required": ["owner", "repo", "comment_id", "content"],
         },
         "required_scopes": ["repo"],
-        "destructive": True,
     },
     {
         "capability_id": "github.delete_review_comment_reaction",
@@ -5034,7 +4985,6 @@ CAPABILITIES = [
             "required": ["owner", "repo", "release_id", "content"],
         },
         "required_scopes": ["repo"],
-        "destructive": True,
     },
     {
         "capability_id": "github.delete_release_reaction",
@@ -5289,7 +5239,6 @@ CAPABILITIES = [
             "required": ["gist_id"],
         },
         "required_scopes": ["gist"],
-        "destructive": True,
     },
     {
         "capability_id": "github.check_gist_starred",
@@ -5324,7 +5273,6 @@ CAPABILITIES = [
             "required": ["gist_id"],
         },
         "required_scopes": ["gist"],
-        "destructive": True,
     },
     {
         "capability_id": "github.unstar_gist",
@@ -5342,7 +5290,6 @@ CAPABILITIES = [
             "required": ["gist_id"],
         },
         "required_scopes": ["gist"],
-        "destructive": True,
     },
     {
         "capability_id": "github.list_gist_comments",
@@ -5403,7 +5350,6 @@ CAPABILITIES = [
             "required": ["gist_id", "body"],
         },
         "required_scopes": ["gist"],
-        "destructive": True,
     },
     {
         "capability_id": "github.update_gist_comment",
@@ -5428,7 +5374,6 @@ CAPABILITIES = [
             "required": ["gist_id", "comment_id", "body"],
         },
         "required_scopes": ["gist"],
-        "destructive": True,
     },
     {
         "capability_id": "github.delete_gist_comment",
@@ -5502,7 +5447,6 @@ CAPABILITIES = [
             },
         },
         "required_scopes": ["notifications"],
-        "destructive": True,
     },
     {
         "capability_id": "github.get_notification_thread",
@@ -5537,7 +5481,6 @@ CAPABILITIES = [
             "required": ["thread_id"],
         },
         "required_scopes": ["notifications"],
-        "destructive": True,
     },
     {
         "capability_id": "github.mark_thread_done",
@@ -5555,7 +5498,6 @@ CAPABILITIES = [
             "required": ["thread_id"],
         },
         "required_scopes": ["notifications"],
-        "destructive": True,
     },
     {
         "capability_id": "github.get_thread_subscription",
@@ -5594,7 +5536,6 @@ CAPABILITIES = [
             "required": ["thread_id"],
         },
         "required_scopes": ["notifications"],
-        "destructive": True,
     },
     {
         "capability_id": "github.delete_thread_subscription",
@@ -5663,7 +5604,6 @@ CAPABILITIES = [
             "required": ["owner", "repo"],
         },
         "required_scopes": ["notifications"],
-        "destructive": True,
     },
     # --- Activity: stars and watching ---
     {
@@ -5752,7 +5692,6 @@ CAPABILITIES = [
             "required": ["owner", "repo"],
         },
         "required_scopes": ["repo"],
-        "destructive": True,
     },
     {
         "capability_id": "github.unstar_repo",
@@ -5767,7 +5706,6 @@ CAPABILITIES = [
             "required": ["owner", "repo"],
         },
         "required_scopes": ["repo"],
-        "destructive": True,
     },
     {
         "capability_id": "github.list_watchers",
@@ -5851,7 +5789,6 @@ CAPABILITIES = [
             "required": ["owner", "repo"],
         },
         "required_scopes": ["repo"],
-        "destructive": True,
     },
     {
         "capability_id": "github.delete_repo_subscription",
@@ -6093,7 +6030,6 @@ CAPABILITIES = [
             "required": ["name"],
         },
         "required_scopes": ["repo"],
-        "destructive": True,
     },
     {
         "capability_id": "github.update_repo",
@@ -6161,7 +6097,6 @@ CAPABILITIES = [
             "required": ["owner", "repo"],
         },
         "required_scopes": ["repo"],
-        "destructive": True,
     },
     {
         "capability_id": "github.delete_repo",
@@ -6200,7 +6135,6 @@ CAPABILITIES = [
             "required": ["owner", "repo"],
         },
         "required_scopes": ["repo"],
-        "destructive": True,
     },
     {
         "capability_id": "github.list_forks",
@@ -6262,7 +6196,6 @@ CAPABILITIES = [
             "required": ["template_owner", "template_repo", "name"],
         },
         "required_scopes": ["repo"],
-        "destructive": True,
     },
     {
         "capability_id": "github.transfer_repo",
@@ -6462,7 +6395,6 @@ CAPABILITIES = [
             "required": ["owner", "repo", "event_type"],
         },
         "required_scopes": ["repo"],
-        "destructive": True,
     },
     # --- Repos: branches, compare, merges ---
     {
@@ -6503,7 +6435,6 @@ CAPABILITIES = [
             "required": ["owner", "repo", "branch", "new_name"],
         },
         "required_scopes": ["repo"],
-        "destructive": True,
     },
     {
         "capability_id": "github.merge_branch",
@@ -6530,7 +6461,6 @@ CAPABILITIES = [
             "required": ["owner", "repo", "base", "head"],
         },
         "required_scopes": ["repo"],
-        "destructive": True,
     },
     {
         "capability_id": "github.merge_upstream",
@@ -6550,7 +6480,6 @@ CAPABILITIES = [
             "required": ["owner", "repo", "branch"],
         },
         "required_scopes": ["repo"],
-        "destructive": True,
     },
     {
         "capability_id": "github.compare_commits",
@@ -6648,7 +6577,6 @@ CAPABILITIES = [
             "required": ["owner", "repo", "release_id"],
         },
         "required_scopes": ["repo"],
-        "destructive": True,
     },
     {
         "capability_id": "github.delete_release",
@@ -6789,7 +6717,6 @@ CAPABILITIES = [
             "required": ["owner", "repo", "asset_id"],
         },
         "required_scopes": ["repo"],
-        "destructive": True,
     },
     {
         "capability_id": "github.delete_release_asset",
@@ -6842,7 +6769,6 @@ CAPABILITIES = [
             "required": ["owner", "repo", "release_id", "name", "content"],
         },
         "required_scopes": ["repo"],
-        "destructive": True,
     },
     # --- Deployments: lookup and statuses ---
     {
@@ -7025,7 +6951,6 @@ CAPABILITIES = [
             "required": ["owner", "repo", "username"],
         },
         "required_scopes": ["repo"],
-        "destructive": True,
     },
     {
         "capability_id": "github.remove_collaborator",
@@ -7086,7 +7011,6 @@ CAPABILITIES = [
             "required": ["owner", "repo", "invitation_id", "permissions"],
         },
         "required_scopes": ["repo"],
-        "destructive": True,
     },
     {
         "capability_id": "github.delete_repo_invitation",
@@ -7139,7 +7063,6 @@ CAPABILITIES = [
             "required": ["invitation_id"],
         },
         "required_scopes": ["repo"],
-        "destructive": True,
     },
     {
         "capability_id": "github.decline_repo_invitation",
@@ -7158,7 +7081,6 @@ CAPABILITIES = [
             "required": ["invitation_id"],
         },
         "required_scopes": ["repo"],
-        "destructive": True,
     },
     # --- Users: profiles, follows, emails, blocks ---
     {
@@ -7357,7 +7279,6 @@ CAPABILITIES = [
             "required": ["username"],
         },
         "required_scopes": ["user:follow"],
-        "destructive": True,
     },
     {
         "capability_id": "github.unfollow_user",
@@ -7374,7 +7295,6 @@ CAPABILITIES = [
             "required": ["username"],
         },
         "required_scopes": ["user:follow"],
-        "destructive": True,
     },
     {
         "capability_id": "github.update_authenticated_user",
@@ -7403,7 +7323,6 @@ CAPABILITIES = [
             },
         },
         "required_scopes": ["user"],
-        "destructive": True,
     },
     {
         "capability_id": "github.list_blocked_users",
@@ -7449,7 +7368,6 @@ CAPABILITIES = [
             "required": ["username"],
         },
         "required_scopes": ["user"],
-        "destructive": True,
     },
     {
         "capability_id": "github.unblock_user",
@@ -7466,7 +7384,6 @@ CAPABILITIES = [
             "required": ["username"],
         },
         "required_scopes": ["user"],
-        "destructive": True,
     },
     {
         "capability_id": "github.list_emails",
@@ -7773,7 +7690,6 @@ CAPABILITIES = [
             "required": ["owner", "repo", "workflow_id"],
         },
         "required_scopes": ["repo"],
-        "destructive": True,
     },
     {
         "capability_id": "github.disable_workflow",
@@ -7793,7 +7709,6 @@ CAPABILITIES = [
             "required": ["owner", "repo", "workflow_id"],
         },
         "required_scopes": ["repo"],
-        "destructive": True,
     },
     {
         "capability_id": "github.delete_workflow_run",
@@ -8018,7 +7933,6 @@ CAPABILITIES = [
             "required": ["owner", "repo", "run_id"],
         },
         "required_scopes": ["repo"],
-        "destructive": True,
     },
     {
         "capability_id": "github.list_workflow_run_approvals",
@@ -8100,7 +8014,6 @@ CAPABILITIES = [
             ],
         },
         "required_scopes": ["repo"],
-        "destructive": True,
     },
     {
         "capability_id": "github.get_workflow_job",
@@ -8145,7 +8058,6 @@ CAPABILITIES = [
             "required": ["owner", "repo", "job_id"],
         },
         "required_scopes": ["repo"],
-        "destructive": True,
     },
     # --- Actions: artifacts and caches ---
     {
@@ -8398,7 +8310,6 @@ CAPABILITIES = [
             "required": ["owner", "repo", "secret_name", "encrypted_value", "key_id"],
         },
         "required_scopes": ["repo"],
-        "destructive": True,
     },
     {
         "capability_id": "github.delete_repo_secret",
@@ -8478,7 +8389,6 @@ CAPABILITIES = [
             "required": ["owner", "repo", "name", "value"],
         },
         "required_scopes": ["repo"],
-        "destructive": True,
     },
     {
         "capability_id": "github.update_repo_variable",
@@ -8500,7 +8410,6 @@ CAPABILITIES = [
             "required": ["owner", "repo", "name"],
         },
         "required_scopes": ["repo"],
-        "destructive": True,
     },
     {
         "capability_id": "github.delete_repo_variable",
@@ -8585,7 +8494,6 @@ CAPABILITIES = [
             "required": ["org", "name", "enforcement"],
         },
         "required_scopes": ["admin:org"],
-        "destructive": True,
     },
     {
         "capability_id": "github.list_org_rule_suites",
@@ -8723,7 +8631,6 @@ CAPABILITIES = [
             "required": ["org", "ruleset_id"],
         },
         "required_scopes": ["admin:org"],
-        "destructive": True,
     },
     {
         "capability_id": "github.delete_org_ruleset",
@@ -8814,7 +8721,6 @@ CAPABILITIES = [
             "required": ["owner", "repo", "bundle"],
         },
         "required_scopes": ["repo"],
-        "destructive": True,
     },
     {
         "capability_id": "github.list_repo_attestations",
@@ -8886,7 +8792,6 @@ CAPABILITIES = [
             "required": ["owner", "repo", "key_prefix", "url_template"],
         },
         "required_scopes": ["repo"],
-        "destructive": True,
     },
     {
         "capability_id": "github.get_autolink",
@@ -8956,7 +8861,6 @@ CAPABILITIES = [
             "required": ["owner", "repo"],
         },
         "required_scopes": ["repo"],
-        "destructive": True,
     },
     {
         "capability_id": "github.disable_automated_security_fixes",
@@ -8971,7 +8875,6 @@ CAPABILITIES = [
             "required": ["owner", "repo"],
         },
         "required_scopes": ["repo"],
-        "destructive": True,
     },
     {
         "capability_id": "github.get_branch_protection",
@@ -9054,7 +8957,6 @@ CAPABILITIES = [
             "required": ["owner", "repo", "branch"],
         },
         "required_scopes": ["repo"],
-        "destructive": True,
     },
     {
         "capability_id": "github.delete_branch_protection",
@@ -9113,7 +9015,6 @@ CAPABILITIES = [
             "required": ["owner", "repo", "branch"],
         },
         "required_scopes": ["repo"],
-        "destructive": True,
     },
     {
         "capability_id": "github.delete_admin_branch_protection",
@@ -9196,7 +9097,6 @@ CAPABILITIES = [
             "required": ["owner", "repo", "branch"],
         },
         "required_scopes": ["repo"],
-        "destructive": True,
     },
     {
         "capability_id": "github.delete_pull_request_review_protection",
@@ -9255,7 +9155,6 @@ CAPABILITIES = [
             "required": ["owner", "repo", "branch"],
         },
         "required_scopes": ["repo"],
-        "destructive": True,
     },
     {
         "capability_id": "github.delete_commit_signature_protection",
@@ -9323,7 +9222,6 @@ CAPABILITIES = [
             "required": ["owner", "repo", "branch"],
         },
         "required_scopes": ["repo"],
-        "destructive": True,
     },
     {
         "capability_id": "github.remove_status_check_protection",
@@ -9387,7 +9285,6 @@ CAPABILITIES = [
             "required": ["owner", "repo", "branch", "contexts"],
         },
         "required_scopes": ["repo"],
-        "destructive": True,
     },
     {
         "capability_id": "github.set_status_check_contexts",
@@ -9412,7 +9309,6 @@ CAPABILITIES = [
             "required": ["owner", "repo", "branch", "contexts"],
         },
         "required_scopes": ["repo"],
-        "destructive": True,
     },
     {
         "capability_id": "github.remove_status_check_contexts",
@@ -9520,7 +9416,6 @@ CAPABILITIES = [
             "required": ["owner", "repo", "branch", "apps"],
         },
         "required_scopes": ["repo"],
-        "destructive": True,
     },
     {
         "capability_id": "github.set_app_access_restrictions",
@@ -9545,7 +9440,6 @@ CAPABILITIES = [
             "required": ["owner", "repo", "branch", "apps"],
         },
         "required_scopes": ["repo"],
-        "destructive": True,
     },
     {
         "capability_id": "github.remove_app_access_restrictions",
@@ -9614,7 +9508,6 @@ CAPABILITIES = [
             "required": ["owner", "repo", "branch", "teams"],
         },
         "required_scopes": ["repo"],
-        "destructive": True,
     },
     {
         "capability_id": "github.set_team_access_restrictions",
@@ -9639,7 +9532,6 @@ CAPABILITIES = [
             "required": ["owner", "repo", "branch", "teams"],
         },
         "required_scopes": ["repo"],
-        "destructive": True,
     },
     {
         "capability_id": "github.remove_team_access_restrictions",
@@ -9708,7 +9600,6 @@ CAPABILITIES = [
             "required": ["owner", "repo", "branch", "users"],
         },
         "required_scopes": ["repo"],
-        "destructive": True,
     },
     {
         "capability_id": "github.set_user_access_restrictions",
@@ -9733,7 +9624,6 @@ CAPABILITIES = [
             "required": ["owner", "repo", "branch", "users"],
         },
         "required_scopes": ["repo"],
-        "destructive": True,
     },
     {
         "capability_id": "github.remove_user_access_restrictions",
@@ -9848,7 +9738,6 @@ CAPABILITIES = [
             "required": ["owner", "repo", "environment_name"],
         },
         "required_scopes": ["repo"],
-        "destructive": True,
     },
     {
         "capability_id": "github.delete_environment",
@@ -9918,7 +9807,6 @@ CAPABILITIES = [
             "required": ["owner", "repo", "environment_name", "name"],
         },
         "required_scopes": ["repo"],
-        "destructive": True,
     },
     {
         "capability_id": "github.get_deployment_branch_policy",
@@ -9979,7 +9867,6 @@ CAPABILITIES = [
             ],
         },
         "required_scopes": ["repo"],
-        "destructive": True,
     },
     {
         "capability_id": "github.delete_deployment_branch_policy",
@@ -10049,7 +9936,6 @@ CAPABILITIES = [
             "required": ["owner", "repo", "environment_name"],
         },
         "required_scopes": ["repo"],
-        "destructive": True,
     },
     {
         "capability_id": "github.list_custom_deployment_rule_integrations",
@@ -10121,7 +10007,6 @@ CAPABILITIES = [
             "required": ["owner", "repo", "environment_name", "protection_rule_id"],
         },
         "required_scopes": ["repo"],
-        "destructive": True,
     },
     {
         "capability_id": "github.get_hash_algorithm",
@@ -10183,7 +10068,6 @@ CAPABILITIES = [
             "required": ["owner", "repo"],
         },
         "required_scopes": ["write:repo_hook"],
-        "destructive": True,
     },
     {
         "capability_id": "github.get_repo_webhook",
@@ -10247,7 +10131,6 @@ CAPABILITIES = [
             "required": ["owner", "repo", "hook_id"],
         },
         "required_scopes": ["write:repo_hook"],
-        "destructive": True,
     },
     {
         "capability_id": "github.delete_repo_webhook",
@@ -10325,7 +10208,6 @@ CAPABILITIES = [
             "required": ["owner", "repo", "hook_id"],
         },
         "required_scopes": ["write:repo_hook"],
-        "destructive": True,
     },
     {
         "capability_id": "github.list_repo_webhook_deliveries",
@@ -10408,7 +10290,6 @@ CAPABILITIES = [
             "required": ["owner", "repo", "hook_id", "delivery_id"],
         },
         "required_scopes": ["write:repo_hook"],
-        "destructive": True,
     },
     {
         "capability_id": "github.ping_repo_webhook",
@@ -10429,7 +10310,6 @@ CAPABILITIES = [
             "required": ["owner", "repo", "hook_id"],
         },
         "required_scopes": ["write:repo_hook"],
-        "destructive": True,
     },
     {
         "capability_id": "github.test_push_repo_webhook",
@@ -10450,7 +10330,6 @@ CAPABILITIES = [
             "required": ["owner", "repo", "hook_id"],
         },
         "required_scopes": ["write:repo_hook"],
-        "destructive": True,
     },
     {
         "capability_id": "github.check_immutable_releases",
@@ -10479,7 +10358,6 @@ CAPABILITIES = [
             "required": ["owner", "repo"],
         },
         "required_scopes": ["repo"],
-        "destructive": True,
     },
     {
         "capability_id": "github.disable_immutable_releases",
@@ -10494,7 +10372,6 @@ CAPABILITIES = [
             "required": ["owner", "repo"],
         },
         "required_scopes": ["repo"],
-        "destructive": True,
     },
     {
         "capability_id": "github.list_repo_issue_types",
@@ -10545,7 +10422,6 @@ CAPABILITIES = [
             "required": ["owner", "repo", "key"],
         },
         "required_scopes": ["repo"],
-        "destructive": True,
     },
     {
         "capability_id": "github.get_deploy_key",
@@ -10624,7 +10500,6 @@ CAPABILITIES = [
             "required": ["owner", "repo"],
         },
         "required_scopes": ["repo"],
-        "destructive": True,
     },
     {
         "capability_id": "github.update_pages_site",
@@ -10656,7 +10531,6 @@ CAPABILITIES = [
             "required": ["owner", "repo"],
         },
         "required_scopes": ["repo"],
-        "destructive": True,
     },
     {
         "capability_id": "github.delete_pages_site",
@@ -10702,7 +10576,6 @@ CAPABILITIES = [
             "required": ["owner", "repo"],
         },
         "required_scopes": ["repo"],
-        "destructive": True,
     },
     {
         "capability_id": "github.get_latest_pages_build",
@@ -10771,7 +10644,6 @@ CAPABILITIES = [
             "required": ["owner", "repo", "pages_build_version", "oidc_token"],
         },
         "required_scopes": ["repo"],
-        "destructive": True,
     },
     {
         "capability_id": "github.get_pages_deployment",
@@ -10810,7 +10682,6 @@ CAPABILITIES = [
             "required": ["owner", "repo", "pages_deployment_id"],
         },
         "required_scopes": ["repo"],
-        "destructive": True,
     },
     {
         "capability_id": "github.get_pages_health_check",
@@ -10853,7 +10724,6 @@ CAPABILITIES = [
             "required": ["owner", "repo"],
         },
         "required_scopes": ["repo"],
-        "destructive": True,
     },
     {
         "capability_id": "github.disable_private_vulnerability_reporting",
@@ -10868,7 +10738,6 @@ CAPABILITIES = [
             "required": ["owner", "repo"],
         },
         "required_scopes": ["repo"],
-        "destructive": True,
     },
     {
         "capability_id": "github.get_repo_custom_property_values",
@@ -10902,7 +10771,6 @@ CAPABILITIES = [
             "required": ["owner", "repo", "properties"],
         },
         "required_scopes": ["repo"],
-        "destructive": True,
     },
     {
         "capability_id": "github.get_branch_rules",
@@ -10987,7 +10855,6 @@ CAPABILITIES = [
             "required": ["owner", "repo", "name", "enforcement"],
         },
         "required_scopes": ["repo"],
-        "destructive": True,
     },
     {
         "capability_id": "github.list_repo_rule_suites",
@@ -11117,7 +10984,6 @@ CAPABILITIES = [
             "required": ["owner", "repo", "ruleset_id"],
         },
         "required_scopes": ["repo"],
-        "destructive": True,
     },
     {
         "capability_id": "github.delete_repo_ruleset",
@@ -11351,7 +11217,6 @@ CAPABILITIES = [
             "required": ["owner", "repo"],
         },
         "required_scopes": ["repo"],
-        "destructive": True,
     },
     {
         "capability_id": "github.disable_vulnerability_alerts",
@@ -11366,7 +11231,6 @@ CAPABILITIES = [
             "required": ["owner", "repo"],
         },
         "required_scopes": ["repo"],
-        "destructive": True,
     },
     # --- Issues, pulls, and stars: pins, artifacts, fields, stacks ---
     {
@@ -11388,7 +11252,6 @@ CAPABILITIES = [
             "required": ["owner", "repo", "comment_id"],
         },
         "required_scopes": ["repo"],
-        "destructive": True,
     },
     {
         "capability_id": "github.unpin_comment",
@@ -11409,7 +11272,6 @@ CAPABILITIES = [
             "required": ["owner", "repo", "comment_id"],
         },
         "required_scopes": ["repo"],
-        "destructive": True,
     },
     {
         "capability_id": "github.list_issue_artifacts",
@@ -11457,7 +11319,6 @@ CAPABILITIES = [
             "required": ["owner", "repo", "issue_number", "name", "body"],
         },
         "required_scopes": ["repo"],
-        "destructive": True,
     },
     {
         "capability_id": "github.get_issue_artifact",
@@ -11503,7 +11364,6 @@ CAPABILITIES = [
             "required": ["owner", "repo", "issue_number", "artifact_number"],
         },
         "required_scopes": ["repo"],
-        "destructive": True,
     },
     {
         "capability_id": "github.delete_issue_artifact",
@@ -11581,7 +11441,6 @@ CAPABILITIES = [
             "required": ["owner", "repo", "issue_number"],
         },
         "required_scopes": ["repo"],
-        "destructive": True,
     },
     {
         "capability_id": "github.set_issue_field_values",
@@ -11602,7 +11461,6 @@ CAPABILITIES = [
             "required": ["owner", "repo", "issue_number"],
         },
         "required_scopes": ["repo"],
-        "destructive": True,
     },
     {
         "capability_id": "github.delete_issue_field_value",
@@ -11662,7 +11520,6 @@ CAPABILITIES = [
             "required": ["owner", "repo", "issue_number", "issue_id"],
         },
         "required_scopes": ["repo"],
-        "destructive": True,
     },
     {
         "capability_id": "github.remove_relates_to",
@@ -11747,7 +11604,6 @@ CAPABILITIES = [
             "required": ["owner", "repo", "issue_number", "suggestion_id"],
         },
         "required_scopes": ["repo"],
-        "destructive": True,
     },
     {
         "capability_id": "github.dismiss_suggestion",
@@ -11769,7 +11625,6 @@ CAPABILITIES = [
             "required": ["owner", "repo", "issue_number", "suggestion_id"],
         },
         "required_scopes": ["repo"],
-        "destructive": True,
     },
     {
         "capability_id": "github.merge_async",
@@ -11811,7 +11666,6 @@ CAPABILITIES = [
             "required": ["owner", "repo", "pull_number"],
         },
         "required_scopes": ["repo"],
-        "destructive": True,
     },
     {
         "capability_id": "github.get_merge_async_result",
@@ -11856,7 +11710,6 @@ CAPABILITIES = [
             "required": ["owner", "repo", "pull_number"],
         },
         "required_scopes": ["repo"],
-        "destructive": True,
     },
     {
         "capability_id": "github.list_pull_stacks",
@@ -11896,7 +11749,6 @@ CAPABILITIES = [
             "required": ["owner", "repo", "pull_requests"],
         },
         "required_scopes": ["repo"],
-        "destructive": True,
     },
     {
         "capability_id": "github.get_pull_stack",
@@ -11940,7 +11792,6 @@ CAPABILITIES = [
             "required": ["owner", "repo", "stack_number", "pull_requests"],
         },
         "required_scopes": ["repo"],
-        "destructive": True,
     },
     {
         "capability_id": "github.unstack_pull",
@@ -11960,7 +11811,6 @@ CAPABILITIES = [
             "required": ["owner", "repo", "stack_number"],
         },
         "required_scopes": ["repo"],
-        "destructive": True,
     },
     {
         "capability_id": "github.get_stargazer_count",
@@ -12072,7 +11922,6 @@ CAPABILITIES = [
             "required": ["org"],
         },
         "required_scopes": ["admin:org"],
-        "destructive": True,
     },
     {
         "capability_id": "github.get_actions_cache_storage_limit_for_org",
@@ -12109,7 +11958,6 @@ CAPABILITIES = [
             "required": ["org"],
         },
         "required_scopes": ["admin:org"],
-        "destructive": True,
     },
     {
         "capability_id": "github.get_actions_cache_usage_for_org",
@@ -12201,7 +12049,6 @@ CAPABILITIES = [
             "required": ["org", "name", "image", "size", "runner_group_id"],
         },
         "required_scopes": ["manage_runners:org"],
-        "destructive": True,
     },
     {
         "capability_id": "github.list_custom_images_for_org",
@@ -12499,7 +12346,6 @@ CAPABILITIES = [
             "required": ["org", "hosted_runner_id"],
         },
         "required_scopes": ["manage_runners:org"],
-        "destructive": True,
     },
     {
         "capability_id": "github.delete_hosted_runner_for_org",
@@ -12559,7 +12405,6 @@ CAPABILITIES = [
             "required": ["org", "custom_property_name"],
         },
         "required_scopes": ["admin:org"],
-        "destructive": True,
     },
     {
         "capability_id": "github.delete_oidc_custom_property_inclusion_for_org",
@@ -12623,7 +12468,6 @@ CAPABILITIES = [
             "required": ["org"],
         },
         "required_scopes": ["write:org"],
-        "destructive": True,
     },
     {
         "capability_id": "github.get_actions_permissions_for_org",
@@ -12670,7 +12514,6 @@ CAPABILITIES = [
             "required": ["org", "enabled_repositories"],
         },
         "required_scopes": ["admin:org"],
-        "destructive": True,
     },
     {
         "capability_id": "github.get_artifact_and_log_retention_settings_for_org",
@@ -12707,7 +12550,6 @@ CAPABILITIES = [
             "required": ["org", "days"],
         },
         "required_scopes": ["admin:org"],
-        "destructive": True,
     },
     {
         "capability_id": "github.get_fork_pr_contributor_approval_permissions_for_org",
@@ -12749,7 +12591,6 @@ CAPABILITIES = [
             "required": ["org", "approval_policy"],
         },
         "required_scopes": ["admin:org"],
-        "destructive": True,
     },
     {
         "capability_id": "github.get_private_repo_fork_pr_workflows_settings_for_org",
@@ -12798,7 +12639,6 @@ CAPABILITIES = [
             "required": ["org", "run_workflows_from_fork_pull_requests"],
         },
         "required_scopes": ["admin:org"],
-        "destructive": True,
     },
     {
         "capability_id": "github.list_selected_repositories_enabled_actions_for_org",
@@ -12838,7 +12678,6 @@ CAPABILITIES = [
             "required": ["org", "selected_repository_ids"],
         },
         "required_scopes": ["admin:org"],
-        "destructive": True,
     },
     {
         "capability_id": "github.enable_selected_repository_actions_for_org",
@@ -12859,7 +12698,6 @@ CAPABILITIES = [
             "required": ["org", "repository_id"],
         },
         "required_scopes": ["admin:org"],
-        "destructive": True,
     },
     {
         "capability_id": "github.disable_selected_repository_actions_for_org",
@@ -12880,7 +12718,6 @@ CAPABILITIES = [
             "required": ["org", "repository_id"],
         },
         "required_scopes": ["admin:org"],
-        "destructive": True,
     },
     {
         "capability_id": "github.get_allowed_actions_for_org",
@@ -12926,7 +12763,6 @@ CAPABILITIES = [
             "required": ["org"],
         },
         "required_scopes": ["admin:org"],
-        "destructive": True,
     },
     {
         "capability_id": "github.get_self_hosted_runners_permissions_for_org",
@@ -12964,7 +12800,6 @@ CAPABILITIES = [
             "required": ["org", "enabled_repositories"],
         },
         "required_scopes": ["admin:org"],
-        "destructive": True,
     },
     {
         "capability_id": "github.list_selected_repositories_self_hosted_runners_for_org",
@@ -13004,7 +12839,6 @@ CAPABILITIES = [
             "required": ["org", "selected_repository_ids"],
         },
         "required_scopes": ["admin:org"],
-        "destructive": True,
     },
     {
         "capability_id": "github.enable_selected_repository_self_hosted_runners_for_org",
@@ -13025,7 +12859,6 @@ CAPABILITIES = [
             "required": ["org", "repository_id"],
         },
         "required_scopes": ["admin:org"],
-        "destructive": True,
     },
     {
         "capability_id": "github.disable_selected_repository_self_hosted_runners_for_org",
@@ -13046,7 +12879,6 @@ CAPABILITIES = [
             "required": ["org", "repository_id"],
         },
         "required_scopes": ["admin:org"],
-        "destructive": True,
     },
     {
         "capability_id": "github.get_actions_default_workflow_permissions_for_org",
@@ -13088,7 +12920,6 @@ CAPABILITIES = [
             "required": ["org"],
         },
         "required_scopes": ["admin:org"],
-        "destructive": True,
     },
     {
         "capability_id": "github.get_org_actions_policies",
@@ -13142,7 +12973,6 @@ CAPABILITIES = [
             "required": ["org", "name", "enforcement"],
         },
         "required_scopes": ["admin:org"],
-        "destructive": True,
     },
     {
         "capability_id": "github.get_org_actions_policy",
@@ -13202,7 +13032,6 @@ CAPABILITIES = [
             "required": ["org", "policy_id"],
         },
         "required_scopes": ["admin:org"],
-        "destructive": True,
     },
     {
         "capability_id": "github.delete_org_actions_policy",
@@ -13297,7 +13126,6 @@ CAPABILITIES = [
             "required": ["org", "name"],
         },
         "required_scopes": ["admin:org"],
-        "destructive": True,
     },
     {
         "capability_id": "github.get_self_hosted_runner_group_for_org",
@@ -13365,7 +13193,6 @@ CAPABILITIES = [
             "required": ["org", "runner_group_id", "name"],
         },
         "required_scopes": ["admin:org"],
-        "destructive": True,
     },
     {
         "capability_id": "github.delete_self_hosted_runner_group_from_org",
@@ -13464,7 +13291,6 @@ CAPABILITIES = [
             "required": ["org", "runner_group_id", "selected_repository_ids"],
         },
         "required_scopes": ["admin:org"],
-        "destructive": True,
     },
     {
         "capability_id": "github.add_repo_access_to_self_hosted_runner_group_in_org",
@@ -13491,7 +13317,6 @@ CAPABILITIES = [
             "required": ["org", "runner_group_id", "repository_id"],
         },
         "required_scopes": ["admin:org"],
-        "destructive": True,
     },
     {
         "capability_id": "github.remove_repo_access_to_self_hosted_runner_group_in_org",
@@ -13570,7 +13395,6 @@ CAPABILITIES = [
             "required": ["org", "runner_group_id", "runners"],
         },
         "required_scopes": ["admin:org"],
-        "destructive": True,
     },
     {
         "capability_id": "github.add_self_hosted_runner_to_group_for_org",
@@ -13599,7 +13423,6 @@ CAPABILITIES = [
             "required": ["org", "runner_group_id", "runner_id"],
         },
         "required_scopes": ["admin:org"],
-        "destructive": True,
     },
     {
         "capability_id": "github.remove_self_hosted_runner_from_group_for_org",
@@ -13781,7 +13604,6 @@ CAPABILITIES = [
             "required": ["org", "runner_id", "labels"],
         },
         "required_scopes": ["admin:org"],
-        "destructive": True,
     },
     {
         "capability_id": "github.set_custom_labels_for_self_hosted_runner_for_org",
@@ -13809,7 +13631,6 @@ CAPABILITIES = [
             "required": ["org", "runner_id", "labels"],
         },
         "required_scopes": ["admin:org"],
-        "destructive": True,
     },
     {
         "capability_id": "github.remove_all_custom_labels_from_self_hosted_runner_for_org",
@@ -13961,7 +13782,6 @@ CAPABILITIES = [
             ],
         },
         "required_scopes": ["admin:org"],
-        "destructive": True,
     },
     {
         "capability_id": "github.delete_org_secret",
@@ -14033,7 +13853,6 @@ CAPABILITIES = [
             "required": ["org", "secret_name", "selected_repository_ids"],
         },
         "required_scopes": ["admin:org"],
-        "destructive": True,
     },
     {
         "capability_id": "github.add_selected_repo_to_org_secret",
@@ -14059,7 +13878,6 @@ CAPABILITIES = [
             "required": ["org", "secret_name", "repository_id"],
         },
         "required_scopes": ["admin:org"],
-        "destructive": True,
     },
     {
         "capability_id": "github.remove_selected_repo_from_org_secret",
@@ -14132,7 +13950,6 @@ CAPABILITIES = [
             "required": ["org", "name", "value", "visibility"],
         },
         "required_scopes": ["admin:org"],
-        "destructive": True,
     },
     {
         "capability_id": "github.get_org_variable",
@@ -14190,7 +14007,6 @@ CAPABILITIES = [
             "required": ["org", "name"],
         },
         "required_scopes": ["admin:org"],
-        "destructive": True,
     },
     {
         "capability_id": "github.delete_org_variable",
@@ -14262,7 +14078,6 @@ CAPABILITIES = [
             "required": ["org", "name", "selected_repository_ids"],
         },
         "required_scopes": ["admin:org"],
-        "destructive": True,
     },
     {
         "capability_id": "github.add_selected_repo_to_org_variable",
@@ -14288,7 +14103,6 @@ CAPABILITIES = [
             "required": ["org", "name", "repository_id"],
         },
         "required_scopes": ["admin:org"],
-        "destructive": True,
     },
     {
         "capability_id": "github.remove_selected_repo_from_org_variable",
@@ -14347,7 +14161,6 @@ CAPABILITIES = [
             "required": ["owner", "repo"],
         },
         "required_scopes": ["repo"],
-        "destructive": True,
     },
     {
         "capability_id": "github.get_actions_cache_storage_limit_for_repo",
@@ -14380,7 +14193,6 @@ CAPABILITIES = [
             "required": ["owner", "repo"],
         },
         "required_scopes": ["repo"],
-        "destructive": True,
     },
     {
         "capability_id": "github.list_concurrency_groups_for_repo",
@@ -14470,7 +14282,6 @@ CAPABILITIES = [
             "required": ["owner", "repo", "use_default"],
         },
         "required_scopes": ["repo"],
-        "destructive": True,
     },
     {
         "capability_id": "github.list_repo_organization_secrets",
@@ -14544,7 +14355,6 @@ CAPABILITIES = [
             "required": ["owner", "repo", "enabled"],
         },
         "required_scopes": ["repo"],
-        "destructive": True,
     },
     {
         "capability_id": "github.get_workflow_access_to_for_repo",
@@ -14578,7 +14388,6 @@ CAPABILITIES = [
             "required": ["owner", "repo", "access_level"],
         },
         "required_scopes": ["repo"],
-        "destructive": True,
     },
     {
         "capability_id": "github.get_artifact_and_log_retention_settings_for_repo",
@@ -14611,7 +14420,6 @@ CAPABILITIES = [
             "required": ["owner", "repo", "days"],
         },
         "required_scopes": ["repo"],
-        "destructive": True,
     },
     {
         "capability_id": "github.get_fork_pr_contributor_approval_permissions_for_repo",
@@ -14649,7 +14457,6 @@ CAPABILITIES = [
             "required": ["owner", "repo", "approval_policy"],
         },
         "required_scopes": ["repo"],
-        "destructive": True,
     },
     {
         "capability_id": "github.get_private_repo_fork_pr_workflows_settings_for_repo",
@@ -14694,7 +14501,6 @@ CAPABILITIES = [
             "required": ["owner", "repo", "run_workflows_from_fork_pull_requests"],
         },
         "required_scopes": ["repo"],
-        "destructive": True,
     },
     {
         "capability_id": "github.get_allowed_actions_for_repo",
@@ -14736,7 +14542,6 @@ CAPABILITIES = [
             "required": ["owner", "repo"],
         },
         "required_scopes": ["repo"],
-        "destructive": True,
     },
     {
         "capability_id": "github.get_actions_default_workflow_permissions_for_repo",
@@ -14774,7 +14579,6 @@ CAPABILITIES = [
             "required": ["owner", "repo"],
         },
         "required_scopes": ["repo"],
-        "destructive": True,
     },
     {
         "capability_id": "github.get_repo_actions_policies",
@@ -14824,7 +14628,6 @@ CAPABILITIES = [
             "required": ["owner", "repo", "name", "enforcement"],
         },
         "required_scopes": ["repo"],
-        "destructive": True,
     },
     {
         "capability_id": "github.get_repo_actions_policy",
@@ -14880,7 +14683,6 @@ CAPABILITIES = [
             "required": ["owner", "repo", "policy_id"],
         },
         "required_scopes": ["repo"],
-        "destructive": True,
     },
     {
         "capability_id": "github.delete_repo_actions_policy",
@@ -15040,7 +14842,6 @@ CAPABILITIES = [
             "required": ["owner", "repo", "runner_id", "labels"],
         },
         "required_scopes": ["repo"],
-        "destructive": True,
     },
     {
         "capability_id": "github.set_custom_labels_for_self_hosted_runner_for_repo",
@@ -15066,7 +14867,6 @@ CAPABILITIES = [
             "required": ["owner", "repo", "runner_id", "labels"],
         },
         "required_scopes": ["repo"],
-        "destructive": True,
     },
     {
         "capability_id": "github.remove_all_custom_labels_from_self_hosted_runner_for_repo",
@@ -15176,7 +14976,6 @@ CAPABILITIES = [
             "required": ["owner", "repo", "run_id", "environment_name"],
         },
         "required_scopes": ["repo"],
-        "destructive": True,
     },
     {
         "capability_id": "github.get_workflow_run_usage",
@@ -15318,7 +15117,6 @@ CAPABILITIES = [
             ],
         },
         "required_scopes": ["repo"],
-        "destructive": True,
     },
     {
         "capability_id": "github.delete_environment_secret",
@@ -15386,7 +15184,6 @@ CAPABILITIES = [
             "required": ["owner", "repo", "environment_name", "name", "value"],
         },
         "required_scopes": ["repo"],
-        "destructive": True,
     },
     {
         "capability_id": "github.get_environment_variable",
@@ -15440,7 +15237,6 @@ CAPABILITIES = [
             "required": ["owner", "repo", "environment_name", "name"],
         },
         "required_scopes": ["repo"],
-        "destructive": True,
     },
     {
         "capability_id": "github.delete_environment_variable",
@@ -15613,7 +15409,6 @@ CAPABILITIES = [
             "required": ["org"],
         },
         "required_scopes": ["admin:org"],
-        "destructive": True,
     },
     {
         "capability_id": "github.get_org_budget",
@@ -15672,7 +15467,6 @@ CAPABILITIES = [
             "required": ["org", "budget_id"],
         },
         "required_scopes": ["admin:org"],
-        "destructive": True,
     },
     {
         "capability_id": "github.delete_org_budget",
@@ -15908,7 +15702,6 @@ CAPABILITIES = [
             "required": ["org"],
         },
         "required_scopes": ["admin:org"],
-        "destructive": True,
     },
     {
         "capability_id": "github.delete_org",
@@ -15998,7 +15791,6 @@ CAPABILITIES = [
             ],
         },
         "required_scopes": ["admin:org"],
-        "destructive": True,
     },
     {
         "capability_id": "github.set_cluster_deployment_records",
@@ -16037,7 +15829,6 @@ CAPABILITIES = [
             "required": ["org", "cluster", "logical_environment", "deployments"],
         },
         "required_scopes": ["admin:org"],
-        "destructive": True,
     },
     {
         "capability_id": "github.create_cluster_deployment_records_job",
@@ -16068,7 +15859,6 @@ CAPABILITIES = [
             "required": ["org", "cluster", "logical_environment", "deployments"],
         },
         "required_scopes": ["admin:org"],
-        "destructive": True,
     },
     {
         "capability_id": "github.get_cluster_deployment_records_job",
@@ -16139,7 +15929,6 @@ CAPABILITIES = [
             "required": ["org", "name", "digest", "registry_url"],
         },
         "required_scopes": ["admin:org"],
-        "destructive": True,
     },
     {
         "capability_id": "github.list_artifact_deployment_records",
@@ -16404,7 +16193,6 @@ CAPABILITIES = [
             "required": ["org", "username"],
         },
         "required_scopes": ["admin:org"],
-        "destructive": True,
     },
     {
         "capability_id": "github.unblock_org_user",
@@ -16425,7 +16213,6 @@ CAPABILITIES = [
             "required": ["org", "username"],
         },
         "required_scopes": ["admin:org"],
-        "destructive": True,
     },
     {
         "capability_id": "github.list_org_failed_invitations",
@@ -16492,7 +16279,6 @@ CAPABILITIES = [
             "required": ["org", "name", "config"],
         },
         "required_scopes": ["admin:org_hook"],
-        "destructive": True,
     },
     {
         "capability_id": "github.get_org_webhook",
@@ -16551,7 +16337,6 @@ CAPABILITIES = [
             "required": ["org", "hook_id"],
         },
         "required_scopes": ["admin:org_hook"],
-        "destructive": True,
     },
     {
         "capability_id": "github.delete_org_webhook",
@@ -16635,7 +16420,6 @@ CAPABILITIES = [
             "required": ["org", "hook_id"],
         },
         "required_scopes": ["admin:org_hook"],
-        "destructive": True,
     },
     {
         "capability_id": "github.list_org_webhook_deliveries",
@@ -16724,7 +16508,6 @@ CAPABILITIES = [
             "required": ["org", "hook_id", "delivery_id"],
         },
         "required_scopes": ["admin:org_hook"],
-        "destructive": True,
     },
     {
         "capability_id": "github.ping_org_webhook",
@@ -16747,7 +16530,6 @@ CAPABILITIES = [
             "required": ["org", "hook_id"],
         },
         "required_scopes": ["admin:org_hook"],
-        "destructive": True,
     },
     {
         "capability_id": "github.get_route_stats_by_actor",
@@ -17177,7 +16959,6 @@ CAPABILITIES = [
             "required": ["org", "limit"],
         },
         "required_scopes": ["admin:org"],
-        "destructive": True,
     },
     {
         "capability_id": "github.remove_org_interaction_limit",
@@ -17241,7 +17022,6 @@ CAPABILITIES = [
             "required": ["org", "enabled"],
         },
         "required_scopes": ["admin:org"],
-        "destructive": True,
     },
     {
         "capability_id": "github.list_org_invitations",
@@ -17311,7 +17091,6 @@ CAPABILITIES = [
             "required": ["org"],
         },
         "required_scopes": ["write:org"],
-        "destructive": True,
     },
     {
         "capability_id": "github.cancel_org_invitation",
@@ -17334,7 +17113,6 @@ CAPABILITIES = [
             "required": ["org", "invitation_id"],
         },
         "required_scopes": ["write:org"],
-        "destructive": True,
     },
     {
         "capability_id": "github.list_org_invitation_teams",
@@ -17411,7 +17189,6 @@ CAPABILITIES = [
             "required": ["org", "name", "data_type"],
         },
         "required_scopes": ["admin:org"],
-        "destructive": True,
     },
     {
         "capability_id": "github.update_org_issue_field",
@@ -17449,7 +17226,6 @@ CAPABILITIES = [
             "required": ["org", "issue_field_id"],
         },
         "required_scopes": ["admin:org"],
-        "destructive": True,
     },
     {
         "capability_id": "github.delete_org_issue_field",
@@ -17528,7 +17304,6 @@ CAPABILITIES = [
             "required": ["org", "name", "is_enabled"],
         },
         "required_scopes": ["admin:org"],
-        "destructive": True,
     },
     {
         "capability_id": "github.update_org_issue_type",
@@ -17574,7 +17349,6 @@ CAPABILITIES = [
             "required": ["org", "issue_type_id", "name", "is_enabled"],
         },
         "required_scopes": ["admin:org"],
-        "destructive": True,
     },
     {
         "capability_id": "github.delete_org_issue_type",
@@ -17664,7 +17438,6 @@ CAPABILITIES = [
             "required": ["org", "username"],
         },
         "required_scopes": ["write:org"],
-        "destructive": True,
     },
     {
         "capability_id": "github.remove_org_membership",
@@ -17763,7 +17536,6 @@ CAPABILITIES = [
             "required": ["org", "repositories"],
         },
         "required_scopes": ["admin:org"],
-        "destructive": True,
     },
     {
         "capability_id": "github.get_org_migration",
@@ -17837,7 +17609,6 @@ CAPABILITIES = [
             "required": ["org", "migration_id", "repo_name"],
         },
         "required_scopes": ["admin:org"],
-        "destructive": True,
     },
     {
         "capability_id": "github.list_org_migration_repos",
@@ -17926,7 +17697,6 @@ CAPABILITIES = [
             "required": ["org", "team_slug", "role_id"],
         },
         "required_scopes": ["admin:org"],
-        "destructive": True,
     },
     {
         "capability_id": "github.revoke_org_role_team",
@@ -18000,7 +17770,6 @@ CAPABILITIES = [
             "required": ["org", "username", "role_id"],
         },
         "required_scopes": ["admin:org"],
-        "destructive": True,
     },
     {
         "capability_id": "github.revoke_org_role_user",
@@ -18144,7 +17913,6 @@ CAPABILITIES = [
             "required": ["org", "username"],
         },
         "required_scopes": ["admin:org"],
-        "destructive": True,
     },
     {
         "capability_id": "github.remove_org_outside_collaborator",
@@ -18310,7 +18078,6 @@ CAPABILITIES = [
             "required": ["org", "registry_type", "url", "visibility"],
         },
         "required_scopes": ["admin:org"],
-        "destructive": True,
     },
     {
         "capability_id": "github.get_private_registry_org_public_key",
@@ -18479,7 +18246,6 @@ CAPABILITIES = [
             "required": ["org", "secret_name"],
         },
         "required_scopes": ["admin:org"],
-        "destructive": True,
     },
     {
         "capability_id": "github.delete_org_private_registry",
@@ -18543,7 +18309,6 @@ CAPABILITIES = [
             "required": ["org", "display_name"],
         },
         "required_scopes": ["admin:org"],
-        "destructive": True,
     },
     {
         "capability_id": "github.put_org_external_property_values",
@@ -18570,7 +18335,6 @@ CAPABILITIES = [
             "required": ["org", "repository_names", "properties"],
         },
         "required_scopes": ["admin:org"],
-        "destructive": True,
     },
     {
         "capability_id": "github.put_org_external_property_value",
@@ -18596,7 +18360,6 @@ CAPABILITIES = [
             "required": ["org", "property_name", "repository_values"],
         },
         "required_scopes": ["admin:org"],
-        "destructive": True,
     },
     {
         "capability_id": "github.delete_org_external_property_values",
@@ -18655,7 +18418,6 @@ CAPABILITIES = [
             "required": ["org", "properties"],
         },
         "required_scopes": ["admin:org"],
-        "destructive": True,
     },
     {
         "capability_id": "github.get_org_custom_property",
@@ -18735,7 +18497,6 @@ CAPABILITIES = [
             "required": ["org", "custom_property_name", "value_type"],
         },
         "required_scopes": ["admin:org"],
-        "destructive": True,
     },
     {
         "capability_id": "github.delete_org_custom_property",
@@ -18806,7 +18567,6 @@ CAPABILITIES = [
             "required": ["org", "repository_names", "properties"],
         },
         "required_scopes": ["admin:org"],
-        "destructive": True,
     },
     {
         "capability_id": "github.list_org_public_members",
@@ -18865,7 +18625,6 @@ CAPABILITIES = [
             "required": ["org", "username"],
         },
         "required_scopes": ["admin:org"],
-        "destructive": True,
     },
     {
         "capability_id": "github.conceal_my_org_membership",
@@ -18886,7 +18645,6 @@ CAPABILITIES = [
             "required": ["org", "username"],
         },
         "required_scopes": ["admin:org"],
-        "destructive": True,
     },
     {
         "capability_id": "github.get_org_ruleset_history",
@@ -18981,7 +18739,6 @@ CAPABILITIES = [
             "required": ["org", "enforced_repositories"],
         },
         "required_scopes": ["admin:org"],
-        "destructive": True,
     },
     {
         "capability_id": "github.list_org_immutable_releases_repos",
@@ -19021,7 +18778,6 @@ CAPABILITIES = [
             "required": ["org", "selected_repository_ids"],
         },
         "required_scopes": ["admin:org"],
-        "destructive": True,
     },
     {
         "capability_id": "github.enable_org_immutable_releases_repo",
@@ -19042,7 +18798,6 @@ CAPABILITIES = [
             "required": ["org", "repository_id"],
         },
         "required_scopes": ["admin:org"],
-        "destructive": True,
     },
     {
         "capability_id": "github.disable_org_immutable_releases_repo",
@@ -19063,7 +18818,6 @@ CAPABILITIES = [
             "required": ["org", "repository_id"],
         },
         "required_scopes": ["admin:org"],
-        "destructive": True,
     },
     {
         "capability_id": "github.list_network_configurations_for_org",
@@ -19121,7 +18875,6 @@ CAPABILITIES = [
             "required": ["org", "name", "network_settings_ids"],
         },
         "required_scopes": ["write:network_configurations"],
-        "destructive": True,
     },
     {
         "capability_id": "github.get_network_configuration_for_org",
@@ -19187,7 +18940,6 @@ CAPABILITIES = [
             "required": ["org", "network_configuration_id"],
         },
         "required_scopes": ["write:network_configurations"],
-        "destructive": True,
     },
     {
         "capability_id": "github.delete_network_configuration_from_org",
@@ -19285,7 +19037,6 @@ CAPABILITIES = [
             "required": ["org", "name"],
         },
         "required_scopes": ["write:org"],
-        "destructive": True,
     },
     {
         "capability_id": "github.update_team",
@@ -19336,7 +19087,6 @@ CAPABILITIES = [
             "required": ["org", "team_slug"],
         },
         "required_scopes": ["write:org"],
-        "destructive": True,
     },
     {
         "capability_id": "github.delete_team",
@@ -19437,7 +19187,6 @@ CAPABILITIES = [
             "required": ["org", "team_slug", "username"],
         },
         "required_scopes": ["write:org"],
-        "destructive": True,
     },
     {
         "capability_id": "github.remove_team_membership",
@@ -19514,7 +19263,6 @@ CAPABILITIES = [
             "required": ["org", "team_slug", "owner", "repo"],
         },
         "required_scopes": ["write:org"],
-        "destructive": True,
     },
     {
         "capability_id": "github.remove_team_repo",
@@ -19610,7 +19358,6 @@ CAPABILITIES = [
             "required": ["owner", "repo", "limit"],
         },
         "required_scopes": ["repo"],
-        "destructive": True,
     },
     {
         "capability_id": "github.remove_repo_interaction_limit",
@@ -19659,7 +19406,6 @@ CAPABILITIES = [
             "required": ["owner", "repo", "users"],
         },
         "required_scopes": ["repo"],
-        "destructive": True,
     },
     {
         "capability_id": "github.remove_pull_request_bypass_list_for_repo",
@@ -19722,7 +19468,6 @@ CAPABILITIES = [
             "required": ["owner", "repo", "enabled"],
         },
         "required_scopes": ["repo"],
-        "destructive": True,
     },
     {
         "capability_id": "github.get_my_interaction_limit",
@@ -19765,7 +19510,6 @@ CAPABILITIES = [
             "required": ["limit"],
         },
         "required_scopes": ["user"],
-        "destructive": True,
     },
     {
         "capability_id": "github.remove_my_interaction_limit",
@@ -19798,7 +19542,6 @@ CAPABILITIES = [
             "required": ["org", "state"],
         },
         "required_scopes": ["user"],
-        "destructive": True,
     },
     {
         "capability_id": "github.list_my_migrations",
@@ -19862,7 +19605,6 @@ CAPABILITIES = [
             "required": ["repositories"],
         },
         "required_scopes": ["repo"],
-        "destructive": True,
     },
     {
         "capability_id": "github.get_my_migration",
@@ -19924,7 +19666,6 @@ CAPABILITIES = [
             "required": ["migration_id", "repo_name"],
         },
         "required_scopes": ["repo"],
-        "destructive": True,
     },
     {
         "capability_id": "github.list_my_migration_repos",
@@ -20276,7 +20017,6 @@ CAPABILITIES = [
             "required": ["org", "name", "description", "ends_at"],
         },
         "required_scopes": ["security_events"],
-        "destructive": True,
     },
     {
         "capability_id": "github.get_org_campaign",
@@ -20347,7 +20087,6 @@ CAPABILITIES = [
             "required": ["org", "campaign_number"],
         },
         "required_scopes": ["security_events"],
-        "destructive": True,
     },
     {
         "capability_id": "github.delete_org_campaign",
@@ -20407,7 +20146,6 @@ CAPABILITIES = [
             "required": ["org"],
         },
         "required_scopes": ["write:org"],
-        "destructive": True,
     },
     {
         "capability_id": "github.list_code_scanning_alerts_for_org",
@@ -20655,7 +20393,6 @@ CAPABILITIES = [
             "required": ["org", "name"],
         },
         "required_scopes": ["write:org"],
-        "destructive": True,
     },
     {
         "capability_id": "github.get_code_security_default_configurations",
@@ -20693,7 +20430,6 @@ CAPABILITIES = [
             "required": ["org", "selected_repository_ids"],
         },
         "required_scopes": ["write:org"],
-        "destructive": True,
     },
     {
         "capability_id": "github.get_code_security_configuration",
@@ -20877,7 +20613,6 @@ CAPABILITIES = [
             "required": ["org", "configuration_id"],
         },
         "required_scopes": ["write:org"],
-        "destructive": True,
     },
     {
         "capability_id": "github.delete_code_security_configuration",
@@ -20939,7 +20674,6 @@ CAPABILITIES = [
             "required": ["org", "configuration_id", "scope"],
         },
         "required_scopes": ["write:org"],
-        "destructive": True,
     },
     {
         "capability_id": "github.set_code_security_configuration_as_default",
@@ -20967,7 +20701,6 @@ CAPABILITIES = [
             "required": ["org", "configuration_id"],
         },
         "required_scopes": ["write:org"],
-        "destructive": True,
     },
     {
         "capability_id": "github.get_code_security_repositories_for_configuration",
@@ -21131,7 +20864,6 @@ CAPABILITIES = [
             "required": ["org"],
         },
         "required_scopes": ["write:org"],
-        "destructive": True,
     },
     {
         "capability_id": "github.set_dependabot_repository_access_default_level",
@@ -21153,7 +20885,6 @@ CAPABILITIES = [
             "required": ["org", "default_level"],
         },
         "required_scopes": ["write:org"],
-        "destructive": True,
     },
     {
         "capability_id": "github.list_dependabot_org_secrets",
@@ -21248,7 +20979,6 @@ CAPABILITIES = [
             "required": ["org", "secret_name", "visibility"],
         },
         "required_scopes": ["admin:org"],
-        "destructive": True,
     },
     {
         "capability_id": "github.delete_dependabot_org_secret",
@@ -21320,7 +21050,6 @@ CAPABILITIES = [
             "required": ["org", "secret_name", "selected_repository_ids"],
         },
         "required_scopes": ["admin:org"],
-        "destructive": True,
     },
     {
         "capability_id": "github.add_dependabot_selected_repo_to_org_secret",
@@ -21346,7 +21075,6 @@ CAPABILITIES = [
             "required": ["org", "secret_name", "repository_id"],
         },
         "required_scopes": ["admin:org"],
-        "destructive": True,
     },
     {
         "capability_id": "github.remove_dependabot_selected_repo_from_org_secret",
@@ -21523,7 +21251,6 @@ CAPABILITIES = [
             "required": ["org", "patterns"],
         },
         "required_scopes": ["write:org"],
-        "destructive": True,
     },
     {
         "capability_id": "github.delete_org_secret_scanning_patterns",
@@ -21599,7 +21326,6 @@ CAPABILITIES = [
             "required": ["org", "pattern_id"],
         },
         "required_scopes": ["write:org"],
-        "destructive": True,
     },
     {
         "capability_id": "github.list_org_secret_scanning_pattern_configs",
@@ -21646,7 +21372,6 @@ CAPABILITIES = [
             "required": ["org"],
         },
         "required_scopes": ["write:org"],
-        "destructive": True,
     },
     {
         "capability_id": "github.list_org_repository_advisories",
@@ -21793,7 +21518,6 @@ CAPABILITIES = [
             "required": ["owner", "repo"],
         },
         "required_scopes": ["repo"],
-        "destructive": True,
     },
     {
         "capability_id": "github.get_repo_ai_scan_enablement",
@@ -21827,7 +21551,6 @@ CAPABILITIES = [
             "required": ["owner", "repo"],
         },
         "required_scopes": ["repo"],
-        "destructive": True,
     },
     {
         "capability_id": "github.list_code_scanning_alerts_for_repo",
@@ -21962,7 +21685,6 @@ CAPABILITIES = [
             "required": ["owner", "repo", "alert_number"],
         },
         "required_scopes": ["security_events"],
-        "destructive": True,
     },
     {
         "capability_id": "github.get_code_scanning_autofix",
@@ -22001,7 +21723,6 @@ CAPABILITIES = [
             "required": ["owner", "repo", "alert_number"],
         },
         "required_scopes": ["security_events"],
-        "destructive": True,
     },
     {
         "capability_id": "github.commit_code_scanning_autofix",
@@ -22029,7 +21750,6 @@ CAPABILITIES = [
             "required": ["owner", "repo", "alert_number"],
         },
         "required_scopes": ["repo"],
-        "destructive": True,
     },
     {
         "capability_id": "github.list_code_scanning_alert_instances",
@@ -22248,7 +21968,6 @@ CAPABILITIES = [
             "required": ["owner", "repo", "language", "query_pack"],
         },
         "required_scopes": ["repo"],
-        "destructive": True,
     },
     {
         "capability_id": "github.get_variant_analysis",
@@ -22371,7 +22090,6 @@ CAPABILITIES = [
             "required": ["owner", "repo"],
         },
         "required_scopes": ["repo"],
-        "destructive": True,
     },
     {
         "capability_id": "github.upload_sarif",
@@ -22411,7 +22129,6 @@ CAPABILITIES = [
             "required": ["owner", "repo", "commit_sha", "ref", "sarif"],
         },
         "required_scopes": ["security_events"],
-        "destructive": True,
     },
     {
         "capability_id": "github.get_sarif_upload",
@@ -22585,7 +22302,6 @@ CAPABILITIES = [
             "required": ["owner", "repo", "alert_number"],
         },
         "required_scopes": ["security_events"],
-        "destructive": True,
     },
     {
         "capability_id": "github.list_dependabot_repo_secrets",
@@ -22662,7 +22378,6 @@ CAPABILITIES = [
             "required": ["owner", "repo", "secret_name"],
         },
         "required_scopes": ["repo"],
-        "destructive": True,
     },
     {
         "capability_id": "github.delete_dependabot_repo_secret",
@@ -22792,7 +22507,6 @@ CAPABILITIES = [
             ],
         },
         "required_scopes": ["repo"],
-        "destructive": True,
     },
     {
         "capability_id": "github.list_secret_scanning_alerts_for_repo",
@@ -22945,7 +22659,6 @@ CAPABILITIES = [
             "required": ["owner", "repo", "alert_number"],
         },
         "required_scopes": ["security_events"],
-        "destructive": True,
     },
     {
         "capability_id": "github.list_secret_scanning_alert_locations",
@@ -23024,7 +22737,6 @@ CAPABILITIES = [
             "required": ["owner", "repo", "patterns"],
         },
         "required_scopes": ["repo"],
-        "destructive": True,
     },
     {
         "capability_id": "github.delete_repo_secret_scanning_patterns",
@@ -23096,7 +22808,6 @@ CAPABILITIES = [
             "required": ["owner", "repo", "pattern_id"],
         },
         "required_scopes": ["repo"],
-        "destructive": True,
     },
     {
         "capability_id": "github.create_push_protection_bypass",
@@ -23120,7 +22831,6 @@ CAPABILITIES = [
             "required": ["owner", "repo", "reason", "placeholder_id"],
         },
         "required_scopes": ["repo"],
-        "destructive": True,
     },
     {
         "capability_id": "github.get_secret_scanning_history",
@@ -23223,7 +22933,6 @@ CAPABILITIES = [
             "required": ["owner", "repo", "summary", "description", "vulnerabilities"],
         },
         "required_scopes": ["repo"],
-        "destructive": True,
     },
     {
         "capability_id": "github.report_vulnerability",
@@ -23269,7 +22978,6 @@ CAPABILITIES = [
             "required": ["owner", "repo", "summary", "description"],
         },
         "required_scopes": ["repo"],
-        "destructive": True,
     },
     {
         "capability_id": "github.get_repository_advisory",
@@ -23357,7 +23065,6 @@ CAPABILITIES = [
             "required": ["owner", "repo", "ghsa_id"],
         },
         "required_scopes": ["repo"],
-        "destructive": True,
     },
     {
         "capability_id": "github.list_repository_advisory_comments",
@@ -23404,7 +23111,6 @@ CAPABILITIES = [
             "required": ["owner", "repo", "ghsa_id", "body"],
         },
         "required_scopes": ["repo"],
-        "destructive": True,
     },
     {
         "capability_id": "github.get_repository_advisory_comment",
@@ -23457,7 +23163,6 @@ CAPABILITIES = [
             "required": ["owner", "repo", "ghsa_id", "comment_id", "body"],
         },
         "required_scopes": ["repo"],
-        "destructive": True,
     },
     {
         "capability_id": "github.create_repository_advisory_cve_request",
@@ -23476,7 +23181,6 @@ CAPABILITIES = [
             "required": ["owner", "repo", "ghsa_id"],
         },
         "required_scopes": ["repo"],
-        "destructive": True,
     },
     {
         "capability_id": "github.create_advisory_fork",
@@ -23495,7 +23199,6 @@ CAPABILITIES = [
             "required": ["owner", "repo", "ghsa_id"],
         },
         "required_scopes": ["repo"],
-        "destructive": True,
     },
     # --- Codespaces ---
     {
@@ -23609,7 +23312,6 @@ CAPABILITIES = [
             "required": ["org", "secret_name", "visibility"],
         },
         "required_scopes": ["admin:org"],
-        "destructive": True,
     },
     {
         "capability_id": "github.delete_codespaces_org_secret",
@@ -23681,7 +23383,6 @@ CAPABILITIES = [
             "required": ["org", "secret_name", "selected_repository_ids"],
         },
         "required_scopes": ["admin:org"],
-        "destructive": True,
     },
     {
         "capability_id": "github.add_codespaces_selected_repo_to_org_secret",
@@ -23707,7 +23408,6 @@ CAPABILITIES = [
             "required": ["org", "secret_name", "repository_id"],
         },
         "required_scopes": ["admin:org"],
-        "destructive": True,
     },
     {
         "capability_id": "github.remove_codespaces_selected_repo_from_org_secret",
@@ -23807,7 +23507,6 @@ CAPABILITIES = [
             "required": ["org", "username", "codespace_name"],
         },
         "required_scopes": ["admin:org"],
-        "destructive": True,
     },
     {
         "capability_id": "github.list_my_repo_codespaces",
@@ -23883,7 +23582,6 @@ CAPABILITIES = [
             "required": ["owner", "repo"],
         },
         "required_scopes": ["codespace"],
-        "destructive": True,
     },
     {
         "capability_id": "github.list_repo_devcontainers",
@@ -24046,7 +23744,6 @@ CAPABILITIES = [
             "required": ["owner", "repo", "secret_name"],
         },
         "required_scopes": ["repo"],
-        "destructive": True,
     },
     {
         "capability_id": "github.delete_codespaces_repo_secret",
@@ -24123,7 +23820,6 @@ CAPABILITIES = [
             "required": ["owner", "repo", "pull_number"],
         },
         "required_scopes": ["codespace"],
-        "destructive": True,
     },
     {
         "capability_id": "github.list_my_codespaces",
@@ -24207,7 +23903,6 @@ CAPABILITIES = [
             },
         },
         "required_scopes": ["codespace"],
-        "destructive": True,
     },
     {
         "capability_id": "github.list_my_codespaces_secrets",
@@ -24278,7 +23973,6 @@ CAPABILITIES = [
             "required": ["secret_name", "key_id"],
         },
         "required_scopes": ["codespace:secrets"],
-        "destructive": True,
     },
     {
         "capability_id": "github.delete_my_codespaces_secret",
@@ -24336,7 +24030,6 @@ CAPABILITIES = [
             "required": ["secret_name", "selected_repository_ids"],
         },
         "required_scopes": ["codespace:secrets"],
-        "destructive": True,
     },
     {
         "capability_id": "github.add_my_codespaces_secret_repo",
@@ -24358,7 +24051,6 @@ CAPABILITIES = [
             "required": ["secret_name", "repository_id"],
         },
         "required_scopes": ["codespace:secrets"],
-        "destructive": True,
     },
     {
         "capability_id": "github.remove_my_codespaces_secret_repo",
@@ -24428,7 +24120,6 @@ CAPABILITIES = [
             "required": ["codespace_name"],
         },
         "required_scopes": ["codespace"],
-        "destructive": True,
     },
     {
         "capability_id": "github.delete_codespace",
@@ -24464,7 +24155,6 @@ CAPABILITIES = [
             "required": ["codespace_name"],
         },
         "required_scopes": ["codespace"],
-        "destructive": True,
     },
     {
         "capability_id": "github.get_codespace_export",
@@ -24528,7 +24218,6 @@ CAPABILITIES = [
             "required": ["codespace_name"],
         },
         "required_scopes": ["codespace"],
-        "destructive": True,
     },
     {
         "capability_id": "github.start_codespace",
@@ -24546,7 +24235,6 @@ CAPABILITIES = [
             "required": ["codespace_name"],
         },
         "required_scopes": ["codespace"],
-        "destructive": True,
     },
     {
         "capability_id": "github.stop_codespace",
@@ -24564,7 +24252,6 @@ CAPABILITIES = [
             "required": ["codespace_name"],
         },
         "required_scopes": ["codespace"],
-        "destructive": True,
     },
     # --- Packages ---
     {
@@ -24715,7 +24402,6 @@ CAPABILITIES = [
             "required": ["org", "package_type", "package_name"],
         },
         "required_scopes": ["write:packages", "read:packages"],
-        "destructive": True,
     },
     {
         "capability_id": "github.list_org_package_versions",
@@ -24870,7 +24556,6 @@ CAPABILITIES = [
             "required": ["org", "package_type", "package_name", "package_version_id"],
         },
         "required_scopes": ["write:packages", "read:packages"],
-        "destructive": True,
     },
     {
         "capability_id": "github.list_my_docker_conflict_packages",
@@ -24998,7 +24683,6 @@ CAPABILITIES = [
             "required": ["package_type", "package_name"],
         },
         "required_scopes": ["write:packages", "read:packages"],
-        "destructive": True,
     },
     {
         "capability_id": "github.list_my_package_versions",
@@ -25137,7 +24821,6 @@ CAPABILITIES = [
             "required": ["package_type", "package_name", "package_version_id"],
         },
         "required_scopes": ["write:packages", "read:packages"],
-        "destructive": True,
     },
     {
         "capability_id": "github.list_user_docker_conflict_packages",
@@ -25287,7 +24970,6 @@ CAPABILITIES = [
             "required": ["username", "package_type", "package_name"],
         },
         "required_scopes": ["write:packages", "read:packages"],
-        "destructive": True,
     },
     {
         "capability_id": "github.list_user_package_versions",
@@ -25450,7 +25132,6 @@ CAPABILITIES = [
             ],
         },
         "required_scopes": ["write:packages", "read:packages"],
-        "destructive": True,
     },
     # --- Projects ---
     {
@@ -25529,7 +25210,6 @@ CAPABILITIES = [
             "required": ["org", "project_number", "title"],
         },
         "required_scopes": ["project"],
-        "destructive": True,
     },
     {
         "capability_id": "github.list_org_project_fields",
@@ -25599,7 +25279,6 @@ CAPABILITIES = [
             "required": ["org", "project_number"],
         },
         "required_scopes": ["project"],
-        "destructive": True,
     },
     {
         "capability_id": "github.get_org_project_field",
@@ -25701,7 +25380,6 @@ CAPABILITIES = [
             "required": ["org", "project_number", "type"],
         },
         "required_scopes": ["project"],
-        "destructive": True,
     },
     {
         "capability_id": "github.get_org_project_item",
@@ -25763,7 +25441,6 @@ CAPABILITIES = [
             "required": ["org", "project_number", "item_id", "fields"],
         },
         "required_scopes": ["project"],
-        "destructive": True,
     },
     {
         "capability_id": "github.delete_org_project_item",
@@ -25841,7 +25518,6 @@ CAPABILITIES = [
             "required": ["org", "project_number", "name", "layout"],
         },
         "required_scopes": ["project"],
-        "destructive": True,
     },
     {
         "capability_id": "github.list_org_project_view_items",
@@ -25907,7 +25583,6 @@ CAPABILITIES = [
             "required": ["user_id", "project_number", "title"],
         },
         "required_scopes": ["project"],
-        "destructive": True,
     },
     {
         "capability_id": "github.create_user_project_view",
@@ -25958,7 +25633,6 @@ CAPABILITIES = [
             "required": ["user_id", "project_number", "name", "layout"],
         },
         "required_scopes": ["project"],
-        "destructive": True,
     },
     {
         "capability_id": "github.list_user_projects",
@@ -26072,7 +25746,6 @@ CAPABILITIES = [
             "required": ["username", "project_number", "name", "data_type"],
         },
         "required_scopes": ["project"],
-        "destructive": True,
     },
     {
         "capability_id": "github.get_user_project_field",
@@ -26174,7 +25847,6 @@ CAPABILITIES = [
             "required": ["username", "project_number", "type"],
         },
         "required_scopes": ["project"],
-        "destructive": True,
     },
     {
         "capability_id": "github.get_user_project_item",
@@ -26236,7 +25908,6 @@ CAPABILITIES = [
             "required": ["username", "project_number", "item_id", "fields"],
         },
         "required_scopes": ["project"],
-        "destructive": True,
     },
     {
         "capability_id": "github.delete_user_project_item",
@@ -26394,7 +26065,6 @@ CAPABILITIES = [
             "required": ["owner", "repo", "name", "prompt"],
         },
         "required_scopes": ["repo"],
-        "destructive": True,
     },
     {
         "capability_id": "github.list_agent_automation_tools",
@@ -26495,7 +26165,6 @@ CAPABILITIES = [
             "required": ["owner", "repo", "automation_id"],
         },
         "required_scopes": ["repo"],
-        "destructive": True,
     },
     {
         "capability_id": "github.delete_repo_agent_automation",
@@ -26579,7 +26248,6 @@ CAPABILITIES = [
             "required": ["owner", "repo", "automation_id", "event"],
         },
         "required_scopes": ["repo"],
-        "destructive": True,
     },
     {
         "capability_id": "github.get_agent_merge_enrollment",
@@ -26618,7 +26286,6 @@ CAPABILITIES = [
             "required": ["owner", "repo", "pull_number", "allowed_actions"],
         },
         "required_scopes": ["repo"],
-        "destructive": True,
     },
     {
         "capability_id": "github.delete_agent_merge_enrollment",
@@ -26735,7 +26402,6 @@ CAPABILITIES = [
             ],
         },
         "required_scopes": ["admin:org"],
-        "destructive": True,
     },
     {
         "capability_id": "github.delete_agent_org_secret",
@@ -26807,7 +26473,6 @@ CAPABILITIES = [
             "required": ["org", "secret_name", "selected_repository_ids"],
         },
         "required_scopes": ["admin:org"],
-        "destructive": True,
     },
     {
         "capability_id": "github.add_agent_selected_repo_to_org_secret",
@@ -26833,7 +26498,6 @@ CAPABILITIES = [
             "required": ["org", "secret_name", "repository_id"],
         },
         "required_scopes": ["admin:org"],
-        "destructive": True,
     },
     {
         "capability_id": "github.remove_agent_selected_repo_from_org_secret",
@@ -26906,7 +26570,6 @@ CAPABILITIES = [
             "required": ["org", "name", "value", "visibility"],
         },
         "required_scopes": ["admin:org"],
-        "destructive": True,
     },
     {
         "capability_id": "github.get_agent_org_variable",
@@ -26964,7 +26627,6 @@ CAPABILITIES = [
             "required": ["org", "name"],
         },
         "required_scopes": ["admin:org"],
-        "destructive": True,
     },
     {
         "capability_id": "github.delete_agent_org_variable",
@@ -27036,7 +26698,6 @@ CAPABILITIES = [
             "required": ["org", "name", "selected_repository_ids"],
         },
         "required_scopes": ["admin:org"],
-        "destructive": True,
     },
     {
         "capability_id": "github.add_agent_selected_repo_to_org_variable",
@@ -27062,7 +26723,6 @@ CAPABILITIES = [
             "required": ["org", "name", "repository_id"],
         },
         "required_scopes": ["admin:org"],
-        "destructive": True,
     },
     {
         "capability_id": "github.remove_agent_selected_repo_from_org_variable",
@@ -27152,7 +26812,6 @@ CAPABILITIES = [
             "required": ["org", "name"],
         },
         "required_scopes": ["write:org"],
-        "destructive": True,
     },
     {
         "capability_id": "github.get_org_copilot_space",
@@ -27215,7 +26874,6 @@ CAPABILITIES = [
             "required": ["org", "space_number"],
         },
         "required_scopes": ["write:org"],
-        "destructive": True,
     },
     {
         "capability_id": "github.delete_org_copilot_space",
@@ -27297,7 +26955,6 @@ CAPABILITIES = [
             ],
         },
         "required_scopes": ["write:org"],
-        "destructive": True,
     },
     {
         "capability_id": "github.update_org_copilot_space_collaborator",
@@ -27338,7 +26995,6 @@ CAPABILITIES = [
             ],
         },
         "required_scopes": ["write:org"],
-        "destructive": True,
     },
     {
         "capability_id": "github.remove_org_copilot_space_collaborator",
@@ -27424,7 +27080,6 @@ CAPABILITIES = [
             "required": ["org", "space_number", "resource_type", "metadata"],
         },
         "required_scopes": ["write:org"],
-        "destructive": True,
     },
     {
         "capability_id": "github.get_org_copilot_space_resource",
@@ -27479,7 +27134,6 @@ CAPABILITIES = [
             "required": ["org", "space_number", "space_resource_id"],
         },
         "required_scopes": ["write:org"],
-        "destructive": True,
     },
     {
         "capability_id": "github.delete_org_copilot_space_resource",
@@ -27561,7 +27215,6 @@ CAPABILITIES = [
             "required": ["org", "selected_teams"],
         },
         "required_scopes": ["manage_billing:copilot"],
-        "destructive": True,
     },
     {
         "capability_id": "github.cancel_copilot_seat_assignment_for_teams",
@@ -27583,7 +27236,6 @@ CAPABILITIES = [
             "required": ["org", "selected_teams"],
         },
         "required_scopes": ["manage_billing:copilot"],
-        "destructive": True,
     },
     {
         "capability_id": "github.add_copilot_seats_for_users",
@@ -27605,7 +27257,6 @@ CAPABILITIES = [
             "required": ["org", "selected_usernames"],
         },
         "required_scopes": ["manage_billing:copilot"],
-        "destructive": True,
     },
     {
         "capability_id": "github.cancel_copilot_seat_assignment_for_users",
@@ -27627,7 +27278,6 @@ CAPABILITIES = [
             "required": ["org", "selected_usernames"],
         },
         "required_scopes": ["manage_billing:copilot"],
-        "destructive": True,
     },
     {
         "capability_id": "github.get_copilot_coding_agent_permissions_for_org",
@@ -27665,7 +27315,6 @@ CAPABILITIES = [
             "required": ["org", "enabled_repositories"],
         },
         "required_scopes": ["admin:org"],
-        "destructive": True,
     },
     {
         "capability_id": "github.list_copilot_coding_agent_selected_repositories_for_org",
@@ -27705,7 +27354,6 @@ CAPABILITIES = [
             "required": ["org", "selected_repository_ids"],
         },
         "required_scopes": ["admin:org"],
-        "destructive": True,
     },
     {
         "capability_id": "github.enable_copilot_coding_agent_for_repository_in_org",
@@ -27726,7 +27374,6 @@ CAPABILITIES = [
             "required": ["org", "repository_id"],
         },
         "required_scopes": ["admin:org"],
-        "destructive": True,
     },
     {
         "capability_id": "github.disable_copilot_coding_agent_for_repository_in_org",
@@ -27747,7 +27394,6 @@ CAPABILITIES = [
             "required": ["org", "repository_id"],
         },
         "required_scopes": ["admin:org"],
-        "destructive": True,
     },
     {
         "capability_id": "github.get_copilot_content_exclusion_for_org",
@@ -27784,7 +27430,6 @@ CAPABILITIES = [
             "required": ["org", "fields"],
         },
         "required_scopes": ["copilot"],
-        "destructive": True,
     },
     {
         "capability_id": "github.get_copilot_org_one_day_metrics",
@@ -28025,7 +27670,6 @@ CAPABILITIES = [
             "required": ["owner", "repo", "secret_name", "encrypted_value", "key_id"],
         },
         "required_scopes": ["repo"],
-        "destructive": True,
     },
     {
         "capability_id": "github.delete_agent_repo_secret",
@@ -28078,7 +27722,6 @@ CAPABILITIES = [
             "required": ["owner", "repo", "name", "value"],
         },
         "required_scopes": ["repo"],
-        "destructive": True,
     },
     {
         "capability_id": "github.get_agent_repo_variable",
@@ -28122,7 +27765,6 @@ CAPABILITIES = [
             "required": ["owner", "repo", "name"],
         },
         "required_scopes": ["repo"],
-        "destructive": True,
     },
     {
         "capability_id": "github.delete_agent_repo_variable",
@@ -28220,7 +27862,6 @@ CAPABILITIES = [
             "required": ["username", "name"],
         },
         "required_scopes": ["user"],
-        "destructive": True,
     },
     {
         "capability_id": "github.get_user_copilot_space",
@@ -28283,7 +27924,6 @@ CAPABILITIES = [
             "required": ["username", "space_number"],
         },
         "required_scopes": ["user"],
-        "destructive": True,
     },
     {
         "capability_id": "github.delete_user_copilot_space",
@@ -28365,7 +28005,6 @@ CAPABILITIES = [
             ],
         },
         "required_scopes": ["user"],
-        "destructive": True,
     },
     {
         "capability_id": "github.update_user_copilot_space_collaborator",
@@ -28406,7 +28045,6 @@ CAPABILITIES = [
             ],
         },
         "required_scopes": ["user"],
-        "destructive": True,
     },
     {
         "capability_id": "github.remove_user_copilot_space_collaborator",
@@ -28492,7 +28130,6 @@ CAPABILITIES = [
             "required": ["username", "space_number", "resource_type", "metadata"],
         },
         "required_scopes": ["user"],
-        "destructive": True,
     },
     {
         "capability_id": "github.get_user_copilot_space_resource",
@@ -28547,7 +28184,6 @@ CAPABILITIES = [
             "required": ["username", "space_number", "space_resource_id"],
         },
         "required_scopes": ["user"],
-        "destructive": True,
     },
     {
         "capability_id": "github.delete_user_copilot_space_resource",
@@ -28592,7 +28228,6 @@ CAPABILITIES = [
             "required": ["visibility"],
         },
         "required_scopes": ["user"],
-        "destructive": True,
     },
     {
         "capability_id": "github.add_my_email",
@@ -28610,7 +28245,6 @@ CAPABILITIES = [
             "required": ["emails"],
         },
         "required_scopes": ["user"],
-        "destructive": True,
     },
     {
         "capability_id": "github.delete_my_email",
@@ -28662,7 +28296,6 @@ CAPABILITIES = [
             "required": ["armored_public_key"],
         },
         "required_scopes": ["write:gpg_key"],
-        "destructive": True,
     },
     {
         "capability_id": "github.get_my_gpg_key",
@@ -28755,7 +28388,6 @@ CAPABILITIES = [
             "required": ["installation_id", "repository_id"],
         },
         "required_scopes": ["user"],
-        "destructive": True,
     },
     {
         "capability_id": "github.remove_installation_repo",
@@ -28812,7 +28444,6 @@ CAPABILITIES = [
             "required": ["key"],
         },
         "required_scopes": ["write:public_key"],
-        "destructive": True,
     },
     {
         "capability_id": "github.get_my_public_ssh_key",
@@ -28867,7 +28498,6 @@ CAPABILITIES = [
             "required": ["account_urls"],
         },
         "required_scopes": ["user"],
-        "destructive": True,
     },
     {
         "capability_id": "github.delete_social_accounts",
@@ -28919,7 +28549,6 @@ CAPABILITIES = [
             "required": ["key"],
         },
         "required_scopes": ["write:ssh_signing_key"],
-        "destructive": True,
     },
     {
         "capability_id": "github.get_my_ssh_signing_key",
@@ -29319,7 +28948,6 @@ CAPABILITIES = [
             "required": ["owner", "repo", "number"],
         },
         "required_scopes": ["repo"],
-        "destructive": True,
     },
     {
         "capability_id": "github.convert_pull_to_draft",
@@ -29335,7 +28963,6 @@ CAPABILITIES = [
             "required": ["owner", "repo", "number"],
         },
         "required_scopes": ["repo"],
-        "destructive": True,
     },
     {
         "capability_id": "github.enable_pull_auto_merge",
@@ -29369,7 +28996,6 @@ CAPABILITIES = [
             "required": ["owner", "repo", "number"],
         },
         "required_scopes": ["repo"],
-        "destructive": True,
     },
     {
         "capability_id": "github.disable_pull_auto_merge",
@@ -29385,7 +29011,6 @@ CAPABILITIES = [
             "required": ["owner", "repo", "number"],
         },
         "required_scopes": ["repo"],
-        "destructive": True,
     },
     {
         "capability_id": "github.enqueue_pull",
@@ -29406,7 +29031,6 @@ CAPABILITIES = [
             "required": ["owner", "repo", "number"],
         },
         "required_scopes": ["repo"],
-        "destructive": True,
     },
     {
         "capability_id": "github.dequeue_pull",
@@ -29422,7 +29046,6 @@ CAPABILITIES = [
             "required": ["owner", "repo", "number"],
         },
         "required_scopes": ["repo"],
-        "destructive": True,
     },
     {
         "capability_id": "github.get_merge_queue",
@@ -29473,7 +29096,6 @@ CAPABILITIES = [
             "required": ["thread_id"],
         },
         "required_scopes": ["repo"],
-        "destructive": True,
     },
     {
         "capability_id": "github.unresolve_review_thread",
@@ -29487,7 +29109,6 @@ CAPABILITIES = [
             "required": ["thread_id"],
         },
         "required_scopes": ["repo"],
-        "destructive": True,
     },
     {
         "capability_id": "github.mark_pull_file_viewed",
@@ -29507,7 +29128,6 @@ CAPABILITIES = [
             "required": ["owner", "repo", "number", "path"],
         },
         "required_scopes": ["repo"],
-        "destructive": True,
     },
     {
         "capability_id": "github.unmark_pull_file_viewed",
@@ -29527,7 +29147,6 @@ CAPABILITIES = [
             "required": ["owner", "repo", "number", "path"],
         },
         "required_scopes": ["repo"],
-        "destructive": True,
     },
     {
         "capability_id": "github.revert_pull",
@@ -29555,7 +29174,6 @@ CAPABILITIES = [
             "required": ["owner", "repo", "number"],
         },
         "required_scopes": ["repo"],
-        "destructive": True,
     },
     {
         "capability_id": "github.list_pull_closing_issues",
@@ -29636,7 +29254,6 @@ CAPABILITIES = [
             "required": ["owner", "repo", "number"],
         },
         "required_scopes": ["repo"],
-        "destructive": True,
     },
     {
         "capability_id": "github.unpin_issue",
@@ -29656,7 +29273,6 @@ CAPABILITIES = [
             "required": ["owner", "repo", "number"],
         },
         "required_scopes": ["repo"],
-        "destructive": True,
     },
     {
         "capability_id": "github.list_pinned_issues",
@@ -29721,7 +29337,6 @@ CAPABILITIES = [
             "required": ["owner", "repo", "number", "sha"],
         },
         "required_scopes": ["repo"],
-        "destructive": True,
     },
     {
         "capability_id": "github.delete_issue_linked_branch",
@@ -29760,7 +29375,6 @@ CAPABILITIES = [
             "required": ["owner", "repo", "number", "duplicate_of"],
         },
         "required_scopes": ["repo"],
-        "destructive": True,
     },
     {
         "capability_id": "github.unmark_issue_duplicate",
@@ -29781,7 +29395,6 @@ CAPABILITIES = [
             "required": ["owner", "repo", "number", "duplicate_of"],
         },
         "required_scopes": ["repo"],
-        "destructive": True,
     },
     {
         "capability_id": "github.set_issue_subscription",
@@ -29802,7 +29415,6 @@ CAPABILITIES = [
             "required": ["owner", "repo", "number", "state"],
         },
         "required_scopes": ["repo"],
-        "destructive": True,
     },
     {
         "capability_id": "github.list_issue_templates",
@@ -29867,7 +29479,6 @@ CAPABILITIES = [
             "required": ["owner", "repo", "comment_type", "comment_id", "reason"],
         },
         "required_scopes": ["repo"],
-        "destructive": True,
     },
     {
         "capability_id": "github.unminimize_comment",
@@ -29892,7 +29503,6 @@ CAPABILITIES = [
             "required": ["owner", "repo", "comment_type", "comment_id"],
         },
         "required_scopes": ["repo"],
-        "destructive": True,
     },
     {
         "capability_id": "github.list_discussion_categories",
@@ -29976,7 +29586,6 @@ CAPABILITIES = [
             "required": ["owner", "repo", "category_id", "title", "body"],
         },
         "required_scopes": ["repo"],
-        "destructive": True,
     },
     {
         "capability_id": "github.update_discussion",
@@ -29998,7 +29607,6 @@ CAPABILITIES = [
             "required": ["owner", "repo", "number"],
         },
         "required_scopes": ["repo"],
-        "destructive": True,
     },
     {
         "capability_id": "github.delete_discussion",
@@ -30035,7 +29643,6 @@ CAPABILITIES = [
             "required": ["owner", "repo", "number"],
         },
         "required_scopes": ["repo"],
-        "destructive": True,
     },
     {
         "capability_id": "github.reopen_discussion",
@@ -30051,7 +29658,6 @@ CAPABILITIES = [
             "required": ["owner", "repo", "number"],
         },
         "required_scopes": ["repo"],
-        "destructive": True,
     },
     {
         "capability_id": "github.lock_discussion",
@@ -30072,7 +29678,6 @@ CAPABILITIES = [
             "required": ["owner", "repo", "number"],
         },
         "required_scopes": ["repo"],
-        "destructive": True,
     },
     {
         "capability_id": "github.unlock_discussion",
@@ -30088,7 +29693,6 @@ CAPABILITIES = [
             "required": ["owner", "repo", "number"],
         },
         "required_scopes": ["repo"],
-        "destructive": True,
     },
     {
         "capability_id": "github.list_discussion_comments",
@@ -30141,7 +29745,6 @@ CAPABILITIES = [
             "required": ["owner", "repo", "number", "body"],
         },
         "required_scopes": ["repo"],
-        "destructive": True,
     },
     {
         "capability_id": "github.update_discussion_comment",
@@ -30156,7 +29759,6 @@ CAPABILITIES = [
             "required": ["comment_id", "body"],
         },
         "required_scopes": ["repo"],
-        "destructive": True,
     },
     {
         "capability_id": "github.delete_discussion_comment",
@@ -30184,7 +29786,6 @@ CAPABILITIES = [
             "required": ["comment_id"],
         },
         "required_scopes": ["repo"],
-        "destructive": True,
     },
     {
         "capability_id": "github.unmark_discussion_answer",
@@ -30198,7 +29799,6 @@ CAPABILITIES = [
             "required": ["comment_id"],
         },
         "required_scopes": ["repo"],
-        "destructive": True,
     },
     {
         "capability_id": "github.upvote_discussion",
@@ -30214,7 +29814,6 @@ CAPABILITIES = [
             "required": ["owner", "repo", "number"],
         },
         "required_scopes": ["repo"],
-        "destructive": True,
     },
     {
         "capability_id": "github.remove_discussion_upvote",
@@ -30244,7 +29843,6 @@ CAPABILITIES = [
             "required": ["comment_id"],
         },
         "required_scopes": ["repo"],
-        "destructive": True,
     },
     {
         "capability_id": "github.remove_discussion_comment_upvote",
@@ -30275,7 +29873,6 @@ CAPABILITIES = [
             "required": ["owner", "repo", "number", "content"],
         },
         "required_scopes": ["repo"],
-        "destructive": True,
     },
     {
         "capability_id": "github.remove_discussion_reaction",
@@ -30307,7 +29904,6 @@ CAPABILITIES = [
             "required": ["comment_id", "content"],
         },
         "required_scopes": ["repo"],
-        "destructive": True,
     },
     {
         "capability_id": "github.remove_discussion_comment_reaction",
@@ -30339,7 +29935,6 @@ CAPABILITIES = [
             "required": ["poll_option_id"],
         },
         "required_scopes": ["repo"],
-        "destructive": True,
     },
     {
         "capability_id": "github.minimize_discussion_comment",
@@ -30365,7 +29960,6 @@ CAPABILITIES = [
             "required": ["comment_id", "reason"],
         },
         "required_scopes": ["repo"],
-        "destructive": True,
     },
     {
         "capability_id": "github.unminimize_discussion_comment",
@@ -30379,7 +29973,6 @@ CAPABILITIES = [
             "required": ["comment_id"],
         },
         "required_scopes": ["repo"],
-        "destructive": True,
     },
     {
         "capability_id": "github.set_discussion_subscription",
@@ -30400,7 +29993,6 @@ CAPABILITIES = [
             "required": ["owner", "repo", "number", "state"],
         },
         "required_scopes": ["repo"],
-        "destructive": True,
     },
     {
         "capability_id": "github.create_project",
@@ -30416,7 +30008,6 @@ CAPABILITIES = [
             "required": ["owner", "owner_type", "title"],
         },
         "required_scopes": ["project"],
-        "destructive": True,
     },
     {
         "capability_id": "github.update_project",
@@ -30449,7 +30040,6 @@ CAPABILITIES = [
             "required": ["owner", "owner_type", "project_number"],
         },
         "required_scopes": ["project"],
-        "destructive": True,
     },
     {
         "capability_id": "github.delete_project",
@@ -30498,7 +30088,6 @@ CAPABILITIES = [
             ],
         },
         "required_scopes": ["project"],
-        "destructive": True,
     },
     {
         "capability_id": "github.mark_project_template",
@@ -30514,7 +30103,6 @@ CAPABILITIES = [
             "required": ["owner", "owner_type", "project_number"],
         },
         "required_scopes": ["project"],
-        "destructive": True,
     },
     {
         "capability_id": "github.unmark_project_template",
@@ -30530,7 +30118,6 @@ CAPABILITIES = [
             "required": ["owner", "owner_type", "project_number"],
         },
         "required_scopes": ["project"],
-        "destructive": True,
     },
     {
         "capability_id": "github.link_project_repo",
@@ -30560,7 +30147,6 @@ CAPABILITIES = [
             ],
         },
         "required_scopes": ["project"],
-        "destructive": True,
     },
     {
         "capability_id": "github.unlink_project_repo",
@@ -30590,7 +30176,6 @@ CAPABILITIES = [
             ],
         },
         "required_scopes": ["project"],
-        "destructive": True,
     },
     {
         "capability_id": "github.link_project_team",
@@ -30610,7 +30195,6 @@ CAPABILITIES = [
             "required": ["owner", "owner_type", "project_number", "team_slug"],
         },
         "required_scopes": ["project"],
-        "destructive": True,
     },
     {
         "capability_id": "github.unlink_project_team",
@@ -30630,7 +30214,6 @@ CAPABILITIES = [
             "required": ["owner", "owner_type", "project_number", "team_slug"],
         },
         "required_scopes": ["project"],
-        "destructive": True,
     },
     {
         "capability_id": "github.update_project_field",
@@ -30697,7 +30280,6 @@ CAPABILITIES = [
             "required": ["owner", "owner_type", "project_number", "field_id"],
         },
         "required_scopes": ["project"],
-        "destructive": True,
     },
     {
         "capability_id": "github.delete_project_field",
@@ -30759,7 +30341,6 @@ CAPABILITIES = [
             "required": ["owner", "owner_type", "project_number"],
         },
         "required_scopes": ["project"],
-        "destructive": True,
     },
     {
         "capability_id": "github.update_project_status_update",
@@ -30790,7 +30371,6 @@ CAPABILITIES = [
             "required": ["status_update_id"],
         },
         "required_scopes": ["project"],
-        "destructive": True,
     },
     {
         "capability_id": "github.delete_project_status_update",
@@ -30874,7 +30454,6 @@ CAPABILITIES = [
             ],
         },
         "required_scopes": ["project"],
-        "destructive": True,
     },
     {
         "capability_id": "github.update_project_draft_issue",
@@ -30901,7 +30480,6 @@ CAPABILITIES = [
             "required": ["owner", "owner_type", "project_number", "item_id"],
         },
         "required_scopes": ["project"],
-        "destructive": True,
     },
     {
         "capability_id": "github.move_project_item",
@@ -30923,7 +30501,6 @@ CAPABILITIES = [
             "required": ["owner", "owner_type", "project_number", "item_id"],
         },
         "required_scopes": ["project"],
-        "destructive": True,
     },
     {
         "capability_id": "github.archive_project_item",
@@ -30940,7 +30517,6 @@ CAPABILITIES = [
             "required": ["owner", "owner_type", "project_number", "item_id"],
         },
         "required_scopes": ["project"],
-        "destructive": True,
     },
     {
         "capability_id": "github.unarchive_project_item",
@@ -30957,7 +30533,6 @@ CAPABILITIES = [
             "required": ["owner", "owner_type", "project_number", "item_id"],
         },
         "required_scopes": ["project"],
-        "destructive": True,
     },
     {
         "capability_id": "github.clear_project_item_field",
@@ -31020,7 +30595,6 @@ CAPABILITIES = [
             "required": ["owner", "owner_type", "project_number", "collaborators"],
         },
         "required_scopes": ["project"],
-        "destructive": True,
     },
     {
         "capability_id": "github.get_user_status",
@@ -31064,7 +30638,6 @@ CAPABILITIES = [
             },
         },
         "required_scopes": ["user"],
-        "destructive": True,
     },
     {
         "capability_id": "github.clear_my_status",
@@ -31089,7 +30662,6 @@ CAPABILITIES = [
             "required": ["org"],
         },
         "required_scopes": ["user:follow"],
-        "destructive": True,
     },
     {
         "capability_id": "github.unfollow_org",
@@ -31103,7 +30675,6 @@ CAPABILITIES = [
             "required": ["org"],
         },
         "required_scopes": ["user:follow"],
-        "destructive": True,
     },
     {
         "capability_id": "github.get_contributions",
@@ -31199,7 +30770,6 @@ CAPABILITIES = [
             "required": ["name"],
         },
         "required_scopes": ["user"],
-        "destructive": True,
     },
     {
         "capability_id": "github.update_star_list",
@@ -31226,7 +30796,6 @@ CAPABILITIES = [
             "required": ["list_id"],
         },
         "required_scopes": ["user"],
-        "destructive": True,
     },
     {
         "capability_id": "github.delete_star_list",
@@ -31264,7 +30833,6 @@ CAPABILITIES = [
             "required": ["owner", "repo", "list_ids"],
         },
         "required_scopes": ["user"],
-        "destructive": True,
     },
     {
         "capability_id": "github.list_my_sponsorships",
@@ -31355,7 +30923,6 @@ CAPABILITIES = [
             "required": ["sponsorable_login"],
         },
         "required_scopes": ["user"],
-        "destructive": True,
     },
     {
         "capability_id": "github.update_sponsorship_preferences",
@@ -31385,7 +30952,6 @@ CAPABILITIES = [
             "required": ["sponsorable_login"],
         },
         "required_scopes": ["user"],
-        "destructive": True,
     },
     {
         "capability_id": "github.create_sponsors_tier",
@@ -31431,7 +30997,6 @@ CAPABILITIES = [
             "required": ["amount", "description"],
         },
         "required_scopes": ["user"],
-        "destructive": True,
     },
     {
         "capability_id": "github.publish_sponsors_tier",
@@ -31448,7 +31013,6 @@ CAPABILITIES = [
             "required": ["tier_id"],
         },
         "required_scopes": ["user"],
-        "destructive": True,
     },
     {
         "capability_id": "github.retire_sponsors_tier",
@@ -31505,7 +31069,6 @@ CAPABILITIES = [
             },
         },
         "required_scopes": ["user"],
-        "destructive": True,
     },
     {
         "capability_id": "github.set_patreon_sponsorability",
@@ -31526,7 +31089,6 @@ CAPABILITIES = [
             "required": ["enabled"],
         },
         "required_scopes": ["user"],
-        "destructive": True,
     },
     {
         "capability_id": "github.create_commit_on_branch",
@@ -31577,7 +31139,6 @@ CAPABILITIES = [
             "required": ["owner", "repo", "branch", "expected_head_sha", "message"],
         },
         "required_scopes": ["repo"],
-        "destructive": True,
     },
     {
         "capability_id": "github.pin_environment",
@@ -31601,7 +31162,6 @@ CAPABILITIES = [
             "required": ["owner", "repo", "environment_name"],
         },
         "required_scopes": ["repo"],
-        "destructive": True,
     },
     {
         "capability_id": "github.reorder_environment",
@@ -31626,7 +31186,6 @@ CAPABILITIES = [
             "required": ["owner", "repo", "environment_name", "position"],
         },
         "required_scopes": ["repo"],
-        "destructive": True,
     },
     {
         "capability_id": "github.list_funding_links",
@@ -31718,7 +31277,6 @@ CAPABILITIES = [
             "required": ["org", "team_slug", "enabled"],
         },
         "required_scopes": ["write:org"],
-        "destructive": True,
     },
     {
         "capability_id": "github.list_branch_protection_rules",
@@ -31860,7 +31418,6 @@ CAPABILITIES = [
             "required": ["owner", "repo", "pattern"],
         },
         "required_scopes": ["repo"],
-        "destructive": True,
     },
     {
         "capability_id": "github.update_branch_protection_rule",
@@ -31986,7 +31543,6 @@ CAPABILITIES = [
             "required": ["rule_id"],
         },
         "required_scopes": ["repo"],
-        "destructive": True,
     },
     {
         "capability_id": "github.delete_branch_protection_rule",
@@ -32045,7 +31601,6 @@ CAPABILITIES = [
             "required": ["owner", "repo", "ref_updates"],
         },
         "required_scopes": ["repo"],
-        "destructive": True,
     },
     {
         "capability_id": "github.get_blame",
@@ -32185,3 +31740,5 @@ CAPABILITIES = [
         "required_scopes": ["read:user"],
     },
 ]
+
+CAPABILITIES = _annotations.apply(CAPABILITIES, ANNOTATIONS)

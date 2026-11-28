@@ -93,7 +93,7 @@ func checkCapabilities(m *manifest.Manifest, l *manifest.Lock, decls []*connecto
 			continue
 		}
 		locked, _ := l.SchemaSHA256(c.Name)
-		got, err := manifest.SchemaHash([]byte(d.GetParameterSchemaJson()))
+		got, err := manifest.CapabilityHash(d)
 		if err != nil {
 			problems = append(problems, fmt.Sprintf("%s: %v", c.Name, err))
 			continue
@@ -103,6 +103,10 @@ func checkCapabilities(m *manifest.Manifest, l *manifest.Lock, decls []*connecto
 			continue
 		}
 		if err := c.CheckConnectorDescription(d.GetDescription()); err != nil {
+			problems = append(problems, err.Error())
+			continue
+		}
+		if err := c.CheckConnectorEffect(d.GetEffect()); err != nil {
 			problems = append(problems, err.Error())
 			continue
 		}

@@ -40,7 +40,7 @@ func (ta *testApp) answer(prefix string, out []byte) {
 
 func mustHash(t *testing.T, schema string) string {
 	t.Helper()
-	h, err := manifest.SchemaHash([]byte(schema))
+	h, err := manifest.CapabilityHash(&connectorv1.CapabilityDeclaration{ParameterSchemaJson: schema})
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -121,6 +121,45 @@ func TestBuildLockRejectsReadCapabilityMarkedDestructive(t *testing.T) {
 	_, _, err = lockDemo(t, demoSat, out)
 	if want := "sat.yaml declares demo.list with effect read, but the connector marks it destructive"; err == nil || !strings.Contains(err.Error(), want) {
 		t.Fatalf("err = %v, want %q", err, want)
+	}
+}
+
+func TestBuildLockRejectsReadCapabilityDeclaredWrite(t *testing.T) {
+	resp := &connectorv1.GetCapabilitiesResponse{Capabilities: []*connectorv1.CapabilityDeclaration{
+		{CapabilityId: "demo.list", ParameterSchemaJson: listSchema, Effect: connectorv1.Effect_EFFECT_WRITE},
+		{CapabilityId: "demo.create", ParameterSchemaJson: createSchema, Effect: connectorv1.Effect_EFFECT_WRITE},
+	}}
+	out, err := protojson.Marshal(resp)
+	if err != nil {
+		t.Fatal(err)
+	}
+	_, _, err = lockDemo(t, demoSat, out)
+	if want := "sat.yaml declares demo.list with effect read, but the connector declares effect write"; err == nil || !strings.Contains(err.Error(), want) {
+		t.Fatalf("err = %v, want %q", err, want)
+	}
+}
+
+func TestBuildLockHashCoversEffect(t *testing.T) {
+	decl := &connectorv1.CapabilityDeclaration{CapabilityId: "demo.list", ParameterSchemaJson: listSchema, Effect: connectorv1.Effect_EFFECT_READ, Unscoped: true}
+	resp := &connectorv1.GetCapabilitiesResponse{Capabilities: []*connectorv1.CapabilityDeclaration{
+		decl,
+		{CapabilityId: "demo.create", ParameterSchemaJson: createSchema},
+	}}
+	out, err := protojson.Marshal(resp)
+	if err != nil {
+		t.Fatal(err)
+	}
+	_, l, err := lockDemo(t, demoSat, out)
+	if err != nil {
+		t.Fatal(err)
+	}
+	want, err := manifest.CapabilityHash(decl)
+	if err != nil {
+		t.Fatal(err)
+	}
+	got, _ := l.SchemaSHA256("demo.list")
+	if got != want || got == mustHash(t, listSchema) {
+		t.Fatalf("demo.list locked to %s, want CapabilityHash %s", got, want)
 	}
 }
 

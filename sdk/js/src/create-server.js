@@ -11,10 +11,10 @@ const services = require('./generated/clawband/connector/v1/connector_grpc_pb');
 
 const PRINT_CAPABILITIES_FLAG = '--print-capabilities';
 
-function printCapabilities(capabilities, { stdout = process.stdout, stderr = process.stderr } = {}) {
+function printCapabilities(capabilities, { stdout = process.stdout, stderr = process.stderr, scopeRoles } = {}) {
     let output;
     try {
-        const response = buildCapabilitiesResponse(capabilities);
+        const response = buildCapabilitiesResponse(capabilities, scopeRoles);
         output = JSON.stringify(capabilitiesResponseToJson(response), null, 2) + '\n';
     } catch (e) {
         stderr.write(`failed to build capabilities: ${e.message}\n`);
@@ -32,9 +32,9 @@ function printCapabilities(capabilities, { stdout = process.stdout, stderr = pro
     });
 }
 
-async function createServer({ adapter, capabilities, serviceName, tags, ttlSeconds = 30 }) {
+async function createServer({ adapter, capabilities, serviceName, tags, ttlSeconds = 30, scopeRoles }) {
     if (process.argv.includes(PRINT_CAPABILITIES_FLAG)) {
-        process.exit(await printCapabilities(capabilities));
+        process.exit(await printCapabilities(capabilities, { scopeRoles }));
     }
 
     const port = process.env.PORT || '50051';
@@ -57,7 +57,7 @@ async function createServer({ adapter, capabilities, serviceName, tags, ttlSecon
     const server = new grpc.Server();
     server.addService(
         services.ConnectorServiceService,
-        createConnectorService(adapter, capabilities),
+        createConnectorService(adapter, capabilities, scopeRoles),
     );
 
     const healthImpl = new HealthImplementation({ '': 'SERVING' });

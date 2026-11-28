@@ -31,18 +31,39 @@ unless `--name` is given; `sat init` fails if a sat of that name exists.
 
 It builds the images if they are missing, asks for the sat's access level
 (read only, read and write with approval for each write, or picked tools)
-and a value for each scope argument such as `owner` and `repo`, and infers
-the credentials and egress hosts from the connector: a pasted token
+and what to limit the sat to, and infers the credentials and egress hosts from the connector: a pasted token
 (`api_key`) for providers whose connector takes a personal token, such as
 GitHub, GitLab, Slack, Notion, Asana and Todoist, else `oauth2` when the tools
 name OAuth scopes. It prints the
 `sat.yaml`, asks before writing, and writes `sat.yaml` and `sat.lock` to
 `<home>/sats/<name>/`. It needs an interactive terminal.
 
+The limit questions depend on the connector:
+
+- If the connector declares scope roles (see
+  [`connectors.md`](connectors.md)), `sat init` asks one `Limit <label>`
+  question per role before the access level, such as `Limit GitHub account`
+  and `Limit Repository`. Answer with one value, or several separated by
+  commas. Every argument with that role is pinned in every tool that takes
+  it. An argument the tool requires stays required (`present: required`); an
+  optional one may be left out but must match when given. When a tool takes
+  several optional arguments with the role and requires none of them, at
+  least one of them becomes required (`present: anyOf`). ASCII case is
+  ignored (`inFold`) when the role is case-insensitive. An empty answer means
+  no limit. When a role is
+  limited, Read only and Read and write leave out tools that cannot be
+  limited to it, and `sat` prints how many and which ones. You can add them
+  with Pick tools, but `sat` warns that they can act outside the limit.
+- Otherwise it asks after the access level for a value for each scope
+  argument it finds by name, such as `owner` and `repo`.
+
+Tools are sorted into read and write by the effect the connector declares.
+When the connector declares none, the effect is guessed from the tool name.
+
 | Flag | Meaning |
 | --- | --- |
 | `--name <name>` | Name of the new sat. Default: the connector's name without `connector-`. |
-| `--advanced` | Also ask for each tool's effect, approval and argument pins, the credentials and the egress hosts. |
+| `--advanced` | Also ask for each tool's effect, approval and argument pins, the credentials and the egress hosts. Effects guessed from the tool name are marked `(guessed)`. |
 | `--rebuild` | Rebuild the sat-base and connector images even if they exist. |
 
 ## `sat edit <name> [--advanced] [--rebuild]`
@@ -56,6 +77,12 @@ widens, `sat edit` says so and the "Write?" question defaults to no. Run it
 after editing `sat.yaml` by hand, or after the connector's tool schemas
 changed, to lock the sat again. Takes `--advanced` and `--rebuild` like
 `sat init`.
+
+Each role question defaults to every value the sat pins that role to, in
+any tool, and the answer replaces every pin of that role. A kept tool whose
+connector now declares a higher effect is raised to it, with approval unless
+it only reads, and listed as widening. Changing an `in` pin to `inFold`
+widens even with the same values, since case variants then match.
 
 ## `sat auth <name>`
 

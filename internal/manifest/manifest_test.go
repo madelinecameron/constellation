@@ -7,6 +7,8 @@ import (
 	"path/filepath"
 	"strings"
 	"testing"
+
+	connectorv1 "github.com/madelinecameron/constellation/gen/connector/v1"
 )
 
 const validYAML = `
@@ -170,11 +172,10 @@ func TestManifestSHA256IgnoresFormatting(t *testing.T) {
 	}
 }
 
-func TestSchemaHash(t *testing.T) {
-	// parameter_schema_json of gmail.modify_labels in Clawband's catalog, which
-	// is already canonical, and the SHA-256 of those exact bytes.
+func TestCanonicalJSON(t *testing.T) {
+	// parameter_schema_json of gmail.modify_labels in Clawband's catalog,
+	// which is already canonical.
 	catalog := `{"properties":{"add_labels":{"items":{"type":"string","x-enum-from":"gmail.list_labels","x-enum-label-path":"$.labels[*].name","x-enum-value-path":"$.labels[*].id"},"type":"array"},"message_id":{"type":"string"},"remove_labels":{"items":{"type":"string","x-enum-from":"gmail.list_labels","x-enum-label-path":"$.labels[*].name","x-enum-value-path":"$.labels[*].id"},"type":"array"}},"required":["message_id"],"type":"object"}`
-	catalogSum := "253eb8b275656e75243f9a80ab8533c0416b1241f54a9e2ca2442e45cb4d66a5"
 	properties := catalog[len(`{"properties":`):strings.LastIndex(catalog, `,"required"`)]
 
 	tests := []struct {
@@ -182,25 +183,91 @@ func TestSchemaHash(t *testing.T) {
 		schema string
 		want   string
 	}{
-		{"catalog bytes", catalog, catalogSum},
-		{"reordered and indented", "{\n  \"type\": \"object\",\n  \"required\": [\"message_id\"],\n  \"properties\": " + properties + "\n}", catalogSum},
-		{"html characters stay unescaped", `{"pattern":"<a&b>"}`, hashBytes([]byte(`{"pattern":"<a&b>"}`))},
-		{"numbers kept as written", `{"maximum": 1.50}`, hashBytes([]byte(`{"maximum":1.50}`))},
+		{"catalog bytes", catalog, catalog},
+		{"reordered and indented", "{\n  \"type\": \"object\",\n  \"required\": [\"message_id\"],\n  \"properties\": " + properties + "\n}", catalog},
+		{"html characters stay unescaped", `{"pattern":"<a&b>"}`, `{"pattern":"<a&b>"}`},
+		{"numbers kept as written", `{"maximum": 1.50}`, `{"maximum":1.50}`},
 	}
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
-			got, err := SchemaHash([]byte(tt.schema))
+			got, err := CanonicalJSON([]byte(tt.schema))
 			if err != nil {
 				t.Fatal(err)
 			}
-			if got != tt.want {
+			if string(got) != tt.want {
 				t.Fatalf("got %s, want %s", got, tt.want)
 			}
 		})
 	}
 	for _, bad := range []string{``, `{`, `{} {}`} {
-		if _, err := SchemaHash([]byte(bad)); err == nil {
-			t.Errorf("SchemaHash(%q) succeeded", bad)
+		if _, err := CanonicalJSON([]byte(bad)); err == nil {
+			t.Errorf("CanonicalJSON(%q) succeeded", bad)
+		}
+	}
+}
+
+func TestCapabilityHash(t *testing.T) {
+	schema := `{"type": "object", "properties": {"owner": {"type": "string", "x-scope": "account"}}}`
+	hash := func(effect connectorv1.Effect, unscoped bool) string {
+		t.Helper()
+		got, err := CapabilityHash(&connectorv1.CapabilityDeclaration{ParameterSchemaJson: schema, Effect: effect, Unscoped: unscoped})
+		if err != nil {
+			t.Fatal(err)
+		}
+		return got
+	}
+	seen := map[string]string{}
+	for _, tt := range []struct {
+		name     string
+		effect   connectorv1.Effect
+		unscoped bool
+	}{
+		{"unannotated", connectorv1.Effect_EFFECT_UNSPECIFIED, false},
+		{"read", connectorv1.Effect_EFFECT_READ, false},
+		{"write", connectorv1.Effect_EFFECT_WRITE, false},
+		{"destructive", connectorv1.Effect_EFFECT_DESTRUCTIVE, false},
+		{"unscoped", connectorv1.Effect_EFFECT_UNSPECIFIED, true},
+		{"read unscoped", connectorv1.Effect_EFFECT_READ, true},
+	} {
+		got := hash(tt.effect, tt.unscoped)
+		if other, dup := seen[got]; dup {
+			t.Errorf("%s hashes the same as %s", tt.name, other)
+		}
+		seen[got] = tt.name
+	}
+	body := `{"effect":"read","schema":{"properties":{"owner":{"type":"string","x-scope":"account"}},"type":"object"},"unscoped":false}`
+	want := hashBytes([]byte("constellation.capability.v2\n" + body))
+	if got := hash(connectorv1.Effect_EFFECT_READ, false); got != want {
+		t.Errorf("read hash = %s, want %s", got, want)
+	}
+	plain := `{"effect":"","schema":{"properties":{"owner":{"type":"string","x-scope":"account"}},"type":"object"},"unscoped":false}`
+	if got, want := hash(connectorv1.Effect_EFFECT_UNSPECIFIED, false), hashBytes([]byte("constellation.capability.v2\n"+plain)); got != want {
+		t.Errorf("unannotated hash = %s, want %s", got, want)
+	}
+	if _, err := CapabilityHash(&connectorv1.CapabilityDeclaration{ParameterSchemaJson: `{}`, Effect: 9}); err == nil {
+		t.Error("unknown effect hashed")
+	}
+	if _, err := CapabilityHash(&connectorv1.CapabilityDeclaration{ParameterSchemaJson: `{`, Effect: connectorv1.Effect_EFFECT_READ}); err == nil {
+		t.Error("bad schema hashed")
+	}
+}
+
+func TestCheckConnectorEffect(t *testing.T) {
+	for _, tt := range []struct {
+		manifest  Effect
+		connector connectorv1.Effect
+		ok        bool
+	}{
+		{EffectRead, connectorv1.Effect_EFFECT_UNSPECIFIED, true},
+		{EffectRead, connectorv1.Effect_EFFECT_READ, true},
+		{EffectRead, connectorv1.Effect_EFFECT_WRITE, false},
+		{EffectRead, connectorv1.Effect_EFFECT_DESTRUCTIVE, false},
+		{EffectWrite, connectorv1.Effect_EFFECT_DESTRUCTIVE, true},
+		{EffectDestructive, connectorv1.Effect_EFFECT_READ, true},
+	} {
+		err := Capability{Name: "demo.op", Effect: tt.manifest}.CheckConnectorEffect(tt.connector)
+		if (err == nil) != tt.ok {
+			t.Errorf("manifest %s, connector %s: err = %v", tt.manifest, tt.connector, err)
 		}
 	}
 }

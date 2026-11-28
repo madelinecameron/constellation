@@ -16,9 +16,7 @@ import (
 // hashes of what it serves over gRPC, which is what the runtime checks,
 // against the lock.
 func TestDockerLockMatchesGetCapabilities(t *testing.T) {
-	if os.Getenv("SAT_DOCKER_TESTS") == "" {
-		t.Skip("set SAT_DOCKER_TESTS=1 to run tests that use Docker")
-	}
+	skipWithoutDocker(t)
 	ctx, cancel := context.WithTimeout(context.Background(), 10*time.Minute)
 	defer cancel()
 	r := ExecRunner{}
@@ -74,12 +72,19 @@ func TestDockerLockMatchesGetCapabilities(t *testing.T) {
 		if !ok {
 			continue
 		}
-		hash, err := manifest.SchemaHash([]byte(d.GetParameterSchemaJson()))
+		hash, err := manifest.CapabilityHash(d)
 		if err != nil {
 			t.Fatal(err)
 		}
 		if hash != locked {
 			t.Errorf("%s: served schema hashes to %s, lock has %s", d.GetCapabilityId(), hash, locked)
 		}
+	}
+}
+
+func skipWithoutDocker(t *testing.T) {
+	t.Helper()
+	if os.Getenv("SAT_DOCKER_TESTS") == "" {
+		t.Skip("set SAT_DOCKER_TESTS=1 to run tests that use Docker")
 	}
 }

@@ -18,13 +18,13 @@ log = logging.getLogger(__name__)
 PRINT_CAPABILITIES_FLAG = "--print-capabilities"
 
 
-def print_capabilities(adapter, capabilities):
+def print_capabilities(adapter, capabilities, scope_roles=None):
     """Write the GetCapabilitiesResponse as protobuf JSON to stdout.
     Returns the process exit code."""
     try:
-        response = ConnectorServicer(adapter, capabilities).GetCapabilities(
-            connector_pb2.GetCapabilitiesRequest(), None
-        )
+        response = ConnectorServicer(
+            adapter, capabilities, scope_roles
+        ).GetCapabilities(connector_pb2.GetCapabilitiesRequest(), None)
         output = json_format.MessageToJson(response)
     except Exception as e:  # noqa: BLE001 — any build failure must exit non-zero
         print(f"print-capabilities: {e}", file=sys.stderr)
@@ -34,18 +34,27 @@ def print_capabilities(adapter, capabilities):
 
 
 def serve(
-    adapter, capabilities, service_name=None, tags=None, ttl_seconds=30, argv=None
+    adapter,
+    capabilities,
+    service_name=None,
+    tags=None,
+    ttl_seconds=30,
+    argv=None,
+    scope_roles=None,
 ):
     """Start a connector gRPC server with health check and service discovery.
     Reads PORT, BIND_HOST (default all interfaces) and DISCOVERY_ADDR from
     environment variables.
 
     With --print-capabilities in argv (default sys.argv), prints the
-    capabilities as JSON and exits instead of serving."""
+    capabilities as JSON and exits instead of serving.
+
+    scope_roles is the connector's SCOPE_ROLES list, sent with the
+    capabilities so x-scope annotations name declared roles."""
     if argv is None:
         argv = sys.argv[1:]
     if PRINT_CAPABILITIES_FLAG in argv:
-        sys.exit(print_capabilities(adapter, capabilities))
+        sys.exit(print_capabilities(adapter, capabilities, scope_roles))
 
     logging.basicConfig(level=logging.INFO)
     port = os.environ.get("PORT", "50051")
@@ -71,7 +80,7 @@ def serve(
     # gRPC server
     server = grpc.server(futures.ThreadPoolExecutor(max_workers=10))
     connector_pb2_grpc.add_ConnectorServiceServicer_to_server(
-        ConnectorServicer(adapter, capabilities), server
+        ConnectorServicer(adapter, capabilities, scope_roles), server
     )
 
     health = health_module.HealthServicer()

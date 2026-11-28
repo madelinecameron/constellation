@@ -68,6 +68,22 @@ func TestDiffRules(t *testing.T) {
 		{"in grows", parts{capabilities: pinned("      repo: {in: [a]}\n")}, parts{capabilities: pinned("      repo: {in: [a, b]}\n")}, Widens, "capabilities[demo.list].pins.repo.in"},
 		{"in shrinks", parts{capabilities: pinned("      repo: {in: [a, b]}\n")}, parts{capabilities: pinned("      repo: {in: [b]}\n")}, Narrows, "capabilities[demo.list].pins.repo.in"},
 		{"in swaps", parts{capabilities: pinned("      repo: {in: [a]}\n")}, parts{capabilities: pinned("      repo: {in: [b]}\n")}, Widens, "capabilities[demo.list].pins.repo.in"},
+		{"inFold grows", parts{capabilities: pinned("      owner: {inFold: [a]}\n")}, parts{capabilities: pinned("      owner: {inFold: [a, b]}\n")}, Widens, "capabilities[demo.list].pins.owner.inFold"},
+		{"inFold shrinks", parts{capabilities: pinned("      owner: {inFold: [a, b]}\n")}, parts{capabilities: pinned("      owner: {inFold: [B]}\n")}, Narrows, "capabilities[demo.list].pins.owner.inFold"},
+		{"inFold swaps", parts{capabilities: pinned("      owner: {inFold: [a]}\n")}, parts{capabilities: pinned("      owner: {inFold: [b]}\n")}, Widens, "capabilities[demo.list].pins.owner.inFold"},
+		{"in to inFold of the same values", parts{capabilities: pinned("      owner: {in: [a, b]}\n")}, parts{capabilities: pinned("      owner: {inFold: [A, b]}\n")}, Widens, "capabilities[demo.list].pins.owner.inFold"},
+		{"in to inFold gaining a value", parts{capabilities: pinned("      owner: {in: [a]}\n")}, parts{capabilities: pinned("      owner: {inFold: [a, b]}\n")}, Widens, "capabilities[demo.list].pins.owner.inFold"},
+		{"in to inFold losing a value", parts{capabilities: pinned("      owner: {in: [a, b]}\n")}, parts{capabilities: pinned("      owner: {inFold: [a]}\n")}, Widens, "capabilities[demo.list].pins.owner.inFold"},
+		{"inFold to in gaining a value", parts{capabilities: pinned("      owner: {inFold: [a]}\n")}, parts{capabilities: pinned("      owner: {in: [a, b]}\n")}, Widens, "capabilities[demo.list].pins.owner.in"},
+		{"inFold of a Kelvin sign to inFold of k", parts{capabilities: pinned("      owner: {inFold: [\"\u212a\"]}\n")}, parts{capabilities: pinned("      owner: {inFold: [k]}\n")}, Widens, "capabilities[demo.list].pins.owner.inFold"},
+		{"anyOf member added beside anyOf", parts{capabilities: pinned("      org: {inFold: [a], present: anyOf}\n")}, parts{capabilities: pinned("      org: {inFold: [a], present: anyOf}\n      username: {inFold: [a], present: anyOf}\n")}, Widens, "capabilities[demo.list].pins.username"},
+		{"optional pin joins anyOf", parts{capabilities: pinned("      org: {inFold: [a], present: anyOf}\n      username: {inFold: [a]}\n")}, parts{capabilities: pinned("      org: {inFold: [a], present: anyOf}\n      username: {inFold: [a], present: anyOf}\n")}, Widens, "capabilities[demo.list].pins.username.present"},
+		{"anyOf pins added together", parts{}, parts{capabilities: pinned("      org: {inFold: [a], present: anyOf}\n      username: {inFold: [a], present: anyOf}\n")}, Narrows, "capabilities[demo.list].pins.org"},
+		{"inFold to in", parts{capabilities: pinned("      owner: {inFold: [a]}\n")}, parts{capabilities: pinned("      owner: {in: [a]}\n")}, Narrows, "capabilities[demo.list].pins.owner.in"},
+		{"inFold to eq", parts{capabilities: pinned("      owner: {inFold: [a]}\n")}, parts{capabilities: pinned("      owner: {eq: a}\n")}, Narrows, "capabilities[demo.list].pins.owner.eq"},
+		{"eq to inFold", parts{capabilities: pinned("      owner: {eq: a}\n")}, parts{capabilities: pinned("      owner: {inFold: [a]}\n")}, Widens, "capabilities[demo.list].pins.owner.inFold"},
+		{"inFold added", parts{}, parts{capabilities: pinned("      owner: {inFold: [a], present: required}\n")}, Narrows, "capabilities[demo.list].pins.owner"},
+		{"required presence dropped", parts{capabilities: pinned("      owner: {inFold: [a], present: required}\n")}, parts{capabilities: pinned("      owner: {inFold: [a]}\n")}, Widens, "capabilities[demo.list].pins.owner.present"},
 		{"notIn shrinks", parts{capabilities: pinned("      label: {notIn: [TRASH, SPAM]}\n")}, parts{capabilities: pinned("      label: {notIn: [TRASH]}\n")}, Widens, "capabilities[demo.list].pins.label.notIn"},
 		{"notIn grows", parts{capabilities: pinned("      label: {notIn: [TRASH]}\n")}, parts{capabilities: pinned("      label: {notIn: [TRASH, SPAM]}\n")}, Narrows, "capabilities[demo.list].pins.label.notIn"},
 		{"notIn swaps", parts{capabilities: pinned("      label: {notIn: [TRASH]}\n")}, parts{capabilities: pinned("      label: {notIn: [SPAM]}\n")}, Widens, "capabilities[demo.list].pins.label.notIn"},
@@ -83,6 +99,10 @@ func TestDiffRules(t *testing.T) {
 		{"forbidden to optional", parts{capabilities: pinned("      group: {present: forbidden}\n")}, parts{capabilities: pinned("      group: {present: optional}\n")}, Widens, "capabilities[demo.list].pins.group.present"},
 		{"required to forbidden", parts{capabilities: pinned("      group: {present: required}\n")}, parts{capabilities: pinned("      group: {present: forbidden}\n")}, Widens, "capabilities[demo.list].pins.group.present"},
 		{"optional to required", parts{capabilities: pinned("      group: {present: optional}\n")}, parts{capabilities: pinned("      group: {present: required}\n")}, Narrows, "capabilities[demo.list].pins.group.present"},
+		{"required to anyOf", parts{capabilities: pinned("      group: {present: required}\n")}, parts{capabilities: pinned("      group: {present: anyOf}\n")}, Widens, "capabilities[demo.list].pins.group.present"},
+		{"anyOf to required", parts{capabilities: pinned("      group: {present: anyOf}\n")}, parts{capabilities: pinned("      group: {present: required}\n")}, Narrows, "capabilities[demo.list].pins.group.present"},
+		{"anyOf to optional", parts{capabilities: pinned("      group: {present: anyOf}\n")}, parts{capabilities: pinned("      group: {present: optional}\n")}, Widens, "capabilities[demo.list].pins.group.present"},
+		{"optional to anyOf", parts{capabilities: pinned("      group: {present: optional}\n")}, parts{capabilities: pinned("      group: {present: anyOf}\n")}, Narrows, "capabilities[demo.list].pins.group.present"},
 		{"present dropped from leaf", parts{capabilities: pinned("      group: {present: forbidden, maxLength: 3}\n")}, parts{capabilities: pinned("      group: {maxLength: 3}\n")}, Widens, "capabilities[demo.list].pins.group.present"},
 		{"nested pin removed", parts{capabilities: pinned("      filter:\n        owner: {eq: me}\n        state: {eq: open}\n")}, parts{capabilities: pinned("      filter:\n        owner: {eq: me}\n")}, Widens, "capabilities[demo.list].pins.filter.state"},
 		{"nested in grows", parts{capabilities: pinned("      filter:\n        state: {in: [open]}\n")}, parts{capabilities: pinned("      filter:\n        state: {in: [open, closed]}\n")}, Widens, "capabilities[demo.list].pins.filter.state.in"},
@@ -205,5 +225,14 @@ func TestWriteChanges(t *testing.T) {
 				t.Fatalf("stdout = %s, want %q", ta.stdout, tt.want)
 			}
 		})
+	}
+}
+
+func TestDiffInToRequiredInFoldWidens(t *testing.T) {
+	old := parts{capabilities: pinned("      owner: {in: [Example-Org]}\n")}
+	new := parts{capabilities: pinned("      owner: {inFold: [example-org], present: required}\n")}
+	changes := Diff(parseManifest(t, old.yaml()), parseManifest(t, new.yaml()))
+	if len(changes) != 2 || !Widening(changes) {
+		t.Fatalf("changes = %+v", changes)
 	}
 }
