@@ -25,6 +25,10 @@ const probeAccount = ".constellation-probe"
 // ErrTooBig is returned by a Keyring that cannot hold a value that large.
 var ErrTooBig = errors.New("too large for the system keychain")
 
+// ErrNotKept is returned when a keychain reports a write succeeded but the
+// entry read back afterwards differs.
+var ErrNotKept = errors.New("the system keychain did not keep the entry it reported saving")
+
 // Keyring is a store of secrets by service and account, such as the macOS
 // Keychain, the Secret Service on Linux or the Windows Credential Manager.
 type Keyring interface {
@@ -127,8 +131,9 @@ func (s *KeychainStore) Get(_ context.Context, sat string) (*credentials.File, e
 	return f, nil
 }
 
-// Put replaces the entry. With RefDir set it then records the reference
-// and removes any credentials file for sat.
+// Put replaces the entry and reads it back, since a keychain tool can
+// report success for a write it did not make. With RefDir set it then
+// records the reference and removes any credentials file for sat.
 func (s *KeychainStore) Put(_ context.Context, sat string, f *credentials.File) error {
 	if err := s.check(sat); err != nil {
 		return err
@@ -137,8 +142,16 @@ func (s *KeychainStore) Put(_ context.Context, sat string, f *credentials.File) 
 	if err != nil {
 		return err
 	}
-	if err := s.Keyring.Set(s.Service, sat, strings.TrimSpace(string(data))); err != nil {
+	value := strings.TrimSpace(string(data))
+	if err := s.Keyring.Set(s.Service, sat, value); err != nil {
 		return fmt.Errorf("%s: %w", s.Ref(sat), err)
+	}
+	got, err := s.Keyring.Get(s.Service, sat)
+	if err != nil && !errors.Is(err, ErrNotFound) {
+		return fmt.Errorf("%s: reading the entry back: %w", s.Ref(sat), err)
+	}
+	if got != value {
+		return fmt.Errorf("%s: %w", s.Ref(sat), ErrNotKept)
 	}
 	if s.RefDir == "" {
 		return nil

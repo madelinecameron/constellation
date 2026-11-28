@@ -18,6 +18,8 @@ type memKeyring struct {
 	entries map[string]string
 	limit   int
 	broken  bool
+	// dropSets makes Set report success without saving anything.
+	dropSets bool
 }
 
 func newMemKeyring() *memKeyring { return &memKeyring{entries: map[string]string{}} }
@@ -36,6 +38,9 @@ func (k *memKeyring) Get(service, account string) (string, error) {
 func (k *memKeyring) Set(service, account, secret string) error {
 	if k.limit > 0 && len(secret) > k.limit {
 		return ErrTooBig
+	}
+	if k.dropSets {
+		return nil
 	}
 	k.entries[service+"/"+account] = secret
 	return nil
@@ -157,6 +162,27 @@ func TestKeychainPutRemovesFile(t *testing.T) {
 	}
 	if _, err := os.Stat(filepath.Join(h.CredentialsDir(), "gh.json")); !errors.Is(err, os.ErrNotExist) {
 		t.Fatalf("credentials file left behind: %v", err)
+	}
+}
+
+func TestKeychainPutChecksTheEntryWasKept(t *testing.T) {
+	h := home.Home{Root: t.TempDir()}
+	ctx := context.Background()
+	file := &FileStore{Dir: h.CredentialsDir()}
+	if err := file.Put(ctx, "gh", apiKeyFile("old")); err != nil {
+		t.Fatal(err)
+	}
+	kr := newMemKeyring()
+	kr.dropSets = true
+	s := &KeychainStore{Keyring: kr, Service: "constellation", RefDir: h.CredentialsDir()}
+	if err := s.Put(ctx, "gh", apiKeyFile("new")); !errors.Is(err, ErrNotKept) {
+		t.Fatalf("Put = %v, want ErrNotKept", err)
+	}
+	if _, err := os.Stat(filepath.Join(h.CredentialsDir(), "gh.ref")); !errors.Is(err, os.ErrNotExist) {
+		t.Fatalf("ref written for an entry that is not there: %v", err)
+	}
+	if f, err := file.Get(ctx, "gh"); err != nil || f.Credentials["access_token"] != "old" {
+		t.Fatalf("credentials file = %v, %v", f, err)
 	}
 }
 
