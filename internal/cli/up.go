@@ -379,7 +379,8 @@ func (a *App) ls(ctx context.Context, args []string) (int, error) {
 		} else {
 			connector = strings.TrimPrefix(m.Connector.Name, "connector-")
 			if creds, err = a.credentialsState(ctx, h, m); err != nil {
-				return 0, err
+				a.logf("%s: checking its credentials: %v\n", name, err)
+				creds = "error: " + shortReason(err)
 			}
 		}
 		state := "stopped"
@@ -395,6 +396,16 @@ func (a *App) ls(ctx context.Context, args []string) (int, error) {
 		_, _ = fmt.Fprintf(tw, "%s\t%s\t%s\t%s\t%s\n", name, connector, creds, state, url)
 	}
 	return ExitOK, tw.Flush()
+}
+
+// shortReason is the first line of err, cut to fit a table column.
+func shortReason(err error) string {
+	const width = 40
+	msg, _, _ := strings.Cut(err.Error(), "\n")
+	if r := []rune(msg); len(r) > width {
+		msg = string(r[:width-1]) + "…"
+	}
+	return msg
 }
 
 func (a *App) credentialsState(ctx context.Context, h home.Home, m *manifest.Manifest) (string, error) {

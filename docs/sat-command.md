@@ -136,7 +136,9 @@ their copies of the credentials. Ports and tokens are kept.
 ## `sat ls`
 
 List every sat with its connector, whether its credentials are `stored`,
-`missing` or `not needed`, its container state and its URL.
+`missing` or `not needed`, its container state and its URL. A sat whose
+credential store cannot be reached shows `error: <reason>` there, with the
+full error on stderr, and the other sats are still listed.
 
 ## `sat connect claude-code [name...]`
 
@@ -177,11 +179,17 @@ Print the sat's connector, tools with their effects, approvals and pins,
 whether its credentials are saved, its egress hosts and limits, and the Cedar
 policy `sat.yaml` compiles to.
 
-## `sat rm <name> [--yes]`
+## `sat rm <name> [--yes] [--keep-credentials]`
 
-Stop the sat, delete its directory, its credentials (from Vault too, if
-saved there) and its port and token, and remove `sat-<name>` from Claude
-Code if it is registered. Asks first unless `--yes` is given.
+Delete the sat's credentials (from Vault too, if saved there), then stop the
+sat, delete its directory and its port and token, and remove `sat-<name>`
+from Claude Code if it is registered. Asks first unless `--yes` is given.
+
+The credentials go first, so if their store cannot be reached (for example
+Vault is down) `sat rm` stops before removing anything and says so. Fix
+access and run it again, or pass `--keep-credentials` to remove the sat and
+leave its credentials where they are; `sat rm` then prints where they are
+and the command that deletes them.
 
 ## `sat version`
 

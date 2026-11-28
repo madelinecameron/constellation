@@ -4,6 +4,7 @@ import (
 	"context"
 	"errors"
 	"os"
+	"path/filepath"
 	"strings"
 	"testing"
 
@@ -110,6 +111,66 @@ func TestRmConfirms(t *testing.T) {
 	}
 	if _, err := os.Stat(ta.home.SatDir("demo")); !errors.Is(err, os.ErrNotExist) {
 		t.Errorf("sat dir: %v", err)
+	}
+}
+
+// refToVault points the sat's credentials at a Vault entry.
+func (ta *testApp) refToVault(t *testing.T, sat string) string {
+	t.Helper()
+	ref := filepath.Join(ta.home.CredentialsDir(), sat+".ref")
+	if err := os.MkdirAll(ta.home.CredentialsDir(), 0o700); err != nil {
+		t.Fatal(err)
+	}
+	if err := os.WriteFile(ref, []byte("vault://kv/team/app#"+strings.ReplaceAll(sat, "-", "_")+"_credentials\n"), 0o600); err != nil {
+		t.Fatal(err)
+	}
+	return ref
+}
+
+func TestRmWhenTheCredentialStoreIsUnreachable(t *testing.T) {
+	fakeVaultBinFailing(t, "kv get")
+	ta := newTestApp(t)
+	ta.addLockedSat(t, demoSat)
+	ref := ta.refToVault(t, "demo")
+	if err := (Endpoints{"demo": {Port: 20000, Token: bearerFixture}}).save(ta.home); err != nil {
+		t.Fatal(err)
+	}
+	if err := os.WriteFile(ta.home.ComposePath(), []byte("services: {}\n"), 0o600); err != nil {
+		t.Fatal(err)
+	}
+	ta.answerDocker()
+	ta.runner.answers["claude mcp remove"] = func(call) ([]byte, error) { return nil, nil }
+
+	if code := ta.run("rm", "demo", "--yes"); code != ExitError {
+		t.Fatalf("exit = %d", code)
+	}
+	for _, want := range []string{"permission denied", "nothing was removed", "sat rm demo --keep-credentials"} {
+		if !strings.Contains(ta.stderr.String(), want) {
+			t.Errorf("stderr lacks %q:\n%s", want, ta.stderr)
+		}
+	}
+	if len(ta.runner.calls) != 0 {
+		t.Errorf("ran %q before the credentials were deleted", ta.commands())
+	}
+	if _, err := os.Stat(ta.home.SatDir("demo")); err != nil {
+		t.Fatalf("sat removed although its credentials were not: %v", err)
+	}
+
+	ta.stderr.Reset()
+	if code := ta.run("rm", "demo", "--yes", "--keep-credentials"); code != ExitOK {
+		t.Fatalf("--keep-credentials: exit = %d: %s", code, ta.stderr)
+	}
+	if _, err := os.Stat(ta.home.SatDir("demo")); !errors.Is(err, os.ErrNotExist) {
+		t.Errorf("sat dir: %v", err)
+	}
+	if _, err := os.Stat(ref); err != nil {
+		t.Errorf("--keep-credentials removed the reference to them: %v", err)
+	}
+	if !ta.runner.ran(ta.composePrefix() + " down --volumes --timeout 10 demo") {
+		t.Error("did not stop the sat")
+	}
+	if !strings.Contains(ta.stderr.String(), "leaving demo's credentials in vault://kv/team/app#demo_credentials") {
+		t.Errorf("stderr = %s", ta.stderr)
 	}
 }
 

@@ -380,6 +380,25 @@ func TestLs(t *testing.T) {
 	}
 }
 
+func TestLsShowsACredentialErrorPerSat(t *testing.T) {
+	fakeVaultBinFailing(t, "kv get")
+	ta := newTestApp(t)
+	ta.addLockedSat(t, demoSat)
+	ta.addLockedSat(t, strings.Replace(demoSat, "name: demo", "name: other", 1))
+	ta.refToVault(t, "demo")
+	ta.runner.answers["docker ps --all --filter label=com.docker.compose.project="+ta.project(ta.home)] = func(call) ([]byte, error) { return nil, nil }
+	if code := ta.run("ls"); code != ExitOK {
+		t.Fatalf("exit = %d: %s", code, ta.stderr)
+	}
+	out := ta.stdout.String()
+	if !strings.Contains(out, "demo   demo       error: vault kv get") || !strings.Contains(out, "other  demo       missing") {
+		t.Errorf("ls:\n%s", out)
+	}
+	if !strings.Contains(ta.stderr.String(), "demo: checking its credentials:") {
+		t.Errorf("stderr = %s", ta.stderr)
+	}
+}
+
 func TestProject(t *testing.T) {
 	ta := newTestApp(t)
 	if p := ta.project(ta.home); !strings.HasPrefix(p, "constellation-") {

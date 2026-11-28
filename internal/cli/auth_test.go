@@ -554,7 +554,7 @@ func fakeVaultBinFailing(t *testing.T, failOn string) string {
 	dir := t.TempDir()
 	script := "#!/bin/sh\necho \"$*\" >> " + dir + "/calls\ncat >> " + dir + "/stdin\n"
 	if failOn != "" {
-		script += "case \"$*\" in *" + failOn + "*) echo 'permission denied' >&2; exit 1;; esac\n"
+		script += "case \"$*\" in *'" + failOn + "'*) echo 'permission denied' >&2; exit 1;; esac\n"
 	}
 	if err := os.WriteFile(filepath.Join(dir, "vault"), []byte(script), 0o755); err != nil {
 		t.Fatal(err)

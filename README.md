@@ -132,7 +132,7 @@ file. See
 | `sat connect claude-code [name...]` | Add started sats to Claude Code |
 | `sat connect --json [name...]` | Print an MCP config for other clients |
 | `sat inspect <name>` | Print a sat's tools and Cedar policy |
-| `sat rm <name>` | Stop a sat and delete it and its credentials |
+| `sat rm <name>` | Delete a sat's credentials, then stop and delete the sat |
 | `sat version` | Print the version |
 
 Run `sat <command> -h` for flags.
