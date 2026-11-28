@@ -8,8 +8,27 @@ only, each time it starts the sat.
 
 ## Where they are kept
 
-By default they are kept in the sat home at `<home>/credentials/<name>.json`.
-The directory is mode 0700 and the files 0600.
+By default a new sat's credentials are kept in the system keychain: the
+macOS Keychain, the Secret Service (GNOME Keyring or KWallet) on Linux, or
+the Windows Credential Manager. The entry's service is `constellation`
+(`constellation-<hash>` for a sat home other than the default) and its
+account is the sat's name. `sat auth` then writes
+`<home>/credentials/<name>.ref`, which holds the reference:
+
+```
+keychain://<service>#<name>
+```
+
+When there is no keychain, or it is locked and cannot ask you to unlock it
+(a Linux machine reached over SSH, for example), the credentials are kept in
+the sat home at `<home>/credentials/<name>.json` instead. The directory is
+mode 0700 and the files 0600. They also go to the file when they are too
+large for the keychain: Windows takes about 2.5 KB and macOS about 3 KB, which
+a large OAuth token can exceed.
+
+`sat auth <name> --keychain` moves a sat into the keychain and `--file` moves
+it to the file. Running `sat auth` with neither keeps the credentials where
+they are.
 
 With `sat auth <name> --vault <path>`, they are kept in HashiCorp Vault
 instead, as a JSON string in one field of a KV v2 entry. The field is the
@@ -27,14 +46,37 @@ and deletes any `<name>.json`. Every later command (`sat up`, `sat ls`,
 `sat inspect`, `sat rm`) reads the `.ref` file and uses Vault for that sat.
 Running `sat auth` again without `--vault` keeps the credentials where they
 are, in the same Vault field. To move the sat back to a file, run
-`sat auth <name> --file`, which writes `<name>.json` and deletes the `.ref`.
-Whenever `sat auth` saves a sat's credentials somewhere new (to a file from
-Vault, to Vault from a file, or to another Vault entry), it then deletes the
-old copy. If that fails, for example because Vault is unreachable, the new
-credentials stay saved and `sat auth` prints where the old copy is and the
-command that deletes it.
+`sat auth <name> --file`, which writes `<name>.json` and deletes the `.ref`,
+or `--keychain`.
+Whenever `sat auth` saves a sat's credentials somewhere new (to a file,
+Vault entry or keychain entry other than the one they were in), it then
+deletes the old copy. If that fails, for example because Vault is
+unreachable or the keychain is locked, the new credentials stay saved and
+`sat auth` prints where the old copy is and the command that deletes it.
 `sat` calls the `vault` CLI, which reads `VAULT_ADDR`, `VAULT_TOKEN` and the
 rest of its configuration from the environment.
+
+## What this protects against
+
+Constellation keeps credentials away from the connector code and from
+agents that only use MCP. On your own machine it does not keep them from an
+agent that has a shell and runs as you.
+
+- **The connector** runs as a different user in the container and cannot
+  read the credentials. It can only reach the hosts in `sat.yaml`.
+- **Agents that only use MCP** get the sat's tools, not its credentials.
+- **The keychain** keeps credentials out of plain files, so they do not
+  show up when something reads your home directory: a `grep` or `cat` while
+  exploring, a dotfiles sync, a backup, another tool.
+- **An agent with a shell that runs as you** can still get them. It can read
+  the keychain the way `sat up` does, with the keychain's own command-line
+  tool, which does not ask again once the keychain is unlocked. And if you
+  are in the `docker` group, it can read them from a running sat's
+  container. Docker access is root access.
+
+To keep credentials from such an agent, run the sats as a different user
+that the agent cannot become, or on another machine, and give the agent only
+the sats' MCP URLs and bearer tokens.
 
 ## Tokens or OAuth
 
@@ -65,13 +107,15 @@ Every later `sat auth` for a sat on that provider uses the saved client.
 successfully replaces it. Each sat's credentials file also keeps the client
 its token was issued to, for refreshing.
 
-For an OAuth sat on a server without a browser, run `sat auth` on a machine
-that has one and copy `<name>.json` over, or write the file by hand as
-described below.
+The OAuth client is kept in that file, not in the keychain.
+
+For an OAuth sat on a server without a browser, run `sat auth --file` on a
+machine that has one and copy `<name>.json` over, or write the file by hand
+as described below.
 
 ## Format
 
-The file is one JSON object. Unknown keys, duplicate keys, keys that differ
+The file, or the keychain entry, is one JSON object. Unknown keys, duplicate keys, keys that differ
 only in case and anything after the object are rejected.
 
 | Key | Required | Meaning |

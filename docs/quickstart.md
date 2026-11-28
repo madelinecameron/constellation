@@ -52,9 +52,10 @@ expiry (90 days), owner and permissions (Issues: read and write, Metadata:
 read) filled in from the sat's tools and pins. Choose the repository under
 Repository access, generate the token and paste it. `sat auth` shows only
 stars while you paste it, then the stars with its last four characters after
-Enter, checks it against GitHub through the connector and saves it to
-`~/.config/constellation/credentials/github-issues.json` with mode 0600. It
-saves nothing if the check fails.
+Enter, checks it against GitHub through the connector and saves it in the
+system keychain, or in
+`~/.config/constellation/credentials/github-issues.json` with mode 0600 when
+there is no keychain. It saves nothing if the check fails.
 
 ## Start it and connect Claude Code
 
