@@ -148,8 +148,9 @@ full error on stderr, and the other sats are still listed.
 
 ## `sat connect claude-code [name...]`
 
-Register every started sat, or the named ones, with Claude Code in its user
-scope as `sat-<name>`: it runs `claude mcp remove --scope user sat-<name>`,
+Register every running sat, or the named ones, with Claude Code in its user
+scope as `sat-<name>`. A sat that `sat up` gave a port but whose container
+is not running is skipped with a message. For each sat it runs `claude mcp remove --scope user sat-<name>`,
 then
 
 ```sh
@@ -165,7 +166,7 @@ home, run `sat connect claude-code` again.
 
 ## `sat connect --json [name...]`
 
-Print an MCP config for other clients:
+Print an MCP config for other clients, with the running sats only:
 
 ```json
 {

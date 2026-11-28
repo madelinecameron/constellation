@@ -129,7 +129,7 @@ file. See
 | `sat up [name...]` | Start every sat, or the named ones |
 | `sat down [name...]` | Stop every sat, or the named ones |
 | `sat ls` | List sats with their credentials, state and URL |
-| `sat connect claude-code [name...]` | Add started sats to Claude Code |
+| `sat connect claude-code [name...]` | Add running sats to Claude Code |
 | `sat connect --json [name...]` | Print an MCP config for other clients |
 | `sat inspect <name>` | Print a sat's tools and Cedar policy |
 | `sat rm <name>` | Delete a sat's credentials, then stop and delete the sat |

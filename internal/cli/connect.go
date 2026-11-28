@@ -43,6 +43,9 @@ func (a *App) connect(ctx context.Context, args []string) (int, error) {
 	if err != nil {
 		return 0, err
 	}
+	if eps, err = a.runningOnly(ctx, h, eps); err != nil {
+		return 0, err
+	}
 
 	if *asJSON {
 		servers := map[string]mcpServer{}
@@ -108,6 +111,31 @@ type claudeCodeServer struct {
 	Type          string `json:"type"`
 	URL           string `json:"url"`
 	HeadersHelper string `json:"headersHelper"`
+}
+
+// runningOnly drops the sats in eps whose container is not running, saying
+// which it skipped.
+func (a *App) runningOnly(ctx context.Context, h home.Home, eps Endpoints) (Endpoints, error) {
+	states, err := a.states(ctx, h)
+	if err != nil {
+		return nil, fmt.Errorf("cannot tell which sats are running: %w", err)
+	}
+	running := Endpoints{}
+	for _, name := range slices.Sorted(maps.Keys(eps)) {
+		state, ok := states[name]
+		if !ok {
+			state = "stopped"
+		}
+		if !strings.HasPrefix(state, "running") {
+			a.logf("skipping %s: it is %s; start it with: sat up %s\n", name, state, name)
+			continue
+		}
+		running[name] = eps[name]
+	}
+	if len(running) == 0 {
+		return nil, errors.New("none of these sats are running; run: sat up")
+	}
+	return running, nil
 }
 
 // addToClaudeCode registers the sat in Claude Code's user scope, replacing

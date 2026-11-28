@@ -18,9 +18,21 @@ func (ta *testApp) saveEndpoints(t *testing.T, eps Endpoints) {
 	}
 }
 
+// answerRunning makes docker ps list names as running and healthy.
+func (ta *testApp) answerRunning(names ...string) {
+	var out strings.Builder
+	for _, name := range names {
+		out.WriteString(name + "\trunning\tUp 2 minutes (healthy)\n")
+	}
+	ta.runner.answers["docker ps --all --filter label=com.docker.compose.project="+ta.project(ta.home)] = func(call) ([]byte, error) {
+		return []byte(out.String()), nil
+	}
+}
+
 func TestConnectClaudeCode(t *testing.T) {
 	ta := newTestApp(t)
 	ta.saveEndpoints(t, Endpoints{"demo": {Port: 8081, Token: bearerFixture}, "other": {Port: 8082, Token: bearerFixture}})
+	ta.answerRunning("demo", "other")
 	ta.runner.answers["claude mcp remove"] = func(c call) ([]byte, error) {
 		return nil, errors.New(`claude mcp remove: exit status 1: No MCP server named "sat-demo" in user scope`)
 	}
@@ -32,6 +44,7 @@ func TestConnectClaudeCode(t *testing.T) {
 		return "CONSTELLATION_HOME='" + ta.home.Root + "' '/opt/bin/sat' token '" + sat + "'"
 	}
 	want := []string{
+		"docker ps --all --filter label=com.docker.compose.project=" + ta.project(ta.home) + " --format {{.Label \"com.docker.compose.service\"}}\t{{.State}}\t{{.Status}}",
 		"claude mcp remove --scope user sat-demo",
 		`claude mcp add-json --scope user sat-demo {"type":"http","url":"http://127.0.0.1:8081/mcp","headersHelper":"` + helper("demo") + `"}`,
 		"claude mcp remove --scope user sat-other",
@@ -53,6 +66,7 @@ func TestConnectClaudeCode(t *testing.T) {
 func TestConnectClaudeCodeNamedSat(t *testing.T) {
 	ta := newTestApp(t)
 	ta.saveEndpoints(t, Endpoints{"demo": {Port: 8081, Token: bearerFixture}, "other": {Port: 8082, Token: bearerFixture}})
+	ta.answerRunning("demo", "other")
 	ta.runner.answers["claude mcp"] = func(call) ([]byte, error) { return nil, nil }
 	if code := ta.run("connect", "claude-code", "other"); code != ExitOK {
 		t.Fatalf("exit = %d: %s", code, ta.stderr)
@@ -94,6 +108,7 @@ func TestShellQuote(t *testing.T) {
 func TestConnectRemoveFailureStops(t *testing.T) {
 	ta := newTestApp(t)
 	ta.saveEndpoints(t, Endpoints{"demo": {Port: 8081, Token: bearerFixture}})
+	ta.answerRunning("demo")
 	ta.runner.answers["claude mcp remove"] = func(call) ([]byte, error) { return nil, errors.New("claude: not found") }
 	if code := ta.run("connect", "claude-code"); code != ExitError {
 		t.Fatalf("exit = %d", code)
@@ -106,6 +121,7 @@ func TestConnectRemoveFailureStops(t *testing.T) {
 func TestConnectJSON(t *testing.T) {
 	ta := newTestApp(t)
 	ta.saveEndpoints(t, Endpoints{"demo": {Port: 8081, Token: bearerFixture}})
+	ta.answerRunning("demo")
 	if code := ta.run("connect", "--json"); code != ExitOK {
 		t.Fatalf("exit = %d: %s", code, ta.stderr)
 	}
@@ -119,8 +135,32 @@ func TestConnectJSON(t *testing.T) {
 	if len(got.MCPServers) != 1 || s.Type != "http" || s.URL != "http://127.0.0.1:8081/mcp" || s.Headers["Authorization"] != "Bearer "+bearerFixture {
 		t.Errorf("config = %+v", got)
 	}
-	if len(ta.runner.calls) != 0 {
+	if ta.runner.ran("claude") {
 		t.Errorf("ran %v", ta.commands())
+	}
+}
+
+func TestConnectSkipsSatsThatAreNotRunning(t *testing.T) {
+	ta := newTestApp(t)
+	ta.saveEndpoints(t, Endpoints{"demo": {Port: 8081, Token: bearerFixture}, "other": {Port: 8082, Token: bearerFixture}})
+	ta.answerRunning("other")
+	ta.runner.answers["claude mcp"] = func(call) ([]byte, error) { return nil, nil }
+	if code := ta.run("connect", "claude-code"); code != ExitOK {
+		t.Fatalf("exit = %d: %s", code, ta.stderr)
+	}
+	if ta.runner.ran("claude mcp add-json --scope user sat-demo") || !ta.runner.ran("claude mcp add-json --scope user sat-other") {
+		t.Errorf("commands:\n%s", strings.Join(ta.commands(), "\n"))
+	}
+	if !strings.Contains(ta.stderr.String(), "skipping demo: it is stopped; start it with: sat up demo") {
+		t.Errorf("stderr = %s", ta.stderr)
+	}
+
+	ta.answerRunning()
+	if code := ta.run("connect", "--json"); code != ExitError {
+		t.Fatalf("nothing running: exit = %d", code)
+	}
+	if !strings.Contains(ta.stderr.String(), "none of these sats are running") {
+		t.Errorf("stderr = %s", ta.stderr)
 	}
 }
 
