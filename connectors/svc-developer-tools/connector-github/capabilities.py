@@ -4,6 +4,10 @@ GitHub uses OAuth 2.0 — ``required_scopes`` map to GitHub's classic OAuth
 scope strings and are surfaced verbatim in the authorize URL.
 """
 
+from clawband_connector import annotations as _annotations
+
+from annotations import ANNOTATIONS
+
 # Reusable property fragments — keep the table-style schemas DRY.
 _OWNER = {"type": "string", "description": "Repository owner (user or org)"}
 _REPO = {"type": "string", "description": "Repository name"}
@@ -32185,3 +32189,5 @@ CAPABILITIES = [
         "required_scopes": ["read:user"],
     },
 ]
+
+CAPABILITIES = _annotations.apply(CAPABILITIES, ANNOTATIONS)
