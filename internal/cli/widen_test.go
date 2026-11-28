@@ -107,7 +107,7 @@ func TestDiffRules(t *testing.T) {
 		{"cpu zero rewritten", parts{limits: "limits: {cpu: '0'}\n"}, parts{limits: "limits: {cpu: '0.0'}\n"}, Neutral, "limits.cpu"},
 		{"cpu rewritten", parts{limits: "limits: {cpu: '1'}\n"}, parts{limits: "limits: {cpu: 1000m}\n"}, Neutral, "limits.cpu"},
 
-		{"connector image changed", parts{}, parts{connector: "example.com/connector-demo:2"}, Widens, "connector.image"},
+		{"connector image changed", parts{}, parts{connector: "example.com/connector-demo:2"}, Neutral, "connector.image"},
 		{"version changed", parts{}, parts{version: "0.2.0"}, Neutral, "version"},
 	}
 	for _, tt := range tests {

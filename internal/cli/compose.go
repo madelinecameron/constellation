@@ -107,6 +107,8 @@ func Compose(sats []*manifest.Manifest, opts ComposeOptions) ([]byte, error) {
 			return nil, fmt.Errorf("%s has no port and token", m.Name)
 		}
 		svc := composeService{
+			// connector.image is not used: sat init writes the image it
+			// builds from connector.name there, and sat up runs that image.
 			Image:       connectorImage(m.Connector.Name),
 			User:        satUser,
 			ReadOnly:    true,

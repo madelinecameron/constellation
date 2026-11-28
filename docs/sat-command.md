@@ -17,6 +17,9 @@ one above the current directory. Images are built only when missing:
 - `constellation/connector-<name>:dev`: sat-base plus one connector, e.g.
   `constellation/connector-github:dev`. Every sat on that connector runs
   this image, with its own sat directory mounted read-only at `/sat`.
+  `sat init` writes it as `connector.image` in `sat.yaml`, but `sat up`
+  always runs the image built from `connector.name`, so changing
+  `connector.image` has no effect and `sat edit` lists it as neutral.
 
 Exit codes: 0 success, 2 any error.
 
