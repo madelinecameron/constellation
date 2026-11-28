@@ -24,7 +24,7 @@ func apiKey(token string) *credentials.File {
 func TestFileStoreRoundTrip(t *testing.T) {
 	ctx := context.Background()
 	h := home.Home{Root: t.TempDir()}
-	s, err := For(h, "gh")
+	s, err := For(h, nil, "gh")
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -95,7 +95,7 @@ func TestFileStoreRejectsInvalid(t *testing.T) {
 	if err := s.Put(ctx, "gh", &credentials.File{Version: credentials.Version}); err == nil {
 		t.Fatal("stored an invalid file")
 	}
-	if _, err := For(home.Home{Root: t.TempDir()}, "Bad"); err == nil {
+	if _, err := For(home.Home{Root: t.TempDir()}, nil, "Bad"); err == nil {
 		t.Fatal("For accepted an invalid name")
 	}
 }

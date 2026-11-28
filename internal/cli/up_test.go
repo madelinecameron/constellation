@@ -35,7 +35,7 @@ func (ta *testApp) addLockedSat(t *testing.T, yaml string) string {
 
 func (ta *testApp) storeCredentials(t *testing.T, sat string) {
 	t.Helper()
-	store, err := credstore.For(ta.home, sat)
+	store, err := credstore.For(ta.home, ta.Keyring, sat)
 	if err != nil {
 		t.Fatal(err)
 	}

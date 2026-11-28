@@ -24,7 +24,8 @@ manifest or connector changed does not start.
 
 The runtime holds the credentials and runs the connector as a different
 user that cannot read them, and the connector can only reach the hosts in
-`sat.yaml`.
+`sat.yaml`. An agent that has a shell and runs as you can still reach them;
+see [what this protects against](docs/credentials.md#what-this-protects-against).
 
 ## Setup
 
@@ -55,7 +56,8 @@ interactive terminal.
 
 `sat auth` opens the page that creates the token, with its permissions
 filled in where the service allows it (GitHub and GitLab), asks for the
-token, checks it against the service and saves it. For OAuth services it runs
+token, checks it against the service and saves it in the system keychain
+(or a 0600 file when there is none). For OAuth services it runs
 the OAuth flow instead. The first time a provider needs an OAuth app,
 `sat auth` says where to create one and which redirect URI to register
 (`http://127.0.0.1:8976/callback`), then asks for its client ID and secret
@@ -99,8 +101,8 @@ Everything `sat` writes is in the sat home: `$CONSTELLATION_HOME`, else
 | Path | Contents |
 | --- | --- |
 | `sats/<name>/sat.yaml`, `sat.lock` | The sat |
-| `credentials/<name>.json` | Its credentials (mode 0600) |
-| `credentials/<name>.ref` | Or the Vault field that holds them |
+| `credentials/<name>.ref` | The keychain entry or Vault field that holds its credentials |
+| `credentials/<name>.json` | Or the credentials themselves (mode 0600) |
 | `oauth-clients/<provider>.json` | The OAuth client `sat auth` asked for (mode 0600) |
 | `run/docker-compose.yaml`, `run/endpoints.json` | Written by `sat up` |
 
@@ -115,8 +117,8 @@ sat auth github-issues --vault secret/team/app
 This saves them as JSON in the field `github_issues_credentials` of that KV
 v2 entry, using the `vault` CLI with your `VAULT_ADDR` and `VAULT_TOKEN`.
 From then on `sat up` reads them from Vault, and `sat auth github-issues`
-saves new ones there too; `sat auth github-issues --file` moves them back to a
-file. See
+saves new ones there too; `sat auth github-issues --keychain` or `--file`
+moves them back. See
 [`docs/credentials.md`](docs/credentials.md).
 
 ## Commands

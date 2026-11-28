@@ -83,7 +83,7 @@ func (a *App) rm(ctx context.Context, args []string) (int, error) {
 // removed, so a store that cannot be reached stops sat rm while the sat is
 // still whole.
 func (a *App) deleteCredentials(ctx context.Context, h home.Home, name string) error {
-	store, err := credstore.For(h, name)
+	store, err := credstore.For(h, a.Keyring, name)
 	if err == nil {
 		err = store.Delete(ctx, name)
 	}
@@ -96,7 +96,7 @@ func (a *App) deleteCredentials(ctx context.Context, h home.Home, name string) e
 // credentialsWhere says where the sat's credentials are saved and how to
 // delete them later, for sat rm --keep-credentials.
 func (a *App) credentialsWhere(h home.Home, name string) string {
-	store, err := credstore.For(h, name)
+	store, err := credstore.For(h, a.Keyring, name)
 	if err != nil {
 		return "in " + h.CredentialsDir()
 	}

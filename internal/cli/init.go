@@ -176,7 +176,7 @@ func (a *App) configure(ctx context.Context, h home.Home, repo string, conn conn
 
 	a.logln("\nNext:")
 	if len(m.Credentials) > 0 {
-		store, err := credstore.For(h, name)
+		store, err := credstore.For(h, a.Keyring, name)
 		if err != nil {
 			return 0, err
 		}

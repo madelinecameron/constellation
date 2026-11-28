@@ -36,43 +36,86 @@ type Store interface {
 	DeleteCommand(sat string) string
 }
 
-// For returns the store that holds sat's credentials: the Vault entry
-// named in <credentials dir>/<sat>.ref when there is one, else the file
-// store.
-func For(h home.Home, sat string) (Store, error) {
+// For returns the store that holds sat's credentials: the Vault entry or
+// keychain entry named in <credentials dir>/<sat>.ref when there is one,
+// else the file store. kr reads keychain entries.
+func For(h home.Home, kr Keyring, sat string) (Store, error) {
 	if err := home.ValidateName(sat); err != nil {
 		return nil, err
 	}
-	vs, err := readRef(h.CredentialsDir(), sat)
+	s, err := readRef(h.CredentialsDir(), sat, kr)
 	if err != nil {
 		return nil, err
 	}
-	if vs != nil {
-		return vs, nil
+	if s != nil {
+		return s, nil
 	}
 	return &FileStore{Dir: h.CredentialsDir()}, nil
 }
 
-// Choose returns the store to save sat's credentials to: the Vault entry
-// at vaultPath, the file store when toFile, and otherwise the store For
-// returns, so the sat stays where it is. Its Put makes it the store For
-// returns from then on.
-func Choose(h home.Home, sat, vaultPath string, toFile bool) (Store, error) {
+// Destination says where to save a sat's credentials. At most one field is
+// set; none means where they are now, or the default for a new sat.
+type Destination struct {
+	Vault    string
+	File     bool
+	Keychain bool
+}
+
+// Choose returns the store to save sat's credentials to. Without a
+// destination it keeps the sat in the store For returns when it has
+// credentials there, and otherwise picks kc when it has a Keyring and the
+// file store when not. It looks kc up only for to.Keychain, so a locked
+// keychain asks to be unlocked when the credentials are saved, not before
+// they are obtained. Its Put makes it the store For returns from then on.
+func Choose(h home.Home, kc Keychain, sat string, to Destination) (Store, error) {
 	if err := home.ValidateName(sat); err != nil {
 		return nil, err
 	}
+	n := 0
+	for _, set := range []bool{to.Vault != "", to.File, to.Keychain} {
+		if set {
+			n++
+		}
+	}
+	if n > 1 {
+		return nil, errors.New("choose one of a Vault path, the keychain or the file store")
+	}
+	dir := h.CredentialsDir()
 	switch {
-	case vaultPath != "" && toFile:
-		return nil, errors.New("choose either a Vault path or the file store, not both")
-	case toFile:
-		return &FileStore{Dir: h.CredentialsDir()}, nil
-	case vaultPath == "":
-		return For(h, sat)
+	case to.File:
+		return &FileStore{Dir: dir}, nil
+	case to.Keychain:
+		if !kc.Available() {
+			return nil, fmt.Errorf("%w; unlock it and run sat auth again, or save to a file with --file", ErrUnavailable)
+		}
+		return &KeychainStore{Keyring: kc.Keyring, Service: kc.Service, RefDir: dir}, nil
+	case to.Vault != "":
+		if err := ValidateVaultPath(to.Vault); err != nil {
+			return nil, err
+		}
+		return &VaultStore{Path: to.Vault, RefDir: dir}, nil
 	}
-	if err := ValidateVaultPath(vaultPath); err != nil {
-		return nil, err
+	for _, name := range []string{sat + ".ref", sat + ".json"} {
+		ok, err := exists(filepath.Join(dir, name))
+		if err != nil {
+			return nil, err
+		}
+		if ok {
+			return For(h, kc.Keyring, sat)
+		}
 	}
-	return &VaultStore{Path: vaultPath, RefDir: h.CredentialsDir()}, nil
+	if kc.Keyring != nil {
+		return &KeychainStore{Keyring: kc.Keyring, Service: kc.Service, RefDir: dir}, nil
+	}
+	return &FileStore{Dir: dir}, nil
+}
+
+func exists(path string) (bool, error) {
+	_, err := os.Stat(path)
+	if errors.Is(err, os.ErrNotExist) {
+		return false, nil
+	}
+	return err == nil, err
 }
 
 // FileStore keeps each sat's credentials in <Dir>/<sat>.json. Dir is mode

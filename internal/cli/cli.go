@@ -11,6 +11,7 @@ import (
 	"os"
 	"strings"
 
+	"github.com/madelinecameron/constellation/internal/credstore"
 	"github.com/madelinecameron/constellation/internal/home"
 	"github.com/madelinecameron/constellation/internal/manifest"
 )
@@ -38,6 +39,9 @@ type App struct {
 	HTTPClient *http.Client
 	// Executable returns the path of the running sat binary.
 	Executable func() (string, error)
+	// Keyring is the system keychain new credentials are saved to. Nil
+	// saves them to files.
+	Keyring credstore.Keyring
 }
 
 // New returns an App wired to the process's stdio, environment and real
@@ -52,6 +56,7 @@ func New() *App {
 		Getenv:      os.Getenv,
 		Prompter:    huhPrompter{},
 		Executable:  os.Executable,
+		Keyring:     credstore.SystemKeyring{},
 	}
 }
 

@@ -85,9 +85,12 @@ one `microsoft` client. A client that signs in successfully replaces the saved
 one. Without a terminal, `sat auth` fails with the same steps and the flags to
 pass instead.
 
-Credentials go to `<home>/credentials/<name>.json` (mode 0600), or to Vault
-with `--vault`. Without `--vault` or `--file` they are saved wherever the sat's
-credentials are now. See [`credentials.md`](credentials.md).
+A new sat's credentials go to the system keychain. When saving there fails,
+for example because there is no keychain, it is locked or the credentials are
+too large for it, `sat auth` says why and saves them to
+`<home>/credentials/<name>.json` (mode 0600) instead. It always prints where
+it saved them. With none of `--keychain`, `--vault` or `--file`, a sat
+that already has credentials keeps them where they are. See [`credentials.md`](credentials.md).
 
 | Flag | Meaning |
 | --- | --- |
@@ -99,8 +102,13 @@ credentials are now. See [`credentials.md`](credentials.md).
 | `--listen <addr>` | Loopback address for the OAuth redirect. Default `127.0.0.1:8976`, so the redirect URI is `http://127.0.0.1:8976/callback`. Use another when that port is taken, and register `http://<addr>/callback` with the provider. |
 | `--timeout <duration>` | How long to wait for the OAuth redirect and the check. Default `5m`. |
 | `--no-verify` | Save without checking against the connector. |
-| `--vault <path>` | Save to this Vault KV v2 entry, e.g. `secret/team/app`, instead of a file. Later commands read the sat's credentials from there. |
-| `--file` | Save to `<home>/credentials/<name>.json`, moving the sat's credentials out of Vault. Not with `--vault`. |
+| `--keychain` | Save to the system keychain. Fails when that does not work, and then saves nothing: run `sat auth` again, with `--file` to save to a file. |
+| `--vault <path>` | Save to this Vault KV v2 entry, e.g. `secret/team/app`. Later commands read the sat's credentials from there. |
+| `--file` | Save to `<home>/credentials/<name>.json`. |
+
+Only one of `--keychain`, `--vault` and `--file` can be given. Moving a sat
+to another store deletes the old copy; when that fails, `sat auth` prints
+where the old copy is and the command that deletes it.
 
 ## `sat up [name...]`
 
