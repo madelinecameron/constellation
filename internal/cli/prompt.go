@@ -23,7 +23,7 @@ type Prompter interface {
 	Confirm(title, description string, def bool) (bool, error)
 }
 
-var errNotTerminal = errors.New("sat init asks questions and needs an interactive terminal")
+var errNotTerminal = errors.New("sat init and sat edit ask questions and need an interactive terminal")
 
 // huhPrompter asks in the terminal with charmbracelet/huh.
 type huhPrompter struct{}

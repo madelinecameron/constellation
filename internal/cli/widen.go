@@ -54,8 +54,9 @@ type Change struct {
 //   - An egress host added widens, removed narrows.
 //   - A limit raised or unset widens; lowered or newly set narrows. A CPU
 //     limit of zero is unset.
-//   - A changed connector (image, svc, name, provider) widens: it is new code
-//     behind the same tools.
+//   - A changed connector (svc, name, provider) widens: it is new code
+//     behind the same tools. A changed image is neutral: sat up runs the
+//     image it builds from connector.name and ignores connector.image.
 //   - A changed name widens: deployments mount credentials by sat name.
 //   - version and description changes are neutral.
 func Diff(old, new *manifest.Manifest) []Change {
@@ -99,11 +100,13 @@ func (d *differ) connector(old, new manifest.Connector) {
 		{"svc", old.Svc, new.Svc},
 		{"name", old.Name, new.Name},
 		{"provider", old.Provider, new.Provider},
-		{"image", old.Image, new.Image},
 	} {
 		if f.old != f.new {
 			d.add(Widens, "connector."+f.field, f.old, f.new, "connector %s changed from %s to %s", f.field, f.old, f.new)
 		}
+	}
+	if old.Image != new.Image {
+		d.add(Neutral, "connector.image", old.Image, new.Image, "connector image changed from %s to %s, which sat up ignores: it runs the image built from connector.name", old.Image, new.Image)
 	}
 }
 
@@ -431,4 +434,17 @@ func show(v any) string {
 		return fmt.Sprint(v)
 	}
 	return string(b)
+}
+
+func writeChanges(a *App, changes []Change) {
+	if len(changes) == 0 {
+		a.println("no changes")
+		return
+	}
+	counts := map[Class]int{}
+	for _, c := range changes {
+		counts[c.Class]++
+		a.printf("%-8s %s: %s\n", strings.ToUpper(string(c.Class)), c.Path, c.Message)
+	}
+	a.printf("\n%d widening, %d narrowing, %d neutral\n", counts[Widens], counts[Narrows], counts[Neutral])
 }

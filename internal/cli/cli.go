@@ -9,18 +9,17 @@ import (
 	"io"
 	"net/http"
 	"os"
-	"path/filepath"
 	"strings"
 
+	"github.com/madelinecameron/constellation/internal/credstore"
+	"github.com/madelinecameron/constellation/internal/home"
 	"github.com/madelinecameron/constellation/internal/manifest"
 )
 
-// Exit codes. ExitFindings means the command ran and found what it gates on:
-// a stale lock or a widening diff.
+// Exit codes.
 const (
-	ExitOK       = 0
-	ExitFindings = 1
-	ExitError    = 2
+	ExitOK    = 0
+	ExitError = 2
 )
 
 // App is the sat command with its dependencies.
@@ -28,7 +27,7 @@ type App struct {
 	Stdout io.Writer
 	Stderr io.Writer
 	Runner Runner
-	// ReadSecret reads one secret value without echoing it.
+	// ReadSecret reads one secret value, showing it only masked.
 	ReadSecret func(prompt string) (string, error)
 	// OpenBrowser opens a URL. Failures are reported but not fatal.
 	OpenBrowser func(url string) error
@@ -38,6 +37,11 @@ type App struct {
 	// HTTPClient is used for OAuth token requests. Nil uses the oauth
 	// package's default.
 	HTTPClient *http.Client
+	// Executable returns the path of the running sat binary.
+	Executable func() (string, error)
+	// Keyring is the system keychain new credentials are saved to. Nil
+	// saves them to files.
+	Keyring credstore.Keyring
 }
 
 // New returns an App wired to the process's stdio, environment and real
@@ -51,6 +55,8 @@ func New() *App {
 		OpenBrowser: openBrowser,
 		Getenv:      os.Getenv,
 		Prompter:    huhPrompter{},
+		Executable:  os.Executable,
+		Keyring:     credstore.SystemKeyring{},
 	}
 }
 
@@ -62,13 +68,24 @@ type command struct {
 
 func commands() []command {
 	return []command{
-		{"init", "create or edit a sat by picking its capabilities", (*App).initSat},
-		{"lock", "write or check sat.lock from the connector's capabilities", (*App).lock},
-		{"diff", "compare two sat.yaml files and flag widening changes", (*App).diff},
-		{"auth", "obtain credentials and write them for the sat", (*App).auth},
-		{"policy", "print the compiled Cedar policy", (*App).policy},
-		{"compose", "emit a hardened docker-compose.yaml for sats", (*App).compose},
+		{"init", "create a sat on a connector by picking its capabilities", (*App).initSat},
+		{"edit", "change a sat's capabilities, pins, credentials or egress", (*App).edit},
+		{"auth", "obtain, verify and save a sat's credentials", (*App).auth},
+		{"up", "start every sat, or the named ones", (*App).up},
+		{"down", "stop every sat, or the named ones", (*App).down},
+		{"ls", "list sats with their credentials, state and URL", (*App).ls},
+		{"connect", "register started sats with Claude Code, or print their MCP config", (*App).connect},
+		{"inspect", "print a sat's manifest summary and compiled Cedar policy", (*App).inspect},
+		{"rm", "stop a sat and delete it and its credentials", (*App).rm},
 		{"version", "print the sat version", (*App).version},
+	}
+}
+
+// hiddenCommands are left out of the usage, since only other programs run
+// them.
+func hiddenCommands() []command {
+	return []command{
+		{"token", "print a started sat's Authorization header as JSON, for Claude Code's headersHelper", (*App).token},
 	}
 }
 
@@ -85,7 +102,7 @@ func (a *App) Run(ctx context.Context, args []string) int {
 		}
 		return ExitOK
 	}
-	for _, c := range commands() {
+	for _, c := range append(commands(), hiddenCommands()...) {
 		if c.name != args[0] {
 			continue
 		}
@@ -171,16 +188,25 @@ func (s *stringList) Set(v string) error {
 	return nil
 }
 
-// manifestPath accepts a sat directory or a path to its sat.yaml.
-func manifestPath(arg string) string {
-	if info, err := os.Stat(arg); err == nil && info.IsDir() {
-		return filepath.Join(arg, "sat.yaml")
-	}
-	return arg
+func (a *App) home() (home.Home, error) {
+	return home.Resolve(a.Getenv)
 }
 
-func loadManifest(arg string) (*manifest.Manifest, string, error) {
-	path := manifestPath(arg)
+// loadSat loads the manifest of the sat called name in h.
+func loadSat(h home.Home, name string) (*manifest.Manifest, error) {
+	if err := home.ValidateName(name); err != nil {
+		return nil, err
+	}
+	path := h.ManifestPath(name)
 	m, err := manifest.Load(path)
-	return m, path, err
+	if errors.Is(err, os.ErrNotExist) {
+		return nil, fmt.Errorf("no sat named %s in %s; create one with: sat init <connector> --name %s", name, h.SatsDir(), name)
+	}
+	if err != nil {
+		return nil, err
+	}
+	if m.Name != name {
+		return nil, fmt.Errorf("%s names the sat %s; it must be %s, the name of its directory", path, m.Name, name)
+	}
+	return m, nil
 }

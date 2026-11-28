@@ -1,6 +1,6 @@
 {
   "lockfile_version": 2,
-  "manifest_sha256": "162f6bc8fe8988e8a59f63cca948f25130a182baf58cbfa97a72d0001ad2fec9",
+  "manifest_sha256": "d993bdaf2e8c037c5e8fcd1d49596029f29dfde92cba27ebe1a1f38f6946878b",
   "capabilities": [
     {
       "name": "calendly.create_single_use_scheduling_link",

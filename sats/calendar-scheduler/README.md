@@ -39,33 +39,29 @@ pin with an `in` list of event type URIs.
 - List organization members, or list event types and meetings for a whole
   organization or group in one call.
 
+## Use it
+
+Copy the sat into your sat home, then save a token, start it and connect
+Claude Code. Run the copy from the repository root:
+
+```sh
+mkdir -p ~/.config/constellation/sats
+cp -r sats/calendar-scheduler ~/.config/constellation/sats/
+sat auth calendar-scheduler
+sat up calendar-scheduler
+sat connect claude-code calendar-scheduler
+```
+
+If you set `CONSTELLATION_HOME`, copy into `$CONSTELLATION_HOME/sats/`
+instead. To change the sat, run `sat edit calendar-scheduler`. If you edit
+`sat.yaml` by hand, run `sat edit calendar-scheduler` afterwards: `sat up`
+refuses to start a sat whose `sat.lock` does not match its `sat.yaml`.
+
 ## Credentials
 
 A Calendly personal access token. Create one under Integrations & apps > API &
 webhooks. A token acts as the user who created it.
 
-After `make image-calendar-scheduler`, run from the repository root:
-
-```sh
-mkdir -p deploy/compose/secrets
-sat auth sats/calendar-scheduler --image constellation/sat-calendar-scheduler:dev \
-  --out deploy/compose/secrets/calendar-scheduler.json
-```
-
-`sat auth` prompts for the token without echoing it, checks it against Calendly
-through the connector in the image, and writes the credentials file with mode
-0600. It writes nothing if the check fails.
-
-## Lock
-
-`sat.lock` pins `sat.yaml` and the input schema of each capability, and
-`make image-calendar-scheduler` copies it into the image. After changing `sat.yaml`, run
-from the repository root:
-
-```sh
-sat lock sats/calendar-scheduler --image constellation/sat-calendar-scheduler:dev
-make image-calendar-scheduler
-```
-
-The sat refuses to start if its lock does not match `sat.yaml` or the
-connector.
+`sat auth calendar-scheduler` prompts for the token without echoing it,
+checks it against Calendly through the connector and saves it in the sat
+home. It saves nothing if the check fails.

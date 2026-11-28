@@ -3,6 +3,7 @@ package satruntime
 import (
 	"errors"
 	"fmt"
+	"io/fs"
 	"net/http"
 	"slices"
 	"strings"
@@ -13,6 +14,10 @@ import (
 	"github.com/madelinecameron/constellation/internal/manifest"
 	"github.com/madelinecameron/constellation/internal/policy"
 )
+
+// errCredentialsMissing means sat.yaml declares credentials but the
+// credentials file does not exist.
+var errCredentialsMissing = errors.New("no credentials file")
 
 // sat is everything loaded from disk before the connector starts.
 type sat struct {
@@ -43,6 +48,9 @@ func loadSat(manifestPath, lockPath, credentialsPath string, httpClient *http.Cl
 	var f *credentials.File
 	if len(m.Credentials) > 0 {
 		if f, err = credentials.Load(credentialsPath); err != nil {
+			if errors.Is(err, fs.ErrNotExist) {
+				return nil, fmt.Errorf("%w: %s", errCredentialsMissing, credentialsPath)
+			}
 			return nil, err
 		}
 		if err := checkCredentialKind(m, f); err != nil {

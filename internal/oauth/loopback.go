@@ -28,6 +28,9 @@ type LoopbackOptions struct {
 	// ListenAddr defaults to 127.0.0.1:0. Set a fixed port for providers that
 	// only accept an exact registered redirect URI.
 	ListenAddr string
+	// Listener, when set, is used instead of listening on ListenAddr, so the
+	// caller knows the redirect URI first. Loopback closes it.
+	Listener net.Listener
 	// CallbackPath defaults to /callback.
 	CallbackPath string
 	// ClientName names the registered client of a PerInstanceApp provider.
@@ -59,18 +62,22 @@ func Loopback(ctx context.Context, opts LoopbackOptions) (*LoopbackResult, error
 	if path == "" {
 		path = "/callback"
 	}
-	var lc net.ListenConfig
-	ln, err := lc.Listen(ctx, "tcp", addr)
-	if err != nil {
-		return nil, fmt.Errorf("oauth: listening for callback: %w", err)
+	ln := opts.Listener
+	if ln == nil {
+		var lc net.ListenConfig
+		var err error
+		if ln, err = lc.Listen(ctx, "tcp", addr); err != nil {
+			return nil, fmt.Errorf("oauth: listening for callback: %w", err)
+		}
 	}
 	defer func() { _ = ln.Close() }()
 	if host, _, _ := net.SplitHostPort(ln.Addr().String()); !net.ParseIP(host).IsLoopback() {
 		return nil, fmt.Errorf("oauth: callback address %s is not a loopback address", ln.Addr())
 	}
-	redirectURI := "http://" + ln.Addr().String() + path
+	redirectURI := RedirectURI(ln.Addr(), path)
 
 	cfg := opts.Config
+	var err error
 	if cfg.Provider.PerInstanceApp && cfg.ClientID == "" {
 		name := opts.ClientName
 		if name == "" {
@@ -152,6 +159,15 @@ func Loopback(ctx context.Context, opts LoopbackOptions) (*LoopbackResult, error
 		return nil, err
 	}
 	return &LoopbackResult{Token: tok, ClientID: cfg.ClientID, ClientSecret: cfg.ClientSecret, RedirectURI: redirectURI}, nil
+}
+
+// RedirectURI is the loopback redirect URI for a listener at addr. An
+// empty path means /callback.
+func RedirectURI(addr net.Addr, path string) string {
+	if path == "" {
+		path = "/callback"
+	}
+	return "http://" + addr.String() + path
 }
 
 // RegisterClient registers a client through a Mastodon-compatible

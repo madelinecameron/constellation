@@ -1,9 +1,6 @@
 package cli
 
 import (
-	"encoding/json"
-	"os"
-	"path/filepath"
 	"strings"
 	"testing"
 
@@ -110,7 +107,7 @@ func TestDiffRules(t *testing.T) {
 		{"cpu zero rewritten", parts{limits: "limits: {cpu: '0'}\n"}, parts{limits: "limits: {cpu: '0.0'}\n"}, Neutral, "limits.cpu"},
 		{"cpu rewritten", parts{limits: "limits: {cpu: '1'}\n"}, parts{limits: "limits: {cpu: 1000m}\n"}, Neutral, "limits.cpu"},
 
-		{"connector image changed", parts{}, parts{connector: "example.com/connector-demo:2"}, Widens, "connector.image"},
+		{"connector image changed", parts{}, parts{connector: "example.com/connector-demo:2"}, Neutral, "connector.image"},
 		{"version changed", parts{}, parts{version: "0.2.0"}, Neutral, "version"},
 	}
 	for _, tt := range tests {
@@ -141,6 +138,16 @@ func TestDiffNumbersCompareByValue(t *testing.T) {
 
 // The name picks the credentials a deployment mounts, so a renamed sat can
 // receive another sat's credentials.
+// in checks each element of a list argument, so in [a] admits [] and
+// [a, a], which eq a denies.
+func TestDiffEqToInOfTheSameValueWidens(t *testing.T) {
+	eq := parts{capabilities: pinned("      repo: {eq: a}\n")}
+	in := parts{capabilities: pinned("      repo: {in: [a]}\n")}
+	if !Widening(Diff(parseManifest(t, eq.yaml()), parseManifest(t, in.yaml()))) {
+		t.Fatal("eq a to in [a] does not widen")
+	}
+}
+
 func TestDiffNameChangeWidens(t *testing.T) {
 	old := parseManifest(t, parts{}.yaml())
 	new := parseManifest(t, strings.Replace(parts{}.yaml(), "name: demo", "name: demo-admin", 1))
@@ -179,75 +186,24 @@ func TestDiffIdentical(t *testing.T) {
 	}
 }
 
-func writeYAML(t *testing.T, name, content string) string {
-	t.Helper()
-	path := filepath.Join(t.TempDir(), name)
-	if err := os.WriteFile(path, []byte(content), 0o644); err != nil {
-		t.Fatal(err)
-	}
-	return path
-}
-
-func TestDiffCommand(t *testing.T) {
+func TestWriteChanges(t *testing.T) {
 	narrow := strings.Replace(demoSat, "  - name: demo.list\n    effect: read\n", "", 1)
 	tests := []struct {
 		name     string
 		old, new string
-		code     int
 		want     string
 	}{
-		{"widening", narrow, demoSat, ExitFindings, "WIDENS   capabilities[demo.list]: capability demo.list added (read)"},
-		{"narrowing", demoSat, narrow, ExitOK, "NARROWS  capabilities[demo.list]: capability demo.list removed"},
-		{"same", demoSat, demoSat, ExitOK, "no changes"},
+		{"widening", narrow, demoSat, "WIDENS   capabilities[demo.list]: capability demo.list added (read)"},
+		{"narrowing", demoSat, narrow, "NARROWS  capabilities[demo.list]: capability demo.list removed"},
+		{"same", demoSat, demoSat, "no changes"},
 	}
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
 			ta := newTestApp(t)
-			code := ta.run("diff", writeYAML(t, "old.yaml", tt.old), writeYAML(t, "new.yaml", tt.new))
-			if code != tt.code {
-				t.Fatalf("exit = %d, want %d: %s%s", code, tt.code, ta.stdout, ta.stderr)
-			}
+			writeChanges(ta.App, Diff(parseManifest(t, tt.old), parseManifest(t, tt.new)))
 			if !strings.Contains(ta.stdout.String(), tt.want) {
 				t.Fatalf("stdout = %s, want %q", ta.stdout, tt.want)
 			}
 		})
-	}
-}
-
-func TestDiffCommandJSON(t *testing.T) {
-	ta := newTestApp(t)
-	old := writeYAML(t, "old.yaml", demoSat)
-	wider := strings.Replace(demoSat, "project: {eq: alpha}", "project: {in: [alpha, beta]}", 1)
-	if code := ta.run("diff", "--json", old, writeYAML(t, "new.yaml", wider)); code != ExitFindings {
-		t.Fatalf("exit = %d: %s", code, ta.stderr)
-	}
-	var out struct {
-		Widens  bool     `json:"widens"`
-		Changes []Change `json:"changes"`
-	}
-	if err := json.Unmarshal(ta.stdout.Bytes(), &out); err != nil {
-		t.Fatal(err)
-	}
-	if !out.Widens || len(out.Changes) != 2 {
-		t.Fatalf("out = %+v", out)
-	}
-	for _, c := range out.Changes {
-		if !strings.HasPrefix(c.Path, "capabilities[demo.create].pins.project.") {
-			t.Errorf("path = %s", c.Path)
-		}
-	}
-}
-
-func TestDiffCommandAcceptsSatDirs(t *testing.T) {
-	ta := newTestApp(t)
-	if code := ta.run("diff", satDir(t, demoSat), satDir(t, demoSat)); code != ExitOK {
-		t.Fatalf("exit = %d: %s", code, ta.stderr)
-	}
-}
-
-func TestDiffCommandRejectsInvalidManifest(t *testing.T) {
-	ta := newTestApp(t)
-	if code := ta.run("diff", writeYAML(t, "old.yaml", demoSat), writeYAML(t, "new.yaml", "name: x\n")); code != ExitError {
-		t.Fatalf("exit = %d", code)
 	}
 }

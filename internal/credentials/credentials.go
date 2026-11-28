@@ -1,5 +1,5 @@
 // Package credentials reads and writes the credentials file that `sat auth`
-// produces and the sat runtime mounts.
+// produces and the sat runtime reads.
 package credentials
 
 import (
@@ -21,8 +21,7 @@ import (
 
 const (
 	Version = 1
-	// SecretName is the file name, Docker secret name and Kubernetes Secret
-	// key the credentials are stored under.
+	// SecretName is the file name the runtime reads the credentials from.
 	SecretName  = "sat-credentials"
 	DefaultPath = "/run/secrets/" + SecretName
 	// PathEnv overrides DefaultPath.
@@ -133,6 +132,12 @@ func (f *File) Write(path string) error {
 	if err != nil {
 		return err
 	}
+	return WritePrivate(path, data)
+}
+
+// WritePrivate atomically replaces path with data, readable only by the
+// owner.
+func WritePrivate(path string, data []byte) error {
 	tmp, err := os.CreateTemp(filepath.Dir(path), "."+filepath.Base(path)+".*")
 	if err != nil {
 		return err

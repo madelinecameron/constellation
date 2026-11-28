@@ -49,6 +49,20 @@ type Provider struct {
 	RegistrationURL string
 	// NoRefresh marks providers whose tokens cannot be refreshed.
 	NoRefresh bool
+	// PublicClient marks providers that accept PKCE without a client secret.
+	PublicClient bool
+	// ClientGroup names the providers one OAuth client serves, e.g. google
+	// for gmail and google_drive. It defaults to ID.
+	ClientGroup string
+	// AppSetup says where and how to register an OAuth client, when known.
+	AppSetup *Setup
+}
+
+// Setup is where a user creates an app or token with a provider, and what
+// to choose there.
+type Setup struct {
+	URL  string
+	Hint string
 }
 
 // Var is a placeholder in a provider's URLs.
@@ -62,6 +76,7 @@ var googleProvider = Provider{
 	TokenURL:     "https://oauth2.googleapis.com/token",
 	AuthParams:   map[string]string{"access_type": "offline", "prompt": "consent"},
 	PKCE:         true,
+	ClientGroup:  "google",
 }
 
 var microsoftProvider = Provider{
@@ -71,6 +86,8 @@ var microsoftProvider = Provider{
 	AuthParams:     map[string]string{"response_mode": "query"},
 	PKCE:           true,
 	Vars:           []Var{{Name: "tenant", Default: "common"}},
+	PublicClient:   true,
+	ClientGroup:    "microsoft",
 }
 
 func generic(authorizeURL, tokenURL string, opts ...func(*Provider)) Provider {
@@ -81,8 +98,9 @@ func generic(authorizeURL, tokenURL string, opts ...func(*Provider)) Provider {
 	return p
 }
 
-func pkce(p *Provider)      { p.PKCE = true }
-func basicAuth(p *Provider) { p.AuthStyle = AuthStyleInHeader }
+func pkce(p *Provider)         { p.PKCE = true }
+func publicClient(p *Provider) { p.PKCE, p.PublicClient = true, true }
+func basicAuth(p *Provider)    { p.AuthStyle = AuthStyleInHeader }
 
 func params(kv ...string) func(*Provider) {
 	return func(p *Provider) {
@@ -128,22 +146,22 @@ var providers = map[string]Provider{
 	}),
 
 	"stripe":       generic("https://connect.stripe.com/oauth/authorize", "https://connect.stripe.com/oauth/token"),
-	"xero":         generic("https://login.xero.com/identity/connect/authorize", "https://identity.xero.com/connect/token", pkce),
+	"xero":         generic("https://login.xero.com/identity/connect/authorize", "https://identity.xero.com/connect/token", publicClient),
 	"quickbooks":   generic("https://appcenter.intuit.com/connect/oauth2", "https://oauth.platform.intuit.com/oauth2/v1/tokens/bearer"),
 	"freshbooks":   generic("https://auth.freshbooks.com/oauth/authorize", "https://api.freshbooks.com/auth/oauth/token"),
 	"wave":         generic("https://api.waveapps.com/oauth2/authorize", "https://api.waveapps.com/oauth2/token"),
 	"paypal":       generic("https://www.paypal.com/connect", "https://api-m.paypal.com/v1/oauth2/token"),
 	"wise":         generic("https://wise.com/oauth/authorize", "https://api.transferwise.com/oauth/token"),
 	"zoom":         generic("https://zoom.us/oauth/authorize", "https://zoom.us/oauth/token", basicAuth),
-	"spotify":      generic("https://accounts.spotify.com/authorize", "https://accounts.spotify.com/api/token", pkce),
+	"spotify":      generic("https://accounts.spotify.com/authorize", "https://accounts.spotify.com/api/token", publicClient),
 	"tesla":        generic("https://auth.tesla.com/oauth2/v3/authorize", "https://fleet-auth.prd.vn.cloud.tesla.com/oauth2/v3/token"),
 	"github":       generic("https://github.com/login/oauth/authorize", "https://github.com/login/oauth/access_token", pkce),
-	"gitlab":       generic("https://gitlab.com/oauth/authorize", "https://gitlab.com/oauth/token", pkce),
+	"gitlab":       generic("https://gitlab.com/oauth/authorize", "https://gitlab.com/oauth/token", publicClient),
 	"bitbucket":    generic("https://bitbucket.org/site/oauth2/authorize", "https://bitbucket.org/site/oauth2/access_token"),
 	"dropbox":      generic("https://www.dropbox.com/oauth2/authorize", "https://api.dropboxapi.com/oauth2/token", pkce),
 	"asana":        generic("https://app.asana.com/-/oauth_authorize", "https://app.asana.com/-/oauth_token", pkce),
 	"clickup":      generic("https://app.clickup.com/api", "https://api.clickup.com/api/v2/oauth/token"),
-	"linear":       generic("https://linear.app/oauth/authorize", "https://api.linear.app/oauth/token", pkce),
+	"linear":       generic("https://linear.app/oauth/authorize", "https://api.linear.app/oauth/token", publicClient),
 	"todoist":      generic("https://todoist.com/oauth/authorize", "https://todoist.com/oauth/access_token"),
 	"digitalocean": generic("https://cloud.digitalocean.com/v1/oauth/authorize", "https://cloud.digitalocean.com/v1/oauth/token"),
 	"vercel":       generic("https://vercel.com/oauth/authorize", "https://api.vercel.com/v2/oauth/access_token"),
@@ -171,9 +189,28 @@ var providers = map[string]Provider{
 	"gumroad":      generic("https://gumroad.com/oauth/authorize", "https://api.gumroad.com/oauth/token"),
 }
 
+// appSetups are keyed by ClientGroup.
+var appSetups = map[string]Setup{
+	"github":    {URL: "https://github.com/settings/developers", Hint: "OAuth Apps > New OAuth App. Any homepage URL will do. Then generate a client secret."},
+	"google":    {URL: "https://console.cloud.google.com/apis/credentials", Hint: "Create credentials > OAuth client ID, application type Desktop app. Enable the APIs the sat uses."},
+	"microsoft": {URL: "https://entra.microsoft.com/#view/Microsoft_AAD_RegisteredApps/ApplicationsListBlade", Hint: "New registration, then add the platform Mobile and desktop applications with the redirect URI below. It needs no client secret."},
+	"gitlab":    {URL: "https://gitlab.com/-/user_settings/applications", Hint: "Add new application, untick Confidential and select the scopes the sat needs. It needs no client secret."},
+	"slack":     {URL: "https://api.slack.com/apps"},
+	"spotify":   {URL: "https://developer.spotify.com/dashboard"},
+	"dropbox":   {URL: "https://www.dropbox.com/developers/apps"},
+	"linear":    {URL: "https://linear.app/settings/api/applications/new"},
+	"asana":     {URL: "https://app.asana.com/0/my-apps"},
+}
+
 func init() {
 	for id, p := range providers {
 		p.ID = id
+		if p.ClientGroup == "" {
+			p.ClientGroup = id
+		}
+		if s, ok := appSetups[p.ClientGroup]; ok {
+			p.AppSetup = &s
+		}
 		providers[id] = p
 	}
 }
@@ -184,6 +221,10 @@ func Lookup(id string) (Provider, bool) {
 	p.RequiredScopes = slices.Clone(p.RequiredScopes)
 	p.AuthParams = maps.Clone(p.AuthParams)
 	p.Vars = slices.Clone(p.Vars)
+	if p.AppSetup != nil {
+		s := *p.AppSetup
+		p.AppSetup = &s
+	}
 	return p, ok
 }
 

@@ -4,17 +4,20 @@ import (
 	"bytes"
 	"context"
 	"fmt"
+	"io"
 	"os"
-	"path/filepath"
 	"strings"
 	"sync"
 	"testing"
+
+	"github.com/madelinecameron/constellation/internal/home"
 )
 
 // call is one command a fakeRunner saw.
 type call struct {
-	dir  string
-	args []string
+	dir   string
+	args  []string
+	input []byte
 }
 
 func (c call) String() string { return strings.Join(c.args, " ") }
@@ -27,16 +30,31 @@ type fakeRunner struct {
 	answers map[string]func(c call) ([]byte, error)
 }
 
-func (f *fakeRunner) Run(_ context.Context, dir, name string, args ...string) ([]byte, error) {
+func (f *fakeRunner) Run(ctx context.Context, dir, name string, args ...string) ([]byte, error) {
+	return f.RunInput(ctx, nil, dir, name, args...)
+}
+
+func (f *fakeRunner) RunInput(_ context.Context, input io.Reader, dir, name string, args ...string) ([]byte, error) {
 	c := call{dir: dir, args: append([]string{name}, args...)}
+	if input != nil {
+		data, err := io.ReadAll(input)
+		if err != nil {
+			return nil, err
+		}
+		c.input = data
+	}
 	f.mu.Lock()
 	f.calls = append(f.calls, c)
 	f.mu.Unlock()
 	line := c.String()
-	for prefix, answer := range f.answers {
-		if strings.HasPrefix(line, prefix) {
-			return answer(c)
+	best := ""
+	for prefix := range f.answers {
+		if strings.HasPrefix(line, prefix) && len(prefix) > len(best) {
+			best = prefix
 		}
+	}
+	if answer, ok := f.answers[best]; ok && best != "" {
+		return answer(c)
 	}
 	return nil, fmt.Errorf("unexpected command %q", line)
 }
@@ -56,15 +74,24 @@ type testApp struct {
 	*App
 	stdout, stderr *bytes.Buffer
 	runner         *fakeRunner
+	env            map[string]string
+	home           home.Home
 }
 
 func newTestApp(t *testing.T) *testApp {
 	t.Helper()
-	ta := &testApp{stdout: &bytes.Buffer{}, stderr: &bytes.Buffer{}, runner: &fakeRunner{answers: map[string]func(call) ([]byte, error){}}}
+	ta := &testApp{
+		stdout: &bytes.Buffer{},
+		stderr: &bytes.Buffer{},
+		runner: &fakeRunner{answers: map[string]func(call) ([]byte, error){}},
+		home:   home.Home{Root: t.TempDir()},
+	}
+	ta.env = map[string]string{home.Env: ta.home.Root}
 	ta.App = &App{
-		Stdout: ta.stdout,
-		Stderr: ta.stderr,
-		Runner: ta.runner,
+		Stdout:     ta.stdout,
+		Stderr:     ta.stderr,
+		Runner:     ta.runner,
+		Executable: func() (string, error) { return "/opt/bin/sat", nil },
 		ReadSecret: func(string) (string, error) {
 			t.Fatal("unexpected secret prompt")
 			return "", nil
@@ -73,23 +100,27 @@ func newTestApp(t *testing.T) *testApp {
 			t.Fatal("unexpected browser")
 			return nil
 		},
-		Getenv: func(string) string { return "" },
+		Getenv: func(k string) string { return ta.env[k] },
 	}
 	return ta
 }
 
-func (ta *testApp) run(args ...string) int {
-	return ta.Run(context.Background(), args)
-}
-
-// satDir writes manifest to a new directory as sat.yaml.
-func satDir(t *testing.T, manifest string) string {
+// addSat writes manifest as the sat.yaml of the sat it names in ta's home
+// and returns that name.
+func (ta *testApp) addSat(t *testing.T, manifest string) string {
 	t.Helper()
-	dir := t.TempDir()
-	if err := os.WriteFile(filepath.Join(dir, "sat.yaml"), []byte(manifest), 0o644); err != nil {
+	name := strings.TrimPrefix(strings.SplitN(manifest, "\n", 2)[0], "name: ")
+	if err := os.MkdirAll(ta.home.SatDir(name), 0o755); err != nil {
 		t.Fatal(err)
 	}
-	return dir
+	if err := os.WriteFile(ta.home.ManifestPath(name), []byte(manifest), 0o644); err != nil {
+		t.Fatal(err)
+	}
+	return name
+}
+
+func (ta *testApp) run(args ...string) int {
+	return ta.Run(context.Background(), args)
 }
 
 const demoSat = `name: demo
@@ -124,7 +155,7 @@ func TestRunNoArgsPrintsUsage(t *testing.T) {
 	if code := ta.run(); code != ExitError {
 		t.Fatalf("exit = %d", code)
 	}
-	for _, name := range []string{"lock", "diff", "auth", "policy", "compose", "version"} {
+	for _, name := range []string{"init", "auth", "inspect", "version"} {
 		if !strings.Contains(ta.stderr.String(), name) {
 			t.Errorf("usage does not mention %s", name)
 		}
@@ -133,10 +164,10 @@ func TestRunNoArgsPrintsUsage(t *testing.T) {
 
 func TestCommandHelpExitsZero(t *testing.T) {
 	ta := newTestApp(t)
-	if code := ta.run("lock", "-h"); code != ExitOK {
+	if code := ta.run("auth", "-h"); code != ExitOK {
 		t.Fatalf("exit = %d", code)
 	}
-	if !strings.Contains(ta.stderr.String(), "--image") && !strings.Contains(ta.stderr.String(), "-image") {
+	if !strings.Contains(ta.stderr.String(), "-no-verify") {
 		t.Fatalf("help = %s", ta.stderr)
 	}
 }
@@ -165,22 +196,54 @@ func TestVersion(t *testing.T) {
 	}
 }
 
-func TestPolicyPrintsCedar(t *testing.T) {
+func TestInspect(t *testing.T) {
 	ta := newTestApp(t)
-	if code := ta.run("policy", satDir(t, demoSat)); code != ExitOK {
+	name := ta.addSat(t, demoSat)
+	if code := ta.run("inspect", name); code != ExitOK {
 		t.Fatalf("exit = %d: %s", code, ta.stderr)
 	}
 	out := ta.stdout.String()
-	for _, want := range []string{`resource == Tool::"demo.list"`, `resource == Tool::"demo.create"`, `context.arg_project == "alpha"`} {
+	for _, want := range []string{
+		"name:        demo 0.1.0",
+		"connector:   svc-demo/connector-demo (demo)",
+		"demo.create (write, pins project)",
+		"credentials: not stored; run: sat auth demo",
+		"egress:      api.demo.example",
+		`resource == Tool::"demo.list"`,
+		`context.arg_project == "alpha"`,
+	} {
 		if !strings.Contains(out, want) {
-			t.Errorf("policy lacks %s:\n%s", want, out)
+			t.Errorf("inspect lacks %q:\n%s", want, out)
 		}
 	}
 }
 
-func TestPolicyRejectsInvalidManifest(t *testing.T) {
+func TestInspectErrors(t *testing.T) {
 	ta := newTestApp(t)
-	if code := ta.run("policy", satDir(t, "name: x\n")); code != ExitError {
-		t.Fatalf("exit = %d", code)
+	if err := os.MkdirAll(ta.home.SatDir("x"), 0o755); err != nil {
+		t.Fatal(err)
+	}
+	if err := os.WriteFile(ta.home.ManifestPath("x"), []byte("name: x\n"), 0o644); err != nil {
+		t.Fatal(err)
+	}
+	misnamed := ta.addSat(t, demoSat)
+	if err := os.Rename(ta.home.SatDir(misnamed), ta.home.SatDir("other")); err != nil {
+		t.Fatal(err)
+	}
+	for name, want := range map[string]string{
+		"x":       "capabilities",
+		"missing": "sat init <connector> --name missing",
+		"other":   "names the sat demo",
+		"../x":    "sat name",
+	} {
+		t.Run(name, func(t *testing.T) {
+			ta.stderr.Reset()
+			if code := ta.run("inspect", name); code != ExitError {
+				t.Fatalf("exit = %d", code)
+			}
+			if !strings.Contains(ta.stderr.String(), want) {
+				t.Fatalf("stderr = %s, want %q", ta.stderr, want)
+			}
+		})
 	}
 }

@@ -1,286 +1,157 @@
 # Constellation
 
-Constellation runs MCP connectors on their own, as **sats**, or together, as a
-**constellation**.
+Constellation runs MCP connectors in locked-down containers called **sats**.
+Each sat gives an agent a fixed set of tools on one service (GitHub, Gmail,
+Google Drive, …) and blocks everything else.
 
 > Status: pre-alpha. The manifest format, lock format and package APIs will
-> change. The connectors are Clawband's as imported plus path
-> injection fixes; Clawband's own later connector fixes are not yet ported.
+> change. The connectors are Clawband's as imported plus path injection
+> fixes; Clawband's own later connector fixes are not yet ported.
 
-## What a sat is
+## How it works
 
-A sat is one OCI image that runs two processes:
+A sat is one container with two processes:
 
-- the **sat runtime** (Go), which agents reach over MCP (streamable HTTP on
-  `:8080`), and
-- one unchanged **Python connector** from Clawband, which the runtime calls on
-  localhost over the connector gRPC contract in
-  [`proto/connector/v1`](proto/connector/v1/connector.proto).
+- the **sat runtime**, which agents talk to over MCP, and
+- one **Python connector** that makes the real API calls.
 
-Each sat is described by a `sat.yaml` manifest: the connector it runs, the
-capabilities it exposes as tools (each marked `read`, `write` or
-`destructive`), argument pins, credentials and OAuth scopes, the hosts it may
-reach and its resource limits. A `sat.lock` pins the manifest's SHA-256 and a
-hash of each capability's input schema. The lock is baked into the image, so
-deploy config pins the image itself by digest (`image@sha256:…`).
+A sat's `sat.yaml` says which connector it runs, which tools agents may call,
+which argument values are pinned, which credentials it needs and which hosts
+it may reach. The runtime blocks everything else. Tools marked
+`requireApproval` wait for you to approve each call in your MCP client.
+`sat.lock` pins `sat.yaml` and the connector's tool schemas, so a sat whose
+manifest or connector changed does not start.
 
-Tool calls are checked with [Cedar](https://www.cedarpolicy.com/) before they
-reach the connector. Any tool the manifest does not declare is denied.
-Capabilities marked `requireApproval` also wait for the human at the MCP
-client to approve each call; see [`docs/approvals.md`](docs/approvals.md).
+The runtime holds the credentials and runs the connector as a different
+user that cannot read them, and the connector can only reach the hosts in
+`sat.yaml`. An agent that has a shell and runs as you can still reach them;
+see [what this protects against](docs/credentials.md#what-this-protects-against).
 
-See [`sats/gmail-triage/sat.yaml`](sats/gmail-triage/sat.yaml).
+## Setup
 
-## Quickstart
-
-Run the `github-issues` sat and call it. You need Docker, Go and `openssl`;
-the commands run from the repository root.
-
-Build the sat command and the images:
+You need Go 1.26 and Docker. From the repository root:
 
 ```sh
-make install    # sat and sat-runtime into ~/go/bin; set BINDIR to change
-make images
+make install
 ```
 
-Point the sat at your repository by changing `owner` and `repo` in
-[`sats/github-issues/sat.yaml`](sats/github-issues/sat.yaml). The image
-carries `sat.lock`, which pins the manifest's hash, so after any change to
-`sat.yaml` lock it again and rebuild the image:
+This installs `sat` and `sat-runtime` into `~/go/bin` (set `BINDIR` to
+change it). Make sure that directory is on your `PATH`. `sat` remembers the
+checkout it was installed from and builds connector images from it when it
+needs them.
+
+## Run a sat
 
 ```sh
-sat lock sats/github-issues --image constellation/sat-github-issues:dev
-make image-github-issues
-sat lock sats/github-issues --image constellation/sat-github-issues:dev --check
+sat init github --name github-issues   # pick what the sat may do
+sat auth github-issues                 # create and paste a GitHub token
+sat up                                 # start every sat
+sat connect claude-code                # add them to Claude Code
 ```
 
-Store a fine-grained GitHub token (Issues: read and write, Metadata: read).
-`sat auth` prompts for it, checks it against GitHub and writes it with mode
-0600. Make it readable only by the runtime's UID 10001:
+`sat init` builds the connector image the first time, asks what access the
+sat should have (read only, read and write, or picked tools) and which
+repository to limit it to, and writes `sat.yaml` and `sat.lock`. It needs an
+interactive terminal.
+
+`sat auth` opens the page that creates the token, with its permissions
+filled in where the service allows it (GitHub and GitLab), asks for the
+token, checks it against the service and saves it in the system keychain
+(or a 0600 file when there is none). For OAuth services it runs
+the OAuth flow instead. The first time a provider needs an OAuth app,
+`sat auth` says where to create one and which redirect URI to register
+(`http://127.0.0.1:8976/callback`), then asks for its client ID and secret
+and keeps them for every later sat on that provider.
+
+`sat up` starts every sat on `127.0.0.1`, from port 20000 up, each with its
+own bearer token, and prints their URLs. `sat connect claude-code` registers
+each one with Claude Code as `sat-<name>`; Claude Code gets the token by
+running `sat token <name>` when it connects, so the token is not stored in
+its config. For other MCP clients,
+`sat connect --json` prints the URLs and tokens as an `mcpServers` config.
+
+`sat ls` shows every sat, whether its credentials are saved, whether it runs
+and its URL. `sat down` stops the sats.
+
+The [reference sats](sats) are ready-made sats. To use one, copy it into
+your sat home; its README says how.
+
+## Change a sat
 
 ```sh
-mkdir -p ~/sat-quickstart/secrets
-sat auth sats/github-issues --image constellation/sat-github-issues:dev \
-  --out ~/sat-quickstart/secrets/github-issues.json
-sudo chown 10001 ~/sat-quickstart/secrets/github-issues.json
-sudo chmod 0400 ~/sat-quickstart/secrets/github-issues.json
+sat edit github-issues
+sat up github-issues
 ```
 
-Generate a compose file and start the sat with a bearer token for agents.
-Compose names the project `sat-quickstart` after the file's directory, and
-`--port-base 8090` publishes it on port 8090, so it runs alongside the
-`constellation` project of [`deploy/compose`](deploy/compose), which uses
-8081-8083:
+`sat edit` asks the same questions as `sat init`, starting from the current
+answers, shows anything that gives the sat more access (then asks before
+writing, defaulting to no), and rewrites
+`sat.yaml` and `sat.lock`. `sat up` restarts the sat with the change. Add
+`--advanced` to `sat init` or `sat edit` to also set each tool's effect,
+approval and argument pins, the credentials and the allowed hosts.
 
-```sh
-sat compose sats/github-issues --allow-unpinned --port-base 8090 \
-  > ~/sat-quickstart/docker-compose.yaml
-cd ~/sat-quickstart
-export SAT_GITHUB_ISSUES_AUTH_TOKEN=$(openssl rand -hex 32)
-docker compose up -d --wait
-```
+`sat inspect <name>` prints a sat's tools and the Cedar policy it compiles
+to. `sat rm <name>` stops a sat and deletes it and its credentials.
 
-The sat serves MCP at `http://127.0.0.1:8090/mcp`. Point an MCP client
-there with `Authorization: Bearer $SAT_GITHUB_ISSUES_AUTH_TOKEN`, or call it
-with curl. The sat keeps MCP sessions, so open one first and send its ID with
-every call:
+## Where things live
 
-```sh
-mcp() {
-  curl -s http://127.0.0.1:8090/mcp \
-    -H "Authorization: Bearer $SAT_GITHUB_ISSUES_AUTH_TOKEN" \
-    -H "Mcp-Session-Id: $SID" \
-    -H 'Content-Type: application/json' \
-    -H 'Accept: application/json, text/event-stream' \
-    -d "{\"jsonrpc\":\"2.0\",\"id\":1,\"method\":\"$1\",\"params\":${2:-{\}}}" "${@:3}"
-}
-SID=$(mcp initialize '{"protocolVersion":"2025-11-25","capabilities":{},"clientInfo":{"name":"curl","version":"0"}}' -D - -o /dev/null |
-  tr -d '\r' | awk 'tolower($1) == "mcp-session-id:" {print $2}')
-mcp tools/list
-mcp tools/call '{"name":"github.list_issues","arguments":{"owner":"<owner>","repo":"<repo>"}}'
-mcp tools/call '{"name":"github.list_issues","arguments":{"owner":"someone-else","repo":"<repo>"}}'
-curl -s -X DELETE http://127.0.0.1:8090/mcp \
-  -H "Authorization: Bearer $SAT_GITHUB_ISSUES_AUTH_TOKEN" -H "Mcp-Session-Id: $SID"
-```
-
-The second call is denied by the sat's policy and never reaches GitHub.
-`github.create_issue` needs approval, which curl cannot give, so it fails
-with `APPROVAL_REQUIRED`; an MCP client that supports elicitation asks you
-instead. The last line closes the session, which would otherwise hold one
-of the sat's `SAT_MAX_SESSIONS` slots until it has been idle for 30 minutes.
-`docker compose logs` shows one JSON line per call, with argument names but
-no values. `docker compose down` stops the sat.
-
-The other reference sats work the same way; see their READMEs under
-[`sats/`](sats) for credentials and [`deploy/compose`](deploy/compose) to run
-all three.
-
-## Adding a sat
-
-`sat init` builds a sat by asking questions in the terminal. Run it inside
-this checkout:
-
-```sh
-sat init sats/drive-reader --connector google-drive
-```
-
-It builds the connector's image, then asks for:
-
-- the capabilities to expose, from everything the connector declares;
-- each capability's effect, whether calls need approval, and pins for its
-  arguments;
-- the credentials, with OAuth scopes taken from the chosen capabilities;
-- the egress hosts, suggested from the connector's source and OAuth provider.
-
-It then writes `sat.yaml` and `sat.lock` and rebuilds the image. Run it again
-on an existing sat to add or remove capabilities; it shows what widens before
-writing. Without `--connector` it asks which connector to use.
-
-## Layout
+Everything `sat` writes is in the sat home: `$CONSTELLATION_HOME`, else
+`$XDG_CONFIG_HOME/constellation`, else `~/.config/constellation`.
 
 | Path | Contents |
 | --- | --- |
-| `connectors/svc-*` | Python connectors imported from Clawband, grouped by service |
-| `sdk/python`, `sdk/go`, `sdk/js` | Connector SDKs imported from Clawband |
-| `proto/connector/v1` | Connector gRPC contract (package `clawband.connector.v1`) |
-| `gen/` | Go code generated from `proto/` with `make generate` |
-| `cmd/sat`, `internal/cli` | The `sat` command |
-| `internal/manifest` | `sat.yaml` and `sat.lock` types, loading, validation and hashing |
-| `internal/policy` | Compiles a manifest to Cedar and evaluates tool calls |
-| `internal/parampolicy` | Argument pin operators shared with Clawband |
-| `internal/connectorclient` | gRPC client for the connector on localhost |
-| `internal/credentials` | Credentials file written by `sat auth` and read by the runtime |
-| `internal/oauth` | OAuth provider registry, loopback authorization and token refresh |
-| `internal/satruntime`, `cmd/sat-runtime` | The sat runtime: connector supervisor, startup checks and MCP server |
-| `internal/connectortest` | In-process fake connector for tests |
-| `sats/` | Reference sats: `sat.yaml`, `sat.lock` and README per sat |
-| `e2e/` | End-to-end test of the reference sats, run by `make e2e` |
-| `docs/` | Operator documentation: the credentials file format, approvals and egress enforcement |
-| `images/` | `sat-base` image (runtime, Python, SDK) and the Dockerfile that adds a connector and its `sat.yaml` |
-| `deploy/compose` | Compose example running the reference sats |
+| `sats/<name>/sat.yaml`, `sat.lock` | The sat |
+| `credentials/<name>.ref` | The keychain entry or Vault field that holds its credentials |
+| `credentials/<name>.json` | Or the credentials themselves (mode 0600) |
+| `oauth-clients/<provider>.json` | The OAuth client `sat auth` asked for (mode 0600) |
+| `run/docker-compose.yaml`, `run/endpoints.json` | Written by `sat up` |
 
-## The `sat` command
+## Credentials in Vault
+
+To keep a sat's credentials in HashiCorp Vault instead of a file:
 
 ```sh
-make install    # sat and sat-runtime into ~/go/bin; set BINDIR to change
+sat auth github-issues --vault secret/team/app
 ```
+
+This saves them as JSON in the field `github_issues_credentials` of that KV
+v2 entry, using the `vault` CLI with your `VAULT_ADDR` and `VAULT_TOKEN`.
+From then on `sat up` reads them from Vault, and `sat auth github-issues`
+saves new ones there too; `sat auth github-issues --keychain` or `--file`
+moves them back. See
+[`docs/credentials.md`](docs/credentials.md).
+
+## Commands
 
 | Command | What it does |
 | --- | --- |
-| `sat init <sat-dir>` | Create or edit a sat by picking the connector, capabilities, pins, credentials and egress hosts in the terminal; writes `sat.yaml` and `sat.lock` and builds the image. Run it inside the checkout, or pass `--repo`. |
-| `sat lock <sat-dir> --image <ref>` | Write `sat.lock` from the capabilities the connector in the image declares. `--connector-dir <path>` runs a local connector instead. `--check` exits 1 if the lock is missing or stale. Fails if a capability `sat.yaml` declares `read` is one the connector marks destructive; the runtime refuses to start on the same mismatch. |
-| `sat diff <old> <new>` | List what changed between two `sat.yaml` files, each change marked as widening, narrowing or neutral. Exits 1 if anything widens. `--json` for machine output. |
-| `sat auth <sat-dir>` | Prompt for API-key fields or run the OAuth flow with the manifest's scopes, verify against the connector, and write the credentials (`--to file`, `docker` or `k8s`). |
-| `sat policy <sat-dir>` | Print the Cedar policy the manifest compiles to. |
-| `sat compose <sat-dir>...` | Print a hardened `docker-compose.yaml` for the sats. Images must be pinned by digest with `--image <sat>=<ref>@sha256:…`; `--allow-unpinned` accepts tags such as the `make images` dev builds. The file names no Compose project unless given `--project <name>`, so Compose names the project after the directory holding the file. |
-| `sat version` | Print the version. |
+| `sat init <connector>` | Create a sat on a connector |
+| `sat edit <name>` | Change a sat |
+| `sat auth <name>` | Get, check and save a sat's credentials |
+| `sat up [name...]` | Start every sat, or the named ones |
+| `sat down [name...]` | Stop every sat, or the named ones |
+| `sat ls` | List sats with their credentials, state and URL |
+| `sat connect claude-code [name...]` | Add running sats to Claude Code |
+| `sat connect --json [name...]` | Print an MCP config for other clients |
+| `sat inspect <name>` | Print a sat's tools and Cedar policy |
+| `sat rm <name>` | Delete a sat's credentials, then stop and delete the sat |
+| `sat version` | Print the version |
 
-Exit codes: 0 success, 1 a stale lock or a widening diff, 2 any error.
+Run `sat <command> -h` for flags.
 
-[`docs/credentials.md`](docs/credentials.md) describes the credentials file
-`sat auth` writes, for writing one by hand, e.g. for an OAuth sat on a server
-without a browser.
+## More docs
 
-## Sat runtime
-
-`sat-runtime` is a sat image's entrypoint. It starts the connector, checks
-that the connector offers every capability `sat.yaml` declares with the
-schema hash `sat.lock` pins, and only then reports ready. Agents see only the
-declared capabilities. Each call is checked against the input schema (with
-undeclared properties rejected), the Cedar policy and the rate limit before
-it reaches the connector, and is logged as one JSON line on stdout with
-argument names but no values. Calls to capabilities marked `requireApproval`
-also wait for the human at the MCP client to approve them through MCP
-elicitation ([`docs/approvals.md`](docs/approvals.md)), which is why `/mcp`
-keeps MCP sessions. The connector's own output goes to stderr.
-
-| Variable | Default | Meaning |
-| --- | --- | --- |
-| `SAT_CONNECTOR_CMD` | required | Connector command, split on whitespace and run without a shell |
-| `SAT_CONNECTOR_ADDR` | `BIND_HOST:PORT` | Address the connector serves gRPC on; startup fails if it disagrees with `BIND_HOST` or `PORT` |
-| `SAT_LISTEN_ADDR` | `:8080` | MCP listener: `/mcp`, `/healthz`, `/readyz` |
-| `SAT_AUTH_TOKEN` | required | Bearer token `/mcp` requires, at least 32 characters |
-| `SAT_ALLOW_UNAUTHENTICATED` | unset | `1` starts without `SAT_AUTH_TOKEN` and serves `/mcp` to anyone who can reach it, with a warning; anyone can then also close or fill its MCP sessions |
-| `SAT_MAX_REQUEST_BYTES` | `1048576` | Largest `/mcp` request body; tool arguments may also nest at most 64 levels |
-| `SAT_APPROVAL_TIMEOUT` | `5m` | How long a call waits for approval before failing with `APPROVAL_TIMEOUT` |
-| `SAT_MAX_PENDING_APPROVALS` | `4` | Calls one MCP session may have waiting for approval at once; more fail with `TOO_MANY_PENDING_APPROVALS` |
-| `SAT_MAX_SESSIONS` | `64` | Open MCP sessions at most; sessions idle for 30 minutes are closed |
-| `SAT_MANIFEST` | `/sat/sat.yaml` | Manifest path |
-| `SAT_LOCK` | `/sat/sat.lock` | Lock path |
-| `SAT_CREDENTIALS_FILE` | `/run/secrets/sat-credentials` | Credentials file, read only when `sat.yaml` declares credentials |
-| `SAT_EGRESS_UNENFORCED` | unset | `1` starts without restricting the connector's egress, with a warning; for development only |
-| `SAT_EGRESS_ALLOW_PRIVATE` | unset | `1` lets egress hosts resolve to private and unique local addresses, never metadata, loopback or link-local ones, with a warning; for hosts on an internal network |
-
-The connector inherits the environment except `SAT_*` variables, with
-`HOME=/tmp`. SIGTERM and SIGINT are forwarded to it; if it exits on its own, the runtime exits
-non-zero. Run as PID 1, the runtime also reaps the connector's orphaned
-processes; run it without `docker run --init`, whose init cannot signal it
-once it has dropped root.
-
-Started as root, as the images and `sat compose` do, the runtime reads the
-credentials file as UID 10001, starts the connector as UID 10002 with no
-supplementary groups and no capabilities, and drops to UID 10001 for good
-before serving, so the connector cannot read the credentials file (own it by
-10001, mode 0400) or the runtime's memory. Before starting the connector it
-starts a DNS proxy that resolves only the hosts in the `egress` list and
-installs nftables rules that send UID 10002's DNS queries to the proxy and
-let it reach only the addresses the proxy answered with, on TCP port 443;
-see [`docs/egress.md`](docs/egress.md). It needs the `SETUID`, `SETGID`,
-`SETPCAP` and `NET_ADMIN` capabilities for this, keeps only `NET_ADMIN` after
-dropping root, to allow addresses as the proxy answers, and refuses to start
-if it cannot install the rules.
-Started as any other user, it cannot restrict the connector and refuses to
-start unless `SAT_EGRESS_UNENFORCED=1`, in which case it runs the connector
-as that user and logs warnings that the connector can read the credentials
-file and reach any host. `sat-runtime healthcheck` exits 0 when the runtime on
-`SAT_LISTEN_ADDR` is ready, for image health checks without curl. Started as
-root, as `docker exec` and Docker health checks start it in these
-containers, it first drops to UID 10001.
-
-## Development
-
-Go 1.26, [buf](https://buf.build/) for code generation, and optionally
-`golangci-lint` and `gitleaks`.
-
-```sh
-make build test lint
-SAT_DOCKER_TESTS=1 go test ./internal/cli/   # also run tests that use Docker
-make e2e          # build the images and run the reference sats end to end
-make generate     # regenerate gen/ from proto/
-make secrets      # scan the tree with gitleaks
-```
-
-`make e2e` checks each `sat.lock` against its image, starts the three
-reference sats with fake credentials on ports 18081-18083
-(`SAT_E2E_PORT_BASE` moves them), and checks them over MCP. Each run uses
-its own Compose project, `e2e-constellation-<port base>-<random>`, which the
-test logs. Before starting, a run takes down every project that interrupted
-runs left on its port base, so concurrent runs need different
-`SAT_E2E_PORT_BASE` values. `SAT_E2E_PROJECT` names the project instead,
-and a run also takes down whatever that project left running. The test needs
-network access to the sats' APIs, because the allowed calls must come back
-with the APIs' authentication errors.
-
-Connector images are built from their directory with the Python SDK as a named
-build context:
-
-```sh
-docker build --build-context sdk=sdk/python connectors/svc-email/connector-gmail
-```
-
-Sat images are built on `sat-base` from one Dockerfile, with the connector
-directory as the build context and the sat directory as the `sat` context:
-
-```sh
-make images                 # sat-base and every sat in sats/
-make image-github-issues    # sat-base and one sat
-```
-
-A sat image runs `/usr/local/bin/sat-runtime`, which starts the connector with
-`SAT_CONNECTOR_CMD`. The connector listens on `BIND_HOST` and `PORT`
-(`127.0.0.1:50051`), and the runtime dials that address, so overriding either
-at run time needs nothing else. The image's `HEALTHCHECK` runs
-`sat-runtime healthcheck`, which exits 0 once `/readyz` reports ready.
+- [`docs/quickstart.md`](docs/quickstart.md): the same steps, then calling
+  the sat with curl
+- [`docs/sat-command.md`](docs/sat-command.md): every command and flag
+- [`docs/runtime.md`](docs/runtime.md): the sat runtime and how it isolates
+  the connector
+- [`docs/approvals.md`](docs/approvals.md): approving tool calls
+- [`docs/credentials.md`](docs/credentials.md): where credentials are kept
+  and their format
+- [`docs/egress.md`](docs/egress.md): how outbound traffic is restricted
+- [`docs/development.md`](docs/development.md): building, testing and the
+  repository layout
 
 ## License
 

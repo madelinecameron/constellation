@@ -9,7 +9,7 @@ connector:
   svc: svc-developer-tools
   name: connector-github
   provider: github
-  image: ghcr.io/clawband/connector-github@sha256:0f77efbe78e9869cdf335bc7b3f115a3cb039aebcd336fb3d1a531ee1c6096cd
+  image: constellation/connector-github:dev
 
 capabilities:
   - name: github.get_authenticated_user

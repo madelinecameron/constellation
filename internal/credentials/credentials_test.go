@@ -7,8 +7,6 @@ import (
 	"testing"
 	"time"
 
-	"go.yaml.in/yaml/v3"
-
 	"github.com/madelinecameron/constellation/internal/manifest"
 	"github.com/madelinecameron/constellation/internal/oauth"
 )
@@ -173,55 +171,6 @@ func TestOAuthConfig(t *testing.T) {
 	f.Provider = "nope"
 	if _, err := f.OAuthConfig(); err == nil {
 		t.Fatal("unknown provider accepted")
-	}
-}
-
-func TestKubernetesSecret(t *testing.T) {
-	out, err := oauthFile().KubernetesSecret("gmail-triage", "agents")
-	if err != nil {
-		t.Fatal(err)
-	}
-	var doc kubernetesSecret
-	if err := yaml.Unmarshal(out, &doc); err != nil {
-		t.Fatal(err)
-	}
-	eq(t, "apiVersion", doc.APIVersion, "v1")
-	eq(t, "kind", doc.Kind, "Secret")
-	eq(t, "type", doc.Type, "Opaque")
-	eq(t, "name", doc.Metadata.Name, "gmail-triage")
-	eq(t, "namespace", doc.Metadata.Namespace, "agents")
-	eq(t, "stringData", doc.StringData[SecretName], oauthJSON)
-	if _, err := oauthFile().KubernetesSecret("Bad_Name", ""); err == nil {
-		t.Fatal("invalid name accepted")
-	}
-}
-
-func TestComposeSecrets(t *testing.T) {
-	out, err := ComposeSecrets("gmail-triage", "./sat-credentials.json")
-	if err != nil {
-		t.Fatal(err)
-	}
-	var doc composeFile
-	if err := yaml.Unmarshal([]byte(out), &doc); err != nil {
-		t.Fatal(err)
-	}
-	mount := doc.Services["gmail-triage"].Secrets[0]
-	eq(t, "source", mount.Source, SecretName)
-	eq(t, "target", mount.Target, SecretName)
-	eq(t, "file", doc.Secrets[SecretName].File, "./sat-credentials.json")
-	eq(t, "command", DockerSecretCommand(), "docker secret create sat-credentials -")
-}
-
-func TestParseTarget(t *testing.T) {
-	for in, want := range map[string]Target{"file": TargetFile, "docker": TargetDocker, "k8s": TargetKubernetes, "kubernetes": TargetKubernetes} {
-		got, err := ParseTarget(in)
-		if err != nil {
-			t.Error(err)
-		}
-		eq(t, in, got, want)
-	}
-	if _, err := ParseTarget("vault"); err == nil {
-		t.Error("unknown target accepted")
 	}
 }
 

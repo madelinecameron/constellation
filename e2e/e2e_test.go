@@ -1,6 +1,6 @@
-// Package e2e runs the reference sats the way an operator would, from the
-// images `make images` builds, and checks what an agent can and cannot do
-// through them. Run it with `make e2e`.
+// Package e2e runs the reference sats the way a user would, with sat up in
+// a fresh home, and checks what an agent can and cannot do through them.
+// Run it with `make e2e`.
 package e2e
 
 import (
@@ -16,7 +16,6 @@ import (
 	"os/exec"
 	"path/filepath"
 	"slices"
-	"strconv"
 	"strings"
 	"testing"
 	"time"
@@ -24,6 +23,8 @@ import (
 	"github.com/modelcontextprotocol/go-sdk/mcp"
 
 	"github.com/madelinecameron/constellation/internal/credentials"
+	"github.com/madelinecameron/constellation/internal/credstore"
+	"github.com/madelinecameron/constellation/internal/home"
 	"github.com/madelinecameron/constellation/internal/manifest"
 )
 
@@ -45,10 +46,7 @@ type call struct {
 }
 
 type sat struct {
-	name string
-	// oauth sats get a hand-written OAuth credentials file; the others get
-	// an API key through `sat auth`.
-	oauth bool
+	name  string
 	calls []call
 }
 
@@ -56,8 +54,7 @@ const issueArgs = `{"owner":"example-org","repo":"example-repo","title":"e2e-mar
 
 var sats = []sat{
 	{
-		name:  "gmail-triage",
-		oauth: true,
+		name: "gmail-triage",
 		calls: []call{
 			{"gmail.modify_labels", `{"message_id":"e2e-marker","add_labels":["trash"]}`, "POLICY_DENIED", ""},
 			{"gmail.modify_labels", `{"message_id":"e2e-marker","remove_labels":["IMPORTANT"]}`, "POLICY_DENIED", ""},
@@ -93,97 +90,126 @@ var sats = []sat{
 	},
 }
 
+// tempDirMark is in the path of every directory t.TempDir makes for
+// TestE2E, so leftovers of interrupted runs can be told apart from the
+// user's own sats.
+const tempDirMark = string(filepath.Separator) + "TestE2E"
+
 func TestE2E(t *testing.T) {
 	if os.Getenv("SAT_E2E") != "1" {
-		t.Skip("set SAT_E2E=1 to run against the images make images builds")
+		t.Skip("set SAT_E2E=1 to run against the images make e2e builds")
 	}
 	root, err := filepath.Abs("..")
 	if err != nil {
 		t.Fatal(err)
 	}
-	prefix := envOr("SAT_E2E_IMAGE_PREFIX", "constellation")
-	tag := envOr("SAT_E2E_TAG", "dev")
-	portBase, err := strconv.Atoi(envOr("SAT_E2E_PORT_BASE", "18081"))
-	if err != nil {
-		t.Fatal(err)
-	}
-	// A fresh project per run keeps concurrent runs off each other's
-	// containers. Its name carries the port base, so a run can find what
-	// interrupted runs on its ports left behind.
-	leftovers := fmt.Sprintf("e2e-constellation-%d-", portBase)
-	project := envOr("SAT_E2E_PROJECT", leftovers+randomHex(t)[:12])
-	t.Logf("compose project %s", project)
-	image := func(name string) string { return fmt.Sprintf("%s/sat-%s:%s", prefix, name, tag) }
+	removeLeftovers(t)
 
 	dir := t.TempDir()
-	removeProjects(t, dir, leftovers)
 	satBin := filepath.Join(dir, "sat")
 	run(t, root, nil, "", "go", "build", "-o", satBin, "./cmd/sat")
-
-	for _, s := range sats {
-		run(t, root, nil, "", satBin, "lock", "sats/"+s.name, "--image", image(s.name), "--check")
+	h := home.Home{Root: filepath.Join(dir, "home")}
+	env := []string{home.Env + "=" + h.Root, "CONSTELLATION_REPO=" + root}
+	satCmd := func(t *testing.T, args ...string) []byte {
+		t.Helper()
+		return run(t, dir, env, "", satBin, args...)
 	}
 
-	secrets := filepath.Join(dir, "secrets")
-	if err := os.Mkdir(secrets, 0o700); err != nil {
-		t.Fatal(err)
-	}
 	for _, s := range sats {
-		out := filepath.Join(secrets, s.name+".json")
-		if s.oauth {
-			writeFakeOAuth(t, out)
-			continue
-		}
-		run(t, root, nil, fake(t)+"\n", satBin, "auth", "sats/"+s.name, "--no-verify", "--out", out)
-	}
-	// What `sudo chown 10001` and `sudo chmod 0400` do, without sudo.
-	run(t, dir, nil, "", "docker", "run", "--rm", "--user", "0", "--network", "none", "-v", secrets+":/s",
-		"--entrypoint", "sh", image(sats[0].name), "-c", "chown 10001 /s/*.json && chmod 0400 /s/*.json")
-
-	args := []string{"compose", "--allow-unpinned", "--project", project,
-		"--image-prefix", prefix, "--tag", tag, "--port-base", strconv.Itoa(portBase)}
-	for _, s := range sats {
-		args = append(args, filepath.Join(root, "sats", s.name))
-	}
-	if err := os.WriteFile(filepath.Join(dir, "docker-compose.yaml"), run(t, dir, nil, "", satBin, args...), 0o600); err != nil {
-		t.Fatal(err)
+		copySat(t, filepath.Join(root, "sats", s.name), h.SatDir(s.name))
+		writeFakeCredentials(t, h, s.name)
 	}
 
-	bearers := map[string]string{}
-	var env []string
-	for _, s := range sats {
-		bearers[s.name] = randomHex(t)
-		env = append(env, authVariable(s.name)+"="+bearers[s.name])
-	}
 	compose := func(t *testing.T, args ...string) []byte {
-		return run(t, dir, env, "", "docker", append([]string{"compose"}, args...)...)
+		return run(t, dir, nil, "", "docker", append([]string{"compose", "--file", h.ComposePath()}, args...)...)
 	}
-	// Cleanup must reach down even when logs fails, so it does not use run,
-	// which stops the test.
+	// Cleanup must reach sat down even when logs fails, so it does not use
+	// run, which stops the test.
 	t.Cleanup(func() {
 		if t.Failed() {
-			logs, _ := command(dir, env, "", "docker", "compose", "logs", "--no-color")
+			logs, _ := command(dir, nil, "", "docker", "compose", "--file", h.ComposePath(), "logs", "--no-color")
 			t.Logf("logs:\n%s", logs)
 		}
-		if _, err := command(dir, env, "", "docker", "compose", "down", "--timeout", "10"); err != nil {
-			t.Errorf("docker compose down: %v", err)
+		if _, err := command(dir, env, "", satBin, "down"); err != nil {
+			t.Errorf("sat down: %v", err)
 		}
 	})
-	// Remove what an interrupted run under the same SAT_E2E_PROJECT left
-	// behind.
-	compose(t, "down", "--timeout", "10")
-	compose(t, "up", "-d", "--wait", "--wait-timeout", "120")
+	up := satCmd(t, "up")
+	t.Logf("sat up:\n%s", up)
+
+	var config struct {
+		MCPServers map[string]struct {
+			Type    string
+			URL     string
+			Headers map[string]string
+		} `json:"mcpServers"`
+	}
+	if err := json.Unmarshal(satCmd(t, "connect", "--json"), &config); err != nil {
+		t.Fatal(err)
+	}
+	urls := map[string]string{}
+	bearers := map[string]string{}
+	for _, s := range sats {
+		server, ok := config.MCPServers["sat-"+s.name]
+		if !ok {
+			t.Fatalf("sat connect --json has no sat-%s: %+v", s.name, config)
+		}
+		urls[s.name] = server.URL
+		bearers[s.name] = strings.TrimPrefix(server.Headers["Authorization"], "Bearer ")
+		var helped map[string]string
+		if err := json.Unmarshal(satCmd(t, "token", s.name), &helped); err != nil {
+			t.Fatal(err)
+		}
+		if helped["Authorization"] != server.Headers["Authorization"] {
+			t.Errorf("sat token %s prints a different Authorization header than sat connect --json", s.name)
+		}
+		if !strings.Contains(string(up), server.URL) {
+			t.Errorf("sat up did not print %s", server.URL)
+		}
+	}
+	checkLs(t, satCmd(t, "ls"), urls)
 
 	for _, s := range sats {
 		t.Run(s.name, func(t *testing.T) {
-			url := fmt.Sprintf("http://%s/mcp", strings.TrimSpace(string(compose(t, "port", s.name, "8080"))))
-			checkUnauthorized(t, url)
-			checkCalls(t, s, url, bearers[s.name], root)
+			checkUnauthorized(t, urls[s.name])
+			checkCalls(t, s, urls[s.name], bearers[s.name], root)
 			checkLogs(t, compose(t, "logs", "--no-log-prefix", "--no-color", s.name), s, slices.Collect(maps.Values(bearers)))
 			container := strings.TrimSpace(string(compose(t, "ps", "-q", s.name)))
 			checkUsers(t, container)
-			checkEgress(t, container, filepath.Join(root, "sats", s.name, "sat.yaml"))
+			checkSecretsInMemory(t, container)
+			checkEgress(t, container, h.ManifestPath(s.name))
 		})
+	}
+
+	satCmd(t, "down")
+	if left := strings.TrimSpace(string(compose(t, "ps", "--all", "--quiet"))); left != "" {
+		t.Errorf("containers left after sat down: %s", left)
+	}
+}
+
+// checkLs wants every sat listed with stored credentials, running and
+// healthy, at its URL.
+func checkLs(t *testing.T, out []byte, urls map[string]string) {
+	t.Helper()
+	listed := map[string]bool{}
+	for line := range strings.Lines(string(out)) {
+		fields := strings.Fields(line)
+		if len(fields) == 0 || fields[0] == "NAME" {
+			continue
+		}
+		url, ok := urls[fields[0]]
+		if !ok {
+			t.Errorf("sat ls lists an unknown sat: %s", line)
+			continue
+		}
+		listed[fields[0]] = true
+		want := []string{fields[0], fields[1], "stored", "running", "(healthy)", url}
+		if !slices.Equal(fields, want) {
+			t.Errorf("sat ls line %q, want %q", strings.Join(fields, " "), strings.Join(want, " "))
+		}
+	}
+	if len(listed) != len(urls) {
+		t.Errorf("sat ls lists %d sats, want %d:\n%s", len(listed), len(urls), out)
 	}
 }
 
@@ -327,6 +353,32 @@ func checkUsers(t *testing.T, container string) {
 	}
 }
 
+// checkSecretsInMemory wants the credentials file on a tmpfs, owned by the
+// runtime's user with mode 0400, and nowhere on disk: no volume is mounted
+// and the container's writable layer does not hold it.
+func checkSecretsInMemory(t *testing.T, container string) {
+	var mounts []struct{ Type, Destination string }
+	if err := json.Unmarshal(run(t, "", nil, "", "docker", "inspect", "--format", "{{json .Mounts}}", container), &mounts); err != nil {
+		t.Fatal(err)
+	}
+	for _, m := range mounts {
+		if m.Type != "bind" || m.Destination != "/sat" {
+			t.Errorf("unexpected %s mount at %s", m.Type, m.Destination)
+		}
+	}
+	procMounts := run(t, "", nil, "", "docker", "exec", container, "cat", "/proc/mounts")
+	if !strings.Contains(string(procMounts), "tmpfs /run/secrets tmpfs ") {
+		t.Errorf("/run/secrets is not a tmpfs:\n%s", procMounts)
+	}
+	stat := run(t, "", nil, "", "docker", "exec", "--user", "10001", container, "stat", "-c", "%u %g %a", "/run/secrets/sat-credentials")
+	if got := strings.TrimSpace(string(stat)); got != "10001 10001 400" {
+		t.Errorf("credentials file owner and mode = %q, want 10001 10001 400", got)
+	}
+	if diff := run(t, "", nil, "", "docker", "diff", container); strings.Contains(string(diff), "/run/secrets/") {
+		t.Errorf("the container's writable layer holds files under /run/secrets:\n%s", diff)
+	}
+}
+
 // checkEgress wants the connector's user to reach every host in the sat's
 // egress list on port 443 and neither another host nor the runtime on
 // loopback, which the runtime's user can.
@@ -356,27 +408,53 @@ func checkEgress(t *testing.T, container, manifestPath string) {
 	}
 }
 
-func writeFakeOAuth(t *testing.T, path string) {
-	f := credentials.File{
-		Version:  credentials.Version,
-		Provider: "google",
-		Kind:     manifest.CredentialOAuth2,
-		OAuth: &credentials.OAuth{
+// copySat copies the files of a reference sat into a home's sat directory.
+func copySat(t *testing.T, from, to string) {
+	t.Helper()
+	if err := os.MkdirAll(to, 0o755); err != nil {
+		t.Fatal(err)
+	}
+	for _, name := range []string{"sat.yaml", "sat.lock"} {
+		data, err := os.ReadFile(filepath.Join(from, name))
+		if err != nil {
+			t.Fatal(err)
+		}
+		if err := os.WriteFile(filepath.Join(to, name), data, 0o644); err != nil {
+			t.Fatal(err)
+		}
+	}
+}
+
+// writeFakeCredentials stores fake credentials of the kind the sat
+// declares.
+func writeFakeCredentials(t *testing.T, h home.Home, name string) {
+	t.Helper()
+	m, err := manifest.Load(h.ManifestPath(name))
+	if err != nil {
+		t.Fatal(err)
+	}
+	c := m.Credentials[0]
+	f := &credentials.File{Version: credentials.Version, Provider: c.Provider, Kind: c.Kind}
+	switch c.Kind {
+	case manifest.CredentialOAuth2:
+		f.OAuth = &credentials.OAuth{
 			AccessToken:  fake(t),
 			RefreshToken: fake(t),
 			TokenType:    "Bearer",
 			Expiry:       time.Now().Add(24 * time.Hour),
 			ClientID:     fake(t),
 			ClientSecret: fake(t),
-		},
+		}
+	default:
+		f.Credentials = map[string]string{"access_token": fake(t)}
 	}
-	if err := f.Write(path); err != nil {
+	store, err := credstore.For(h, nil, name)
+	if err != nil {
 		t.Fatal(err)
 	}
-}
-
-func authVariable(sat string) string {
-	return "SAT_" + strings.ToUpper(strings.ReplaceAll(sat, "-", "_")) + "_AUTH_TOKEN"
+	if err := store.Put(t.Context(), name, f); err != nil {
+		t.Fatal(err)
+	}
 }
 
 type bearer string
@@ -415,16 +493,25 @@ func command(dir string, env []string, stdin, name string, args ...string) ([]by
 // prefix. A run cannot tell whether another run on its port base is still
 // going, so it removes them all; two runs on the same ports cannot both
 // start anyway. dir must hold no compose file, or Compose would read it.
-func removeProjects(t *testing.T, dir, prefix string) {
-	var projects []struct{ Name string }
-	if err := json.Unmarshal(run(t, dir, nil, "", "docker", "compose", "ls", "--all", "--format", "json"), &projects); err != nil {
+
+// removeLeftovers takes down the Compose projects that earlier runs, killed
+// before their cleanup, left behind. They are the ones whose compose file
+// was in a TestE2E temporary directory that no longer exists; a run still
+// going keeps its directory.
+func removeLeftovers(t *testing.T) {
+	var projects []struct{ Name, ConfigFiles string }
+	if err := json.Unmarshal(run(t, "", nil, "", "docker", "compose", "ls", "--all", "--format", "json"), &projects); err != nil {
 		t.Fatal(err)
 	}
 	for _, p := range projects {
-		if strings.HasPrefix(p.Name, prefix) {
-			t.Logf("removing compose project %s left by an earlier run", p.Name)
-			run(t, dir, nil, "", "docker", "compose", "--project-name", p.Name, "down", "--timeout", "10")
+		if !strings.HasPrefix(p.Name, "constellation-") || !strings.Contains(p.ConfigFiles, tempDirMark) {
+			continue
 		}
+		if _, err := os.Stat(p.ConfigFiles); err == nil {
+			continue
+		}
+		t.Logf("removing compose project %s left by an earlier run", p.Name)
+		run(t, "", nil, "", "docker", "compose", "--project-name", p.Name, "down", "--volumes", "--remove-orphans", "--timeout", "10")
 	}
 }
 
@@ -436,11 +523,4 @@ func randomHex(t *testing.T) string {
 		t.Fatal(err)
 	}
 	return hex.EncodeToString(b)
-}
-
-func envOr(key, def string) string {
-	if v := os.Getenv(key); v != "" {
-		return v
-	}
-	return def
 }

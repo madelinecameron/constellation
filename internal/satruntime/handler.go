@@ -132,7 +132,7 @@ func (h *Handler) call(ctx context.Context, a Approver, name string, raw json.Ra
 	if !decision.Allowed {
 		rec.reject(DecisionDeny, CodePolicyDenied, decision.Reasons...)
 		rec.violations = decision.Violations
-		return toolError(CodePolicyDenied, "denied by sat policy: "+strings.Join(decision.Reasons, "; "))
+		return toolError(CodePolicyDenied, "denied by the sat's policy: "+strings.Join(decision.Reasons, "; "))
 	}
 	// The token is taken before asking, so a call the human approves is
 	// not then refused, and given back if the call is not approved.

@@ -2,7 +2,6 @@ package cli
 
 import (
 	"context"
-	"errors"
 	"fmt"
 	"os"
 	"path/filepath"
@@ -10,20 +9,49 @@ import (
 	"strings"
 )
 
-// findRepo returns the Constellation checkout holding dir: the nearest
-// ancestor with images/sat/Dockerfile and connectors/.
-func findRepo(dir string) (string, error) {
-	dir, err := filepath.Abs(dir)
+// RepoDir is the checkout sat was installed from, set by make install with
+// -ldflags "-X <package>.RepoDir=…".
+var RepoDir = ""
+
+// repoEnv overrides RepoDir.
+const repoEnv = "CONSTELLATION_REPO"
+
+// repo returns the Constellation checkout images are built from:
+// $CONSTELLATION_REPO, else RepoDir, else the checkout holding the current
+// directory.
+func (a *App) repo() (string, error) {
+	if dir := a.Getenv(repoEnv); dir != "" {
+		if !isRepo(dir) {
+			return "", fmt.Errorf("$%s is %s, which is not a Constellation checkout", repoEnv, dir)
+		}
+		return filepath.Abs(dir)
+	}
+	if RepoDir != "" && isRepo(RepoDir) {
+		return RepoDir, nil
+	}
+	wd, err := os.Getwd()
 	if err != nil {
 		return "", err
 	}
+	if dir, ok := findRepo(wd); ok {
+		return dir, nil
+	}
+	if RepoDir != "" {
+		return "", fmt.Errorf("sat was installed from %s, which is no longer a Constellation checkout; run make install in the checkout again or set $%s", RepoDir, repoEnv)
+	}
+	return "", fmt.Errorf("cannot find the Constellation checkout; run make install in it, run sat from inside it or set $%s", repoEnv)
+}
+
+// findRepo returns the nearest ancestor of dir that is a Constellation
+// checkout.
+func findRepo(dir string) (string, bool) {
 	for {
 		if isRepo(dir) {
-			return dir, nil
+			return dir, true
 		}
 		parent := filepath.Dir(dir)
 		if parent == dir {
-			return "", errors.New("not inside a Constellation checkout; run from one or pass --repo")
+			return "", false
 		}
 		dir = parent
 	}
@@ -78,42 +106,50 @@ func findConnector(refs []connectorRef, name string) (connectorRef, error) {
 	return connectorRef{}, fmt.Errorf("no connector named %s under connectors/", want)
 }
 
-// imageNames are the images make builds, which sat init builds the same way.
-type imageNames struct {
-	prefix, tag string
+// baseImage is the runtime and Python SDK every connector image builds on.
+const baseImage = "constellation/sat-base:dev"
+
+// connectorImage is the image of a connector, named with or without its
+// "connector-" prefix. A sat runs it with the sat's directory mounted at
+// /sat.
+func connectorImage(connector string) string {
+	return "constellation/connector-" + strings.TrimPrefix(connector, "connector-") + ":dev"
 }
 
-func (n imageNames) base() string           { return n.prefix + "/sat-base:" + n.tag }
-func (n imageNames) sat(name string) string { return n.prefix + "/sat-" + name + ":" + n.tag }
+func (c connectorRef) image() string { return connectorImage(c.Name) }
 
-// buildSatImage builds the sat-base image and then the sat image from the
-// connector and satDir, as make image-<sat> does. A satDir without sat.yaml
-// builds with an empty one, which is enough to read the connector's
-// capabilities but not to run the sat.
-func (a *App) buildSatImage(ctx context.Context, repo string, conn connectorRef, satName, satDir string, images imageNames) error {
-	a.logf("building %s\n", images.base())
-	if _, err := a.Runner.Run(ctx, repo, "docker", "build", "-f", "images/sat-base/Dockerfile",
-		"--build-context", "sdk=sdk/python", "-t", images.base(), "."); err != nil {
-		return err
+func (a *App) imageExists(ctx context.Context, image string) bool {
+	_, err := a.Runner.Run(ctx, "", "docker", "image", "inspect", "--format", "{{.Id}}", image)
+	return err == nil
+}
+
+// ensureConnectorImage builds the base image and conn's image from the
+// checkout when they are missing, or always when rebuild is set, and
+// returns conn's image.
+func (a *App) ensureConnectorImage(ctx context.Context, conn connectorRef, rebuild bool) (string, error) {
+	image := conn.image()
+	buildBase := rebuild || !a.imageExists(ctx, baseImage)
+	if !buildBase && a.imageExists(ctx, image) {
+		return image, nil
 	}
-	satContext, err := filepath.Abs(satDir)
+	repo, err := a.repo()
 	if err != nil {
-		return err
+		return "", err
 	}
-	if _, err := os.Stat(filepath.Join(satDir, "sat.yaml")); errors.Is(err, os.ErrNotExist) {
-		tmp, err := os.MkdirTemp("", "sat-init-")
-		if err != nil {
-			return err
-		}
-		defer func() { _ = os.RemoveAll(tmp) }()
-		if err := os.WriteFile(filepath.Join(tmp, "sat.yaml"), nil, 0o644); err != nil {
-			return err
-		}
-		satContext = tmp
+	if _, err := os.Stat(conn.dir(repo)); err != nil {
+		return "", fmt.Errorf("connector %s/%s is not in %s: %w", conn.Svc, conn.Name, repo, err)
 	}
-	a.logf("building %s\n", images.sat(satName))
-	_, err = a.Runner.Run(ctx, repo, "docker", "build", "-f", "images/sat/Dockerfile",
-		"--build-context", "sat="+satContext, "--build-arg", "BASE="+images.base(),
-		"-t", images.sat(satName), conn.dir(repo))
-	return err
+	if buildBase {
+		a.logf("building %s\n", baseImage)
+		if _, err := a.Runner.Run(ctx, repo, "docker", "build", "-f", "images/sat-base/Dockerfile",
+			"--build-context", "sdk=sdk/python", "-t", baseImage, "."); err != nil {
+			return "", err
+		}
+	}
+	a.logf("building %s\n", image)
+	if _, err := a.Runner.Run(ctx, repo, "docker", "build", "-f", "images/sat/Dockerfile",
+		"--build-arg", "BASE="+baseImage, "-t", image, conn.dir(repo)); err != nil {
+		return "", err
+	}
+	return image, nil
 }
