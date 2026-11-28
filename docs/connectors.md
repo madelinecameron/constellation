@@ -1,5 +1,8 @@
 # Connector annotations
 
+For how to choose the values and annotate a connector step by step, see
+[`annotating-connectors.md`](annotating-connectors.md).
+
 A connector can tell `sat init` and `sat edit` what each tool does and
 which arguments name the place it acts in. With this, `sat` does not have
 to guess from tool and argument names. A connector that declares nothing

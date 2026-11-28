@@ -59,7 +59,7 @@ runs `sat-runtime healthcheck`, which exits 0 once `/readyz` reports ready.
 
 | Path | Contents |
 | --- | --- |
-| `connectors/svc-*` | Python connectors imported from Clawband, grouped by service; see [`connectors.md`](connectors.md) for effect and scope annotations |
+| `connectors/svc-*` | Python connectors imported from Clawband, grouped by service; see [`connectors.md`](connectors.md) for effect and scope annotations and [`annotating-connectors.md`](annotating-connectors.md) for adding them |
 | `sdk/python`, `sdk/go`, `sdk/js` | Connector SDKs imported from Clawband |
 | `proto/connector/v1` | Connector gRPC contract (package `clawband.connector.v1`) |
 | `gen/` | Go code generated from `proto/` with `make generate` |
