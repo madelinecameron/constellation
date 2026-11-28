@@ -7,6 +7,8 @@ import (
 	"encoding/json"
 	"fmt"
 	"io"
+
+	connectorv1 "github.com/madelinecameron/constellation/gen/connector/v1"
 )
 
 // CanonicalJSON re-encodes a JSON document compactly with sorted object keys,
@@ -44,6 +46,47 @@ func SchemaHash(schema []byte) (string, error) {
 		return "", fmt.Errorf("schema: %w", err)
 	}
 	return hashBytes(canonical), nil
+}
+
+// CapabilityHash is what sat.lock pins for a connector's declaration of a
+// capability. A declaration with no effect that is not unscoped hashes to
+// SchemaHash of its input schema, so locks of connectors without these
+// annotations stay valid. Otherwise it is the hex SHA-256 of the canonical
+// JSON of {"effect": ..., "schema": <schema>, "unscoped": ...}, so a
+// connector changing either annotation changes the hash.
+func CapabilityHash(d *connectorv1.CapabilityDeclaration) (string, error) {
+	schema := []byte(d.GetParameterSchemaJson())
+	if d.GetEffect() == connectorv1.Effect_EFFECT_UNSPECIFIED && !d.GetUnscoped() {
+		return SchemaHash(schema)
+	}
+	effect, ok := connectorEffects[d.GetEffect()]
+	if !ok {
+		return "", fmt.Errorf("unknown effect %d", d.GetEffect())
+	}
+	canonical, err := CanonicalJSON(schema)
+	if err != nil {
+		return "", fmt.Errorf("schema: %w", err)
+	}
+	raw, err := json.Marshal(map[string]any{
+		"effect":   effect,
+		"schema":   json.RawMessage(canonical),
+		"unscoped": d.GetUnscoped(),
+	})
+	if err != nil {
+		return "", err
+	}
+	canonical, err = CanonicalJSON(raw)
+	if err != nil {
+		return "", err
+	}
+	return hashBytes(canonical), nil
+}
+
+var connectorEffects = map[connectorv1.Effect]string{
+	connectorv1.Effect_EFFECT_UNSPECIFIED: "",
+	connectorv1.Effect_EFFECT_READ:        string(EffectRead),
+	connectorv1.Effect_EFFECT_WRITE:       string(EffectWrite),
+	connectorv1.Effect_EFFECT_DESTRUCTIVE: string(EffectDestructive),
 }
 
 // SHA256 is the hex SHA-256 of the manifest's canonical JSON. Formatting and

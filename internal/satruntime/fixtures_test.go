@@ -101,7 +101,7 @@ func writeSat(t *testing.T, yaml string, decls []*connectorv1.CapabilityDeclarat
 	for _, c := range m.Capabilities {
 		for _, d := range decls {
 			if d.GetCapabilityId() == c.Name {
-				hash, err := manifest.SchemaHash([]byte(d.GetParameterSchemaJson()))
+				hash, err := manifest.CapabilityHash(d)
 				if err != nil {
 					t.Fatal(err)
 				}

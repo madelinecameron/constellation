@@ -27,8 +27,8 @@ func parseCapabilities(out []byte) (map[string]*connectorv1.CapabilityDeclaratio
 	return decls, nil
 }
 
-// buildLock locks every capability m declares to the hash of the connector's
-// parameter_schema_json for it. The runtime hashes the same string from
+// buildLock locks every capability m declares to manifest.CapabilityHash of
+// the connector's declaration of it. The runtime hashes the declaration from
 // GetCapabilities with the same function.
 func buildLock(m *manifest.Manifest, decls map[string]*connectorv1.CapabilityDeclaration) (*manifest.Lock, error) {
 	sum, err := m.SHA256()
@@ -46,7 +46,10 @@ func buildLock(m *manifest.Manifest, decls map[string]*connectorv1.CapabilityDec
 		if err := c.CheckConnectorDescription(d.GetDescription()); err != nil {
 			return nil, err
 		}
-		hash, err := manifest.SchemaHash([]byte(d.GetParameterSchemaJson()))
+		if err := c.CheckConnectorEffect(d.GetEffect()); err != nil {
+			return nil, err
+		}
+		hash, err := manifest.CapabilityHash(d)
 		if err != nil {
 			return nil, fmt.Errorf("capability %s: %w", c.Name, err)
 		}

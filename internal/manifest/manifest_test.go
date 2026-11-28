@@ -7,6 +7,8 @@ import (
 	"path/filepath"
 	"strings"
 	"testing"
+
+	connectorv1 "github.com/madelinecameron/constellation/gen/connector/v1"
 )
 
 const validYAML = `
@@ -201,6 +203,73 @@ func TestSchemaHash(t *testing.T) {
 	for _, bad := range []string{``, `{`, `{} {}`} {
 		if _, err := SchemaHash([]byte(bad)); err == nil {
 			t.Errorf("SchemaHash(%q) succeeded", bad)
+		}
+	}
+}
+
+func TestCapabilityHash(t *testing.T) {
+	schema := `{"type": "object", "properties": {"owner": {"type": "string", "x-scope": "account"}}}`
+	plain, err := SchemaHash([]byte(schema))
+	if err != nil {
+		t.Fatal(err)
+	}
+	hash := func(effect connectorv1.Effect, unscoped bool) string {
+		t.Helper()
+		got, err := CapabilityHash(&connectorv1.CapabilityDeclaration{ParameterSchemaJson: schema, Effect: effect, Unscoped: unscoped})
+		if err != nil {
+			t.Fatal(err)
+		}
+		return got
+	}
+	if got := hash(connectorv1.Effect_EFFECT_UNSPECIFIED, false); got != plain {
+		t.Errorf("unannotated hash = %s, want SchemaHash %s", got, plain)
+	}
+	seen := map[string]string{plain: "unannotated"}
+	for _, tt := range []struct {
+		name     string
+		effect   connectorv1.Effect
+		unscoped bool
+	}{
+		{"read", connectorv1.Effect_EFFECT_READ, false},
+		{"write", connectorv1.Effect_EFFECT_WRITE, false},
+		{"destructive", connectorv1.Effect_EFFECT_DESTRUCTIVE, false},
+		{"unscoped", connectorv1.Effect_EFFECT_UNSPECIFIED, true},
+		{"read unscoped", connectorv1.Effect_EFFECT_READ, true},
+	} {
+		got := hash(tt.effect, tt.unscoped)
+		if other, dup := seen[got]; dup {
+			t.Errorf("%s hashes the same as %s", tt.name, other)
+		}
+		seen[got] = tt.name
+	}
+	want := hashBytes([]byte(`{"effect":"read","schema":{"properties":{"owner":{"type":"string","x-scope":"account"}},"type":"object"},"unscoped":false}`))
+	if got := hash(connectorv1.Effect_EFFECT_READ, false); got != want {
+		t.Errorf("read hash = %s, want %s", got, want)
+	}
+	if _, err := CapabilityHash(&connectorv1.CapabilityDeclaration{ParameterSchemaJson: `{}`, Effect: 9}); err == nil {
+		t.Error("unknown effect hashed")
+	}
+	if _, err := CapabilityHash(&connectorv1.CapabilityDeclaration{ParameterSchemaJson: `{`, Effect: connectorv1.Effect_EFFECT_READ}); err == nil {
+		t.Error("bad schema hashed")
+	}
+}
+
+func TestCheckConnectorEffect(t *testing.T) {
+	for _, tt := range []struct {
+		manifest  Effect
+		connector connectorv1.Effect
+		ok        bool
+	}{
+		{EffectRead, connectorv1.Effect_EFFECT_UNSPECIFIED, true},
+		{EffectRead, connectorv1.Effect_EFFECT_READ, true},
+		{EffectRead, connectorv1.Effect_EFFECT_WRITE, false},
+		{EffectRead, connectorv1.Effect_EFFECT_DESTRUCTIVE, false},
+		{EffectWrite, connectorv1.Effect_EFFECT_DESTRUCTIVE, true},
+		{EffectDestructive, connectorv1.Effect_EFFECT_READ, true},
+	} {
+		err := Capability{Name: "demo.op", Effect: tt.manifest}.CheckConnectorEffect(tt.connector)
+		if (err == nil) != tt.ok {
+			t.Errorf("manifest %s, connector %s: err = %v", tt.manifest, tt.connector, err)
 		}
 	}
 }

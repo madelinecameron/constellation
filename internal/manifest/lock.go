@@ -9,6 +9,7 @@ import (
 	"slices"
 	"strings"
 
+	connectorv1 "github.com/madelinecameron/constellation/gen/connector/v1"
 	"github.com/madelinecameron/constellation/internal/strictjson"
 )
 
@@ -29,7 +30,8 @@ type Lock struct {
 
 type LockedCapability struct {
 	Name string `json:"name"`
-	// SchemaSHA256 is SchemaHash of the capability's input schema.
+	// SchemaSHA256 is CapabilityHash of the connector's declaration: its
+	// input schema, and its effect and unscoped flag when it sets them.
 	SchemaSHA256 string `json:"schema_sha256"`
 }
 
@@ -42,6 +44,15 @@ const DestructivePrefix = "[Destructive — confirm with user before invoking] "
 func (c Capability) CheckConnectorDescription(description string) error {
 	if c.Effect == EffectRead && strings.HasPrefix(description, DestructivePrefix) {
 		return fmt.Errorf("sat.yaml declares %s with effect read, but the connector marks it destructive", c.Name)
+	}
+	return nil
+}
+
+// CheckConnectorEffect fails if c's effect is read but the connector declares
+// the capability as writing or destructive.
+func (c Capability) CheckConnectorEffect(e connectorv1.Effect) error {
+	if c.Effect == EffectRead && (e == connectorv1.Effect_EFFECT_WRITE || e == connectorv1.Effect_EFFECT_DESTRUCTIVE) {
+		return fmt.Errorf("sat.yaml declares %s with effect read, but the connector declares effect %s", c.Name, connectorEffects[e])
 	}
 	return nil
 }

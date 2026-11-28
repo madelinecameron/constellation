@@ -74,7 +74,7 @@ func TestDockerLockMatchesGetCapabilities(t *testing.T) {
 		if !ok {
 			continue
 		}
-		hash, err := manifest.SchemaHash([]byte(d.GetParameterSchemaJson()))
+		hash, err := manifest.CapabilityHash(d)
 		if err != nil {
 			t.Fatal(err)
 		}
