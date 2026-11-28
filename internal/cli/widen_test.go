@@ -68,6 +68,17 @@ func TestDiffRules(t *testing.T) {
 		{"in grows", parts{capabilities: pinned("      repo: {in: [a]}\n")}, parts{capabilities: pinned("      repo: {in: [a, b]}\n")}, Widens, "capabilities[demo.list].pins.repo.in"},
 		{"in shrinks", parts{capabilities: pinned("      repo: {in: [a, b]}\n")}, parts{capabilities: pinned("      repo: {in: [b]}\n")}, Narrows, "capabilities[demo.list].pins.repo.in"},
 		{"in swaps", parts{capabilities: pinned("      repo: {in: [a]}\n")}, parts{capabilities: pinned("      repo: {in: [b]}\n")}, Widens, "capabilities[demo.list].pins.repo.in"},
+		{"inFold grows", parts{capabilities: pinned("      owner: {inFold: [a]}\n")}, parts{capabilities: pinned("      owner: {inFold: [a, b]}\n")}, Widens, "capabilities[demo.list].pins.owner.inFold"},
+		{"inFold shrinks", parts{capabilities: pinned("      owner: {inFold: [a, b]}\n")}, parts{capabilities: pinned("      owner: {inFold: [B]}\n")}, Narrows, "capabilities[demo.list].pins.owner.inFold"},
+		{"inFold swaps", parts{capabilities: pinned("      owner: {inFold: [a]}\n")}, parts{capabilities: pinned("      owner: {inFold: [b]}\n")}, Widens, "capabilities[demo.list].pins.owner.inFold"},
+		{"in to inFold of the same values", parts{capabilities: pinned("      owner: {in: [a, b]}\n")}, parts{capabilities: pinned("      owner: {inFold: [A, b]}\n")}, Neutral, "capabilities[demo.list].pins.owner.inFold"},
+		{"in to inFold gaining a value", parts{capabilities: pinned("      owner: {in: [a]}\n")}, parts{capabilities: pinned("      owner: {inFold: [a, b]}\n")}, Widens, "capabilities[demo.list].pins.owner.inFold"},
+		{"in to inFold losing a value", parts{capabilities: pinned("      owner: {in: [a, b]}\n")}, parts{capabilities: pinned("      owner: {inFold: [a]}\n")}, Narrows, "capabilities[demo.list].pins.owner.inFold"},
+		{"inFold to in", parts{capabilities: pinned("      owner: {inFold: [a]}\n")}, parts{capabilities: pinned("      owner: {in: [a]}\n")}, Narrows, "capabilities[demo.list].pins.owner.in"},
+		{"inFold to eq", parts{capabilities: pinned("      owner: {inFold: [a]}\n")}, parts{capabilities: pinned("      owner: {eq: a}\n")}, Narrows, "capabilities[demo.list].pins.owner.eq"},
+		{"eq to inFold", parts{capabilities: pinned("      owner: {eq: a}\n")}, parts{capabilities: pinned("      owner: {inFold: [a]}\n")}, Widens, "capabilities[demo.list].pins.owner.inFold"},
+		{"inFold added", parts{}, parts{capabilities: pinned("      owner: {inFold: [a], present: required}\n")}, Narrows, "capabilities[demo.list].pins.owner"},
+		{"required presence dropped", parts{capabilities: pinned("      owner: {inFold: [a], present: required}\n")}, parts{capabilities: pinned("      owner: {inFold: [a]}\n")}, Widens, "capabilities[demo.list].pins.owner.present"},
 		{"notIn shrinks", parts{capabilities: pinned("      label: {notIn: [TRASH, SPAM]}\n")}, parts{capabilities: pinned("      label: {notIn: [TRASH]}\n")}, Widens, "capabilities[demo.list].pins.label.notIn"},
 		{"notIn grows", parts{capabilities: pinned("      label: {notIn: [TRASH]}\n")}, parts{capabilities: pinned("      label: {notIn: [TRASH, SPAM]}\n")}, Narrows, "capabilities[demo.list].pins.label.notIn"},
 		{"notIn swaps", parts{capabilities: pinned("      label: {notIn: [TRASH]}\n")}, parts{capabilities: pinned("      label: {notIn: [SPAM]}\n")}, Widens, "capabilities[demo.list].pins.label.notIn"},
@@ -205,5 +216,14 @@ func TestWriteChanges(t *testing.T) {
 				t.Fatalf("stdout = %s, want %q", ta.stdout, tt.want)
 			}
 		})
+	}
+}
+
+func TestDiffInToRequiredInFoldDoesNotWiden(t *testing.T) {
+	old := parts{capabilities: pinned("      owner: {in: [Example-Org]}\n")}
+	new := parts{capabilities: pinned("      owner: {inFold: [example-org], present: required}\n")}
+	changes := Diff(parseManifest(t, old.yaml()), parseManifest(t, new.yaml()))
+	if len(changes) != 2 || Widening(changes) {
+		t.Fatalf("changes = %+v", changes)
 	}
 }

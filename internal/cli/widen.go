@@ -43,7 +43,9 @@ type Change struct {
 //   - A pin operator added narrows and removed widens, applied to arguments
 //     and nested arguments alike. Changed operators:
 //     eq to another value widens; in gaining any value widens, only losing
-//     values narrows; notIn losing any value widens, only gaining narrows,
+//     values narrows; inFold likewise, ignoring case; in becoming inFold
+//     of the same values is neutral, inFold becoming in or eq narrows, and
+//     eq becoming inFold widens like eq becoming in; notIn losing any value widens, only gaining narrows,
 //     comparing values as the policy does, so case-only changes are neutral;
 //     lte or maxLength raised widens, lowered narrows; gte or minLength
 //     lowered widens, raised narrows; matches changed widens; present moving
@@ -172,7 +174,13 @@ func (d *differ) pins(path string, old, new map[string]any) {
 }
 
 func (d *differ) leaf(path string, old, new map[string]any) {
-	for _, op := range slices.Sorted(maps.Keys(union(old, new))) {
+	ops := union(old, new)
+	if d.membership(path, old, new) {
+		delete(ops, "eq")
+		delete(ops, "in")
+		delete(ops, "inFold")
+	}
+	for _, op := range slices.Sorted(maps.Keys(ops)) {
 		if op == "present" {
 			d.present(path+".present", presence(old), presence(new))
 			continue
@@ -187,6 +195,8 @@ func (d *differ) leaf(path string, old, new map[string]any) {
 			d.add(Widens, opPath, o, nil, "%s %s removed", op, show(o))
 		case op == "in":
 			d.set(opPath, o, n, Widens, Narrows, sameValue)
+		case op == "inFold":
+			d.set(opPath, o, n, Widens, Narrows, foldEqual)
 		case op == "notIn":
 			d.set(opPath, o, n, Narrows, Widens, policy.NotInEqual)
 		case op == "lte", op == "maxLength":
@@ -199,6 +209,61 @@ func (d *differ) leaf(path string, old, new map[string]any) {
 			}
 		}
 	}
+}
+
+// membership compares a leaf whose one eq, in or inFold became another of
+// them, where one is inFold. Values are matched ignoring case. Gaining a
+// value widens, as does leaving eq, since in and inFold check each element
+// of a list argument. Otherwise losing a value or no longer ignoring case
+// narrows, and starting to ignore case is neutral. It reports whether it
+// compared the leaf.
+func (d *differ) membership(path string, old, new map[string]any) bool {
+	oldOp, oldValues, okOld := membershipOperand(old)
+	newOp, newValues, okNew := membershipOperand(new)
+	if !okOld || !okNew || oldOp == newOp || (oldOp != "inFold" && newOp != "inFold") {
+		return false
+	}
+	added := difference(newValues, oldValues, foldEqual)
+	removed := difference(oldValues, newValues, foldEqual)
+	class := Neutral
+	switch {
+	case len(added) > 0 || oldOp == "eq":
+		class = Widens
+	case len(removed) > 0 || oldOp == "inFold":
+		class = Narrows
+	}
+	d.add(class, path+"."+newOp, old[oldOp], new[newOp], "%s %s became %s %s", oldOp, show(old[oldOp]), newOp, show(new[newOp]))
+	return true
+}
+
+// membershipOperand is the one eq, in or inFold of leaf and its values.
+func membershipOperand(leaf map[string]any) (string, []any, bool) {
+	op, values, n := "", []any(nil), 0
+	for _, o := range []string{"eq", "in", "inFold"} {
+		v, ok := leaf[o]
+		if !ok {
+			continue
+		}
+		n++
+		op = o
+		if o == "eq" {
+			values = []any{v}
+		} else {
+			values, _ = v.([]any)
+		}
+	}
+	return op, values, n == 1
+}
+
+// foldEqual compares strings ignoring case, as inFold does, and other
+// values with sameValue.
+func foldEqual(a, b any) bool {
+	sa, okA := a.(string)
+	sb, okB := b.(string)
+	if okA && okB {
+		return strings.EqualFold(sa, sb)
+	}
+	return sameValue(a, b)
 }
 
 // set compares in or notIn operands, matching values with equal. Gaining
