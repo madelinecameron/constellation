@@ -8,7 +8,7 @@ import (
 	"strconv"
 )
 
-var operators = map[string]bool{"in": true, "notIn": true, "eq": true, "lte": true, "gte": true, "minLength": true, "maxLength": true, "matches": true, "present": true}
+var operators = map[string]bool{"in": true, "inFold": true, "notIn": true, "eq": true, "lte": true, "gte": true, "minLength": true, "maxLength": true, "matches": true, "present": true}
 var decimal = regexp.MustCompile(`^-?(?:0|[1-9][0-9]*)(?:\.[0-9]+)?(?:[eE][+-]?[0-9]+)?$`)
 
 // Number accepts decimal strings without rounding monetary values to binary floats.
@@ -84,6 +84,14 @@ func validate(policy map[string]interface{}, prefix string, depth int) error {
 			switch op {
 			case "in", "notIn":
 				_, valid = value.([]interface{})
+			case "inFold":
+				var list []interface{}
+				list, valid = value.([]interface{})
+				for _, v := range list {
+					if _, ok := v.(string); !ok {
+						valid = false
+					}
+				}
 			case "eq":
 				_, err := json.Marshal(value)
 				valid = err == nil

@@ -12,6 +12,7 @@ func TestRejectInvalidPolicies(t *testing.T) {
 		`{"amount":{"lt":10}}`, `{"amount":{"lte":"NaN"}}`, `{"amount":{"in":"one"}}`,
 		`{"amount":{"present":true}}`, `{"amount":{"present":"sometimes"}}`,
 		`{"amount":{"maxLength":-1}}`, `{"amount":{"minLength":1.5}}`, `{"amount":{"matches":"["}}`,
+		`{"owner":{"inFold":"acme"}}`, `{"owner":{"inFold":["acme",1]}}`, `{"owner":{"inFold":[null]}}`,
 	} {
 		t.Run(raw, func(t *testing.T) {
 			var policy interface{}
@@ -22,6 +23,22 @@ func TestRejectInvalidPolicies(t *testing.T) {
 				t.Fatal("accepted invalid policy")
 			}
 		})
+	}
+}
+
+func TestAcceptInFold(t *testing.T) {
+	for _, raw := range []string{
+		`{"owner":{"inFold":["acme","Example"]}}`,
+		`{"owner":{"inFold":["acme"],"present":"required"}}`,
+		`{"owner":{"inFold":[]}}`,
+	} {
+		var policy interface{}
+		if err := json.Unmarshal([]byte(raw), &policy); err != nil {
+			t.Fatal(err)
+		}
+		if err := Validate(policy); err != nil {
+			t.Errorf("Validate(%s) = %v", raw, err)
+		}
 	}
 }
 

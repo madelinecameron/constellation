@@ -6,7 +6,8 @@
 // capability gets one permit; anything else is denied by Cedar's default.
 //
 // Cedar carries the eq and in pins on top-level arguments. Every other pin
-// (notIn, present, lte, gte, minLength, maxLength, matches, nested arguments)
+// (inFold, notIn, present, lte, gte, minLength, maxLength, matches, nested
+// arguments)
 // is checked in Go after Cedar allows the call, as is any Cedar pin whose
 // argument is not a string, boolean or integer at call time.
 package policy

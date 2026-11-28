@@ -130,6 +130,23 @@ func (p *Policy) checkLeaf(path string, value any, ops map[string]any) []finding
 				}
 			}
 
+		case "inFold":
+			list, _ := operand.([]any)
+			for _, v := range elements(value) {
+				s, ok := v.(string)
+				if !ok {
+					fail("must be a string")
+					break
+				}
+				if !slices.ContainsFunc(list, func(allowed any) bool {
+					a, ok := allowed.(string)
+					return ok && strings.EqualFold(a, s)
+				}) {
+					fail("value not in allowed list")
+					break
+				}
+			}
+
 		case "notIn":
 			list, _ := operand.([]any)
 			blocked := newDenySet(list)
