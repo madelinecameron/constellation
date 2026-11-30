@@ -291,7 +291,6 @@ CAPABILITIES = [
             "Create a new page under a database or page parent. "
             "Properties shape varies per database schema. "
         ),
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -364,7 +363,6 @@ CAPABILITIES = [
         "description": (
             "Update properties on an existing page (does not modify block content). "
         ),
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -382,7 +380,6 @@ CAPABILITIES = [
         "capability_id": "notion.archive_page",
         "provider": "notion",
         "description": ("Archive (or restore) a page."),
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -421,7 +418,6 @@ CAPABILITIES = [
         "capability_id": "notion.append_block_children",
         "provider": "notion",
         "description": ("Append blocks to the end of a block or page. "),
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -456,7 +452,6 @@ CAPABILITIES = [
             "Update an existing block's content. The body shape must match the "
             "block's type (e.g. {paragraph: {rich_text: [...]}}). "
         ),
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -555,7 +550,6 @@ CAPABILITIES = [
         "description": (
             "Add a comment to a page, block, or existing discussion thread. "
         ),
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -668,7 +662,6 @@ CAPABILITIES += [
         "capability_id": "notion.move_page",
         "provider": "notion",
         "description": "Move a page under a different parent page or data source",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -807,7 +800,6 @@ CAPABILITIES += [
         "capability_id": "notion.create_database",
         "provider": "notion",
         "description": "Create a database as a child of a page, with its property schema",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -942,7 +934,6 @@ CAPABILITIES += [
         "capability_id": "notion.create_data_source",
         "provider": "notion",
         "description": "Add a new data source with its own schema to an existing database",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -1028,7 +1019,6 @@ CAPABILITIES += [
         "capability_id": "notion.update_comment",
         "provider": "notion",
         "description": "Edit the body of a comment this integration created",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -1097,7 +1087,6 @@ CAPABILITIES += [
         "capability_id": "notion.create_view",
         "provider": "notion",
         "description": "Create a database view, dashboard widget, or linked database view",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -1152,7 +1141,6 @@ CAPABILITIES += [
         "capability_id": "notion.update_view",
         "provider": "notion",
         "description": "Rename a view or change its filter, sorts, quick filters, or layout",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -1241,7 +1229,6 @@ CAPABILITIES += [
         "description": (
             "Import a file from a public HTTPS URL into Notion for use in blocks or properties"
         ),
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -1326,7 +1313,6 @@ CAPABILITIES += [
             "Create AI meeting notes from uploaded audio or video. Not retried: "
             "check query_meeting_notes first"
         ),
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -1577,7 +1563,6 @@ CAPABILITIES += [
         "capability_id": "notion.update_agent_status",
         "provider": "notion",
         "description": "Enable or disable a Custom Agent",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -1596,7 +1581,6 @@ CAPABILITIES += [
         "capability_id": "notion.update_agent_credit_limit",
         "provider": "notion",
         "description": "Set or clear a Custom Agent's credit limit (needs full access)",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {"agent_id": _agent_id_prop(), **_credit_limit_props()},
@@ -1670,7 +1654,6 @@ CAPABILITIES += [
             "Start a chat session with a Custom Agent. Uses credits and is not "
             "retried; check query_sessions first"
         ),
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {"agent_id": _agent_id_prop(), **_session_message_props()},
@@ -1682,7 +1665,6 @@ CAPABILITIES += [
         "capability_id": "notion.send_session_message",
         "provider": "notion",
         "description": "Send a follow-up message to an agent session this integration started",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -1858,3 +1840,8 @@ CAPABILITIES += [
 
 
 _NOTION_SCOPE["capabilities"] = [c["capability_id"] for c in CAPABILITIES]
+
+from annotations import ANNOTATIONS
+from clawband_connector import annotations as _annotations
+
+CAPABILITIES = _annotations.apply(CAPABILITIES, ANNOTATIONS)
