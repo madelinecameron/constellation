@@ -569,7 +569,6 @@ CAPABILITIES += [
         },
         _FILES,
         required=("filename", "file_base64"),
-        destructive=True,
     ),
     _cap(
         "delete_file",
@@ -646,7 +645,6 @@ CAPABILITIES += [
         },
         _SKILLS,
         required=("files",),
-        destructive=True,
     ),
     _cap(
         "create_skill_version",
@@ -668,7 +666,6 @@ CAPABILITIES += [
         },
         _SKILLS,
         required=("skill_id", "files"),
-        destructive=True,
     ),
     _cap(
         "delete_skill",
@@ -725,7 +722,6 @@ CAPABILITIES += [
         _AGENT_PROPS,
         _AGENTS,
         required=("name", "model"),
-        destructive=True,
     ),
     _cap(
         "update_agent",
@@ -741,7 +737,6 @@ CAPABILITIES += [
         },
         _AGENTS,
         required=("agent_id",),
-        destructive=True,
     ),
     _cap(
         "archive_agent",
@@ -778,7 +773,6 @@ CAPABILITIES += [
         _ENVIRONMENT_PROPS,
         _AGENTS,
         required=("name",),
-        destructive=True,
     ),
     _cap(
         "update_environment",
@@ -786,7 +780,6 @@ CAPABILITIES += [
         {"environment_id": _ENVIRONMENT_ID, **_ENVIRONMENT_PROPS},
         _AGENTS,
         required=("environment_id",),
-        destructive=True,
     ),
     _cap(
         "delete_environment",
@@ -840,7 +833,6 @@ CAPABILITIES += [
         },
         _AGENTS,
         required=("environment_id", "work_id", "metadata"),
-        destructive=True,
     ),
     # ── Managed Agents: sessions ──────────────────────────────────
     _cap(
@@ -977,7 +969,6 @@ CAPABILITIES += [
         },
         _SESSIONS,
         required=("agent", "environment_id"),
-        destructive=True,
     ),
     _cap(
         "update_session",
@@ -1000,7 +991,6 @@ CAPABILITIES += [
         },
         _SESSIONS,
         required=("session_id",),
-        destructive=True,
     ),
     _cap(
         "send_session_events",
@@ -1011,7 +1001,6 @@ CAPABILITIES += [
         },
         _SESSIONS,
         required=("session_id", "events"),
-        destructive=True,
     ),
     _cap(
         "archive_session",
@@ -1052,7 +1041,6 @@ CAPABILITIES += [
         },
         _SESSIONS,
         required=("session_id", "type", "file_id"),
-        destructive=True,
     ),
     _cap(
         "update_session_resource",
@@ -1066,7 +1054,6 @@ CAPABILITIES += [
         },
         _SESSIONS,
         required=("session_id", "resource_id", "authorization_token"),
-        destructive=True,
     ),
     _cap(
         "delete_session_resource",
@@ -1139,7 +1126,6 @@ CAPABILITIES += [
         _DEPLOYMENT_PROPS,
         _AGENTS,
         required=("name", "agent", "environment_id", "initial_events"),
-        destructive=True,
     ),
     _cap(
         "update_deployment",
@@ -1147,7 +1133,6 @@ CAPABILITIES += [
         {"deployment_id": _DEPLOYMENT_ID, **_DEPLOYMENT_PROPS},
         _AGENTS,
         required=("deployment_id",),
-        destructive=True,
     ),
     _cap(
         "pause_deployment",
@@ -1155,7 +1140,6 @@ CAPABILITIES += [
         {"deployment_id": _DEPLOYMENT_ID},
         _AGENTS,
         required=("deployment_id",),
-        destructive=True,
     ),
     _cap(
         "unpause_deployment",
@@ -1163,7 +1147,6 @@ CAPABILITIES += [
         {"deployment_id": _DEPLOYMENT_ID},
         _AGENTS,
         required=("deployment_id",),
-        destructive=True,
     ),
     _cap(
         "run_deployment",
@@ -1171,7 +1154,6 @@ CAPABILITIES += [
         {"deployment_id": _DEPLOYMENT_ID},
         _AGENTS,
         required=("deployment_id",),
-        destructive=True,
     ),
     _cap(
         "archive_deployment",
@@ -1215,7 +1197,6 @@ CAPABILITIES += [
         _VAULT_PROPS,
         _AGENTS,
         required=("display_name",),
-        destructive=True,
     ),
     _cap(
         "update_vault",
@@ -1223,7 +1204,6 @@ CAPABILITIES += [
         {"vault_id": _VAULT_ID, **_VAULT_PROPS},
         _AGENTS,
         required=("vault_id",),
-        destructive=True,
     ),
     _cap(
         "archive_vault",
@@ -1247,7 +1227,6 @@ CAPABILITIES += [
         {"vault_id": _VAULT_ID, **_CREDENTIAL_PROPS},
         _AGENTS,
         required=("vault_id", "auth"),
-        destructive=True,
     ),
     _cap(
         "update_vault_credential",
@@ -1263,7 +1242,6 @@ CAPABILITIES += [
         {"vault_id": _VAULT_ID, "credential_id": _CREDENTIAL_ID},
         _AGENTS,
         required=("vault_id", "credential_id"),
-        destructive=True,
     ),
     _cap(
         "archive_vault_credential",
@@ -1364,7 +1342,6 @@ CAPABILITIES += [
         _MEMORY_STORE_PROPS,
         _AGENTS,
         required=("name",),
-        destructive=True,
     ),
     _cap(
         "update_memory_store",
@@ -1372,7 +1349,6 @@ CAPABILITIES += [
         {"memory_store_id": _MEMORY_STORE_ID, **_MEMORY_STORE_PROPS},
         _AGENTS,
         required=("memory_store_id",),
-        destructive=True,
     ),
     _cap(
         "archive_memory_store",
@@ -1401,7 +1377,6 @@ CAPABILITIES += [
         },
         _AGENTS,
         required=("memory_store_id", "path", "content"),
-        destructive=True,
     ),
     _cap(
         "update_memory",
@@ -1418,7 +1393,6 @@ CAPABILITIES += [
         },
         _AGENTS,
         required=("memory_store_id", "memory_id"),
-        destructive=True,
     ),
     _cap(
         "delete_memory",
@@ -1500,7 +1474,6 @@ CAPABILITIES += [
         },
         _SESSIONS,
         required=("inputs", "model"),
-        destructive=True,
     ),
     _cap(
         "cancel_dream",
@@ -1551,7 +1524,6 @@ CAPABILITIES += [
         "Create an MCP tunnel that exposes private MCP servers to agents",
         {"display_name": _str("Tunnel name, 1-255 characters.")},
         _TUNNELS,
-        destructive=True,
     ),
     _cap(
         "archive_tunnel",
@@ -1583,7 +1555,6 @@ CAPABILITIES += [
         },
         _TUNNELS,
         required=("tunnel_id", "ca_certificate_pem"),
-        destructive=True,
     ),
     _cap(
         "archive_tunnel_certificate",
@@ -1628,7 +1599,6 @@ CAPABILITIES += [
         "Create a user profile for an end-user or resold company",
         _USER_PROFILE_PROPS,
         _USER_PROFILES,
-        destructive=True,
     ),
     _cap(
         "update_user_profile",
@@ -1636,7 +1606,6 @@ CAPABILITIES += [
         {"user_profile_id": _USER_PROFILE_ID, **_USER_PROFILE_PROPS},
         _USER_PROFILES,
         required=("user_profile_id",),
-        destructive=True,
     ),
     _cap(
         "delete_user_profile",
@@ -1655,7 +1624,6 @@ CAPABILITIES += [
         },
         _USER_PROFILES,
         required=("user_profile_id", "action"),
-        destructive=True,
     ),
 ]
 
@@ -1731,3 +1699,8 @@ def _assign_scope_options(capabilities):
 
 
 _assign_scope_options(CAPABILITIES)
+
+from annotations import ANNOTATIONS
+from clawband_connector import annotations as _annotations
+
+CAPABILITIES = _annotations.apply(CAPABILITIES, ANNOTATIONS)

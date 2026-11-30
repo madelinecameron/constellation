@@ -1130,7 +1130,6 @@ CAPABILITIES = [
             "Generate a model response via the Responses API (non-streaming). "
             "Supports tools and state."
         ),
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -1292,7 +1291,6 @@ CAPABILITIES = [
             "Compact a long conversation into a shorter context for later turns. "
             "Token costs apply."
         ),
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -1323,7 +1321,6 @@ CAPABILITIES = [
         "capability_id": "openai.create_conversation",
         "provider": "openai",
         "description": "Create a conversation to hold state across Responses API calls",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -1393,7 +1390,6 @@ CAPABILITIES = [
         "capability_id": "openai.create_conversation_items",
         "provider": "openai",
         "description": "Append up to 20 items to a conversation",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -1545,7 +1541,6 @@ CAPABILITIES = [
         "capability_id": "openai.create_completion",
         "provider": "openai",
         "description": "Generate a legacy text completion from a prompt (non-streaming)",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -1757,7 +1752,6 @@ CAPABILITIES = [
         "description": (
             "Start a multipart upload for files over 512 MB; add parts, then complete it"
         ),
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -1799,7 +1793,6 @@ CAPABILITIES = [
         "capability_id": "openai.add_upload_part",
         "provider": "openai",
         "description": "Add one part (up to 64 MB) to an in-progress upload",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -1817,7 +1810,6 @@ CAPABILITIES = [
         "capability_id": "openai.complete_upload",
         "provider": "openai",
         "description": "Finish an upload and turn its parts into a usable file",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -1854,7 +1846,6 @@ CAPABILITIES = [
         "description": (
             "Edit or extend images from a prompt (GPT image models). High per-call cost."
         ),
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -1945,7 +1936,6 @@ CAPABILITIES = [
         "capability_id": "openai.create_vector_store",
         "provider": "openai",
         "description": "Create a vector store, optionally seeded with files. Storage cost applies.",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -1998,7 +1988,6 @@ CAPABILITIES = [
         "capability_id": "openai.update_vector_store",
         "provider": "openai",
         "description": "Rename a vector store or change its expiry or metadata",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -2079,7 +2068,6 @@ CAPABILITIES = [
         "capability_id": "openai.create_vector_store_file",
         "provider": "openai",
         "description": "Attach an uploaded file to a vector store and index it",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -2161,7 +2149,6 @@ CAPABILITIES = [
         "capability_id": "openai.create_vector_store_file_batch",
         "provider": "openai",
         "description": "Attach several uploaded files to a vector store in one batch",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -2235,7 +2222,6 @@ CAPABILITIES = [
         "capability_id": "openai.create_fine_tuning_job",
         "provider": "openai",
         "description": "Start a fine-tuning job from an uploaded training file. Training costs apply.",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -2326,7 +2312,6 @@ CAPABILITIES = [
         "capability_id": "openai.pause_fine_tuning_job",
         "provider": "openai",
         "description": "Pause a running fine-tuning job",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {"fine_tuning_job_id": _ft_job_id_prop()},
@@ -2338,7 +2323,6 @@ CAPABILITIES = [
         "capability_id": "openai.resume_fine_tuning_job",
         "provider": "openai",
         "description": "Resume a paused fine-tuning job. Training costs resume.",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {"fine_tuning_job_id": _ft_job_id_prop()},
@@ -2380,7 +2364,6 @@ CAPABILITIES = [
         "capability_id": "openai.run_grader",
         "provider": "openai",
         "description": "Score a model sample with a grader config. Model graders incur token costs.",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -2432,7 +2415,6 @@ CAPABILITIES = [
         "capability_id": "openai.create_eval",
         "provider": "openai",
         "description": "Define an evaluation: a data source schema plus testing criteria",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -2482,7 +2464,6 @@ CAPABILITIES = [
         "capability_id": "openai.update_eval",
         "provider": "openai",
         "description": "Rename an evaluation or replace its metadata",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -2537,7 +2518,6 @@ CAPABILITIES = [
         "capability_id": "openai.create_eval_run",
         "provider": "openai",
         "description": "Start a run of an evaluation against a data source. Token costs apply.",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -2649,7 +2629,6 @@ CAPABILITIES = [
         "capability_id": "openai.create_container",
         "provider": "openai",
         "description": "Create a code interpreter container. Billed per session while active.",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -2738,7 +2717,6 @@ CAPABILITIES = [
         "capability_id": "openai.create_container_file",
         "provider": "openai",
         "description": "Add a file to a container from an uploaded file id or base64 bytes",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -2824,7 +2802,6 @@ CAPABILITIES = [
         "capability_id": "openai.create_skill",
         "provider": "openai",
         "description": "Upload a new skill from a zip or a set of files",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -2864,7 +2841,6 @@ CAPABILITIES = [
         "capability_id": "openai.update_skill",
         "provider": "openai",
         "description": "Set which version of a skill is the default",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -2906,7 +2882,6 @@ CAPABILITIES = [
         "capability_id": "openai.create_skill_version",
         "provider": "openai",
         "description": "Upload a new immutable version of a skill",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -3088,7 +3063,6 @@ CAPABILITIES = [
         "capability_id": "openai.create_webhook_endpoint",
         "provider": "openai",
         "description": "Register an HTTPS webhook endpoint (signing secret is not returned)",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -3139,7 +3113,6 @@ CAPABILITIES = [
         "capability_id": "openai.update_webhook_endpoint",
         "provider": "openai",
         "description": "Change a webhook endpoint's name, URL, or event types",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -3190,7 +3163,6 @@ CAPABILITIES = [
         "capability_id": "openai.test_webhook_endpoint",
         "provider": "openai",
         "description": "Send a sample event to a webhook endpoint",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -3232,7 +3204,6 @@ CAPABILITIES = [
         "capability_id": "openai.create_voice_consent",
         "provider": "openai",
         "description": "Upload a speaker's consent recording for a custom voice",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -3288,7 +3259,6 @@ CAPABILITIES = [
         "capability_id": "openai.update_voice_consent",
         "provider": "openai",
         "description": "Rename a voice consent recording",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -3320,7 +3290,6 @@ CAPABILITIES = [
         "capability_id": "openai.create_voice",
         "provider": "openai",
         "description": "Create a custom voice from a text prompt or a consented audio sample",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -3377,7 +3346,6 @@ CAPABILITIES = [
         "capability_id": "openai.create_decision",
         "provider": "openai",
         "description": "Answer predicate, choice, or score questions about an input in one call",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -3491,7 +3459,6 @@ CAPABILITIES = [
         "capability_id": "openai.create_vault",
         "provider": "openai",
         "description": "Create a vault to hold agent credentials",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -3536,7 +3503,6 @@ CAPABILITIES = [
         "capability_id": "openai.update_vault",
         "provider": "openai",
         "description": "Rename a vault or replace its metadata",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -3584,7 +3550,6 @@ CAPABILITIES = [
         "capability_id": "openai.create_vault_credential",
         "provider": "openai",
         "description": "Store a write-only credential (MCP OAuth, bearer, or env var) in a vault",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -3670,7 +3635,6 @@ CAPABILITIES = [
         "capability_id": "openai.create_agent",
         "provider": "openai",
         "description": "Create a reusable agent configuration",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -3772,7 +3736,6 @@ CAPABILITIES = [
         "capability_id": "openai.create_agent_session",
         "provider": "openai",
         "description": "Start a managed agent session, optionally with initial input. Usage costs apply",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -3816,7 +3779,6 @@ CAPABILITIES = [
         "capability_id": "openai.update_agent_session",
         "provider": "openai",
         "description": "Change an agent session's model settings or metadata",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -4130,7 +4092,6 @@ CAPABILITIES = [
         "capability_id": "openai.create_agent_environment",
         "provider": "openai",
         "description": "Prewarm an OpenAI-hosted environment for later sessions. Usage costs apply",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -4236,7 +4197,6 @@ CAPABILITIES = [
         "capability_id": "openai.create_agent_environment_template",
         "provider": "openai",
         "description": "Save packages, setup commands, network policy, and files as a template",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -4306,7 +4266,6 @@ CAPABILITIES = [
         "capability_id": "openai.create_agent_automation",
         "provider": "openai",
         "description": "Schedule an agent automation (cron or one-time)",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -4355,7 +4314,6 @@ CAPABILITIES = [
         "capability_id": "openai.update_agent_automation",
         "provider": "openai",
         "description": "Update an agent automation's name, target, or schedule",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -4398,7 +4356,6 @@ CAPABILITIES = [
         "capability_id": "openai.pause_agent_automation",
         "provider": "openai",
         "description": "Pause an agent automation's scheduled runs",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -4412,7 +4369,6 @@ CAPABILITIES = [
         "capability_id": "openai.resume_agent_automation",
         "provider": "openai",
         "description": "Resume an agent automation's scheduled runs",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -4426,7 +4382,6 @@ CAPABILITIES = [
         "capability_id": "openai.invoke_agent_automation",
         "provider": "openai",
         "description": "Run an agent automation now without changing its schedule",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -4470,3 +4425,8 @@ CAPABILITIES = [
         "required_scopes": ["openai:content"],
     },
 ]
+
+from annotations import ANNOTATIONS
+from clawband_connector import annotations as _annotations
+
+CAPABILITIES = _annotations.apply(CAPABILITIES, ANNOTATIONS)
