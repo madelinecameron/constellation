@@ -1276,7 +1276,6 @@ CAPABILITIES = [
             "required": ["project_id_or_key", "summary", "issue_type"],
         },
         "required_scopes": ["write:jira-work"],
-        "destructive": True,
     },
     {
         "capability_id": "jira.update_issue",
@@ -1297,7 +1296,6 @@ CAPABILITIES = [
             "required": ["issue_id_or_key"],
         },
         "required_scopes": ["write:jira-work"],
-        "destructive": True,
     },
     {
         "capability_id": "jira.delete_issue",
@@ -1330,7 +1328,6 @@ CAPABILITIES = [
             "required": ["issue_id_or_key"],
         },
         "required_scopes": ["write:jira-work"],
-        "destructive": True,
     },
     {
         "capability_id": "jira.transition_issue",
@@ -1347,7 +1344,6 @@ CAPABILITIES = [
             "required": ["issue_id_or_key", "transition_id"],
         },
         "required_scopes": ["write:jira-work"],
-        "destructive": True,
     },
     {
         "capability_id": "jira.add_comment",
@@ -1362,7 +1358,6 @@ CAPABILITIES = [
             "required": ["issue_id_or_key", "body"],
         },
         "required_scopes": ["write:jira-work"],
-        "destructive": True,
     },
     {
         "capability_id": "jira.update_comment",
@@ -1378,7 +1373,6 @@ CAPABILITIES = [
             "required": ["issue_id_or_key", "comment_id", "body"],
         },
         "required_scopes": ["write:jira-work"],
-        "destructive": True,
     },
     {
         "capability_id": "jira.delete_comment",
@@ -1408,7 +1402,6 @@ CAPABILITIES = [
             "required": ["issue_id_or_key", "account_id"],
         },
         "required_scopes": ["write:jira-work"],
-        "destructive": True,
     },
     {
         "capability_id": "jira.remove_watcher",
@@ -1443,7 +1436,6 @@ CAPABILITIES = [
             "required": ["issue_id_or_key"],
         },
         "required_scopes": ["write:jira-work"],
-        "destructive": True,
     },
     {
         "capability_id": "jira.update_worklog",
@@ -1461,7 +1453,6 @@ CAPABILITIES = [
             "required": ["issue_id_or_key", "worklog_id"],
         },
         "required_scopes": ["write:jira-work"],
-        "destructive": True,
     },
     {
         "capability_id": "jira.delete_worklog",
@@ -1494,7 +1485,6 @@ CAPABILITIES = [
             "required": ["type_name", "inward_issue_key", "outward_issue_key"],
         },
         "required_scopes": ["write:jira-work"],
-        "destructive": True,
     },
     {
         "capability_id": "jira.delete_issue_link",
@@ -1535,7 +1525,6 @@ CAPABILITIES = [
             "required": ["issue_id_or_key", "file"],
         },
         "required_scopes": ["write:jira-work"],
-        "destructive": True,
     },
     {
         "capability_id": "jira.delete_attachment",
@@ -1790,7 +1779,6 @@ CAPABILITIES = [
             "required": ["issues"],
         },
         "required_scopes": ["write:jira-work"],
-        "destructive": True,
     },
     {
         "capability_id": "jira.notify_issue",
@@ -1836,7 +1824,6 @@ CAPABILITIES = [
             "required": ["issue_id_or_key"],
         },
         "required_scopes": ["write:jira-work"],
-        "destructive": True,
     },
     {
         "capability_id": "jira.archive_issues",
@@ -1854,7 +1841,6 @@ CAPABILITIES = [
             "required": ["issue_ids_or_keys"],
         },
         "required_scopes": ["write:jira-work"],
-        "destructive": True,
     },
     {
         "capability_id": "jira.unarchive_issues",
@@ -1872,7 +1858,6 @@ CAPABILITIES = [
             "required": ["issue_ids_or_keys"],
         },
         "required_scopes": ["write:jira-work"],
-        "destructive": True,
     },
     {
         "capability_id": "jira.get_watching_status",
@@ -1912,7 +1897,6 @@ CAPABILITIES = [
             "required": ["issue_id_or_key"],
         },
         "required_scopes": ["write:jira-work"],
-        "destructive": True,
     },
     {
         "capability_id": "jira.remove_vote",
@@ -2008,7 +1992,6 @@ CAPABILITIES = [
             "required": ["issue_id_or_key", "url", "title"],
         },
         "required_scopes": ["write:jira-work"],
-        "destructive": True,
     },
     {
         "capability_id": "jira.update_remote_link",
@@ -2062,7 +2045,6 @@ CAPABILITIES = [
             "required": ["issue_id_or_key", "link_id", "url", "title"],
         },
         "required_scopes": ["write:jira-work"],
-        "destructive": True,
     },
     {
         "capability_id": "jira.delete_remote_link",
@@ -2144,7 +2126,6 @@ CAPABILITIES = [
             "required": ["name", "inward", "outward"],
         },
         "required_scopes": ["manage:jira-configuration"],
-        "destructive": True,
     },
     {
         "capability_id": "jira.update_issue_link_type",
@@ -2170,7 +2151,6 @@ CAPABILITIES = [
             "required": ["issue_link_type_id"],
         },
         "required_scopes": ["manage:jira-configuration"],
-        "destructive": True,
     },
     {
         "capability_id": "jira.delete_issue_link_type",
@@ -2237,7 +2217,6 @@ CAPABILITIES = [
             "required": ["issue_id_or_key", "property_key", "value"],
         },
         "required_scopes": ["write:jira-work"],
-        "destructive": True,
     },
     {
         "capability_id": "jira.delete_issue_property",
@@ -2313,7 +2292,6 @@ CAPABILITIES = [
             "required": ["comment_id", "property_key", "value"],
         },
         "required_scopes": ["write:jira-work"],
-        "destructive": True,
     },
     {
         "capability_id": "jira.delete_comment_property",
@@ -2395,7 +2373,6 @@ CAPABILITIES = [
             "required": ["issue_id_or_key", "worklog_id", "property_key", "value"],
         },
         "required_scopes": ["write:jira-work"],
-        "destructive": True,
     },
     {
         "capability_id": "jira.delete_worklog_property",
@@ -2713,7 +2690,6 @@ CAPABILITIES = [
             "required": ["transitions"],
         },
         "required_scopes": ["write:jira-work"],
-        "destructive": True,
     },
     {
         "capability_id": "jira.bulk_watch_issues",
@@ -2731,7 +2707,6 @@ CAPABILITIES = [
             "required": ["issue_ids_or_keys"],
         },
         "required_scopes": ["write:jira-work"],
-        "destructive": True,
     },
     {
         "capability_id": "jira.bulk_unwatch_issues",
@@ -2749,7 +2724,6 @@ CAPABILITIES = [
             "required": ["issue_ids_or_keys"],
         },
         "required_scopes": ["write:jira-work"],
-        "destructive": True,
     },
     {
         "capability_id": "jira.bulk_delete_issues",
@@ -3111,7 +3085,6 @@ CAPABILITIES = [
             "required": ["url", "webhooks"],
         },
         "required_scopes": ["read:jira-work", "manage:jira-webhook"],
-        "destructive": True,
     },
     {
         "capability_id": "jira.delete_webhooks",
@@ -3147,7 +3120,6 @@ CAPABILITIES = [
             "required": ["webhook_ids"],
         },
         "required_scopes": ["read:jira-work", "manage:jira-webhook"],
-        "destructive": True,
     },
     {
         "capability_id": "jira.list_failed_webhooks",
@@ -3211,7 +3183,6 @@ CAPABILITIES = [
             "required": ["key", "name", "project_type_key", "lead_account_id"],
         },
         "required_scopes": ["manage:jira-configuration"],
-        "destructive": True,
     },
     {
         "capability_id": "jira.update_project",
@@ -3248,7 +3219,6 @@ CAPABILITIES = [
             "required": ["project_id_or_key"],
         },
         "required_scopes": ["manage:jira-project"],
-        "destructive": True,
     },
     {
         "capability_id": "jira.delete_project",
@@ -3295,7 +3265,6 @@ CAPABILITIES = [
             "required": ["project_id_or_key"],
         },
         "required_scopes": ["manage:jira-configuration"],
-        "destructive": True,
     },
     {
         "capability_id": "jira.list_recent_projects",
@@ -3368,7 +3337,6 @@ CAPABILITIES = [
             "required": ["project_id_or_key", "feature_key", "state"],
         },
         "required_scopes": ["manage:jira-project"],
-        "destructive": True,
     },
     {
         "capability_id": "jira.list_project_property_keys",
@@ -3415,7 +3383,6 @@ CAPABILITIES = [
             "required": ["project_id_or_key", "property_key", "value"],
         },
         "required_scopes": ["manage:jira-project"],
-        "destructive": True,
     },
     {
         "capability_id": "jira.delete_project_property",
@@ -3545,7 +3512,6 @@ CAPABILITIES = [
             "required": ["name"],
         },
         "required_scopes": ["manage:jira-project"],
-        "destructive": True,
     },
     {
         "capability_id": "jira.update_project_category",
@@ -3570,7 +3536,6 @@ CAPABILITIES = [
             "required": ["category_id"],
         },
         "required_scopes": ["manage:jira-project"],
-        "destructive": True,
     },
     {
         "capability_id": "jira.delete_project_category",
@@ -3700,7 +3665,6 @@ CAPABILITIES = [
             "required": ["project_id_or_key", "role_id"],
         },
         "required_scopes": ["manage:jira-configuration"],
-        "destructive": True,
     },
     {
         "capability_id": "jira.remove_project_role_actor",
@@ -3802,7 +3766,6 @@ CAPABILITIES = [
             "required": ["project_key", "name"],
         },
         "required_scopes": ["manage:jira-project"],
-        "destructive": True,
     },
     {
         "capability_id": "jira.update_component",
@@ -3835,7 +3798,6 @@ CAPABILITIES = [
             "required": ["component_id"],
         },
         "required_scopes": ["manage:jira-project"],
-        "destructive": True,
     },
     {
         "capability_id": "jira.delete_component",
@@ -3965,7 +3927,6 @@ CAPABILITIES = [
             "required": ["project_id", "name"],
         },
         "required_scopes": ["manage:jira-project"],
-        "destructive": True,
     },
     {
         "capability_id": "jira.update_version",
@@ -4005,7 +3966,6 @@ CAPABILITIES = [
             "required": ["version_id"],
         },
         "required_scopes": ["manage:jira-project"],
-        "destructive": True,
     },
     {
         "capability_id": "jira.delete_version",
@@ -4073,7 +4033,6 @@ CAPABILITIES = [
             "required": ["version_id", "position"],
         },
         "required_scopes": ["manage:jira-project"],
-        "destructive": True,
     },
     {
         "capability_id": "jira.get_version_issue_counts",
@@ -4131,7 +4090,6 @@ CAPABILITIES = [
             "required": ["version_id", "category"],
         },
         "required_scopes": ["write:jira-work"],
-        "destructive": True,
     },
     {
         "capability_id": "jira.update_version_related_work",
@@ -4161,7 +4119,6 @@ CAPABILITIES = [
             "required": ["version_id", "related_work_id", "category"],
         },
         "required_scopes": ["write:jira-work"],
-        "destructive": True,
     },
     {
         "capability_id": "jira.delete_version_related_work",
@@ -4759,7 +4716,6 @@ CAPABILITIES = [
             "required": ["account_id", "property_key", "value"],
         },
         "required_scopes": ["write:jira-work"],
-        "destructive": True,
     },
     {
         "capability_id": "jira.delete_user_property",
@@ -4873,7 +4829,6 @@ CAPABILITIES = [
             "required": ["name"],
         },
         "required_scopes": ["manage:jira-configuration"],
-        "destructive": True,
     },
     {
         "capability_id": "jira.delete_group",
@@ -4906,7 +4861,6 @@ CAPABILITIES = [
             "required": ["group_id", "account_id"],
         },
         "required_scopes": ["manage:jira-configuration"],
-        "destructive": True,
     },
     {
         "capability_id": "jira.remove_user_from_group",
@@ -4955,7 +4909,6 @@ CAPABILITIES = [
             "required": ["key", "value"],
         },
         "required_scopes": ["manage:jira-configuration"],
-        "destructive": True,
     },
     {
         "capability_id": "jira.delete_my_preference",
@@ -5166,7 +5119,6 @@ CAPABILITIES = [
             "required": ["name"],
         },
         "required_scopes": ["write:jira-work"],
-        "destructive": True,
     },
     {
         "capability_id": "jira.update_filter",
@@ -5197,7 +5149,6 @@ CAPABILITIES = [
             "required": ["filter_id", "name"],
         },
         "required_scopes": ["write:jira-work"],
-        "destructive": True,
     },
     {
         "capability_id": "jira.delete_filter",
@@ -5221,7 +5172,6 @@ CAPABILITIES = [
             "required": ["filter_id"],
         },
         "required_scopes": ["write:jira-work"],
-        "destructive": True,
     },
     {
         "capability_id": "jira.remove_filter_favourite",
@@ -5263,7 +5213,6 @@ CAPABILITIES = [
             "required": ["filter_id", "columns"],
         },
         "required_scopes": ["write:jira-work"],
-        "destructive": True,
     },
     {
         "capability_id": "jira.reset_filter_columns",
@@ -5358,7 +5307,6 @@ CAPABILITIES = [
             "required": ["filter_id", "type"],
         },
         "required_scopes": ["write:jira-work"],
-        "destructive": True,
     },
     {
         "capability_id": "jira.delete_filter_share_permission",
@@ -5401,7 +5349,6 @@ CAPABILITIES = [
             "required": ["scope"],
         },
         "required_scopes": ["write:jira-work"],
-        "destructive": True,
     },
     {
         "capability_id": "jira.list_dashboards",
@@ -5499,7 +5446,6 @@ CAPABILITIES = [
             "required": ["name"],
         },
         "required_scopes": ["write:jira-work"],
-        "destructive": True,
     },
     {
         "capability_id": "jira.update_dashboard",
@@ -5532,7 +5478,6 @@ CAPABILITIES = [
             "required": ["dashboard_id", "name"],
         },
         "required_scopes": ["write:jira-work"],
-        "destructive": True,
     },
     {
         "capability_id": "jira.copy_dashboard",
@@ -5565,7 +5510,6 @@ CAPABILITIES = [
             "required": ["dashboard_id", "name"],
         },
         "required_scopes": ["write:jira-work"],
-        "destructive": True,
     },
     {
         "capability_id": "jira.delete_dashboard",
@@ -5661,7 +5605,6 @@ CAPABILITIES = [
             "required": ["dashboard_id"],
         },
         "required_scopes": ["write:jira-work", "read:jira-work"],
-        "destructive": True,
     },
     {
         "capability_id": "jira.update_dashboard_gadget",
@@ -5702,7 +5645,6 @@ CAPABILITIES = [
             "required": ["dashboard_id", "gadget_id"],
         },
         "required_scopes": ["write:jira-work"],
-        "destructive": True,
     },
     {
         "capability_id": "jira.remove_dashboard_gadget",
@@ -5781,7 +5723,6 @@ CAPABILITIES = [
             "required": ["dashboard_id", "item_id", "property_key", "value"],
         },
         "required_scopes": ["write:jira-work"],
-        "destructive": True,
     },
     {
         "capability_id": "jira.delete_dashboard_item_property",
@@ -5879,7 +5820,6 @@ CAPABILITIES = [
             "required": ["name", "type", "filter_id"],
         },
         "required_scopes": ["write:board-scope:jira-software"],
-        "destructive": True,
     },
     {
         "capability_id": "jira.delete_board",
@@ -6053,7 +5993,6 @@ CAPABILITIES = [
             "required": ["board_id", "issues"],
         },
         "required_scopes": ["write:board-scope:jira-software"],
-        "destructive": True,
     },
     {
         "capability_id": "jira.move_issues_to_backlog",
@@ -6090,7 +6029,6 @@ CAPABILITIES = [
             "required": ["issues"],
         },
         "required_scopes": ["write:board-scope:jira-software"],
-        "destructive": True,
     },
     {
         "capability_id": "jira.list_board_epics",
@@ -6330,7 +6268,6 @@ CAPABILITIES = [
             "required": ["board_id", "feature", "enabling"],
         },
         "required_scopes": ["write:board-scope.admin:jira-software"],
-        "destructive": True,
     },
     {
         "capability_id": "jira.list_board_quick_filters",
@@ -6425,7 +6362,6 @@ CAPABILITIES = [
             "required": ["board_id", "property_key", "value"],
         },
         "required_scopes": ["write:board-scope.admin:jira-software"],
-        "destructive": True,
     },
     {
         "capability_id": "jira.delete_board_property",
@@ -6483,7 +6419,6 @@ CAPABILITIES = [
             "required": ["name", "board_id"],
         },
         "required_scopes": ["write:sprint:jira-software"],
-        "destructive": True,
     },
     {
         "capability_id": "jira.update_sprint",
@@ -6519,7 +6454,6 @@ CAPABILITIES = [
             "required": ["sprint_id"],
         },
         "required_scopes": ["write:sprint:jira-software"],
-        "destructive": True,
     },
     {
         "capability_id": "jira.delete_sprint",
@@ -6609,7 +6543,6 @@ CAPABILITIES = [
             "required": ["sprint_id", "issues"],
         },
         "required_scopes": ["write:sprint:jira-software"],
-        "destructive": True,
     },
     {
         "capability_id": "jira.swap_sprint",
@@ -6630,7 +6563,6 @@ CAPABILITIES = [
             "required": ["sprint_id", "sprint_to_swap_with"],
         },
         "required_scopes": ["write:sprint:jira-software"],
-        "destructive": True,
     },
     {
         "capability_id": "jira.list_sprint_property_keys",
@@ -6688,7 +6620,6 @@ CAPABILITIES = [
             "required": ["sprint_id", "property_key", "value"],
         },
         "required_scopes": ["write:sprint:jira-software"],
-        "destructive": True,
     },
     {
         "capability_id": "jira.delete_sprint_property",
@@ -6765,7 +6696,6 @@ CAPABILITIES = [
             "required": ["epic_id_or_key"],
         },
         "required_scopes": ["write:epic:jira-software"],
-        "destructive": True,
     },
     {
         "capability_id": "jira.list_epic_issues",
@@ -6860,7 +6790,6 @@ CAPABILITIES = [
             "required": ["epic_id_or_key", "issues"],
         },
         "required_scopes": ["write:epic:jira-software"],
-        "destructive": True,
     },
     {
         "capability_id": "jira.remove_issues_from_epic",
@@ -6907,7 +6836,6 @@ CAPABILITIES = [
             "required": ["epic_id_or_key"],
         },
         "required_scopes": ["write:epic:jira-software"],
-        "destructive": True,
     },
     {
         "capability_id": "jira.rank_issues",
@@ -6937,7 +6865,6 @@ CAPABILITIES = [
             "required": ["issues"],
         },
         "required_scopes": ["write:issue:jira-software"],
-        "destructive": True,
     },
     {
         "capability_id": "jira.get_agile_issue",
@@ -6993,7 +6920,6 @@ CAPABILITIES = [
             "required": ["issue_id_or_key", "board_id", "value"],
         },
         "required_scopes": ["write:issue:jira-software", "read:issue-details:jira"],
-        "destructive": True,
     },
     {
         "capability_id": "jira.create_custom_field",
@@ -7019,7 +6945,6 @@ CAPABILITIES = [
             "required": ["name", "type"],
         },
         "required_scopes": ["manage:jira-configuration"],
-        "destructive": True,
     },
     {
         "capability_id": "jira.update_custom_field",
@@ -7048,7 +6973,6 @@ CAPABILITIES = [
             "required": ["field_id"],
         },
         "required_scopes": ["manage:jira-configuration"],
-        "destructive": True,
     },
     {
         "capability_id": "jira.delete_custom_field",
@@ -7082,7 +7006,6 @@ CAPABILITIES = [
             "required": ["field_id"],
         },
         "required_scopes": ["manage:jira-configuration"],
-        "destructive": True,
     },
     {
         "capability_id": "jira.restore_custom_field",
@@ -7099,7 +7022,6 @@ CAPABILITIES = [
             "required": ["field_id"],
         },
         "required_scopes": ["manage:jira-configuration"],
-        "destructive": True,
     },
     {
         "capability_id": "jira.list_field_project_associations",
@@ -7169,7 +7091,6 @@ CAPABILITIES = [
             "required": ["fields", "association_contexts"],
         },
         "required_scopes": ["manage:jira-configuration"],
-        "destructive": True,
     },
     {
         "capability_id": "jira.remove_field_associations",
@@ -7255,7 +7176,6 @@ CAPABILITIES = [
             "required": ["field_id", "name"],
         },
         "required_scopes": ["manage:jira-configuration"],
-        "destructive": True,
     },
     {
         "capability_id": "jira.update_custom_field_context",
@@ -7286,7 +7206,6 @@ CAPABILITIES = [
             "required": ["field_id", "context_id"],
         },
         "required_scopes": ["manage:jira-configuration"],
-        "destructive": True,
     },
     {
         "capability_id": "jira.delete_custom_field_context",
@@ -7357,7 +7276,6 @@ CAPABILITIES = [
             "required": ["field_id", "default_values"],
         },
         "required_scopes": ["manage:jira-configuration"],
-        "destructive": True,
     },
     {
         "capability_id": "jira.list_custom_field_context_issue_types",
@@ -7457,7 +7375,6 @@ CAPABILITIES = [
             "required": ["field_id", "context_id", "issue_type_ids"],
         },
         "required_scopes": ["manage:jira-configuration"],
-        "destructive": True,
     },
     {
         "capability_id": "jira.remove_custom_field_context_issue_types",
@@ -7519,7 +7436,6 @@ CAPABILITIES = [
             "required": ["field_id", "context_id", "project_ids"],
         },
         "required_scopes": ["manage:jira-configuration"],
-        "destructive": True,
     },
     {
         "capability_id": "jira.remove_custom_field_context_projects",
@@ -7632,7 +7548,6 @@ CAPABILITIES = [
             "required": ["field_id", "context_id", "options"],
         },
         "required_scopes": ["manage:jira-configuration"],
-        "destructive": True,
     },
     {
         "capability_id": "jira.update_custom_field_options",
@@ -7663,7 +7578,6 @@ CAPABILITIES = [
             "required": ["field_id", "context_id", "options"],
         },
         "required_scopes": ["manage:jira-configuration"],
-        "destructive": True,
     },
     {
         "capability_id": "jira.reorder_custom_field_options",
@@ -7703,7 +7617,6 @@ CAPABILITIES = [
             "required": ["field_id", "context_id", "option_ids"],
         },
         "required_scopes": ["manage:jira-configuration"],
-        "destructive": True,
     },
     {
         "capability_id": "jira.delete_custom_field_option",
@@ -7811,7 +7724,6 @@ CAPABILITIES = [
             "required": ["name"],
         },
         "required_scopes": ["manage:jira-configuration"],
-        "destructive": True,
     },
     {
         "capability_id": "jira.get_field_scheme",
@@ -7858,7 +7770,6 @@ CAPABILITIES = [
             "required": ["scheme_id"],
         },
         "required_scopes": ["manage:jira-configuration"],
-        "destructive": True,
     },
     {
         "capability_id": "jira.delete_field_scheme",
@@ -7906,7 +7817,6 @@ CAPABILITIES = [
             "required": ["scheme_id", "name"],
         },
         "required_scopes": ["manage:jira-configuration"],
-        "destructive": True,
     },
     {
         "capability_id": "jira.list_field_scheme_fields",
@@ -8017,7 +7927,6 @@ CAPABILITIES = [
             "required": ["associations"],
         },
         "required_scopes": ["manage:jira-configuration"],
-        "destructive": True,
     },
     {
         "capability_id": "jira.remove_field_scheme_fields",
@@ -8051,7 +7960,6 @@ CAPABILITIES = [
             "required": ["parameters"],
         },
         "required_scopes": ["manage:jira-configuration"],
-        "destructive": True,
     },
     {
         "capability_id": "jira.remove_field_scheme_field_parameters",
@@ -8085,7 +7993,6 @@ CAPABILITIES = [
             "required": ["associations"],
         },
         "required_scopes": ["manage:jira-configuration"],
-        "destructive": True,
     },
     {
         "capability_id": "jira.get_issue_navigator_default_columns",
@@ -8110,7 +8017,6 @@ CAPABILITIES = [
             "required": ["columns"],
         },
         "required_scopes": ["manage:jira-configuration"],
-        "destructive": True,
     },
     {
         "capability_id": "jira.list_screens",
@@ -8160,7 +8066,6 @@ CAPABILITIES = [
             "required": ["name"],
         },
         "required_scopes": ["manage:jira-project"],
-        "destructive": True,
     },
     {
         "capability_id": "jira.update_screen",
@@ -8185,7 +8090,6 @@ CAPABILITIES = [
             "required": ["screen_id"],
         },
         "required_scopes": ["manage:jira-project"],
-        "destructive": True,
     },
     {
         "capability_id": "jira.delete_screen",
@@ -8245,7 +8149,6 @@ CAPABILITIES = [
             "required": ["field_id"],
         },
         "required_scopes": ["manage:jira-project"],
-        "destructive": True,
     },
     {
         "capability_id": "jira.list_screen_available_fields",
@@ -8331,7 +8234,6 @@ CAPABILITIES = [
             "required": ["screen_id", "name"],
         },
         "required_scopes": ["manage:jira-project"],
-        "destructive": True,
     },
     {
         "capability_id": "jira.rename_screen_tab",
@@ -8361,7 +8263,6 @@ CAPABILITIES = [
             "required": ["screen_id", "tab_id", "name"],
         },
         "required_scopes": ["manage:jira-project"],
-        "destructive": True,
     },
     {
         "capability_id": "jira.delete_screen_tab",
@@ -8424,7 +8325,6 @@ CAPABILITIES = [
             "required": ["screen_id", "tab_id", "position"],
         },
         "required_scopes": ["manage:jira-project"],
-        "destructive": True,
     },
     {
         "capability_id": "jira.list_screen_tab_fields",
@@ -8493,7 +8393,6 @@ CAPABILITIES = [
             "required": ["screen_id", "tab_id", "field_id"],
         },
         "required_scopes": ["manage:jira-project"],
-        "destructive": True,
     },
     {
         "capability_id": "jira.remove_screen_tab_field",
@@ -8568,7 +8467,6 @@ CAPABILITIES = [
             "required": ["screen_id", "tab_id", "field_id"],
         },
         "required_scopes": ["manage:jira-project"],
-        "destructive": True,
     },
     {
         "capability_id": "jira.list_screen_schemes",
@@ -8622,7 +8520,6 @@ CAPABILITIES = [
             "required": ["name", "screens"],
         },
         "required_scopes": ["manage:jira-configuration"],
-        "destructive": True,
     },
     {
         "capability_id": "jira.update_screen_scheme",
@@ -8654,7 +8551,6 @@ CAPABILITIES = [
             "required": ["screen_scheme_id"],
         },
         "required_scopes": ["manage:jira-configuration"],
-        "destructive": True,
     },
     {
         "capability_id": "jira.delete_screen_scheme",
@@ -8740,7 +8636,6 @@ CAPABILITIES = [
             "required": ["name"],
         },
         "required_scopes": ["manage:jira-configuration"],
-        "destructive": True,
     },
     {
         "capability_id": "jira.update_permission_scheme",
@@ -8873,7 +8768,6 @@ CAPABILITIES = [
             "required": ["scheme_id", "permission", "holder"],
         },
         "required_scopes": ["manage:jira-configuration"],
-        "destructive": True,
     },
     {
         "capability_id": "jira.delete_permission_scheme_grant",
@@ -8942,7 +8836,6 @@ CAPABILITIES = [
             "required": ["project_id_or_key", "scheme_id"],
         },
         "required_scopes": ["manage:jira-project"],
-        "destructive": True,
     },
     {
         "capability_id": "jira.get_project_issue_security_scheme",
@@ -9056,7 +8949,6 @@ CAPABILITIES = [
             "required": ["name"],
         },
         "required_scopes": ["manage:jira-configuration"],
-        "destructive": True,
     },
     {
         "capability_id": "jira.update_notification_scheme",
@@ -9084,7 +8976,6 @@ CAPABILITIES = [
             "required": ["scheme_id"],
         },
         "required_scopes": ["manage:jira-configuration"],
-        "destructive": True,
     },
     {
         "capability_id": "jira.add_notification_scheme_notifications",
@@ -9109,7 +9000,6 @@ CAPABILITIES = [
             "required": ["scheme_id", "events"],
         },
         "required_scopes": ["manage:jira-configuration"],
-        "destructive": True,
     },
     {
         "capability_id": "jira.delete_notification_scheme",
@@ -9251,7 +9141,6 @@ CAPABILITIES = [
             "required": ["name"],
         },
         "required_scopes": ["manage:jira-configuration"],
-        "destructive": True,
     },
     {
         "capability_id": "jira.update_issue_security_scheme",
@@ -9279,7 +9168,6 @@ CAPABILITIES = [
             "required": ["scheme_id"],
         },
         "required_scopes": ["manage:jira-configuration"],
-        "destructive": True,
     },
     {
         "capability_id": "jira.delete_issue_security_scheme",
@@ -9367,7 +9255,6 @@ CAPABILITIES = [
             "required": ["scheme_id", "levels"],
         },
         "required_scopes": ["manage:jira-configuration"],
-        "destructive": True,
     },
     {
         "capability_id": "jira.update_issue_security_level",
@@ -9396,7 +9283,6 @@ CAPABILITIES = [
             "required": ["scheme_id", "level_id"],
         },
         "required_scopes": ["manage:jira-configuration"],
-        "destructive": True,
     },
     {
         "capability_id": "jira.remove_issue_security_level",
@@ -9442,7 +9328,6 @@ CAPABILITIES = [
             "required": ["defaults"],
         },
         "required_scopes": ["manage:jira-configuration"],
-        "destructive": True,
     },
     {
         "capability_id": "jira.list_issue_security_level_members",
@@ -9535,7 +9420,6 @@ CAPABILITIES = [
             "required": ["scheme_id", "level_id", "members"],
         },
         "required_scopes": ["manage:jira-configuration"],
-        "destructive": True,
     },
     {
         "capability_id": "jira.remove_issue_security_level_member",
@@ -9615,7 +9499,6 @@ CAPABILITIES = [
             "required": ["project_id", "scheme_id"],
         },
         "required_scopes": ["manage:jira-configuration"],
-        "destructive": True,
     },
     {
         "capability_id": "jira.list_priority_schemes",
@@ -9695,7 +9578,6 @@ CAPABILITIES = [
             "required": ["name", "default_priority_id", "priority_ids"],
         },
         "required_scopes": ["manage:jira-configuration"],
-        "destructive": True,
     },
     {
         "capability_id": "jira.update_priority_scheme",
@@ -9927,7 +9809,6 @@ CAPABILITIES = [
             "required": ["name", "issue_type_ids"],
         },
         "required_scopes": ["manage:jira-configuration"],
-        "destructive": True,
     },
     {
         "capability_id": "jira.list_issue_type_scheme_items",
@@ -9988,7 +9869,6 @@ CAPABILITIES = [
             "required": ["scheme_id", "project_id"],
         },
         "required_scopes": ["manage:jira-configuration"],
-        "destructive": True,
     },
     {
         "capability_id": "jira.update_issue_type_scheme",
@@ -10020,7 +9900,6 @@ CAPABILITIES = [
             "required": ["scheme_id"],
         },
         "required_scopes": ["manage:jira-configuration"],
-        "destructive": True,
     },
     {
         "capability_id": "jira.delete_issue_type_scheme",
@@ -10065,7 +9944,6 @@ CAPABILITIES = [
             "required": ["scheme_id", "issue_type_ids"],
         },
         "required_scopes": ["manage:jira-configuration"],
-        "destructive": True,
     },
     {
         "capability_id": "jira.reorder_issue_type_scheme_issue_types",
@@ -10099,7 +9977,6 @@ CAPABILITIES = [
             "required": ["scheme_id", "issue_type_ids"],
         },
         "required_scopes": ["manage:jira-configuration"],
-        "destructive": True,
     },
     {
         "capability_id": "jira.remove_issue_type_from_issue_type_scheme",
@@ -10181,7 +10058,6 @@ CAPABILITIES = [
             "required": ["name", "mappings"],
         },
         "required_scopes": ["manage:jira-configuration"],
-        "destructive": True,
     },
     {
         "capability_id": "jira.list_issue_type_screen_scheme_items",
@@ -10242,7 +10118,6 @@ CAPABILITIES = [
             "required": ["scheme_id", "project_id"],
         },
         "required_scopes": ["manage:jira-configuration"],
-        "destructive": True,
     },
     {
         "capability_id": "jira.update_issue_type_screen_scheme",
@@ -10267,7 +10142,6 @@ CAPABILITIES = [
             "required": ["scheme_id"],
         },
         "required_scopes": ["manage:jira-configuration"],
-        "destructive": True,
     },
     {
         "capability_id": "jira.delete_issue_type_screen_scheme",
@@ -10312,7 +10186,6 @@ CAPABILITIES = [
             "required": ["scheme_id", "mappings"],
         },
         "required_scopes": ["manage:jira-configuration"],
-        "destructive": True,
     },
     {
         "capability_id": "jira.set_issue_type_screen_scheme_default",
@@ -10336,7 +10209,6 @@ CAPABILITIES = [
             "required": ["scheme_id", "screen_scheme_id"],
         },
         "required_scopes": ["manage:jira-configuration"],
-        "destructive": True,
     },
     {
         "capability_id": "jira.remove_issue_type_screen_scheme_mappings",
@@ -10531,7 +10403,6 @@ CAPABILITIES = [
             "required": ["scope", "workflows"],
         },
         "required_scopes": ["manage:jira-configuration"],
-        "destructive": True,
     },
     {
         "capability_id": "jira.validate_create_workflows",
@@ -10574,7 +10445,6 @@ CAPABILITIES = [
             "required": ["workflows"],
         },
         "required_scopes": ["manage:jira-configuration"],
-        "destructive": True,
     },
     {
         "capability_id": "jira.validate_update_workflows",
@@ -10619,7 +10489,6 @@ CAPABILITIES = [
             "required": ["workflow_id", "workflow_name"],
         },
         "required_scopes": ["manage:jira-configuration"],
-        "destructive": True,
     },
     {
         "capability_id": "jira.delete_inactive_workflow",
@@ -10812,7 +10681,6 @@ CAPABILITIES = [
             "required": ["workflows"],
         },
         "required_scopes": ["manage:jira-configuration"],
-        "destructive": True,
     },
     {
         "capability_id": "jira.list_workflow_schemes",
@@ -10876,7 +10744,6 @@ CAPABILITIES = [
             },
         },
         "required_scopes": ["manage:jira-configuration"],
-        "destructive": True,
     },
     {
         "capability_id": "jira.update_workflow_scheme",
@@ -10916,7 +10783,6 @@ CAPABILITIES = [
             "required": ["scheme_id"],
         },
         "required_scopes": ["manage:jira-configuration"],
-        "destructive": True,
     },
     {
         "capability_id": "jira.delete_workflow_scheme",
@@ -11005,7 +10871,6 @@ CAPABILITIES = [
             "required": ["scheme_id", "name", "description", "version"],
         },
         "required_scopes": ["manage:jira-configuration"],
-        "destructive": True,
     },
     {
         "capability_id": "jira.get_required_workflow_scheme_mappings",
@@ -11056,7 +10921,6 @@ CAPABILITIES = [
             "required": ["project_id", "target_scheme_id"],
         },
         "required_scopes": ["manage:jira-configuration"],
-        "destructive": True,
     },
     {
         "capability_id": "jira.list_workflow_scheme_project_usages",
@@ -11131,7 +10995,6 @@ CAPABILITIES = [
             "required": ["scheme_id", "workflow"],
         },
         "required_scopes": ["manage:jira-configuration"],
-        "destructive": True,
     },
     {
         "capability_id": "jira.reset_workflow_scheme_default_workflow",
@@ -11214,7 +11077,6 @@ CAPABILITIES = [
             "required": ["scheme_id", "issue_type_id", "workflow"],
         },
         "required_scopes": ["manage:jira-configuration"],
-        "destructive": True,
     },
     {
         "capability_id": "jira.delete_workflow_scheme_issue_type",
@@ -11306,7 +11168,6 @@ CAPABILITIES = [
             "required": ["scheme_id", "workflow_name"],
         },
         "required_scopes": ["manage:jira-configuration"],
-        "destructive": True,
     },
     {
         "capability_id": "jira.delete_workflow_scheme_workflow",
@@ -11372,7 +11233,6 @@ CAPABILITIES = [
             "required": ["project_id"],
         },
         "required_scopes": ["manage:jira-configuration"],
-        "destructive": True,
     },
     {
         "capability_id": "jira.create_workflow_scheme_draft",
@@ -11392,7 +11252,6 @@ CAPABILITIES = [
             "required": ["scheme_id"],
         },
         "required_scopes": ["manage:jira-configuration"],
-        "destructive": True,
     },
     {
         "capability_id": "jira.get_workflow_scheme_draft",
@@ -11447,7 +11306,6 @@ CAPABILITIES = [
             "required": ["scheme_id"],
         },
         "required_scopes": ["manage:jira-configuration"],
-        "destructive": True,
     },
     {
         "capability_id": "jira.delete_workflow_scheme_draft",
@@ -11496,7 +11354,6 @@ CAPABILITIES = [
             "required": ["scheme_id"],
         },
         "required_scopes": ["manage:jira-configuration"],
-        "destructive": True,
     },
     {
         "capability_id": "jira.get_workflow_scheme_draft_default_workflow",
@@ -11539,7 +11396,6 @@ CAPABILITIES = [
             "required": ["scheme_id", "workflow"],
         },
         "required_scopes": ["manage:jira-configuration"],
-        "destructive": True,
     },
     {
         "capability_id": "jira.reset_workflow_scheme_draft_default_workflow",
@@ -11610,7 +11466,6 @@ CAPABILITIES = [
             "required": ["scheme_id", "issue_type_id", "workflow"],
         },
         "required_scopes": ["manage:jira-configuration"],
-        "destructive": True,
     },
     {
         "capability_id": "jira.delete_workflow_scheme_draft_issue_type",
@@ -11690,7 +11545,6 @@ CAPABILITIES = [
             "required": ["scheme_id", "workflow_name"],
         },
         "required_scopes": ["manage:jira-configuration"],
-        "destructive": True,
     },
     {
         "capability_id": "jira.delete_workflow_scheme_draft_workflow",
@@ -11774,7 +11628,6 @@ CAPABILITIES = [
             "required": ["scope", "statuses"],
         },
         "required_scopes": ["manage:jira-configuration"],
-        "destructive": True,
     },
     {
         "capability_id": "jira.update_statuses",
@@ -11792,7 +11645,6 @@ CAPABILITIES = [
             "required": ["statuses"],
         },
         "required_scopes": ["manage:jira-configuration"],
-        "destructive": True,
     },
     {
         "capability_id": "jira.delete_statuses",
@@ -11907,7 +11759,6 @@ CAPABILITIES = [
             "required": ["name", "status_color"],
         },
         "required_scopes": ["manage:jira-configuration"],
-        "destructive": True,
     },
     {
         "capability_id": "jira.update_priority",
@@ -11941,7 +11792,6 @@ CAPABILITIES = [
             "required": ["priority_id"],
         },
         "required_scopes": ["manage:jira-configuration"],
-        "destructive": True,
     },
     {
         "capability_id": "jira.delete_priority",
@@ -11975,7 +11825,6 @@ CAPABILITIES = [
             "required": ["priority_id"],
         },
         "required_scopes": ["manage:jira-configuration"],
-        "destructive": True,
     },
     {
         "capability_id": "jira.move_priorities",
@@ -12002,7 +11851,6 @@ CAPABILITIES = [
             "required": ["ids"],
         },
         "required_scopes": ["manage:jira-configuration"],
-        "destructive": True,
     },
     {
         "capability_id": "jira.create_resolution",
@@ -12020,7 +11868,6 @@ CAPABILITIES = [
             "required": ["name"],
         },
         "required_scopes": ["manage:jira-configuration"],
-        "destructive": True,
     },
     {
         "capability_id": "jira.update_resolution",
@@ -12042,7 +11889,6 @@ CAPABILITIES = [
             "required": ["resolution_id", "name"],
         },
         "required_scopes": ["manage:jira-configuration"],
-        "destructive": True,
     },
     {
         "capability_id": "jira.delete_resolution",
@@ -12080,7 +11926,6 @@ CAPABILITIES = [
             "required": ["resolution_id"],
         },
         "required_scopes": ["manage:jira-configuration"],
-        "destructive": True,
     },
     {
         "capability_id": "jira.move_resolutions",
@@ -12107,7 +11952,6 @@ CAPABILITIES = [
             "required": ["ids"],
         },
         "required_scopes": ["manage:jira-configuration"],
-        "destructive": True,
     },
     {
         "capability_id": "jira.create_issue_type",
@@ -12129,7 +11973,6 @@ CAPABILITIES = [
             "required": ["name"],
         },
         "required_scopes": ["manage:jira-configuration"],
-        "destructive": True,
     },
     {
         "capability_id": "jira.update_issue_type",
@@ -12158,7 +12001,6 @@ CAPABILITIES = [
             "required": ["issue_type_id"],
         },
         "required_scopes": ["manage:jira-configuration"],
-        "destructive": True,
     },
     {
         "capability_id": "jira.delete_issue_type",
@@ -12257,7 +12099,6 @@ CAPABILITIES = [
             "required": ["issue_type_id", "property_key", "value"],
         },
         "required_scopes": ["manage:jira-configuration"],
-        "destructive": True,
     },
     {
         "capability_id": "jira.delete_issue_type_property",
@@ -12326,7 +12167,6 @@ CAPABILITIES = [
             "required": ["property_id", "value"],
         },
         "required_scopes": ["manage:jira-configuration"],
-        "destructive": True,
     },
     {
         "capability_id": "jira.get_announcement_banner",
@@ -12359,7 +12199,6 @@ CAPABILITIES = [
             },
         },
         "required_scopes": ["manage:jira-configuration"],
-        "destructive": True,
     },
     {
         "capability_id": "jira.list_time_tracking_providers",
@@ -12391,7 +12230,6 @@ CAPABILITIES = [
             "required": ["key"],
         },
         "required_scopes": ["manage:jira-configuration"],
-        "destructive": True,
     },
     {
         "capability_id": "jira.set_time_tracking_settings",
@@ -12427,7 +12265,6 @@ CAPABILITIES = [
             ],
         },
         "required_scopes": ["manage:jira-configuration"],
-        "destructive": True,
     },
     {
         "capability_id": "jira.get_license",
@@ -12603,7 +12440,6 @@ CAPABILITIES = [
             "required": ["name"],
         },
         "required_scopes": ["manage:jira-configuration"],
-        "destructive": True,
     },
     {
         "capability_id": "jira.update_project_role",
@@ -12628,7 +12464,6 @@ CAPABILITIES = [
             "required": ["role_id"],
         },
         "required_scopes": ["manage:jira-configuration"],
-        "destructive": True,
     },
     {
         "capability_id": "jira.replace_project_role",
@@ -12714,7 +12549,6 @@ CAPABILITIES = [
             "required": ["role_id"],
         },
         "required_scopes": ["manage:jira-configuration"],
-        "destructive": True,
     },
     {
         "capability_id": "jira.remove_role_default_actor",
@@ -12847,7 +12681,6 @@ CAPABILITIES = [
             "required": ["email_address", "products"],
         },
         "required_scopes": ["manage:jira-configuration"],
-        "destructive": True,
     },
     {
         "capability_id": "jira.delete_user",
@@ -12920,7 +12753,6 @@ CAPABILITIES = [
             "required": ["project_id_or_key", "avatar_id"],
         },
         "required_scopes": ["manage:jira-project"],
-        "destructive": True,
     },
     {
         "capability_id": "jira.delete_project_avatar",
@@ -12978,7 +12810,6 @@ CAPABILITIES = [
             "required": ["project_id_or_key", "classification_id"],
         },
         "required_scopes": ["manage:jira-project"],
-        "destructive": True,
     },
     {
         "capability_id": "jira.remove_project_default_classification",
@@ -13027,7 +12858,6 @@ CAPABILITIES = [
             "required": ["project_id", "email_address"],
         },
         "required_scopes": ["manage:jira-project"],
-        "destructive": True,
     },
     {
         "capability_id": "jira.get_accessible_project_type",
@@ -13109,7 +12939,6 @@ CAPABILITIES = [
             "required": ["details", "template"],
         },
         "required_scopes": ["manage:jira-configuration"],
-        "destructive": True,
     },
     {
         "capability_id": "jira.get_live_project_template",
@@ -13153,7 +12982,6 @@ CAPABILITIES = [
             "required": ["template_name"],
         },
         "required_scopes": ["manage:jira-configuration"],
-        "destructive": True,
     },
     {
         "capability_id": "jira.edit_project_template",
@@ -13182,7 +13010,6 @@ CAPABILITIES = [
             "required": ["template_key"],
         },
         "required_scopes": ["manage:jira-configuration"],
-        "destructive": True,
     },
     {
         "capability_id": "jira.delete_project_template",
@@ -13422,7 +13249,6 @@ CAPABILITIES = [
             "required": ["name", "issue_sources", "scheduling"],
         },
         "required_scopes": ["write:jira-work"],
-        "destructive": True,
     },
     {
         "capability_id": "jira.update_plan",
@@ -13451,7 +13277,6 @@ CAPABILITIES = [
             "required": ["plan_id", "operations"],
         },
         "required_scopes": ["write:jira-work"],
-        "destructive": True,
     },
     {
         "capability_id": "jira.archive_plan",
@@ -13471,7 +13296,6 @@ CAPABILITIES = [
             "required": ["plan_id"],
         },
         "required_scopes": ["write:jira-work"],
-        "destructive": True,
     },
     {
         "capability_id": "jira.trash_plan",
@@ -13491,7 +13315,6 @@ CAPABILITIES = [
             "required": ["plan_id"],
         },
         "required_scopes": ["write:jira-work"],
-        "destructive": True,
     },
     {
         "capability_id": "jira.duplicate_plan",
@@ -13512,7 +13335,6 @@ CAPABILITIES = [
             "required": ["plan_id", "name"],
         },
         "required_scopes": ["write:jira-work"],
-        "destructive": True,
     },
     {
         "capability_id": "jira.list_plan_teams",
@@ -13574,7 +13396,6 @@ CAPABILITIES = [
             "required": ["plan_id", "team_id", "planning_style"],
         },
         "required_scopes": ["write:jira-work"],
-        "destructive": True,
     },
     {
         "capability_id": "jira.get_plan_atlassian_team",
@@ -13626,7 +13447,6 @@ CAPABILITIES = [
             "required": ["plan_id", "team_id", "operations"],
         },
         "required_scopes": ["write:jira-work"],
-        "destructive": True,
     },
     {
         "capability_id": "jira.remove_atlassian_team_from_plan",
@@ -13693,7 +13513,6 @@ CAPABILITIES = [
             "required": ["plan_id", "name", "planning_style"],
         },
         "required_scopes": ["write:jira-work"],
-        "destructive": True,
     },
     {
         "capability_id": "jira.get_plan_only_team",
@@ -13745,7 +13564,6 @@ CAPABILITIES = [
             "required": ["plan_id", "team_id", "operations"],
         },
         "required_scopes": ["write:jira-work"],
-        "destructive": True,
     },
     {
         "capability_id": "jira.delete_plan_only_team",
@@ -13786,7 +13604,6 @@ CAPABILITIES = [
             "required": ["jql"],
         },
         "required_scopes": ["write:jira-work"],
-        "destructive": True,
     },
     {
         "capability_id": "jira.export_archived_issues",
@@ -13822,7 +13639,6 @@ CAPABILITIES = [
             },
         },
         "required_scopes": ["read:jira-work"],
-        "destructive": True,
     },
     {
         "capability_id": "jira.get_issue_limit_report",
@@ -14091,7 +13907,6 @@ CAPABILITIES = [
             "required": ["client_mutation_id", "invocations"],
         },
         "required_scopes": ["write:jira-work"],
-        "destructive": True,
     },
     {
         "capability_id": "jira.start_agent_sessions_uniform",
@@ -14118,7 +13933,6 @@ CAPABILITIES = [
             "required": ["client_mutation_id", "agent_id", "issue_ids"],
         },
         "required_scopes": ["write:jira-work"],
-        "destructive": True,
     },
     {
         "capability_id": "jira.list_invalid_jql_searches",
@@ -14189,3 +14003,8 @@ CAPABILITIES = [
         ],
     },
 ]
+
+from annotations import ANNOTATIONS
+from clawband_connector import annotations as _annotations
+
+CAPABILITIES = _annotations.apply(CAPABILITIES, ANNOTATIONS)

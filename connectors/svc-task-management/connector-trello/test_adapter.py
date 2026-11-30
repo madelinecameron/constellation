@@ -950,12 +950,12 @@ class TestCapabilityCatalog:
     def test_member_writes_need_account_scope(self, capability_id):
         assert self._cap(capability_id)["required_scopes"] == ["account"]
 
-    def test_writes_are_destructive(self):
+    def test_writes_are_not_reads(self):
         from capabilities import CAPABILITIES
 
         for cap in CAPABILITIES:
             if cap["required_scopes"] != ["read"]:
-                assert cap.get("destructive") is True, cap["capability_id"]
+                assert cap["effect"] != "read", cap["capability_id"]
 
     def test_param_descriptions_are_short_ui_copy(self):
         from capabilities import CAPABILITIES

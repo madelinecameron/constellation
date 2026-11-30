@@ -714,7 +714,14 @@ _SCOPE_OPTIONS = [
 ]
 
 
-def _cap(capability_id, description, properties, required=None, scope="data:read"):
+def _cap(
+    capability_id,
+    description,
+    properties,
+    required=None,
+    scope="data:read",
+    destructive=False,
+):
     schema: dict = {"type": "object", "properties": properties}
     if required:
         schema["required"] = required
@@ -725,7 +732,7 @@ def _cap(capability_id, description, properties, required=None, scope="data:read
         "parameter_schema": schema,
         "required_scopes": [scope],
     }
-    if scope != "data:read" and scope != "backups:read":
+    if destructive:
         cap["destructive"] = True
     return cap
 
@@ -791,7 +798,6 @@ CAPABILITIES = [
             "required": ["name"],
         },
         "required_scopes": ["data:read_write"],
-        "destructive": True,
     },
     {
         "capability_id": "todoist.update_project",
@@ -833,7 +839,6 @@ CAPABILITIES = [
             "required": ["project_id"],
         },
         "required_scopes": ["data:read_write"],
-        "destructive": True,
     },
     {
         "capability_id": "todoist.archive_project",
@@ -847,7 +852,6 @@ CAPABILITIES = [
             "required": ["project_id"],
         },
         "required_scopes": ["data:read_write"],
-        "destructive": True,
     },
     {
         "capability_id": "todoist.unarchive_project",
@@ -859,7 +863,6 @@ CAPABILITIES = [
             "required": ["project_id"],
         },
         "required_scopes": ["data:read_write"],
-        "destructive": True,
     },
     _cap(
         "todoist.delete_project",
@@ -867,6 +870,7 @@ CAPABILITIES = [
         {"project_id": _project_id_prop()},
         ["project_id"],
         scope="project:delete",
+        destructive=True,
     ),
     _cap(
         "todoist.list_archived_projects",
@@ -941,7 +945,6 @@ CAPABILITIES = [
             "required": ["name", "project_id"],
         },
         "required_scopes": ["data:read_write"],
-        "destructive": True,
     },
     {
         "capability_id": "todoist.update_section",
@@ -968,7 +971,6 @@ CAPABILITIES = [
             "required": ["section_id"],
         },
         "required_scopes": ["data:read_write"],
-        "destructive": True,
     },
     _cap(
         "todoist.delete_section",
@@ -976,6 +978,7 @@ CAPABILITIES = [
         {"project_id": _project_id_prop(), "section_id": _section_id_prop()},
         ["section_id"],
         scope="data:delete",
+        destructive=True,
     ),
     _cap(
         "todoist.archive_section",
@@ -1129,7 +1132,6 @@ CAPABILITIES = [
             "required": ["name"],
         },
         "required_scopes": ["data:read_write"],
-        "destructive": True,
     },
     {
         "capability_id": "todoist.update_label",
@@ -1147,7 +1149,6 @@ CAPABILITIES = [
             "required": ["label_id"],
         },
         "required_scopes": ["data:read_write"],
-        "destructive": True,
     },
     _cap(
         "todoist.get_label",
@@ -1161,6 +1162,7 @@ CAPABILITIES = [
         {"label_id": _label_id_prop()},
         ["label_id"],
         scope="data:delete",
+        destructive=True,
     ),
     _cap(
         "todoist.search_labels",
@@ -1210,6 +1212,7 @@ CAPABILITIES = [
         },
         ["name"],
         scope="data:read_write",
+        destructive=True,
     ),
     # ---- Task writes -------------------------------------------------------
     {
@@ -1250,7 +1253,6 @@ CAPABILITIES = [
             "required": ["content"],
         },
         "required_scopes": ["data:read_write"],
-        "destructive": True,
     },
     _cap(
         "todoist.quick_add_task",
@@ -1319,7 +1321,6 @@ CAPABILITIES = [
             "required": ["task_id"],
         },
         "required_scopes": ["data:read_write"],
-        "destructive": True,
     },
     _cap(
         "todoist.move_task",
@@ -1362,7 +1363,6 @@ CAPABILITIES = [
             "required": ["task_id"],
         },
         "required_scopes": ["data:read_write"],
-        "destructive": True,
     },
     {
         "capability_id": "todoist.reopen_task",
@@ -1374,7 +1374,6 @@ CAPABILITIES = [
             "required": ["task_id"],
         },
         "required_scopes": ["data:read_write"],
-        "destructive": True,
     },
     _cap(
         "todoist.delete_task",
@@ -1382,6 +1381,7 @@ CAPABILITIES = [
         {"task_id": _task_id_prop()},
         ["task_id"],
         scope="data:delete",
+        destructive=True,
     ),
     # ---- Comments ----------------------------------------------------------
     {
@@ -1433,7 +1433,6 @@ CAPABILITIES = [
             "required": ["content"],
         },
         "required_scopes": ["data:read_write"],
-        "destructive": True,
     },
     {
         "capability_id": "todoist.update_comment",
@@ -1448,7 +1447,6 @@ CAPABILITIES = [
             "required": ["comment_id", "content"],
         },
         "required_scopes": ["data:read_write"],
-        "destructive": True,
     },
     _cap(
         "todoist.delete_comment",
@@ -1456,6 +1454,7 @@ CAPABILITIES = [
         {"comment_id": _comment_id_prop()},
         ["comment_id"],
         scope="data:delete",
+        destructive=True,
     ),
     _cap(
         "todoist.add_comment_reaction",
@@ -1569,6 +1568,7 @@ CAPABILITIES = [
         {"reminder_id": _reminder_id_prop()},
         ["reminder_id"],
         scope="data:delete",
+        destructive=True,
     ),
     _cap(
         "todoist.list_location_reminders",
@@ -1641,6 +1641,7 @@ CAPABILITIES = [
         {"reminder_id": _location_reminder_id_prop()},
         ["reminder_id"],
         scope="data:delete",
+        destructive=True,
     ),
     # ---- User and account --------------------------------------------------
     _cap(
@@ -1756,6 +1757,7 @@ CAPABILITIES = [
         {"filter_id": _filter_id_prop()},
         ["filter_id"],
         scope="data:delete",
+        destructive=True,
     ),
     _cap(
         "todoist.translate_ids",
@@ -1815,6 +1817,7 @@ CAPABILITIES = [
         },
         ["obj_type", "obj_id"],
         scope="data:read_write",
+        destructive=True,
     ),
     _cap(
         "todoist.upload_file",
@@ -1851,6 +1854,7 @@ CAPABILITIES = [
         },
         ["file_url"],
         scope="data:delete",
+        destructive=True,
     ),
     # ---- Templates ---------------------------------------------------------
     _cap(
@@ -2066,6 +2070,7 @@ CAPABILITIES = [
         },
         ["template_id"],
         scope="data:read_write",
+        destructive=True,
     ),
     _cap(
         "todoist.preview_template_csv",
@@ -2206,6 +2211,7 @@ CAPABILITIES = [
         {"workspace_id": _workspace_id_prop(), "folder_id": _folder_id_prop()},
         ["folder_id"],
         scope="data:delete",
+        destructive=True,
     ),
     # ---- Workspaces --------------------------------------------------------
     _cap("todoist.list_workspaces", "List workspaces the user belongs to", {}),
@@ -2307,6 +2313,7 @@ CAPABILITIES = [
         },
         ["workspace_id"],
         scope="data:read_write",
+        destructive=True,
     ),
     _cap(
         "todoist.delete_workspace",
@@ -2314,6 +2321,7 @@ CAPABILITIES = [
         {"workspace_id": _workspace_id_prop()},
         ["workspace_id"],
         scope="data:delete",
+        destructive=True,
     ),
     _cap(
         "todoist.get_workspace_plan_details",
@@ -2365,6 +2373,7 @@ CAPABILITIES = [
         },
         ["workspace_id", "user_id"],
         scope="data:read_write",
+        destructive=True,
     ),
     _cap(
         "todoist.list_workspace_projects",
@@ -2427,6 +2436,7 @@ CAPABILITIES = [
         },
         ["workspace_id", "user_email"],
         scope="data:read_write",
+        destructive=True,
     ),
     _cap(
         "todoist.accept_workspace_invitation",
@@ -2451,6 +2461,7 @@ CAPABILITIES = [
         },
         ["invite_code"],
         scope="data:read_write",
+        destructive=True,
     ),
     _cap(
         "todoist.join_workspace",
@@ -2541,6 +2552,7 @@ CAPABILITIES = [
         {"workspace_filter_id": _workspace_filter_id_prop()},
         ["workspace_filter_id"],
         scope="data:delete",
+        destructive=True,
     ),
     # ---- View options ------------------------------------------------------
     _cap(
@@ -2569,6 +2581,7 @@ CAPABILITIES = [
         {"view_type": _view_type_prop(), "object_id": _view_object_id_prop()},
         ["view_type"],
         scope="data:delete",
+        destructive=True,
     ),
     _cap(
         "todoist.list_project_view_defaults",
@@ -2787,6 +2800,7 @@ CAPABILITIES = [
         },
         ["project_id", "email"],
         scope="data:read_write",
+        destructive=True,
     ),
     _cap(
         "todoist.accept_project_invitation",
@@ -2801,6 +2815,7 @@ CAPABILITIES = [
         {"notification_id": _invitation_notification_prop()},
         ["notification_id"],
         scope="data:read_write",
+        destructive=True,
     ),
     _cap(
         "todoist.delete_project_invitation",
@@ -2813,6 +2828,7 @@ CAPABILITIES = [
         },
         ["invitation_id"],
         scope="data:read_write",
+        destructive=True,
     ),
     _cap(
         "todoist.change_project_role",
@@ -2873,6 +2889,7 @@ CAPABILITIES = [
         {"project_id": _project_id_prop()},
         ["project_id"],
         scope="data:read_write",
+        destructive=True,
     ),
     _cap(
         "todoist.move_section",
@@ -2945,6 +2962,7 @@ CAPABILITIES = [
         {"workspace_id": _workspace_id_prop()},
         ["workspace_id"],
         scope="data:read_write",
+        destructive=True,
     ),
     _cap(
         "todoist.resend_workspace_invitation",
@@ -3003,6 +3021,7 @@ CAPABILITIES = [
         "Clear the user's list of saved reminder places",
         {},
         scope="data:delete",
+        destructive=True,
     ),
     # ---- Billing (read-only) -----------------------------------------------
     _cap(
@@ -3064,3 +3083,8 @@ CAPABILITIES = [
         {},
     ),
 ]
+
+from annotations import ANNOTATIONS
+from clawband_connector import annotations as _annotations
+
+CAPABILITIES = _annotations.apply(CAPABILITIES, ANNOTATIONS)

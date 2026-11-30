@@ -165,7 +165,6 @@ def _cap(
     properties=None,
     required=None,
     scope="read",
-    destructive=None,
 ):
     schema = {"type": "object", "properties": properties or {}}
     if required:
@@ -177,8 +176,6 @@ def _cap(
         "parameter_schema": schema,
         "required_scopes": [scope],
     }
-    if scope != "read" if destructive is None else destructive:
-        cap["destructive"] = True
     return cap
 
 
@@ -366,7 +363,6 @@ CAPABILITIES = [
             "required": ["name", "team_ids"],
         },
         "required_scopes": ["write"],
-        "destructive": True,
     },
     {
         "capability_id": "linear.update_project",
@@ -395,7 +391,6 @@ CAPABILITIES = [
             "required": ["project_id"],
         },
         "required_scopes": ["write"],
-        "destructive": True,
     },
     {
         "capability_id": "linear.archive_project",
@@ -409,7 +404,6 @@ CAPABILITIES = [
             "required": ["project_id"],
         },
         "required_scopes": ["write"],
-        "destructive": True,
     },
     # Issues
     {
@@ -517,7 +511,6 @@ CAPABILITIES = [
             "required": ["name"],
         },
         "required_scopes": ["write"],
-        "destructive": True,
     },
     # Users
     {
@@ -671,7 +664,6 @@ CAPABILITIES = [
             "required": ["title", "team_id"],
         },
         "required_scopes": ["write"],
-        "destructive": True,
     },
     {
         "capability_id": "linear.update_issue",
@@ -708,7 +700,6 @@ CAPABILITIES = [
             "required": ["issue_id"],
         },
         "required_scopes": ["write"],
-        "destructive": True,
     },
     {
         "capability_id": "linear.archive_issue",
@@ -722,7 +713,6 @@ CAPABILITIES = [
             "required": ["issue_id"],
         },
         "required_scopes": ["write"],
-        "destructive": True,
     },
     {
         "capability_id": "linear.add_label_to_issue",
@@ -737,7 +727,6 @@ CAPABILITIES = [
             "required": ["issue_id", "label_id"],
         },
         "required_scopes": ["write"],
-        "destructive": True,
     },
     {
         "capability_id": "linear.remove_label_from_issue",
@@ -766,7 +755,6 @@ CAPABILITIES = [
             "required": ["issue_id"],
         },
         "required_scopes": ["write"],
-        "destructive": True,
     },
     {
         "capability_id": "linear.unsubscribe_issue",
@@ -780,7 +768,6 @@ CAPABILITIES = [
             "required": ["issue_id"],
         },
         "required_scopes": ["write"],
-        "destructive": True,
     },
     {
         "capability_id": "linear.create_comment",
@@ -796,7 +783,6 @@ CAPABILITIES = [
             "required": ["issue_id", "body"],
         },
         "required_scopes": ["write"],
-        "destructive": True,
     },
     {
         "capability_id": "linear.update_comment",
@@ -811,7 +797,6 @@ CAPABILITIES = [
             "required": ["comment_id", "body"],
         },
         "required_scopes": ["write"],
-        "destructive": True,
     },
     {
         "capability_id": "linear.delete_comment",
@@ -856,7 +841,6 @@ CAPABILITIES = [
             "required": ["issue_id", "url", "title"],
         },
         "required_scopes": ["write"],
-        "destructive": True,
     },
     {
         "capability_id": "linear.delete_attachment",
@@ -2578,7 +2562,6 @@ CAPABILITIES += [
         {"include_archived": _bool("Include archived webhooks"), **_page_props()},
         None,
         "admin",
-        False,
     ),
     _cap(
         "linear.get_webhook",
@@ -2586,7 +2569,6 @@ CAPABILITIES += [
         {"webhook_id": _webhook_id_prop()},
         ["webhook_id"],
         "admin",
-        False,
     ),
     _cap(
         "linear.create_webhook",
@@ -2640,7 +2622,6 @@ CAPABILITIES += [
         },
         None,
         "admin",
-        False,
     ),
     _cap(
         "linear.list_audit_entry_types",
@@ -2648,7 +2629,6 @@ CAPABILITIES += [
         None,
         None,
         "admin",
-        False,
     ),
     # Invites and members
     _cap(
@@ -2657,7 +2637,6 @@ CAPABILITIES += [
         _page_props(),
         None,
         "admin",
-        False,
     ),
     _cap(
         "linear.get_organization_invite",
@@ -2665,7 +2644,6 @@ CAPABILITIES += [
         {"invite_id": _INVITE_REF},
         ["invite_id"],
         "admin",
-        False,
     ),
     _cap(
         "linear.create_organization_invite",
@@ -4321,7 +4299,6 @@ CAPABILITIES += [
         {"user_id": _assignee_id_prop()},
         ["user_id"],
         "admin",
-        False,
     ),
     _cap(
         "linear.revoke_user_session",
@@ -4699,3 +4676,8 @@ for _capability in CAPABILITIES:
     _listed = _SCOPE_BY_NAME[_capability["required_scopes"][0]]["capabilities"]
     if _capability["capability_id"] not in _listed:
         _listed.append(_capability["capability_id"])
+
+from annotations import ANNOTATIONS
+from clawband_connector import annotations as _annotations
+
+CAPABILITIES = _annotations.apply(CAPABILITIES, ANNOTATIONS)

@@ -831,7 +831,6 @@ CAPABILITIES = [
             "required": ["workspace_gid", "user_gid"],
         },
         "required_scopes": [SCOPE_DEFAULT],
-        "destructive": True,
     },
     {
         "capability_id": "asana.list_user_favorites",
@@ -889,7 +888,6 @@ CAPABILITIES = [
             "required": ["workspace_gid", "name"],
         },
         "required_scopes": [SCOPE_DEFAULT],
-        "destructive": True,
     },
     {
         "capability_id": "asana.add_user_to_workspace",
@@ -904,7 +902,6 @@ CAPABILITIES = [
             "required": ["workspace_gid", "user"],
         },
         "required_scopes": [SCOPE_DEFAULT],
-        "destructive": True,
     },
     {
         "capability_id": "asana.remove_user_from_workspace",
@@ -1004,7 +1001,6 @@ CAPABILITIES = [
             "required": ["workspace_gid", "name"],
         },
         "required_scopes": [SCOPE_DEFAULT],
-        "destructive": True,
     },
     {
         "capability_id": "asana.update_team",
@@ -1020,7 +1016,6 @@ CAPABILITIES = [
             "required": ["team_gid"],
         },
         "required_scopes": [SCOPE_DEFAULT],
-        "destructive": True,
     },
     {
         "capability_id": "asana.add_user_to_team",
@@ -1036,7 +1031,6 @@ CAPABILITIES = [
             "required": ["team_gid", "user"],
         },
         "required_scopes": [SCOPE_DEFAULT],
-        "destructive": True,
     },
     {
         "capability_id": "asana.remove_user_from_team",
@@ -1194,7 +1188,6 @@ CAPABILITIES = [
             "required": ["workspace_gid", "name"],
         },
         "required_scopes": [SCOPE_PROJECTS_WRITE],
-        "destructive": True,
     },
     {
         "capability_id": "asana.update_project",
@@ -1236,7 +1229,6 @@ CAPABILITIES = [
             "required": ["project_gid"],
         },
         "required_scopes": [SCOPE_PROJECTS_WRITE],
-        "destructive": True,
     },
     {
         "capability_id": "asana.delete_project",
@@ -1283,7 +1275,6 @@ CAPABILITIES = [
             "required": ["project_gid", "name"],
         },
         "required_scopes": [SCOPE_PROJECTS_WRITE],
-        "destructive": True,
     },
     {
         "capability_id": "asana.get_project_task_counts",
@@ -1316,7 +1307,6 @@ CAPABILITIES = [
             "required": ["project_gid", "members"],
         },
         "required_scopes": [SCOPE_DEFAULT],
-        "destructive": True,
     },
     {
         "capability_id": "asana.remove_project_members",
@@ -1353,7 +1343,6 @@ CAPABILITIES = [
             "required": ["project_gid", "followers"],
         },
         "required_scopes": [SCOPE_DEFAULT],
-        "destructive": True,
     },
     {
         "capability_id": "asana.remove_project_followers",
@@ -1391,7 +1380,6 @@ CAPABILITIES = [
             "required": ["project_gid", "custom_field_gid"],
         },
         "required_scopes": [SCOPE_PROJECTS_WRITE],
-        "destructive": True,
     },
     {
         "capability_id": "asana.remove_custom_field_from_project",
@@ -1461,7 +1449,6 @@ CAPABILITIES = [
             "required": ["project_gid", "name"],
         },
         "required_scopes": [SCOPE_DEFAULT],
-        "destructive": True,
     },
     # ---- Project templates -------------------------------------------------
     {
@@ -1559,7 +1546,6 @@ CAPABILITIES = [
             "required": ["project_template_gid", "name"],
         },
         "required_scopes": [SCOPE_PROJECTS_WRITE],
-        "destructive": True,
     },
     # ---- Project briefs ----------------------------------------------------
     {
@@ -1596,7 +1582,6 @@ CAPABILITIES = [
             "required": ["project_gid"],
         },
         "required_scopes": [SCOPE_DEFAULT],
-        "destructive": True,
     },
     {
         "capability_id": "asana.update_project_brief",
@@ -1615,7 +1600,6 @@ CAPABILITIES = [
             "required": ["project_brief_gid"],
         },
         "required_scopes": [SCOPE_DEFAULT],
-        "destructive": True,
     },
     {
         "capability_id": "asana.delete_project_brief",
@@ -1699,7 +1683,6 @@ CAPABILITIES = [
             "required": ["parent_gid", "status_type", "text"],
         },
         "required_scopes": [SCOPE_DEFAULT],
-        "destructive": True,
     },
     {
         "capability_id": "asana.delete_status_update",
@@ -1782,7 +1765,6 @@ CAPABILITIES = [
             "required": ["task_template_gid"],
         },
         "required_scopes": [SCOPE_DEFAULT],
-        "destructive": True,
     },
     # ---- Sections ----------------------------------------------------------
     {
@@ -1817,7 +1799,6 @@ CAPABILITIES = [
             "required": ["project_gid", "name"],
         },
         "required_scopes": [SCOPE_DEFAULT],
-        "destructive": True,
     },
     {
         "capability_id": "asana.update_section",
@@ -1834,7 +1815,6 @@ CAPABILITIES = [
             "required": ["section_gid"],
         },
         "required_scopes": [SCOPE_DEFAULT],
-        "destructive": True,
     },
     {
         "capability_id": "asana.delete_section",
@@ -1888,7 +1868,6 @@ CAPABILITIES = [
             "required": ["project_gid", "section_gid"],
         },
         "required_scopes": [SCOPE_DEFAULT],
-        "destructive": True,
     },
     {
         "capability_id": "asana.move_task_to_section",
@@ -1907,7 +1886,6 @@ CAPABILITIES = [
             "required": ["section_gid", "task_gid"],
         },
         "required_scopes": [SCOPE_TASKS_WRITE],
-        "destructive": True,
     },
     # ---- Tasks -------------------------------------------------------------
     {
@@ -2027,7 +2005,6 @@ CAPABILITIES = [
             "required": ["name"],
         },
         "required_scopes": [SCOPE_TASKS_WRITE],
-        "destructive": True,
     },
     {
         "capability_id": "asana.update_task",
@@ -2059,7 +2036,6 @@ CAPABILITIES = [
             "required": ["task_gid"],
         },
         "required_scopes": [SCOPE_TASKS_WRITE],
-        "destructive": True,
     },
     {
         "capability_id": "asana.delete_task",
@@ -2088,7 +2064,6 @@ CAPABILITIES = [
             "required": ["task_gid"],
         },
         "required_scopes": [SCOPE_TASKS_WRITE],
-        "destructive": True,
     },
     {
         "capability_id": "asana.add_followers",
@@ -2103,7 +2078,6 @@ CAPABILITIES = [
             "required": ["task_gid", "followers"],
         },
         "required_scopes": [SCOPE_TASKS_WRITE],
-        "destructive": True,
     },
     {
         "capability_id": "asana.remove_followers",
@@ -2133,7 +2107,6 @@ CAPABILITIES = [
             "required": ["task_gid", "dependencies"],
         },
         "required_scopes": [SCOPE_TASKS_WRITE],
-        "destructive": True,
     },
     {
         "capability_id": "asana.set_parent",
@@ -2148,7 +2121,6 @@ CAPABILITIES = [
             "required": ["task_gid"],
         },
         "required_scopes": [SCOPE_TASKS_WRITE],
-        "destructive": True,
     },
     {
         "capability_id": "asana.add_project",
@@ -2167,7 +2139,6 @@ CAPABILITIES = [
             "required": ["task_gid", "project_gid"],
         },
         "required_scopes": [SCOPE_TASKS_WRITE],
-        "destructive": True,
     },
     {
         "capability_id": "asana.remove_project",
@@ -2199,7 +2170,6 @@ CAPABILITIES = [
             "required": ["task_gid", "tag_gid"],
         },
         "required_scopes": [SCOPE_TASKS_WRITE],
-        "destructive": True,
     },
     {
         "capability_id": "asana.remove_tag_from_task",
@@ -2281,7 +2251,6 @@ CAPABILITIES = [
             "required": ["task_gid", "dependents"],
         },
         "required_scopes": [SCOPE_TASKS_WRITE],
-        "destructive": True,
     },
     {
         "capability_id": "asana.remove_dependents",
@@ -2329,7 +2298,6 @@ CAPABILITIES = [
             "required": ["task_gid", "name"],
         },
         "required_scopes": [SCOPE_TASKS_WRITE],
-        "destructive": True,
     },
     {
         "capability_id": "asana.create_subtask",
@@ -2362,7 +2330,6 @@ CAPABILITIES = [
             "required": ["task_gid", "name"],
         },
         "required_scopes": [SCOPE_TASKS_WRITE],
-        "destructive": True,
     },
     {
         "capability_id": "asana.get_task_by_custom_id",
@@ -2460,7 +2427,6 @@ CAPABILITIES = [
             "required": ["task_gid"],
         },
         "required_scopes": [SCOPE_STORIES_WRITE],
-        "destructive": True,
     },
     {
         "capability_id": "asana.delete_story",
@@ -2508,7 +2474,6 @@ CAPABILITIES = [
             "required": ["story_gid"],
         },
         "required_scopes": [SCOPE_STORIES_WRITE],
-        "destructive": True,
     },
     # ---- Tags --------------------------------------------------------------
     {
@@ -2540,7 +2505,6 @@ CAPABILITIES = [
             "required": ["workspace_gid", "name"],
         },
         "required_scopes": [SCOPE_TAGS_WRITE],
-        "destructive": True,
     },
     {
         "capability_id": "asana.get_tag",
@@ -2573,7 +2537,6 @@ CAPABILITIES = [
             "required": ["tag_gid"],
         },
         "required_scopes": [SCOPE_TAGS_WRITE],
-        "destructive": True,
     },
     {
         "capability_id": "asana.delete_tag",
@@ -2674,7 +2637,6 @@ CAPABILITIES = [
             "required": ["workspace_gid", "name", "resource_subtype"],
         },
         "required_scopes": [SCOPE_CUSTOM_FIELDS_WRITE],
-        "destructive": True,
     },
     {
         "capability_id": "asana.update_custom_field",
@@ -2690,7 +2652,6 @@ CAPABILITIES = [
             "required": ["custom_field_gid"],
         },
         "required_scopes": [SCOPE_CUSTOM_FIELDS_WRITE],
-        "destructive": True,
     },
     {
         "capability_id": "asana.delete_custom_field",
@@ -2725,7 +2686,6 @@ CAPABILITIES = [
             "required": ["custom_field_gid", "name"],
         },
         "required_scopes": [SCOPE_CUSTOM_FIELDS_WRITE],
-        "destructive": True,
     },
     {
         "capability_id": "asana.insert_enum_option",
@@ -2745,7 +2705,6 @@ CAPABILITIES = [
             "required": ["custom_field_gid", "enum_option_gid"],
         },
         "required_scopes": [SCOPE_CUSTOM_FIELDS_WRITE],
-        "destructive": True,
     },
     {
         "capability_id": "asana.update_enum_option",
@@ -2762,7 +2721,6 @@ CAPABILITIES = [
             "required": ["enum_option_gid"],
         },
         "required_scopes": [SCOPE_CUSTOM_FIELDS_WRITE],
-        "destructive": True,
     },
     {
         "capability_id": "asana.list_team_custom_field_settings",
@@ -2827,7 +2785,6 @@ CAPABILITIES = [
             "required": ["workspace_gid", "name"],
         },
         "required_scopes": [SCOPE_PORTFOLIOS_WRITE],
-        "destructive": True,
     },
     {
         "capability_id": "asana.update_portfolio",
@@ -2847,7 +2804,6 @@ CAPABILITIES = [
             "required": ["portfolio_gid"],
         },
         "required_scopes": [SCOPE_PORTFOLIOS_WRITE],
-        "destructive": True,
     },
     {
         "capability_id": "asana.delete_portfolio",
@@ -2881,7 +2837,6 @@ CAPABILITIES = [
             "required": ["portfolio_gid", "name"],
         },
         "required_scopes": [SCOPE_PORTFOLIOS_WRITE],
-        "destructive": True,
     },
     {
         "capability_id": "asana.list_portfolio_items",
@@ -2918,7 +2873,6 @@ CAPABILITIES = [
             "required": ["portfolio_gid", "item_gid"],
         },
         "required_scopes": [SCOPE_PORTFOLIOS_WRITE],
-        "destructive": True,
     },
     {
         "capability_id": "asana.remove_portfolio_item",
@@ -2952,7 +2906,6 @@ CAPABILITIES = [
             "required": ["portfolio_gid", "members"],
         },
         "required_scopes": [SCOPE_DEFAULT],
-        "destructive": True,
     },
     {
         "capability_id": "asana.remove_portfolio_members",
@@ -2990,7 +2943,6 @@ CAPABILITIES = [
             "required": ["portfolio_gid", "custom_field_gid"],
         },
         "required_scopes": [SCOPE_PORTFOLIOS_WRITE],
-        "destructive": True,
     },
     {
         "capability_id": "asana.remove_custom_field_from_portfolio",
@@ -3114,7 +3066,6 @@ CAPABILITIES = [
             "required": ["workspace_gid", "name"],
         },
         "required_scopes": [SCOPE_DEFAULT],
-        "destructive": True,
     },
     {
         "capability_id": "asana.update_goal",
@@ -3146,7 +3097,6 @@ CAPABILITIES = [
             "required": ["goal_gid"],
         },
         "required_scopes": [SCOPE_DEFAULT],
-        "destructive": True,
     },
     {
         "capability_id": "asana.delete_goal",
@@ -3218,7 +3168,6 @@ CAPABILITIES = [
             "required": ["goal_gid"],
         },
         "required_scopes": [SCOPE_DEFAULT],
-        "destructive": True,
     },
     {
         "capability_id": "asana.update_goal_metric_value",
@@ -3234,7 +3183,6 @@ CAPABILITIES = [
             "required": ["goal_gid", "current_number_value"],
         },
         "required_scopes": [SCOPE_DEFAULT],
-        "destructive": True,
     },
     {
         "capability_id": "asana.add_goal_followers",
@@ -3252,7 +3200,6 @@ CAPABILITIES = [
             "required": ["goal_gid", "followers"],
         },
         "required_scopes": [SCOPE_DEFAULT],
-        "destructive": True,
     },
     {
         "capability_id": "asana.remove_goal_followers",
@@ -3290,7 +3237,6 @@ CAPABILITIES = [
             "required": ["goal_gid", "custom_field_gid"],
         },
         "required_scopes": [SCOPE_GOALS_WRITE],
-        "destructive": True,
     },
     {
         "capability_id": "asana.remove_custom_field_from_goal",
@@ -3380,7 +3326,6 @@ CAPABILITIES = [
             "required": ["goal_relationship_gid", "contribution_weight"],
         },
         "required_scopes": [SCOPE_DEFAULT],
-        "destructive": True,
     },
     {
         "capability_id": "asana.add_goal_supporting_relationship",
@@ -3403,7 +3348,6 @@ CAPABILITIES = [
             "required": ["goal_gid", "supporting_resource_gid"],
         },
         "required_scopes": [SCOPE_DEFAULT],
-        "destructive": True,
     },
     {
         "capability_id": "asana.remove_goal_supporting_relationship",
@@ -3456,7 +3400,6 @@ CAPABILITIES = [
             "required": ["goal_gid"],
         },
         "required_scopes": [SCOPE_STORIES_WRITE],
-        "destructive": True,
     },
     {
         "capability_id": "asana.list_time_periods",
@@ -3549,7 +3492,6 @@ CAPABILITIES = [
             "required": ["task_gid", "duration_minutes"],
         },
         "required_scopes": [SCOPE_DEFAULT],
-        "destructive": True,
     },
     {
         "capability_id": "asana.update_time_tracking_entry",
@@ -3567,7 +3509,6 @@ CAPABILITIES = [
             "required": ["time_tracking_entry_gid"],
         },
         "required_scopes": [SCOPE_DEFAULT],
-        "destructive": True,
     },
     {
         "capability_id": "asana.delete_time_tracking_entry",
@@ -3633,7 +3574,6 @@ CAPABILITIES = [
             "required": ["workspace_gid", "name"],
         },
         "required_scopes": [SCOPE_TIME_TRACKING_CATEGORIES_WRITE],
-        "destructive": True,
     },
     {
         "capability_id": "asana.update_time_tracking_category",
@@ -3651,7 +3591,6 @@ CAPABILITIES = [
             "required": ["time_tracking_category_gid"],
         },
         "required_scopes": [SCOPE_TIME_TRACKING_CATEGORIES_WRITE],
-        "destructive": True,
     },
     {
         "capability_id": "asana.delete_time_tracking_category",
@@ -3746,7 +3685,6 @@ CAPABILITIES = [
             "required": ["workspace_gid", "user_gid", "start_date", "end_date"],
         },
         "required_scopes": [SCOPE_TIMESHEET_APPROVAL_STATUSES_WRITE],
-        "destructive": True,
     },
     {
         "capability_id": "asana.update_timesheet_approval_status",
@@ -3768,7 +3706,6 @@ CAPABILITIES = [
             "required": ["timesheet_approval_status_gid", "approval_status"],
         },
         "required_scopes": [SCOPE_TIMESHEET_APPROVAL_STATUSES_WRITE],
-        "destructive": True,
     },
     # ---- Memberships and access requests ----------------------------------
     {
@@ -3824,7 +3761,6 @@ CAPABILITIES = [
             "required": ["parent_gid", "member_gid"],
         },
         "required_scopes": [SCOPE_DEFAULT],
-        "destructive": True,
     },
     {
         "capability_id": "asana.update_membership",
@@ -3839,7 +3775,6 @@ CAPABILITIES = [
             "required": ["membership_gid", "access_level"],
         },
         "required_scopes": [SCOPE_DEFAULT],
-        "destructive": True,
     },
     {
         "capability_id": "asana.delete_membership",
@@ -3883,7 +3818,6 @@ CAPABILITIES = [
             "required": ["target_gid"],
         },
         "required_scopes": [SCOPE_DEFAULT],
-        "destructive": True,
     },
     {
         "capability_id": "asana.approve_access_request",
@@ -3899,7 +3833,6 @@ CAPABILITIES = [
             "required": ["access_request_gid"],
         },
         "required_scopes": [SCOPE_DEFAULT],
-        "destructive": True,
     },
     {
         "capability_id": "asana.reject_access_request",
@@ -3967,7 +3900,6 @@ CAPABILITIES = [
             "required": ["workspace_gid", "notification_gids"],
         },
         "required_scopes": [SCOPE_NOTIFICATIONS_WRITE],
-        "destructive": True,
     },
     {
         "capability_id": "asana.mark_notifications_unread",
@@ -3985,7 +3917,6 @@ CAPABILITIES = [
             "required": ["workspace_gid", "notification_gids"],
         },
         "required_scopes": [SCOPE_NOTIFICATIONS_WRITE],
-        "destructive": True,
     },
     # ---- Out of office ----------------------------------------------------
     {
@@ -4036,7 +3967,6 @@ CAPABILITIES = [
             "required": ["workspace_gid", "user_gid", "start_date", "end_date"],
         },
         "required_scopes": [SCOPE_OOO_ENTRIES_WRITE],
-        "destructive": True,
     },
     {
         "capability_id": "asana.update_ooo_entry",
@@ -4052,7 +3982,6 @@ CAPABILITIES = [
             "required": ["ooo_entry_gid"],
         },
         "required_scopes": [SCOPE_OOO_ENTRIES_WRITE],
-        "destructive": True,
     },
     {
         "capability_id": "asana.delete_ooo_entry",
@@ -4183,7 +4112,6 @@ CAPABILITIES = [
             ],
         },
         "required_scopes": [SCOPE_PROJECT_PORTFOLIO_SETTINGS_WRITE],
-        "destructive": True,
     },
     # ---- Rollups, rules, exports ------------------------------------------
     {
@@ -4235,7 +4163,6 @@ CAPABILITIES = [
             "required": ["rule_trigger_gid", "task_gid"],
         },
         "required_scopes": [SCOPE_DEFAULT],
-        "destructive": True,
     },
     {
         "capability_id": "asana.create_graph_export",
@@ -4249,7 +4176,6 @@ CAPABILITIES = [
             "required": ["parent_gid"],
         },
         "required_scopes": [SCOPE_DEFAULT],
-        "destructive": True,
     },
     {
         "capability_id": "asana.create_resource_export",
@@ -4283,7 +4209,6 @@ CAPABILITIES = [
             "required": ["workspace_gid", "export_request_parameters"],
         },
         "required_scopes": [SCOPE_DEFAULT],
-        "destructive": True,
     },
     {
         "capability_id": "asana.search_projects",
@@ -4376,7 +4301,6 @@ CAPABILITIES = [
             "required": ["workspace_gid", "name"],
         },
         "required_scopes": [SCOPE_TABLES_WRITE],
-        "destructive": True,
     },
     {
         "capability_id": "asana.update_table",
@@ -4392,7 +4316,6 @@ CAPABILITIES = [
             "required": ["table_gid", "name"],
         },
         "required_scopes": [SCOPE_TABLES_WRITE],
-        "destructive": True,
     },
     {
         "capability_id": "asana.delete_table",
@@ -4426,7 +4349,6 @@ CAPABILITIES = [
             "required": ["table_gid", "custom_field_gid"],
         },
         "required_scopes": [SCOPE_TABLES_WRITE],
-        "destructive": True,
     },
     {
         "capability_id": "asana.remove_custom_field_from_table",
@@ -4543,7 +4465,6 @@ CAPABILITIES = [
             "required": ["table_gid", "name"],
         },
         "required_scopes": [SCOPE_RECORDS_WRITE],
-        "destructive": True,
     },
     {
         "capability_id": "asana.update_record",
@@ -4561,7 +4482,6 @@ CAPABILITIES = [
             "required": ["record_gid"],
         },
         "required_scopes": [SCOPE_RECORDS_WRITE],
-        "destructive": True,
     },
     {
         "capability_id": "asana.delete_record",
@@ -4611,7 +4531,6 @@ CAPABILITIES = [
             "required": ["record_gid"],
         },
         "required_scopes": [SCOPE_STORIES_WRITE],
-        "destructive": True,
     },
     {
         "capability_id": "asana.list_roles",
@@ -4667,7 +4586,6 @@ CAPABILITIES = [
             "required": ["workspace_gid", "name", "description", "base_role_type"],
         },
         "required_scopes": [SCOPE_ROLES_WRITE],
-        "destructive": True,
     },
     {
         "capability_id": "asana.update_role",
@@ -4687,7 +4605,6 @@ CAPABILITIES = [
             "required": ["role_gid"],
         },
         "required_scopes": [SCOPE_ROLES_WRITE],
-        "destructive": True,
     },
     {
         "capability_id": "asana.delete_role",
@@ -4756,7 +4673,6 @@ CAPABILITIES = [
             "required": ["project_gid", "assignee_gid", "start_date", "end_date"],
         },
         "required_scopes": [SCOPE_DEFAULT],
-        "destructive": True,
     },
     {
         "capability_id": "asana.update_allocation",
@@ -4777,7 +4693,6 @@ CAPABILITIES = [
             "required": ["allocation_gid"],
         },
         "required_scopes": [SCOPE_DEFAULT],
-        "destructive": True,
     },
     {
         "capability_id": "asana.delete_allocation",
@@ -4848,7 +4763,6 @@ CAPABILITIES = [
             "required": ["project_gid", "budget_type"],
         },
         "required_scopes": [SCOPE_DEFAULT],
-        "destructive": True,
     },
     {
         "capability_id": "asana.update_budget",
@@ -4876,7 +4790,6 @@ CAPABILITIES = [
             "required": ["budget_gid"],
         },
         "required_scopes": [SCOPE_DEFAULT],
-        "destructive": True,
     },
     {
         "capability_id": "asana.delete_budget",
@@ -4938,7 +4851,6 @@ CAPABILITIES = [
             "required": ["project_gid", "resource_gid", "rate"],
         },
         "required_scopes": [SCOPE_DEFAULT],
-        "destructive": True,
     },
     {
         "capability_id": "asana.update_rate",
@@ -4953,7 +4865,6 @@ CAPABILITIES = [
             "required": ["rate_gid", "rate"],
         },
         "required_scopes": [SCOPE_DEFAULT],
-        "destructive": True,
     },
     {
         "capability_id": "asana.delete_rate",
@@ -5011,7 +4922,6 @@ CAPABILITIES = [
             "required": ["task_gid"],
         },
         "required_scopes": [SCOPE_ATTACHMENTS_WRITE],
-        "destructive": True,
     },
     {
         "capability_id": "asana.delete_attachment",
@@ -5071,7 +4981,6 @@ CAPABILITIES = [
             "required": ["resource", "target"],
         },
         "required_scopes": [SCOPE_WEBHOOKS_WRITE],
-        "destructive": True,
     },
     {
         "capability_id": "asana.delete_webhook",
@@ -5176,3 +5085,8 @@ for _option in _SCOPE_OPTIONS:
         for c in CAPABILITIES
         if _option["scope"] in c.get("required_scopes", [])
     ]
+
+from annotations import ANNOTATIONS
+from clawband_connector import annotations as _annotations
+
+CAPABILITIES = _annotations.apply(CAPABILITIES, ANNOTATIONS)

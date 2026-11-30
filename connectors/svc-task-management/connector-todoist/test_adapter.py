@@ -2462,12 +2462,12 @@ class TestCapabilityDeclarations:
             except ExecutionError as e:
                 assert "unknown capability" not in e.message
 
-    def test_writes_are_destructive(self):
+    def test_read_scoped_capabilities_are_read(self):
         from capabilities import CAPABILITIES
 
         for cap in CAPABILITIES:
-            read_only = cap["required_scopes"] in (["data:read"], ["backups:read"])
-            assert bool(cap.get("destructive")) is not read_only, cap["capability_id"]
+            if cap["required_scopes"] in (["data:read"], ["backups:read"]):
+                assert cap["effect"] == "read", cap["capability_id"]
 
 
 class TestTemplateDiscovery:

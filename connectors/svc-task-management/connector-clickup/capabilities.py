@@ -412,7 +412,6 @@ CAPABILITIES = [
             "required": ["team_id", "name"],
         },
         "required_scopes": [],
-        "destructive": True,
     },
     {
         "capability_id": "clickup.update_space",
@@ -429,7 +428,6 @@ CAPABILITIES = [
             "required": ["space_id"],
         },
         "required_scopes": [],
-        "destructive": True,
     },
     {
         "capability_id": "clickup.delete_space",
@@ -474,7 +472,6 @@ CAPABILITIES = [
             "required": ["space_id", "name"],
         },
         "required_scopes": [],
-        "destructive": True,
     },
     {
         "capability_id": "clickup.update_folder",
@@ -489,7 +486,6 @@ CAPABILITIES = [
             "required": ["folder_id", "name"],
         },
         "required_scopes": [],
-        "destructive": True,
     },
     {
         "capability_id": "clickup.delete_folder",
@@ -538,7 +534,6 @@ CAPABILITIES = [
             "required": ["folder_id", "name"],
         },
         "required_scopes": [],
-        "destructive": True,
     },
     {
         "capability_id": "clickup.create_folderless_list",
@@ -557,7 +552,6 @@ CAPABILITIES = [
             "required": ["space_id", "name"],
         },
         "required_scopes": [],
-        "destructive": True,
     },
     {
         "capability_id": "clickup.update_list",
@@ -577,7 +571,6 @@ CAPABILITIES = [
             "required": ["list_id"],
         },
         "required_scopes": [],
-        "destructive": True,
     },
     {
         "capability_id": "clickup.delete_list",
@@ -691,7 +684,6 @@ CAPABILITIES = [
             "required": ["list_id", "name"],
         },
         "required_scopes": [],
-        "destructive": True,
     },
     {
         "capability_id": "clickup.update_task",
@@ -721,7 +713,6 @@ CAPABILITIES = [
             "required": ["task_id"],
         },
         "required_scopes": [],
-        "destructive": True,
     },
     {
         "capability_id": "clickup.delete_task",
@@ -753,7 +744,6 @@ CAPABILITIES = [
             "required": ["task_id", "assignee_id"],
         },
         "required_scopes": [],
-        "destructive": True,
     },
     {
         "capability_id": "clickup.remove_assignee",
@@ -783,7 +773,6 @@ CAPABILITIES = [
             "required": ["task_id", "watcher_id"],
         },
         "required_scopes": [],
-        "destructive": True,
     },
     {
         "capability_id": "clickup.remove_watcher",
@@ -814,7 +803,6 @@ CAPABILITIES = [
             "required": ["task_id"],
         },
         "required_scopes": [],
-        "destructive": True,
     },
     {
         "capability_id": "clickup.delete_dependency",
@@ -845,7 +833,6 @@ CAPABILITIES = [
             "required": ["task_id", "links_to"],
         },
         "required_scopes": [],
-        "destructive": True,
     },
     {
         "capability_id": "clickup.delete_task_link",
@@ -875,7 +862,6 @@ CAPABILITIES = [
             "required": ["task_id", "tag_name"],
         },
         "required_scopes": [],
-        "destructive": True,
     },
     {
         "capability_id": "clickup.remove_tag_from_task",
@@ -925,7 +911,6 @@ CAPABILITIES = [
             "required": ["task_id", "comment_text"],
         },
         "required_scopes": [],
-        "destructive": True,
     },
     {
         "capability_id": "clickup.update_comment",
@@ -942,7 +927,6 @@ CAPABILITIES = [
             "required": ["comment_id", "comment_text"],
         },
         "required_scopes": [],
-        "destructive": True,
     },
     {
         "capability_id": "clickup.delete_comment",
@@ -984,7 +968,6 @@ CAPABILITIES = [
             "required": ["list_id", "comment_text"],
         },
         "required_scopes": [],
-        "destructive": True,
     },
     # ---- Checklists --------------------------------------------------------
     {
@@ -1011,7 +994,6 @@ CAPABILITIES = [
             "required": ["task_id", "name"],
         },
         "required_scopes": [],
-        "destructive": True,
     },
     {
         "capability_id": "clickup.update_checklist",
@@ -1027,7 +1009,6 @@ CAPABILITIES = [
             "required": ["checklist_id"],
         },
         "required_scopes": [],
-        "destructive": True,
     },
     {
         "capability_id": "clickup.delete_checklist",
@@ -1057,7 +1038,6 @@ CAPABILITIES = [
             "required": ["checklist_id", "name"],
         },
         "required_scopes": [],
-        "destructive": True,
     },
     {
         "capability_id": "clickup.update_checklist_item",
@@ -1075,7 +1055,6 @@ CAPABILITIES = [
             "required": ["checklist_id", "checklist_item_id"],
         },
         "required_scopes": [],
-        "destructive": True,
     },
     {
         "capability_id": "clickup.delete_checklist_item",
@@ -1118,7 +1097,6 @@ CAPABILITIES = [
             "required": ["task_id", "field_id", "value"],
         },
         "required_scopes": [],
-        "destructive": True,
     },
     {
         "capability_id": "clickup.remove_custom_field_value",
@@ -1150,7 +1128,6 @@ CAPABILITIES = [
             "required": ["task_id", "attachment"],
         },
         "required_scopes": [],
-        "destructive": True,
     },
     {
         "capability_id": "clickup.list_space_tags",
@@ -1178,7 +1155,6 @@ CAPABILITIES = [
             "required": ["space_id", "tag_name"],
         },
         "required_scopes": [],
-        "destructive": True,
     },
     {
         "capability_id": "clickup.edit_space_tag",
@@ -1196,7 +1172,6 @@ CAPABILITIES = [
             "required": ["space_id", "tag_name"],
         },
         "required_scopes": [],
-        "destructive": True,
     },
     {
         "capability_id": "clickup.delete_space_tag",
@@ -1248,7 +1223,6 @@ CAPABILITIES = [
             "required": ["team_id", "start", "duration"],
         },
         "required_scopes": [],
-        "destructive": True,
     },
     {
         "capability_id": "clickup.list_goals",
@@ -1282,7 +1256,6 @@ CAPABILITIES = [
             "required": ["team_id", "name"],
         },
         "required_scopes": [],
-        "destructive": True,
     },
     {
         "capability_id": "clickup.list_views",
@@ -1330,7 +1303,6 @@ CAPABILITIES = [
             "required": ["team_id", "endpoint"],
         },
         "required_scopes": [],
-        "destructive": True,
     },
     {
         "capability_id": "clickup.delete_webhook",
@@ -1401,7 +1373,6 @@ CAPABILITIES = [
             "required": ["folder_id"],
         },
         "required_scopes": [],
-        "destructive": True,
     },
     {
         "capability_id": "clickup.get_list",
@@ -1435,7 +1406,6 @@ CAPABILITIES = [
             "required": ["list_id", "task_id"],
         },
         "required_scopes": [],
-        "destructive": True,
     },
     {
         "capability_id": "clickup.remove_task_from_list",
@@ -1553,7 +1523,6 @@ CAPABILITIES = [
             "required": ["list_id", "template_id", "name"],
         },
         "required_scopes": [],
-        "destructive": True,
     },
     {
         "capability_id": "clickup.create_list_from_template",
@@ -1577,7 +1546,6 @@ CAPABILITIES = [
             "required": ["template_id", "name"],
         },
         "required_scopes": [],
-        "destructive": True,
     },
     {
         "capability_id": "clickup.create_folder_from_template",
@@ -1598,7 +1566,6 @@ CAPABILITIES = [
             "required": ["space_id", "template_id", "name"],
         },
         "required_scopes": [],
-        "destructive": True,
     },
     # ---- Task merge / time in status ---------------------------------------
     {
@@ -1746,7 +1713,6 @@ CAPABILITIES = [
             "required": ["comment_id", "comment_text"],
         },
         "required_scopes": [],
-        "destructive": True,
     },
     {
         "capability_id": "clickup.list_view_comments",
@@ -1777,7 +1743,6 @@ CAPABILITIES = [
             "required": ["view_id", "comment_text"],
         },
         "required_scopes": [],
-        "destructive": True,
     },
     # ---- Views -------------------------------------------------------------
     {
@@ -1840,7 +1805,6 @@ CAPABILITIES = [
             "required": ["scope", "parent_id", "name", "type"],
         },
         "required_scopes": [],
-        "destructive": True,
     },
     {
         "capability_id": "clickup.get_view",
@@ -1882,7 +1846,6 @@ CAPABILITIES = [
             "required": ["view_id"],
         },
         "required_scopes": [],
-        "destructive": True,
     },
     {
         "capability_id": "clickup.delete_view",
@@ -1957,7 +1920,6 @@ CAPABILITIES = [
             "required": ["goal_id"],
         },
         "required_scopes": [],
-        "destructive": True,
     },
     {
         "capability_id": "clickup.delete_goal",
@@ -2009,7 +1971,6 @@ CAPABILITIES = [
             "required": ["goal_id", "name", "type"],
         },
         "required_scopes": [],
-        "destructive": True,
     },
     {
         "capability_id": "clickup.update_key_result",
@@ -2035,7 +1996,6 @@ CAPABILITIES = [
             "required": ["key_result_id"],
         },
         "required_scopes": [],
-        "destructive": True,
     },
     {
         "capability_id": "clickup.delete_key_result",
@@ -2096,7 +2056,6 @@ CAPABILITIES = [
             "required": ["team_id", "timer_id"],
         },
         "required_scopes": [],
-        "destructive": True,
     },
     {
         "capability_id": "clickup.delete_time_entry",
@@ -2160,7 +2119,6 @@ CAPABILITIES = [
             "required": ["team_id"],
         },
         "required_scopes": [],
-        "destructive": True,
     },
     {
         "capability_id": "clickup.stop_time_entry",
@@ -2172,7 +2130,6 @@ CAPABILITIES = [
             "required": ["team_id"],
         },
         "required_scopes": [],
-        "destructive": True,
     },
     {
         "capability_id": "clickup.list_time_entry_tags",
@@ -2199,7 +2156,6 @@ CAPABILITIES = [
             "required": ["team_id", "time_entry_ids", "tags"],
         },
         "required_scopes": [],
-        "destructive": True,
     },
     {
         "capability_id": "clickup.remove_time_entry_tags",
@@ -2233,7 +2189,6 @@ CAPABILITIES = [
             "required": ["team_id", "name", "new_name", "tag_bg", "tag_fg"],
         },
         "required_scopes": [],
-        "destructive": True,
     },
     # ---- Workspace plan / seats / roles -------------------------------------
     {
@@ -2288,7 +2243,6 @@ CAPABILITIES = [
             "required": ["team_id", "email"],
         },
         "required_scopes": [],
-        "destructive": True,
     },
     {
         "capability_id": "clickup.get_workspace_user",
@@ -2324,7 +2278,6 @@ CAPABILITIES = [
             "required": ["team_id", "user_id", "username", "admin", "custom_role_id"],
         },
         "required_scopes": [],
-        "destructive": True,
     },
     {
         "capability_id": "clickup.remove_workspace_user",
@@ -2357,7 +2310,6 @@ CAPABILITIES = [
             "required": ["team_id", "email"],
         },
         "required_scopes": [],
-        "destructive": True,
     },
     {
         "capability_id": "clickup.get_guest",
@@ -2388,7 +2340,6 @@ CAPABILITIES = [
             "required": ["team_id", "guest_id"],
         },
         "required_scopes": [],
-        "destructive": True,
     },
     {
         "capability_id": "clickup.remove_guest",
@@ -2424,7 +2375,6 @@ CAPABILITIES = [
             "required": ["task_id", "guest_id", "permission_level"],
         },
         "required_scopes": [],
-        "destructive": True,
     },
     {
         "capability_id": "clickup.remove_guest_from_task",
@@ -2466,7 +2416,6 @@ CAPABILITIES = [
             "required": ["list_id", "guest_id", "permission_level"],
         },
         "required_scopes": [],
-        "destructive": True,
     },
     {
         "capability_id": "clickup.remove_guest_from_list",
@@ -2508,7 +2457,6 @@ CAPABILITIES = [
             "required": ["folder_id", "guest_id", "permission_level"],
         },
         "required_scopes": [],
-        "destructive": True,
     },
     {
         "capability_id": "clickup.remove_guest_from_folder",
@@ -2566,7 +2514,6 @@ CAPABILITIES = [
             "required": ["team_id", "name"],
         },
         "required_scopes": [],
-        "destructive": True,
     },
     {
         "capability_id": "clickup.update_user_group",
@@ -2593,7 +2540,6 @@ CAPABILITIES = [
             "required": ["group_id"],
         },
         "required_scopes": [],
-        "destructive": True,
     },
     {
         "capability_id": "clickup.delete_user_group",
@@ -2631,7 +2577,6 @@ CAPABILITIES = [
             "required": ["webhook_id"],
         },
         "required_scopes": [],
-        "destructive": True,
     },
     # ---- v3: Tasks ---------------------------------------------------------
     {
@@ -2668,7 +2613,6 @@ CAPABILITIES = [
             "required": ["team_id", "task_id", "list_id"],
         },
         "required_scopes": [],
-        "destructive": True,
     },
     {
         "capability_id": "clickup.update_time_estimates_by_user",
@@ -2684,7 +2628,6 @@ CAPABILITIES = [
             "required": ["team_id", "task_id", "estimates"],
         },
         "required_scopes": [],
-        "destructive": True,
     },
     {
         "capability_id": "clickup.replace_time_estimates_by_user",
@@ -2787,7 +2730,6 @@ CAPABILITIES = [
             "required": ["team_id", "entity_id", "filename", "content_base64"],
         },
         "required_scopes": [],
-        "destructive": True,
     },
     # ---- v3: Audit logs ----------------------------------------------------
     {
@@ -2891,7 +2833,6 @@ CAPABILITIES = [
             "required": ["team_id", "name"],
         },
         "required_scopes": [],
-        "destructive": True,
     },
     {
         "capability_id": "clickup.create_location_chat_channel",
@@ -2913,7 +2854,6 @@ CAPABILITIES = [
             "required": ["team_id", "location_type", "location_id"],
         },
         "required_scopes": [],
-        "destructive": True,
     },
     {
         "capability_id": "clickup.create_direct_message",
@@ -2931,7 +2871,6 @@ CAPABILITIES = [
             "required": ["team_id"],
         },
         "required_scopes": [],
-        "destructive": True,
     },
     {
         "capability_id": "clickup.get_chat_channel",
@@ -2971,7 +2910,6 @@ CAPABILITIES = [
             "required": ["team_id", "channel_id"],
         },
         "required_scopes": [],
-        "destructive": True,
     },
     {
         "capability_id": "clickup.delete_chat_channel",
@@ -3051,7 +2989,6 @@ CAPABILITIES = [
             "required": ["team_id", "channel_id", "content"],
         },
         "required_scopes": [],
-        "destructive": True,
     },
     {
         "capability_id": "clickup.update_chat_message",
@@ -3075,7 +3012,6 @@ CAPABILITIES = [
             "required": ["team_id", "message_id"],
         },
         "required_scopes": [],
-        "destructive": True,
     },
     {
         "capability_id": "clickup.delete_chat_message",
@@ -3121,7 +3057,6 @@ CAPABILITIES = [
             "required": ["team_id", "message_id", "reaction"],
         },
         "required_scopes": [],
-        "destructive": True,
     },
     {
         "capability_id": "clickup.delete_chat_message_reaction",
@@ -3176,7 +3111,6 @@ CAPABILITIES = [
             "required": ["team_id", "message_id", "content"],
         },
         "required_scopes": [],
-        "destructive": True,
     },
     {
         "capability_id": "clickup.list_chat_message_tagged_users",
@@ -3266,7 +3200,6 @@ CAPABILITIES = [
             "required": ["team_id", "name"],
         },
         "required_scopes": [],
-        "destructive": True,
     },
     {
         "capability_id": "clickup.get_doc",
@@ -3337,7 +3270,6 @@ CAPABILITIES = [
             "required": ["team_id", "doc_id", "name"],
         },
         "required_scopes": [],
-        "destructive": True,
     },
     {
         "capability_id": "clickup.get_doc_page",
@@ -3385,6 +3317,11 @@ CAPABILITIES = [
         "destructive": True,
     },
 ]
+
+from annotations import ANNOTATIONS
+from clawband_connector import annotations as _annotations
+
+CAPABILITIES = _annotations.apply(CAPABILITIES, ANNOTATIONS)
 
 # Populate scope_options capabilities list with all capability_ids.
 _CLICKUP_SCOPE["capabilities"] = [c["capability_id"] for c in CAPABILITIES]
