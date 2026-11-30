@@ -256,7 +256,6 @@ CAPABILITIES = [
             "required": ["date", "amount"],
         },
         "required_scopes": ["nutrition"],
-        "destructive": True,
     },
     {
         "capability_id": "fitbit.get_lifetime_stats",
@@ -305,3 +304,8 @@ CAPABILITIES = [
         "required_scopes": ["settings"],
     },
 ]
+
+from annotations import ANNOTATIONS
+from clawband_connector import annotations as _annotations
+
+CAPABILITIES = _annotations.apply(CAPABILITIES, ANNOTATIONS)
