@@ -164,7 +164,6 @@ def _flow_caps(kind, label, start_props, start_required):
                 "required": start_required,
             },
             "required_scopes": [],
-            "destructive": True,
         },
         {
             "capability_id": f"home_assistant.get_{kind}_flow",
@@ -192,7 +191,6 @@ def _flow_caps(kind, label, start_props, start_required):
                 "required": ["flow_id"],
             },
             "required_scopes": [],
-            "destructive": True,
         },
         {
             "capability_id": f"home_assistant.abort_{kind}_flow",
@@ -204,7 +202,6 @@ def _flow_caps(kind, label, start_props, start_required):
                 "required": ["flow_id"],
             },
             "required_scopes": [],
-            "destructive": True,
         },
     ]
 
@@ -485,7 +482,6 @@ CAPABILITIES = [
             "required": ["event_type"],
         },
         "required_scopes": [],
-        "destructive": True,
     },
     {
         "capability_id": "home_assistant.render_template",
@@ -520,7 +516,6 @@ CAPABILITIES = [
             "required": [],
         },
         "required_scopes": [],
-        "destructive": True,
     },
     {
         "capability_id": "home_assistant.restart",
@@ -597,7 +592,6 @@ CAPABILITIES = [
             "required": ["entity_id"],
         },
         "required_scopes": [],
-        "destructive": True,
     },
     {
         "capability_id": "home_assistant.list_automations",
@@ -638,7 +632,6 @@ CAPABILITIES = [
             "required": ["entity_id"],
         },
         "required_scopes": [],
-        "destructive": True,
     },
     {
         "capability_id": "home_assistant.list_scripts",
@@ -672,7 +665,6 @@ CAPABILITIES = [
             "required": ["entity_id"],
         },
         "required_scopes": [],
-        "destructive": True,
     },
 ]
 
@@ -730,7 +722,6 @@ CAPABILITIES += [
             "required": ["name"],
         },
         "required_scopes": [],
-        "destructive": True,
     },
     {
         "capability_id": "home_assistant.process_conversation",
@@ -761,7 +752,6 @@ CAPABILITIES += [
             "required": ["text"],
         },
         "required_scopes": [],
-        "destructive": True,
     },
     {
         "capability_id": "home_assistant.get_tts_url",
@@ -794,7 +784,6 @@ CAPABILITIES += [
             "required": ["engine_id", "message"],
         },
         "required_scopes": [],
-        "destructive": True,
     },
     {
         "capability_id": "home_assistant.trigger_webhook",
@@ -815,7 +804,6 @@ CAPABILITIES += [
             "required": ["webhook_id"],
         },
         "required_scopes": [],
-        "destructive": True,
     },
     {
         "capability_id": "home_assistant.list_shopping_list_items",
@@ -836,7 +824,6 @@ CAPABILITIES += [
             "required": ["name"],
         },
         "required_scopes": [],
-        "destructive": True,
     },
     {
         "capability_id": "home_assistant.update_shopping_list_item",
@@ -861,7 +848,6 @@ CAPABILITIES += [
             "required": ["item_id"],
         },
         "required_scopes": [],
-        "destructive": True,
     },
     {
         "capability_id": "home_assistant.clear_completed_shopping_list_items",
@@ -923,7 +909,6 @@ CAPABILITIES += [
             "required": ["entity_id", "item"],
         },
         "required_scopes": [],
-        "destructive": True,
     },
     {
         "capability_id": "home_assistant.update_todo_item",
@@ -958,7 +943,6 @@ CAPABILITIES += [
             "required": ["entity_id", "item"],
         },
         "required_scopes": [],
-        "destructive": True,
     },
     {
         "capability_id": "home_assistant.remove_todo_item",
@@ -1048,7 +1032,6 @@ CAPABILITIES += [
             "required": ["entity_id", "summary"],
         },
         "required_scopes": [],
-        "destructive": True,
     },
     {
         "capability_id": "home_assistant.send_notification",
@@ -1078,7 +1061,6 @@ CAPABILITIES += [
             "required": ["service", "message"],
         },
         "required_scopes": [],
-        "destructive": True,
     },
     {
         "capability_id": "home_assistant.list_config_entries",
@@ -1117,7 +1099,6 @@ CAPABILITIES += [
             "required": ["entry_id"],
         },
         "required_scopes": [],
-        "destructive": True,
     },
     {
         "capability_id": "home_assistant.delete_config_entry",
@@ -1238,3 +1219,8 @@ CAPABILITIES += _config_editor_caps(
 )
 CAPABILITIES += _config_editor_caps("script", "script_id", _script_key_prop, "script")
 CAPABILITIES += _config_editor_caps("scene", "scene_id", _scene_config_id_prop, "scene")
+
+from annotations import ANNOTATIONS
+from clawband_connector import annotations as _annotations
+
+CAPABILITIES = _annotations.apply(CAPABILITIES, ANNOTATIONS)

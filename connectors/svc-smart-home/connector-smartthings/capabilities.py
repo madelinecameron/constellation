@@ -820,7 +820,6 @@ CAPABILITIES = [
             "required": ["name", "country_code"],
         },
         "required_scopes": [],
-        "destructive": True,
     },
     {
         "capability_id": "smartthings.update_location",
@@ -841,7 +840,6 @@ CAPABILITIES = [
             "required": ["location_id", "name"],
         },
         "required_scopes": [],
-        "destructive": True,
     },
     {
         "capability_id": "smartthings.delete_location",
@@ -884,7 +882,6 @@ CAPABILITIES = [
             "required": ["location_id", "name"],
         },
         "required_scopes": [],
-        "destructive": True,
     },
     {
         "capability_id": "smartthings.update_room",
@@ -900,7 +897,6 @@ CAPABILITIES = [
             "required": ["location_id", "room_id", "name"],
         },
         "required_scopes": [],
-        "destructive": True,
     },
     {
         "capability_id": "smartthings.delete_room",
@@ -985,7 +981,6 @@ CAPABILITIES = [
             "required": ["location_id", "label"],
         },
         "required_scopes": [],
-        "destructive": True,
     },
     {
         "capability_id": "smartthings.update_mode",
@@ -1005,7 +1000,6 @@ CAPABILITIES = [
             "required": ["location_id", "mode_id", "label"],
         },
         "required_scopes": [],
-        "destructive": True,
     },
     {
         "capability_id": "smartthings.delete_mode",
@@ -1047,7 +1041,6 @@ CAPABILITIES = [
             "required": ["device_id"],
         },
         "required_scopes": [],
-        "destructive": True,
     },
     {
         "capability_id": "smartthings.delete_device",
@@ -1109,7 +1102,6 @@ CAPABILITIES = [
             "required": ["name", "location_id", "prototype"],
         },
         "required_scopes": [],
-        "destructive": True,
     },
     {
         "capability_id": "smartthings.create_virtual_device_from_profile",
@@ -1124,7 +1116,6 @@ CAPABILITIES = [
             "required": ["name", "location_id", "device_profile_id"],
         },
         "required_scopes": [],
-        "destructive": True,
     },
     {
         "capability_id": "smartthings.create_virtual_device_events",
@@ -1269,7 +1260,6 @@ CAPABILITIES = [
             "required": ["location_id", "name", "actions"],
         },
         "required_scopes": [],
-        "destructive": True,
     },
     {
         "capability_id": "smartthings.update_rule",
@@ -1285,7 +1275,6 @@ CAPABILITIES = [
             "required": ["location_id", "rule_id", "name", "actions"],
         },
         "required_scopes": [],
-        "destructive": True,
     },
     {
         "capability_id": "smartthings.delete_rule",
@@ -1429,7 +1418,6 @@ CAPABILITIES = [
             "required": ["name", "components"],
         },
         "required_scopes": [],
-        "destructive": True,
     },
     {
         "capability_id": "smartthings.update_device_profile",
@@ -1444,7 +1432,6 @@ CAPABILITIES = [
             "required": ["device_profile_id", "components"],
         },
         "required_scopes": [],
-        "destructive": True,
     },
     {
         "capability_id": "smartthings.delete_device_profile",
@@ -1566,7 +1553,6 @@ CAPABILITIES = [
             "required": ["name"],
         },
         "required_scopes": [],
-        "destructive": True,
     },
     {
         "capability_id": "smartthings.update_channel",
@@ -1589,7 +1575,6 @@ CAPABILITIES = [
             "required": ["channel_id"],
         },
         "required_scopes": [],
-        "destructive": True,
     },
     {
         "capability_id": "smartthings.delete_channel",
@@ -1645,7 +1630,6 @@ CAPABILITIES = [
             "required": ["channel_id", "driver_id", "version"],
         },
         "required_scopes": [],
-        "destructive": True,
     },
     {
         "capability_id": "smartthings.update_channel_driver",
@@ -1664,7 +1648,6 @@ CAPABILITIES = [
             "required": ["channel_id", "driver_id", "version"],
         },
         "required_scopes": [],
-        "destructive": True,
     },
     {
         "capability_id": "smartthings.remove_channel_driver",
@@ -1694,7 +1677,6 @@ CAPABILITIES = [
             "required": ["channel_id", "hub_id"],
         },
         "required_scopes": [],
-        "destructive": True,
     },
     {
         "capability_id": "smartthings.unenroll_hub",
@@ -1801,7 +1783,6 @@ CAPABILITIES = [
             "required": ["hub_id", "driver_id", "channel_id"],
         },
         "required_scopes": [],
-        "destructive": True,
     },
     {
         "capability_id": "smartthings.uninstall_hub_driver",
@@ -1852,7 +1833,6 @@ CAPABILITIES = [
             "required": ["hub_id", "device_id", "driver_id"],
         },
         "required_scopes": [],
-        "destructive": True,
     },
     {
         "capability_id": "smartthings.list_location_history",
@@ -1974,7 +1954,6 @@ CAPABILITIES = [
             ],
         },
         "required_scopes": [],
-        "destructive": True,
     },
     {
         "capability_id": "smartthings.update_smart_app",
@@ -2004,7 +1983,6 @@ CAPABILITIES = [
             ],
         },
         "required_scopes": [],
-        "destructive": True,
     },
     {
         "capability_id": "smartthings.delete_smart_app",
@@ -2055,7 +2033,6 @@ CAPABILITIES = [
             "required": ["app_id", "client_name", "scopes", "redirect_uris"],
         },
         "required_scopes": [],
-        "destructive": True,
     },
     {
         "capability_id": "smartthings.get_smart_app_tags",
@@ -2109,7 +2086,6 @@ CAPABILITIES = [
             "required": ["app_id"],
         },
         "required_scopes": [],
-        "destructive": True,
     },
     {
         "capability_id": "smartthings.register_smart_app",
@@ -2121,7 +2097,6 @@ CAPABILITIES = [
             "required": ["app_id"],
         },
         "required_scopes": [],
-        "destructive": True,
     },
     {
         "capability_id": "smartthings.update_smart_app_signature_type",
@@ -2140,7 +2115,6 @@ CAPABILITIES = [
             "required": ["app_id", "signature_type"],
         },
         "required_scopes": [],
-        "destructive": True,
     },
     {
         "capability_id": "smartthings.list_custom_preferences",
@@ -2187,7 +2161,6 @@ CAPABILITIES = [
             "required": ["name", "title", "preference_type", "definition"],
         },
         "required_scopes": [],
-        "destructive": True,
     },
     {
         "capability_id": "smartthings.update_custom_preference",
@@ -2208,7 +2181,6 @@ CAPABILITIES = [
             ],
         },
         "required_scopes": [],
-        "destructive": True,
     },
     {
         "capability_id": "smartthings.list_custom_preference_localizations",
@@ -2252,7 +2224,6 @@ CAPABILITIES = [
             "required": ["preference_id", "locale", "label"],
         },
         "required_scopes": [],
-        "destructive": True,
     },
     {
         "capability_id": "smartthings.update_custom_preference_localization",
@@ -2271,7 +2242,6 @@ CAPABILITIES = [
             "required": ["preference_id", "locale", "label"],
         },
         "required_scopes": [],
-        "destructive": True,
     },
     {
         "capability_id": "smartthings.create_capability",
@@ -2304,7 +2274,6 @@ CAPABILITIES = [
             "required": ["name"],
         },
         "required_scopes": [],
-        "destructive": True,
     },
     {
         "capability_id": "smartthings.update_capability",
@@ -2326,7 +2295,6 @@ CAPABILITIES = [
             "required": ["capability_id"],
         },
         "required_scopes": [],
-        "destructive": True,
     },
     {
         "capability_id": "smartthings.delete_capability",
@@ -2350,7 +2318,6 @@ CAPABILITIES = [
             "required": ["capability_id", "locale"],
         },
         "required_scopes": [],
-        "destructive": True,
     },
     {
         "capability_id": "smartthings.update_capability_localization",
@@ -2362,7 +2329,6 @@ CAPABILITIES = [
             "required": ["capability_id", "locale"],
         },
         "required_scopes": [],
-        "destructive": True,
     },
     {
         "capability_id": "smartthings.merge_capability_localization",
@@ -2374,7 +2340,6 @@ CAPABILITIES = [
             "required": ["capability_id", "locale"],
         },
         "required_scopes": [],
-        "destructive": True,
     },
     {
         "capability_id": "smartthings.create_capability_presentation",
@@ -2386,7 +2351,6 @@ CAPABILITIES = [
             "required": ["capability_id"],
         },
         "required_scopes": [],
-        "destructive": True,
     },
     {
         "capability_id": "smartthings.update_capability_presentation",
@@ -2398,7 +2362,6 @@ CAPABILITIES = [
             "required": ["capability_id"],
         },
         "required_scopes": [],
-        "destructive": True,
     },
     {
         "capability_id": "smartthings.get_presentation",
@@ -2459,6 +2422,10 @@ CAPABILITIES = [
             },
         },
         "required_scopes": [],
-        "destructive": True,
     },
 ]
+
+from annotations import ANNOTATIONS
+from clawband_connector import annotations as _annotations
+
+CAPABILITIES = _annotations.apply(CAPABILITIES, ANNOTATIONS)

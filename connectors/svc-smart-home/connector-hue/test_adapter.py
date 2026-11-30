@@ -1122,13 +1122,13 @@ class TestDeviceAndServiceGroupWrites:
             )
 
 
-def test_every_write_is_destructive():
+def test_only_lists_and_gets_are_reads():
     for cap in CAPABILITIES:
         cid = cap["capability_id"].split(".", 1)[1]
         if not cid.startswith(("list_", "get_")):
-            assert cap.get("destructive") is True, cap["capability_id"]
+            assert cap["effect"] in ("write", "destructive"), cap["capability_id"]
         else:
-            assert not cap.get("destructive"), cap["capability_id"]
+            assert cap["effect"] == "read", cap["capability_id"]
 
 
 def _rejects(capability, params):
