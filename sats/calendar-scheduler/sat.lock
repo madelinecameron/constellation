@@ -4,31 +4,31 @@
   "capabilities": [
     {
       "name": "calendly.create_single_use_scheduling_link",
-      "schema_sha256": "d2b4519b08375d4a0da1be3b92215554573280ba53975b5299c2c021dcaf62eb"
+      "schema_sha256": "8ad5871ddb19ed9d637fb30b3d08637b238912fddca9cccbde63a1995384240b"
     },
     {
       "name": "calendly.get_current_user",
-      "schema_sha256": "efec4ceb733e16023575d4a670d9745c3a434cdc65da800e035f28c15f307054"
+      "schema_sha256": "94a2c171195a4e34a5d25c40832664e47309c191ba524c4f64305864ed65d37d"
     },
     {
       "name": "calendly.get_event_type",
-      "schema_sha256": "adb597c7f987ad23f6b0e4c5c4e47b1b1bac66c083ec8e79dfa32a3b4d0d0ed2"
+      "schema_sha256": "2cc43cf0b87787389e1f900a5d0d5d3f1300e9597e3dc9ebbeec60767e14827b"
     },
     {
       "name": "calendly.get_scheduled_event",
-      "schema_sha256": "ad31781337ee2b8c854b53c7e5fc82188ec0aaba812f76138db9d21a70722b5e"
+      "schema_sha256": "7fcc1e85342a22ec6646b133eba64234866a1a85089f73941c33427a1f3ba2aa"
     },
     {
       "name": "calendly.list_event_invitees",
-      "schema_sha256": "44e43d131f2e0e36e2dc4b93e700d0d0f7f9d3000dc6f81924e2ff94dcc35bca"
+      "schema_sha256": "cf5e97633fdcbe208cedcf158e46fa980f4ab0d36173b98f34e8f9b8dd0bde4a"
     },
     {
       "name": "calendly.list_event_types",
-      "schema_sha256": "e213ac8a73983d0caa3c11fd8893074ea802b3f88b9c4a8d75eacc586e42eaa0"
+      "schema_sha256": "4432d692013507815ff979f6333185400e0c54c7008ddca4e4491310e54910cb"
     },
     {
       "name": "calendly.list_scheduled_events",
-      "schema_sha256": "02b64d6a82bfe983c2631d01f07a3da1240d770f0a1b8d0047bc2206a1b42b03"
+      "schema_sha256": "cfdf55e0a035446d629fbba93c8a48f7ff0de36932ad1914fa6e06c4cbee5086"
     }
   ]
 }

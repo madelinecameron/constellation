@@ -4,43 +4,43 @@
   "capabilities": [
     {
       "name": "gmail.get_label",
-      "schema_sha256": "2b5f14bf685708b603ffeec32cd36923c1002784af868b71880a058d25386953"
+      "schema_sha256": "c6555b8b7dcddfe63a144d776dbf1e9e814e58893ee4e224d0898efd5bbe29f9"
     },
     {
       "name": "gmail.get_message",
-      "schema_sha256": "de8f1c291555f50fde522d6a5844b6523800b491b39180fda2125e3617fd81c0"
+      "schema_sha256": "89c589c881f0f3c985b2edaa2cb6821fb85ace5b488b912ed021228fbe63f853"
     },
     {
       "name": "gmail.get_profile",
-      "schema_sha256": "87c8cdd26cad9c083c77ad739d40e91c72d6673c70c5f6f792a09959ab4d0a9f"
+      "schema_sha256": "b4e1ed3bbe0bceead882cd9d9a8f1364e3e760d6680914a26e9b89bd2d5ca623"
     },
     {
       "name": "gmail.get_thread",
-      "schema_sha256": "3ce2308f00211749bfea15bd48e530446006bb3923946c00165ddca49b1dfc7c"
+      "schema_sha256": "23f2f8712d64e5e38fe53c782bc00df6236ca875f0983cc46584ceed6979fa13"
     },
     {
       "name": "gmail.list_labels",
-      "schema_sha256": "87c8cdd26cad9c083c77ad739d40e91c72d6673c70c5f6f792a09959ab4d0a9f"
+      "schema_sha256": "a0d00cbfacb0acd84e93c79683b290c76fe2d1da58f7f4b67ffd3c53141d35b2"
     },
     {
       "name": "gmail.list_messages",
-      "schema_sha256": "67fe6b079bcbf54eb125f1b4bd3d8ef8621ae72a0387876c5e86ccda0114f56a"
+      "schema_sha256": "144a25d01ad84024a330b4576f60350607ca05575fc8d5dacd129b68c88cccce"
     },
     {
       "name": "gmail.list_threads",
-      "schema_sha256": "acef3dd1987fe58df94439d05ac51819f901c4c59df1d75c31d7c9bd20217923"
+      "schema_sha256": "729c8a39c6cb6d6b865089b13d6aefb503a9e01a6e8d13ec9f080f019495dc34"
     },
     {
       "name": "gmail.modify_labels",
-      "schema_sha256": "ce898914196f72e8063f8cad20ce466d330b0a4adec3eb2420603c51267b1d7a"
+      "schema_sha256": "a4850d6a25f284ea351f7dc43bf9d5d42246f809beff45e2f1acabe55d25aaf7"
     },
     {
       "name": "gmail.read_body",
-      "schema_sha256": "9dbfb1f6bebb534b3e352af32b1826192f56f255cf4b789a976c879f91e04383"
+      "schema_sha256": "0ca7e7380a488208b1d0ac7ad505215909a40281c583f867a15a68ecfcdac938"
     },
     {
       "name": "gmail.read_subjects",
-      "schema_sha256": "1055360e8349a7ed9864153feb75f2c880b78e13052d1eb70f6568de3b7d91a3"
+      "schema_sha256": "f6058cdec8b6e858586bd5576c920dc3c2da4489ece10569738078ee5b45f56a"
     }
   ]
 }
