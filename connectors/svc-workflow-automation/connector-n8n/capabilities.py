@@ -225,14 +225,13 @@ def _settings_cap(capability_id: str, description: str, properties: dict) -> dic
         "capability_id": capability_id,
         "provider": PROVIDER,
         "description": description,
-        "destructive": True,
         "parameter_schema": {"type": "object", "properties": properties},
         "required_scopes": [],
         "scope_options": [],
     }
 
 
-def _read_cap(capability_id: str, description: str, schema: dict | None = None) -> dict:
+def _cap(capability_id: str, description: str, schema: dict | None = None) -> dict:
     return {
         "capability_id": capability_id,
         "provider": PROVIDER,
@@ -241,10 +240,6 @@ def _read_cap(capability_id: str, description: str, schema: dict | None = None) 
         "required_scopes": [],
         "scope_options": [],
     }
-
-
-def _write_cap(capability_id: str, description: str, schema: dict) -> dict:
-    return {**_read_cap(capability_id, description, schema), "destructive": True}
 
 
 def _bool(description: str) -> dict:
@@ -458,11 +453,11 @@ def _type_policy_capabilities(kind: str, label: str) -> list:
     all_actions = ["allow", "deny", "delegate"]
     project_actions = ["allow", "deny"]
     return [
-        _read_cap(
+        _cap(
             f"n8n.get_{kind}_instance_policy",
             f"Read the instance-wide {label} availability policy (preview API).",
         ),
-        _write_cap(
+        _cap(
             f"n8n.update_{kind}_instance_policy",
             f"Replace the instance-wide {label} availability policy (preview API).",
             {
@@ -479,12 +474,12 @@ def _type_policy_capabilities(kind: str, label: str) -> list:
                 "required": ["rules", "defaultAction", "version"],
             },
         ),
-        _read_cap(
+        _cap(
             f"n8n.get_{kind}_project_policy",
             f"Read a project's own {label} availability policy (preview API).",
             _project_only_schema(),
         ),
-        _write_cap(
+        _cap(
             f"n8n.update_{kind}_project_policy",
             f"Replace a project's {label} availability policy (preview API).",
             {
@@ -502,7 +497,7 @@ def _type_policy_capabilities(kind: str, label: str) -> list:
                 "required": ["project_id", "rules", "defaultAction", "version"],
             },
         ),
-        _read_cap(
+        _cap(
             policy_list,
             f"List reusable {label} policy documents (preview API).",
             {
@@ -510,7 +505,7 @@ def _type_policy_capabilities(kind: str, label: str) -> list:
                 "properties": {"limit": _limit_prop(), "cursor": _cursor_prop()},
             },
         ),
-        _write_cap(
+        _cap(
             f"n8n.create_{kind}_policy",
             f"Create a reusable {label} policy document, not yet attached (preview API).",
             {
@@ -522,7 +517,7 @@ def _type_policy_capabilities(kind: str, label: str) -> list:
                 "required": ["rules"],
             },
         ),
-        _read_cap(
+        _cap(
             f"n8n.get_{kind}_policy",
             f"Get one {label} policy document (preview API).",
             {
@@ -531,7 +526,7 @@ def _type_policy_capabilities(kind: str, label: str) -> list:
                 "required": ["policy_id"],
             },
         ),
-        _write_cap(
+        _cap(
             f"n8n.update_{kind}_policy",
             f"Replace the rules of a {label} policy document (preview API).",
             {
@@ -544,7 +539,7 @@ def _type_policy_capabilities(kind: str, label: str) -> list:
                 "required": ["policy_id", "rules", "version"],
             },
         ),
-        _write_cap(
+        _cap(
             f"n8n.delete_{kind}_policy",
             f"Delete a {label} policy document that is not attached (preview API).",
             {
@@ -553,7 +548,7 @@ def _type_policy_capabilities(kind: str, label: str) -> list:
                 "required": ["policy_id"],
             },
         ),
-        _read_cap(
+        _cap(
             f"n8n.get_{kind}_policy_attachments",
             f"List the {label} policy documents attached to a scope (preview API).",
             {
@@ -562,7 +557,7 @@ def _type_policy_capabilities(kind: str, label: str) -> list:
                 "required": ["scope_id"],
             },
         ),
-        _write_cap(
+        _cap(
             f"n8n.replace_{kind}_policy_attachments",
             f"Replace every {label} policy document attached to a scope (preview API).",
             {
@@ -801,7 +796,6 @@ CAPABILITIES = [
         "capability_id": "n8n.activate_workflow",
         "provider": PROVIDER,
         "description": "Activate a workflow (start its trigger). Destructive — workflow will start firing.",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -816,7 +810,6 @@ CAPABILITIES = [
         "capability_id": "n8n.deactivate_workflow",
         "provider": PROVIDER,
         "description": "Deactivate a workflow. Destructive — stops trigger firing.",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -831,7 +824,6 @@ CAPABILITIES = [
         "capability_id": "n8n.archive_workflow",
         "provider": PROVIDER,
         "description": "Archive a workflow (soft delete). Archived workflows stop running and can be restored.",
-        "destructive": True,
         "parameter_schema": _workflow_only_schema(),
         "required_scopes": [],
         "scope_options": [],
@@ -840,7 +832,6 @@ CAPABILITIES = [
         "capability_id": "n8n.unarchive_workflow",
         "provider": PROVIDER,
         "description": "Restore an archived workflow.",
-        "destructive": True,
         "parameter_schema": _workflow_only_schema(),
         "required_scopes": [],
         "scope_options": [],
@@ -849,7 +840,6 @@ CAPABILITIES = [
         "capability_id": "n8n.publish_workflow",
         "provider": PROVIDER,
         "description": "Publish a workflow version so its triggers go live. Defaults to the latest saved version.",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -876,7 +866,6 @@ CAPABILITIES = [
         "capability_id": "n8n.unpublish_workflow",
         "provider": PROVIDER,
         "description": "Unpublish a workflow so its triggers stop firing.",
-        "destructive": True,
         "parameter_schema": _workflow_only_schema(),
         "required_scopes": [],
         "scope_options": [],
@@ -966,7 +955,6 @@ CAPABILITIES = [
         "capability_id": "n8n.start_test_run",
         "provider": PROVIDER,
         "description": "Start an evaluation test run. The workflow needs an evaluation trigger.",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -1020,7 +1008,6 @@ CAPABILITIES = [
         "capability_id": "n8n.cancel_test_run",
         "provider": PROVIDER,
         "description": "Cancel a running evaluation test run.",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -1119,7 +1106,6 @@ CAPABILITIES = [
         "capability_id": "n8n.retry_execution",
         "provider": PROVIDER,
         "description": "Retry a failed execution. Starts a new execution of the workflow.",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -1142,7 +1128,6 @@ CAPABILITIES = [
         "capability_id": "n8n.stop_execution",
         "provider": PROVIDER,
         "description": "Stop a running or waiting execution.",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -1277,7 +1262,6 @@ CAPABILITIES = [
         "capability_id": "n8n.update_tag",
         "provider": PROVIDER,
         "description": "Rename a tag.",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -1397,7 +1381,6 @@ CAPABILITIES = [
         "capability_id": "n8n.update_credential",
         "provider": PROVIDER,
         "description": "Update a credential's name, description, sharing or secret values. Sensitive.",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -1504,7 +1487,6 @@ CAPABILITIES = [
         "capability_id": "n8n.create_users",
         "provider": PROVIDER,
         "description": "Invite one or more users by email. Invite links are never returned.",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -1558,7 +1540,6 @@ CAPABILITIES = [
         "capability_id": "n8n.change_user_role",
         "provider": PROVIDER,
         "description": "Change a user's global role (needs the advanced permissions license).",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -1597,7 +1578,6 @@ CAPABILITIES = [
         "capability_id": "n8n.create_variable",
         "provider": PROVIDER,
         "description": "Create a variable.",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -1627,7 +1607,6 @@ CAPABILITIES = [
         "capability_id": "n8n.update_variable",
         "provider": PROVIDER,
         "description": "Replace a variable's key, value and project.",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -1721,7 +1700,6 @@ CAPABILITIES = [
         "capability_id": "n8n.create_role",
         "provider": PROVIDER,
         "description": "Create a custom global or project role (needs the custom roles license).",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -1757,7 +1735,6 @@ CAPABILITIES = [
         "capability_id": "n8n.update_role",
         "provider": PROVIDER,
         "description": "Replace a custom role's name, description and scopes. System roles cannot change.",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -1824,7 +1801,6 @@ CAPABILITIES = [
         "capability_id": "n8n.create_project",
         "provider": PROVIDER,
         "description": "Create a team project.",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -1860,7 +1836,6 @@ CAPABILITIES = [
         "capability_id": "n8n.update_project",
         "provider": PROVIDER,
         "description": "Rename a project.",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -1906,7 +1881,6 @@ CAPABILITIES = [
         "capability_id": "n8n.add_project_users",
         "provider": PROVIDER,
         "description": "Add one or more users to a project with a role.",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -1935,7 +1909,6 @@ CAPABILITIES = [
         "capability_id": "n8n.change_project_user_role",
         "provider": PROVIDER,
         "description": "Change a member's role in a project.",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -2046,7 +2019,6 @@ CAPABILITIES = [
         "capability_id": "n8n.create_folder",
         "provider": PROVIDER,
         "description": "Create a folder in a project.",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -2092,7 +2064,6 @@ CAPABILITIES = [
         "capability_id": "n8n.update_folder",
         "provider": PROVIDER,
         "description": "Rename a folder or move it under another folder.",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -2176,7 +2147,6 @@ CAPABILITIES = [
         "capability_id": "n8n.create_data_table",
         "provider": PROVIDER,
         "description": "Create a data table with typed columns.",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -2220,7 +2190,6 @@ CAPABILITIES = [
         "capability_id": "n8n.update_data_table",
         "provider": PROVIDER,
         "description": "Rename a data table.",
-        "destructive": True,
         "parameter_schema": _data_table_schema(
             {
                 "name": {
@@ -2256,7 +2225,6 @@ CAPABILITIES = [
         "capability_id": "n8n.create_data_table_column",
         "provider": PROVIDER,
         "description": "Add a column to a data table.",
-        "destructive": True,
         "parameter_schema": _data_table_schema(
             {
                 "name": _column_name_prop(),
@@ -2277,7 +2245,6 @@ CAPABILITIES = [
         "capability_id": "n8n.update_data_table_column",
         "provider": PROVIDER,
         "description": "Rename or move a column in a data table.",
-        "destructive": True,
         "parameter_schema": _data_table_schema(
             {
                 "column_id": _column_id_prop(),
@@ -2330,7 +2297,6 @@ CAPABILITIES = [
         "capability_id": "n8n.insert_data_table_rows",
         "provider": PROVIDER,
         "description": "Insert one or more rows into a data table.",
-        "destructive": True,
         "parameter_schema": _data_table_schema(
             {
                 "rows": {
@@ -2356,7 +2322,6 @@ CAPABILITIES = [
         "capability_id": "n8n.upsert_data_table_row",
         "provider": PROVIDER,
         "description": "Update the row matching a filter, or insert it if none matches.",
-        "destructive": True,
         "parameter_schema": _data_table_schema(
             {
                 "filter": _row_filter_prop(
@@ -2684,7 +2649,6 @@ CAPABILITIES = [
         "capability_id": "n8n.update_security_policy",
         "provider": PROVIDER,
         "description": "Replace the instance security policy. Every setting must be sent.",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -2734,7 +2698,6 @@ CAPABILITIES = [
         "capability_id": "n8n.create_role_mapping_rule",
         "provider": PROVIDER,
         "description": "Create a rule that grants a role to users matching a claim expression.",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -2779,7 +2742,6 @@ CAPABILITIES = [
         "capability_id": "n8n.move_role_mapping_rule",
         "provider": PROVIDER,
         "description": "Move a role-mapping rule to a new position in the evaluation order.",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -2806,7 +2768,6 @@ CAPABILITIES = [
         "capability_id": "n8n.update_role_mapping_rule",
         "provider": PROVIDER,
         "description": "Change a role-mapping rule's expression, role or projects.",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -2864,7 +2825,7 @@ CAPABILITIES = [
         "required_scopes": [],
         "scope_options": [],
     },
-    _read_cap(
+    _cap(
         "n8n.get_ldap_config",
         "Read the instance LDAP login and sync configuration. The bind password is never returned.",
     ),
@@ -2933,7 +2894,7 @@ CAPABILITIES = [
             ),
         },
     ),
-    _read_cap(
+    _cap(
         "n8n.list_ldap_syncs",
         "List past LDAP synchronizations, most recent first.",
         {
@@ -2941,7 +2902,7 @@ CAPABILITIES = [
             "properties": {"limit": _limit_prop(), "cursor": _cursor_prop()},
         },
     ),
-    _write_cap(
+    _cap(
         "n8n.run_ldap_sync",
         "Run an LDAP user sync now. A dry run reports changes without applying them.",
         {
@@ -2957,7 +2918,7 @@ CAPABILITIES = [
             "required": ["type"],
         },
     ),
-    _read_cap(
+    _cap(
         "n8n.get_saml_config",
         "Read the SAML single sign-on configuration. The signing private key is never returned.",
     ),
@@ -3022,7 +2983,7 @@ CAPABILITIES = [
             "relayState": _str("Default relay state (e.g. your n8n URL)"),
         },
     ),
-    _read_cap(
+    _cap(
         "n8n.get_oidc_config",
         "Read the OIDC single sign-on configuration. The client secret is never returned.",
     ),
@@ -3059,7 +3020,7 @@ CAPABILITIES = [
             ),
         },
     ),
-    _read_cap(
+    _cap(
         "n8n.get_otel_settings",
         "Read the OpenTelemetry tracing settings. Exporter header values are hidden.",
     ),
@@ -3107,7 +3068,7 @@ CAPABILITIES = [
             "productionExecutionsOnly": _bool("Trace only production executions"),
         },
     ),
-    _write_cap(
+    _cap(
         "n8n.test_otel_trace",
         "Send one test span to an OTLP collector. Omitted fields use the stored settings.",
         {
@@ -3134,15 +3095,15 @@ CAPABILITIES = [
             },
         },
     ),
-    _read_cap(
+    _cap(
         "n8n.list_log_streaming_event_types",
         "List the event names that can be streamed to a log destination.",
     ),
-    _read_cap(
+    _cap(
         "n8n.list_log_streaming_destinations",
         "List log streaming destinations. Header values and URL credentials are hidden.",
     ),
-    _read_cap(
+    _cap(
         "n8n.get_log_streaming_destination",
         "Get one log streaming destination. Header values and URL credentials are hidden.",
         {
@@ -3151,7 +3112,7 @@ CAPABILITIES = [
             "required": ["destination_id"],
         },
     ),
-    _write_cap(
+    _cap(
         "n8n.create_log_streaming_destination",
         "Create a webhook, syslog or Sentry destination for n8n events.",
         {
@@ -3163,7 +3124,7 @@ CAPABILITIES = [
             "required": ["type"],
         },
     ),
-    _write_cap(
+    _cap(
         "n8n.update_log_streaming_destination",
         "Change a log streaming destination. A new url, host or dsn needs its headers sent again.",
         {
@@ -3175,7 +3136,7 @@ CAPABILITIES = [
             "required": ["destination_id"],
         },
     ),
-    _write_cap(
+    _cap(
         "n8n.delete_log_streaming_destination",
         "Delete a log streaming destination.",
         {
@@ -3184,7 +3145,7 @@ CAPABILITIES = [
             "required": ["destination_id"],
         },
     ),
-    _write_cap(
+    _cap(
         "n8n.test_log_streaming_destination",
         "Send a test event to a log streaming destination.",
         {
@@ -3195,7 +3156,7 @@ CAPABILITIES = [
     ),
     *_type_policy_capabilities("node_type", "node type"),
     *_type_policy_capabilities("credential_type", "credential type"),
-    _read_cap(
+    _cap(
         "n8n.list_promotion_providers",
         "List the Git providers used for promotions between instances.",
         {
@@ -3203,7 +3164,7 @@ CAPABILITIES = [
             "properties": {"limit": _limit_prop(), "cursor": _cursor_prop()},
         },
     ),
-    _write_cap(
+    _cap(
         "n8n.create_promotion_provider",
         "Add a Git or GitLab provider for promotions. SSH providers return a public deploy key.",
         {
@@ -3237,7 +3198,7 @@ CAPABILITIES = [
             "required": ["name", "type", "authType"],
         },
     ),
-    _read_cap(
+    _cap(
         "n8n.get_promotion_provider",
         "Get a promotion provider, including its SSH public key or GitLab base URL.",
         {
@@ -3246,7 +3207,7 @@ CAPABILITIES = [
             "required": ["provider_id"],
         },
     ),
-    _write_cap(
+    _cap(
         "n8n.update_promotion_provider",
         "Rename a promotion provider, rotate its credentials or change its GitLab base URL.",
         {
@@ -3277,7 +3238,7 @@ CAPABILITIES = [
             "required": ["provider_id"],
         },
     ),
-    _write_cap(
+    _cap(
         "n8n.delete_promotion_provider",
         "Delete a promotion provider.",
         {
@@ -3286,7 +3247,7 @@ CAPABILITIES = [
             "required": ["provider_id"],
         },
     ),
-    _read_cap(
+    _cap(
         "n8n.list_promotion_repositories",
         "List GitLab repositories a promotion provider's token can push to.",
         {
@@ -3300,7 +3261,7 @@ CAPABILITIES = [
             "required": ["provider_id"],
         },
     ),
-    _read_cap(
+    _cap(
         "n8n.list_promotion_branches",
         "List branches of a GitLab repository and mark its default branch.",
         {
@@ -3319,7 +3280,7 @@ CAPABILITIES = [
             "required": ["provider_id", "repository_id"],
         },
     ),
-    _read_cap(
+    _cap(
         "n8n.list_promotion_connections",
         "List promotion connections with their apply and promote setups.",
         {
@@ -3338,7 +3299,7 @@ CAPABILITIES = [
             },
         },
     ),
-    _write_cap(
+    _cap(
         "n8n.create_promotion_connection",
         "Connect a Git repository for promotions. Only one instance connection can exist.",
         {
@@ -3374,12 +3335,12 @@ CAPABILITIES = [
             "required": ["name", "scope", "providerId", "remoteUrl"],
         },
     ),
-    _read_cap(
+    _cap(
         "n8n.get_promotion_connection",
         "Get a promotion connection, including whether each direction is cloned locally.",
         _promotion_connection_schema(),
     ),
-    _write_cap(
+    _cap(
         "n8n.update_promotion_connection",
         "Rename a promotion connection or change its repository or provider.",
         _promotion_connection_schema(
@@ -3392,12 +3353,12 @@ CAPABILITIES = [
             }
         ),
     ),
-    _write_cap(
+    _cap(
         "n8n.delete_promotion_connection",
         "Delete a promotion connection with its setups, project links and local checkouts.",
         _promotion_connection_schema(),
     ),
-    _write_cap(
+    _cap(
         "n8n.set_promotion_apply_config",
         "Create or replace the apply setup (the branch n8n imports from).",
         _promotion_connection_schema(
@@ -3410,21 +3371,21 @@ CAPABILITIES = [
             ["branchName"],
         ),
     ),
-    _write_cap(
+    _cap(
         "n8n.set_promotion_promote_config",
         "Create or replace the promote setup (the branch n8n pushes to).",
         _promotion_connection_schema(
             _promote_config_props(), ["baseBranchName", "createBranchOnPromotion"]
         ),
     ),
-    _write_cap(
+    _cap(
         "n8n.delete_promotion_config",
         "Remove the apply or promote setup from a promotion connection.",
         _promotion_connection_schema(
             {"direction": _promotion_direction_prop()}, ["direction"]
         ),
     ),
-    _write_cap(
+    _cap(
         "n8n.clone_promotion_checkout",
         "Clone one direction's branch onto the instance so it can promote or apply.",
         _promotion_connection_schema(
@@ -3435,19 +3396,19 @@ CAPABILITIES = [
             ["direction"],
         ),
     ),
-    _write_cap(
+    _cap(
         "n8n.disconnect_promotion_checkout",
         "Remove one direction's local checkout. The setup and credentials are kept.",
         _promotion_connection_schema(
             {"direction": _promotion_direction_prop()}, ["direction"]
         ),
     ),
-    _read_cap(
+    _cap(
         "n8n.list_promotion_connection_projects",
         "List the projects linked to a project-scoped promotion connection.",
         _promotion_connection_schema(),
     ),
-    _write_cap(
+    _cap(
         "n8n.link_promotion_project",
         "Link a team project to a project-scoped promotion connection.",
         _promotion_connection_schema(
@@ -3458,14 +3419,14 @@ CAPABILITIES = [
             ["project_id"],
         ),
     ),
-    _write_cap(
+    _cap(
         "n8n.unlink_promotion_project",
         "Unlink a project from a promotion connection.",
         _promotion_connection_schema(
             {"project_id": _project_id_prop()}, ["project_id"]
         ),
     ),
-    _write_cap(
+    _cap(
         "n8n.promote_package",
         "Export every team project, commit it and push it to the promote branch.",
         _promotion_connection_schema(
@@ -3479,7 +3440,7 @@ CAPABILITIES = [
             ["commitMessage"],
         ),
     ),
-    _write_cap(
+    _cap(
         "n8n.apply_package",
         "Import the apply branch into the instance, or report bindings that need setup first.",
         _promotion_connection_schema(
@@ -3491,7 +3452,7 @@ CAPABILITIES = [
             }
         ),
     ),
-    _write_cap(
+    _cap(
         "n8n.continue_apply_package",
         "Finish an apply that was blocked on bindings, optionally confirming destructive changes.",
         _promotion_connection_schema(
@@ -3505,7 +3466,7 @@ CAPABILITIES = [
             ["expectedSource"],
         ),
     ),
-    _read_cap(
+    _cap(
         "n8n.list_promotion_changes",
         "List a project's workflows that differ from its promotion branch in one direction.",
         {
@@ -3528,7 +3489,7 @@ CAPABILITIES = [
             "required": ["project_id", "direction"],
         },
     ),
-    _write_cap(
+    _cap(
         "n8n.promote_project_selection",
         "Push selected workflows of a team project to its promote branch.",
         {
@@ -3546,7 +3507,7 @@ CAPABILITIES = [
             "required": ["project_id", "workflowIds"],
         },
     ),
-    _write_cap(
+    _cap(
         "n8n.apply_project_selection",
         "Import selected workflows from a project's apply branch.",
         {
@@ -3564,7 +3525,7 @@ CAPABILITIES = [
             "required": ["project_id", "workflowIds"],
         },
     ),
-    _write_cap(
+    _cap(
         "n8n.continue_apply_project_selection",
         "Finish a project selection apply that was blocked on bindings.",
         {
@@ -3584,3 +3545,8 @@ CAPABILITIES = [
         },
     ),
 ]
+
+from annotations import ANNOTATIONS
+from clawband_connector import annotations as _annotations
+
+CAPABILITIES = _annotations.apply(CAPABILITIES, ANNOTATIONS)
