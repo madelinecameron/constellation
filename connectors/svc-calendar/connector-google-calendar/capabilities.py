@@ -470,7 +470,6 @@ CAPABILITIES = [
     {
         "capability_id": "google_calendar.create_event",
         "provider": "google_calendar",
-        "destructive": True,
         "description": "Create an event",
         "parameter_schema": {
             "type": "object",
@@ -534,7 +533,6 @@ CAPABILITIES = [
     {
         "capability_id": "google_calendar.update_event",
         "provider": "google_calendar",
-        "destructive": True,
         "description": "Patch fields on an event",
         "parameter_schema": {
             "type": "object",
@@ -615,7 +613,6 @@ CAPABILITIES = [
     {
         "capability_id": "google_calendar.move_event",
         "provider": "google_calendar",
-        "destructive": True,
         "description": "Move an event between calendars",
         "parameter_schema": {
             "type": "object",
@@ -636,7 +633,6 @@ CAPABILITIES = [
     {
         "capability_id": "google_calendar.respond_event",
         "provider": "google_calendar",
-        "destructive": True,
         "description": "RSVP to an invitation by patching the attendees array",
         "parameter_schema": {
             "type": "object",
@@ -752,7 +748,6 @@ CAPABILITIES = [
     {
         "capability_id": "google_calendar.quick_add_event",
         "provider": "google_calendar",
-        "destructive": True,
         "description": "Create an event from a free-form text description",
         "parameter_schema": {
             "type": "object",
@@ -839,7 +834,6 @@ CAPABILITIES = [
         "capability_id": "google_calendar.create_calendar",
         "provider": "google_calendar",
         "description": "Create a new secondary calendar owned by the user",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": _CALENDAR_FIELDS,
@@ -852,7 +846,6 @@ CAPABILITIES = [
         "capability_id": "google_calendar.update_calendar",
         "provider": "google_calendar",
         "description": "Change a calendar's title, description, location, time zone, or event labels",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -956,7 +949,6 @@ CAPABILITIES = [
         "capability_id": "google_calendar.subscribe_calendar",
         "provider": "google_calendar",
         "description": "Add an existing calendar to the user's calendar list",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -975,7 +967,6 @@ CAPABILITIES = [
         "capability_id": "google_calendar.update_calendar_list_entry",
         "provider": "google_calendar",
         "description": "Change how a calendar appears in the user's list (name, color, hidden, reminders)",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -1014,7 +1005,6 @@ CAPABILITIES = [
         "capability_id": "google_calendar.watch_calendar_list",
         "provider": "google_calendar",
         "description": "Send push notifications to a webhook when the calendar list changes",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -1039,7 +1029,6 @@ CAPABILITIES = [
         "capability_id": "google_calendar.import_event",
         "provider": "google_calendar",
         "description": "Import a private copy of an existing event by its iCalendar UID",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -1103,7 +1092,6 @@ CAPABILITIES = [
         "capability_id": "google_calendar.watch_events",
         "provider": "google_calendar",
         "description": "Send push notifications to a webhook when events on a calendar change",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -1150,7 +1138,6 @@ CAPABILITIES = [
         "capability_id": "google_calendar.create_acl_rule",
         "provider": "google_calendar",
         "description": "Share a calendar with a user, group, domain, or the public",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -1179,7 +1166,6 @@ CAPABILITIES = [
         "capability_id": "google_calendar.update_acl_rule",
         "provider": "google_calendar",
         "description": "Change the access role on an existing calendar sharing rule",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -1219,7 +1205,6 @@ CAPABILITIES = [
         "capability_id": "google_calendar.watch_acl",
         "provider": "google_calendar",
         "description": "Send push notifications to a webhook when a calendar's sharing rules change",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -1261,7 +1246,6 @@ CAPABILITIES = [
         "capability_id": "google_calendar.watch_settings",
         "provider": "google_calendar",
         "description": "Send push notifications to a webhook when user settings change",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": _CHANNEL,
@@ -1294,3 +1278,8 @@ CAPABILITIES = [
         "scope_options": _SCOPE_OPTIONS,
     },
 ]
+
+from annotations import ANNOTATIONS
+from clawband_connector import annotations as _annotations
+
+CAPABILITIES = _annotations.apply(CAPABILITIES, ANNOTATIONS)

@@ -529,7 +529,6 @@ CAPABILITIES = [
         "capability_id": "outlook_calendar.create_event",
         "provider": "outlook_calendar",
         "description": "Create a calendar event",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -600,7 +599,6 @@ CAPABILITIES = [
         "capability_id": "outlook_calendar.update_event",
         "provider": "outlook_calendar",
         "description": "Patch fields on an existing event",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -644,7 +642,6 @@ CAPABILITIES = [
         "capability_id": "outlook_calendar.respond_event",
         "provider": "outlook_calendar",
         "description": "Accept, tentatively accept, or decline an invitation",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -727,7 +724,6 @@ CAPABILITIES = [
         "capability_id": "outlook_calendar.forward_event",
         "provider": "outlook_calendar",
         "description": "Forward an existing event to additional recipients",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -828,7 +824,6 @@ CAPABILITIES = [
         "capability_id": "outlook_calendar.dismiss_reminder",
         "provider": "outlook_calendar",
         "description": "Dismiss the reminder for an event",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -846,7 +841,6 @@ CAPABILITIES = [
         "capability_id": "outlook_calendar.snooze_reminder",
         "provider": "outlook_calendar",
         "description": "Snooze an event reminder until a new time",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -904,7 +898,6 @@ CAPABILITIES = [
         "capability_id": "outlook_calendar.create_calendar",
         "provider": "outlook_calendar",
         "description": "Create a new calendar",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -927,7 +920,6 @@ CAPABILITIES = [
         "capability_id": "outlook_calendar.update_calendar",
         "provider": "outlook_calendar",
         "description": "Rename, recolor, or set a calendar as default",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -1033,7 +1025,6 @@ CAPABILITIES = [
         "capability_id": "outlook_calendar.create_calendar_group",
         "provider": "outlook_calendar",
         "description": "Create a calendar group",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -1051,7 +1042,6 @@ CAPABILITIES = [
         "capability_id": "outlook_calendar.update_calendar_group",
         "provider": "outlook_calendar",
         "description": "Rename a calendar group",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -1128,7 +1118,6 @@ CAPABILITIES = [
         "capability_id": "outlook_calendar.create_calendar_permission",
         "provider": "outlook_calendar",
         "description": "Share a calendar with a person at a chosen access level",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -1160,7 +1149,6 @@ CAPABILITIES = [
         "capability_id": "outlook_calendar.update_calendar_permission",
         "provider": "outlook_calendar",
         "description": "Change the access level of an existing calendar share",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -1228,7 +1216,6 @@ CAPABILITIES = [
         "capability_id": "outlook_calendar.add_event_attachment",
         "provider": "outlook_calendar",
         "description": "Attach a small file (up to 3 MB) to an event",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -1281,7 +1268,6 @@ CAPABILITIES = [
         "capability_id": "outlook_calendar.create_event_extension",
         "provider": "outlook_calendar",
         "description": "Store custom key-value data on an event as an open extension",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -1322,7 +1308,6 @@ CAPABILITIES = [
         "capability_id": "outlook_calendar.update_event_extension",
         "provider": "outlook_calendar",
         "description": "Update custom data stored on an event",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -1389,7 +1374,6 @@ CAPABILITIES = [
         "capability_id": "outlook_calendar.create_category",
         "provider": "outlook_calendar",
         "description": "Create an Outlook category for tagging events",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -1408,7 +1392,6 @@ CAPABILITIES = [
         "capability_id": "outlook_calendar.update_category",
         "provider": "outlook_calendar",
         "description": "Change the color of an Outlook category",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -1450,7 +1433,6 @@ CAPABILITIES = [
         "capability_id": "outlook_calendar.update_mailbox_settings",
         "provider": "outlook_calendar",
         "description": "Update the user's time zone or working hours",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -1653,7 +1635,6 @@ CAPABILITIES = [
         "capability_id": "outlook_calendar.create_shared_event",
         "provider": "outlook_calendar",
         "description": "Create an event on a calendar another user shared or delegated to you",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -1671,7 +1652,6 @@ CAPABILITIES = [
         "capability_id": "outlook_calendar.update_shared_event",
         "provider": "outlook_calendar",
         "description": "Patch fields on an event in a shared or delegated calendar",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -1704,7 +1684,6 @@ CAPABILITIES = [
         "capability_id": "outlook_calendar.respond_shared_event",
         "provider": "outlook_calendar",
         "description": "Accept, tentatively accept, or decline an invite on a shared calendar",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -1763,7 +1742,6 @@ CAPABILITIES = [
         "capability_id": "outlook_calendar.forward_shared_event",
         "provider": "outlook_calendar",
         "description": "Forward an event on a shared or delegated calendar to more recipients",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -1871,7 +1849,6 @@ CAPABILITIES = [
         "capability_id": "outlook_calendar.create_group_event",
         "provider": "outlook_calendar",
         "description": "Create an event on a Microsoft 365 group calendar",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -1888,7 +1865,6 @@ CAPABILITIES = [
         "capability_id": "outlook_calendar.update_group_event",
         "provider": "outlook_calendar",
         "description": "Patch fields on a Microsoft 365 group calendar event",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -1987,3 +1963,8 @@ CAPABILITIES = [
         "scope_options": _SCOPE_OPTIONS,
     },
 ]
+
+from annotations import ANNOTATIONS
+from clawband_connector import annotations as _annotations
+
+CAPABILITIES = _annotations.apply(CAPABILITIES, ANNOTATIONS)

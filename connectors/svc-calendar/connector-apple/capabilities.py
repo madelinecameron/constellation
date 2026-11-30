@@ -239,7 +239,6 @@ CAPABILITIES = [
         "capability_id": "apple_calendar.create_event",
         "provider": "apple_calendar",
         "description": "Create a new event via PUT of an iCalendar (RFC 5545) body",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -269,7 +268,6 @@ CAPABILITIES = [
         "capability_id": "apple_calendar.update_event",
         "provider": "apple_calendar",
         "description": "Update an event by fetching, mutating, and PUT-ing back with If-Match",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -385,7 +383,6 @@ CAPABILITIES = [
         "capability_id": "apple_calendar.create_calendar",
         "provider": "apple_calendar",
         "description": "Create a new iCloud calendar (MKCALENDAR)",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -415,7 +412,6 @@ CAPABILITIES = [
         "capability_id": "apple_calendar.update_calendar",
         "provider": "apple_calendar",
         "description": "Rename, recolor, reorder, or re-describe a calendar (PROPPATCH)",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -479,7 +475,6 @@ CAPABILITIES = [
         "capability_id": "apple_calendar.import_event_ics",
         "provider": "apple_calendar",
         "description": "Create an event from a full iCalendar object, keeping recurrence rules and alarms",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -499,7 +494,6 @@ CAPABILITIES = [
         "capability_id": "apple_calendar.move_event",
         "provider": "apple_calendar",
         "description": "Move an event to another calendar (WebDAV MOVE)",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -541,7 +535,6 @@ CAPABILITIES = [
         "capability_id": "apple_calendar.create_todo",
         "provider": "apple_calendar",
         "description": "Add an open task with optional notes, due date and priority to a task calendar",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -566,7 +559,6 @@ CAPABILITIES = [
         "capability_id": "apple_calendar.update_todo",
         "provider": "apple_calendar",
         "description": "Edit or complete a task, keeping every property you do not change",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -649,7 +641,6 @@ CAPABILITIES = [
         "capability_id": "apple_calendar.respond_to_invitation",
         "provider": "apple_calendar",
         "description": "Accept, decline, or tentatively accept an invitation; iCloud emails the organizer",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -719,7 +710,6 @@ CAPABILITIES = [
         "capability_id": "apple_calendar.share_calendar",
         "provider": "apple_calendar",
         "description": "Invite people to a calendar or change their access; iCloud emails each invitee and may refuse some",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -785,7 +775,6 @@ CAPABILITIES = [
         "capability_id": "apple_calendar.publish_calendar",
         "provider": "apple_calendar",
         "description": "Make a calendar public; anyone with the returned link can subscribe",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {"calendar_url": _CALENDAR_URL},
@@ -874,3 +863,8 @@ CAPABILITIES = [
         "scope_options": _SCOPE_OPTIONS,
     },
 ]
+
+from annotations import ANNOTATIONS
+from clawband_connector import annotations as _annotations
+
+CAPABILITIES = _annotations.apply(CAPABILITIES, ANNOTATIONS)
