@@ -3928,15 +3928,15 @@ class TestCapabilityDeclarations:
             scope = cap["required_scopes"][0]
             assert cap["capability_id"] in options[scope], cap["capability_id"]
 
-    def test_writes_are_destructive(self):
+    def test_writes_are_not_read(self):
         for cap_id, route in ROUTES.items():
             cap = next(c for c in CAPABILITIES if c["capability_id"] == cap_id)
             is_write = route.method != "GET" and cap_id not in READ_ONLY_POSTS
             expected = is_write or cap_id in MUTATING_GETS
-            assert bool(cap.get("destructive")) == expected, cap_id
+            assert (cap["effect"] != "read") == expected, cap_id
 
     def test_default_scope_options_are_not_destructive(self):
-        destructive = {c["capability_id"] for c in CAPABILITIES if c.get("destructive")}
+        destructive = {c["capability_id"] for c in CAPABILITIES if c["effect"] != "read"}
         for cap in CAPABILITIES:
             for opt in cap.get("scope_options", []):
                 if opt["default"]:
