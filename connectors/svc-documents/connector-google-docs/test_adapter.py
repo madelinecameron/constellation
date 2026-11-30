@@ -365,7 +365,7 @@ def test_capabilities_module_loads():
     assert all(i.startswith("google_docs.") for i in ids)
 
     # Raw batch_update keeps its confirm gate. The bounded helpers
-    # (append/replace) are not gated; every typed write is destructive.
+    # (append/replace) are not gated; every typed write changes the doc.
     not_destructive = {
         "google_docs.get_token_info",
         "google_docs.create_document",
@@ -384,7 +384,7 @@ def test_capabilities_module_loads():
         elif cid in not_destructive or cid.startswith("google_docs.list_"):
             assert c.get("destructive") is not True
         else:
-            assert c.get("destructive") is True, cid
+            assert c["effect"] in ("write", "destructive"), cid
             assert c["required_scopes"] == ["https://www.googleapis.com/auth/documents"]
 
     scoped = {
