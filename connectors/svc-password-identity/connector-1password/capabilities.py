@@ -196,7 +196,6 @@ CAPABILITIES = [
         "capability_id": "one_password.create_item",
         "provider": "1password",
         "description": "Create a new item",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -405,3 +404,8 @@ CAPABILITIES = [
         "scope_options": _SCOPE_OPTIONS,
     },
 ]
+
+from annotations import ANNOTATIONS
+from clawband_connector import annotations as _annotations
+
+CAPABILITIES = _annotations.apply(CAPABILITIES, ANNOTATIONS)
