@@ -226,7 +226,6 @@ CAPABILITIES = [
             "required": ["account_id"],
         },
         "required_scopes": [SCOPE_SIGNATURE],
-        "destructive": True,
     },
     {
         "capability_id": "docusign.send_envelope",
@@ -241,7 +240,6 @@ CAPABILITIES = [
             "required": ["account_id", "envelope_id"],
         },
         "required_scopes": [SCOPE_SIGNATURE],
-        "destructive": True,
     },
     {
         "capability_id": "docusign.void_envelope",
@@ -278,7 +276,6 @@ CAPABILITIES = [
             "required": ["account_id", "envelope_id"],
         },
         "required_scopes": [SCOPE_SIGNATURE],
-        "destructive": True,
     },
     {
         "capability_id": "docusign.list_recipients",
@@ -322,7 +319,6 @@ CAPABILITIES = [
             "required": ["account_id", "envelope_id"],
         },
         "required_scopes": [SCOPE_SIGNATURE],
-        "destructive": True,
     },
     {
         "capability_id": "docusign.delete_recipient",
@@ -1038,7 +1034,6 @@ def _workflow_caps(parent: str, scoped) -> list:
                 | {"description": "Bulk send list ID from list_bulk_send_lists."},
             ),
             [pid],
-            destructive=True,
         ),
         _cap(
             f"docusign.delete_{parent}_scheduled_sending",
@@ -1052,7 +1047,6 @@ def _workflow_caps(parent: str, scoped) -> list:
             f"Add a workflow step, such as a pause, to the {noun}",
             scoped(**step_fields),
             [pid],
-            destructive=True,
         ),
         _cap(
             f"docusign.get_{parent}_workflow_step",
@@ -1065,7 +1059,6 @@ def _workflow_caps(parent: str, scoped) -> list:
             f"Change one workflow step on the {noun}",
             scoped(**step, **step_fields),
             [pid, "workflow_step_id"],
-            destructive=True,
         ),
         _cap(
             f"docusign.delete_{parent}_workflow_step",
@@ -1085,7 +1078,6 @@ def _workflow_caps(parent: str, scoped) -> list:
             f"Set how long {a_noun} waits before routing to the next recipients",
             scoped(**step, **delay_fields),
             [pid, "workflow_step_id"],
-            destructive=True,
         ),
         _cap(
             f"docusign.delete_{parent}_delayed_routing",
@@ -1347,21 +1339,18 @@ def _signature_caps(owner: str) -> list:
             f"Add signatures or {kind} to the {noun} list",
             base(**create_props),
             [*req, "signatures"],
-            destructive=True,
         ),
         _cap(
             f"docusign.update_{owner}_signatures",
             f"Change several of the {noun} signatures or {kind}",
             base(signatures=create_props["signatures"]),
             [*req, "signatures"],
-            destructive=True,
         ),
         _cap(
             f"docusign.update_{owner}_signature",
             f"Change one of the {noun} signatures or {kind}",
             base(**sig, **_SIGNATURE_FIELD_PROPS),
             [*req, "signature_id"],
-            destructive=True,
         ),
         _cap(
             f"docusign.delete_{owner}_signature",
@@ -1390,7 +1379,6 @@ def _signature_caps(owner: str) -> list:
                 **_IMAGE_UPLOAD_PROPS,
             ),
             [*req, "signature_id", "image_type", "image_base64"],
-            destructive=True,
         ),
         _cap(
             f"docusign.delete_{owner}_signature_image",
@@ -1581,7 +1569,6 @@ _EXTENDED_CAPABILITIES = [
             ),
         ),
         ["envelope_id"],
-        destructive=True,
     ),
     _cap(
         "docusign.purge_envelope_documents",
@@ -1621,7 +1608,6 @@ _EXTENDED_CAPABILITIES = [
         "Change the reminder and expiration settings for an envelope",
         _env(**_NOTIFICATION_PROPS),
         ["envelope_id"],
-        destructive=True,
     ),
     _cap(
         "docusign.add_recipients",
@@ -1633,7 +1619,6 @@ _EXTENDED_CAPABILITIES = [
             ),
         ),
         ["envelope_id"],
-        destructive=True,
     ),
     _cap(
         "docusign.create_recipient_preview_view",
@@ -1649,14 +1634,12 @@ _EXTENDED_CAPABILITIES = [
         "Add tabs (fields) for a recipient on an envelope",
         _env_recipient(tabs=_tabs_prop()),
         ["envelope_id", "recipient_id", "tabs"],
-        destructive=True,
     ),
     _cap(
         "docusign.update_recipient_tabs",
         "Update a recipient's existing tabs (fields) on an envelope",
         _env_recipient(tabs=_tabs_prop()),
         ["envelope_id", "recipient_id", "tabs"],
-        destructive=True,
     ),
     _cap(
         "docusign.delete_recipient_tabs",
@@ -1676,7 +1659,6 @@ _EXTENDED_CAPABILITIES = [
         "Change which envelope documents a recipient can see",
         _env_recipient(**_VISIBILITY_PROPS),
         ["envelope_id", "recipient_id", "document_visibility"],
-        destructive=True,
     ),
     _cap(
         "docusign.get_recipient_consumer_disclosure",
@@ -1721,14 +1703,12 @@ _EXTENDED_CAPABILITIES = [
         "Add custom metadata fields to an envelope",
         _env(**_CUSTOM_FIELD_PROPS),
         ["envelope_id"],
-        destructive=True,
     ),
     _cap(
         "docusign.update_envelope_custom_fields",
         "Update custom metadata fields on an envelope",
         _env(**_CUSTOM_FIELD_PROPS),
         ["envelope_id"],
-        destructive=True,
     ),
     _cap(
         "docusign.delete_envelope_custom_fields",
@@ -1748,14 +1728,12 @@ _EXTENDED_CAPABILITIES = [
         "Add custom name and value fields to an envelope document",
         _env_document(**_DOCUMENT_FIELD_PROPS),
         ["envelope_id", "document_id", "document_fields"],
-        destructive=True,
     ),
     _cap(
         "docusign.update_document_fields",
         "Update custom name and value fields on an envelope document",
         _env_document(**_DOCUMENT_FIELD_PROPS),
         ["envelope_id", "document_id", "document_fields"],
-        destructive=True,
     ),
     _cap(
         "docusign.delete_document_fields",
@@ -1808,14 +1786,12 @@ _EXTENDED_CAPABILITIES = [
         "Add tabs (fields) to an envelope document",
         _env_document(tabs=_tabs_prop()),
         ["envelope_id", "document_id", "tabs"],
-        destructive=True,
     ),
     _cap(
         "docusign.update_document_tabs",
         "Update tabs (fields) on an envelope document",
         _env_document(tabs=_tabs_prop()),
         ["envelope_id", "document_id", "tabs"],
-        destructive=True,
     ),
     _cap(
         "docusign.delete_document_tabs",
@@ -1848,7 +1824,6 @@ _EXTENDED_CAPABILITIES = [
             rotate=_string("Direction to rotate the page.", enum=["left", "right"]),
         ),
         ["envelope_id", "document_id", "page_number", "rotate"],
-        destructive=True,
     ),
     _cap(
         "docusign.delete_document_page",
@@ -1888,7 +1863,6 @@ _EXTENDED_CAPABILITIES = [
             ),
         ),
         ["envelope_id"],
-        destructive=True,
     ),
     _cap(
         "docusign.update_envelope_email_settings",
@@ -1905,7 +1879,6 @@ _EXTENDED_CAPABILITIES = [
             ),
         ),
         ["envelope_id"],
-        destructive=True,
     ),
     _cap(
         "docusign.delete_envelope_email_settings",
@@ -1931,21 +1904,18 @@ _EXTENDED_CAPABILITIES = [
         "Lock an envelope so only this caller can edit it",
         _env(**_LOCK_CREATE_PROPS),
         ["envelope_id"],
-        destructive=True,
     ),
     _cap(
         "docusign.update_envelope_lock",
         "Extend or change the edit lock on an envelope",
         _env(lock_token=_lock_token_prop(), **_LOCK_CREATE_PROPS),
         ["envelope_id", "lock_token"],
-        destructive=True,
     ),
     _cap(
         "docusign.delete_envelope_lock",
         "Release the edit lock on an envelope",
         _env(lock_token=_lock_token_prop()),
         ["envelope_id", "lock_token"],
-        destructive=True,
     ),
     _cap(
         "docusign.list_envelope_templates",
@@ -1987,7 +1957,6 @@ _EXTENDED_CAPABILITIES = [
             ),
         ),
         ["envelope_id", "document_templates"],
-        destructive=True,
     ),
     _cap(
         "docusign.remove_document_template",
@@ -2001,14 +1970,12 @@ _EXTENDED_CAPABILITIES = [
         "Create a URL that opens a draft envelope in the DocuSign sending screen",
         _env(return_url=_return_url_prop()),
         ["envelope_id", "return_url"],
-        destructive=True,
     ),
     _cap(
         "docusign.create_correct_view",
         "Create a URL that opens an in-flight envelope in the correction screen",
         _env(return_url=_return_url_prop()),
         ["envelope_id", "return_url"],
-        destructive=True,
     ),
     _cap(
         "docusign.revoke_correct_view",
@@ -2022,7 +1989,6 @@ _EXTENDED_CAPABILITIES = [
         "Create a URL that opens a draft envelope in the DocuSign editor",
         _env(return_url=_return_url_prop()),
         ["envelope_id", "return_url"],
-        destructive=True,
     ),
     _cap(
         "docusign.create_shared_view",
@@ -2043,7 +2009,6 @@ _EXTENDED_CAPABILITIES = [
             "envelope_id": _envelope_id_prop(),
         },
         ["return_url"],
-        destructive=True,
     ),
     _cap(
         "docusign.download_comments_transcript",
@@ -2140,7 +2105,6 @@ _EXTENDED_CAPABILITIES = [
         "Create a reusable template from documents and recipient roles",
         dict(_TEMPLATE_FIELD_PROPS),
         ["name"],
-        destructive=True,
     ),
     _cap(
         "docusign.update_template",
@@ -2154,14 +2118,12 @@ _EXTENDED_CAPABILITIES = [
         "Share a template with account groups",
         _tpl(group_ids=_id_list("Group IDs from list_groups.", _group_id_prop())),
         ["template_id", "group_ids"],
-        destructive=True,
     ),
     _cap(
         "docusign.unshare_template_from_groups",
         "Stop sharing a template with account groups",
         _tpl(group_ids=_id_list("Group IDs from list_groups.", _group_id_prop())),
         ["template_id", "group_ids"],
-        destructive=True,
     ),
     _cap(
         "docusign.get_template_notification",
@@ -2174,7 +2136,6 @@ _EXTENDED_CAPABILITIES = [
         "Change the default reminder and expiration settings for a template",
         _tpl(**_NOTIFICATION_PROPS),
         ["template_id"],
-        destructive=True,
     ),
     _cap(
         "docusign.list_template_recipients",
@@ -2187,14 +2148,12 @@ _EXTENDED_CAPABILITIES = [
         "Add recipient roles to a template",
         _tpl(**_RECIPIENT_LIST_PROPS),
         ["template_id"],
-        destructive=True,
     ),
     _cap(
         "docusign.update_template_recipients",
         "Update recipient roles on a template",
         _tpl(**_RECIPIENT_LIST_PROPS),
         ["template_id"],
-        destructive=True,
     ),
     _cap(
         "docusign.delete_template_recipient",
@@ -2214,14 +2173,12 @@ _EXTENDED_CAPABILITIES = [
         "Add tabs (fields) for a template recipient role",
         _tpl_recipient(tabs=_tabs_prop()),
         ["template_id", "recipient_id", "tabs"],
-        destructive=True,
     ),
     _cap(
         "docusign.update_template_recipient_tabs",
         "Update tabs (fields) for a template recipient role",
         _tpl_recipient(tabs=_tabs_prop()),
         ["template_id", "recipient_id", "tabs"],
-        destructive=True,
     ),
     _cap(
         "docusign.delete_template_recipient_tabs",
@@ -2241,7 +2198,6 @@ _EXTENDED_CAPABILITIES = [
         "Change which template documents a recipient role can see",
         _tpl_recipient(**_VISIBILITY_PROPS),
         ["template_id", "recipient_id", "document_visibility"],
-        destructive=True,
     ),
     _cap(
         "docusign.list_template_documents",
@@ -2329,7 +2285,6 @@ _EXTENDED_CAPABILITIES = [
             rotate=_string("Direction to rotate the page.", enum=["left", "right"]),
         ),
         ["template_id", "document_id", "page_number", "rotate"],
-        destructive=True,
     ),
     _cap(
         "docusign.delete_template_page",
@@ -2349,14 +2304,12 @@ _EXTENDED_CAPABILITIES = [
         "Add custom metadata fields to a template",
         _tpl(**_CUSTOM_FIELD_PROPS),
         ["template_id"],
-        destructive=True,
     ),
     _cap(
         "docusign.update_template_custom_fields",
         "Update custom metadata fields on a template",
         _tpl(**_CUSTOM_FIELD_PROPS),
         ["template_id"],
-        destructive=True,
     ),
     _cap(
         "docusign.delete_template_custom_fields",
@@ -2376,28 +2329,24 @@ _EXTENDED_CAPABILITIES = [
         "Lock a template so only this caller can edit it",
         _tpl(**_LOCK_CREATE_PROPS),
         ["template_id"],
-        destructive=True,
     ),
     _cap(
         "docusign.update_template_lock",
         "Extend or change the edit lock on a template",
         _tpl(lock_token=_template_lock_token_prop(), **_LOCK_CREATE_PROPS),
         ["template_id", "lock_token"],
-        destructive=True,
     ),
     _cap(
         "docusign.delete_template_lock",
         "Release the edit lock on a template",
         _tpl(lock_token=_template_lock_token_prop()),
         ["template_id", "lock_token"],
-        destructive=True,
     ),
     _cap(
         "docusign.create_template_edit_view",
         "Create a URL that opens a template in the DocuSign editor",
         _tpl(return_url=_return_url_prop()),
         ["template_id", "return_url"],
-        destructive=True,
     ),
     _cap(
         "docusign.create_template_recipient_preview_view",
@@ -2425,7 +2374,6 @@ _EXTENDED_CAPABILITIES = [
             )
         },
         ["template_ids"],
-        destructive=True,
     ),
     _cap(
         "docusign.remove_favorite_templates",
@@ -2436,7 +2384,6 @@ _EXTENDED_CAPABILITIES = [
             )
         },
         ["template_ids"],
-        destructive=True,
     ),
     # -- Account -----------------------------------------------------------
     _cap(
@@ -2640,7 +2587,6 @@ _EXTENDED_CAPABILITIES = [
             "user_ids": _id_list("User IDs from list_users.", _user_id_prop()),
         },
         ["group_id", "user_ids"],
-        destructive=True,
     ),
     _cap(
         "docusign.remove_group_users",
@@ -2749,14 +2695,12 @@ _EXTENDED_CAPABILITIES = [
         "Create a bulk send list of recipients for mass sending",
         dict(_BULK_LIST_PROPS),
         ["name", "bulk_copies"],
-        destructive=True,
     ),
     _cap(
         "docusign.update_bulk_send_list",
         "Replace the name and copies of a bulk send list",
         {"bulk_send_list_id": _bulk_send_list_id_prop(), **_BULK_LIST_PROPS},
         ["bulk_send_list_id", "name", "bulk_copies"],
-        destructive=True,
     ),
     _cap(
         "docusign.delete_bulk_send_list",
@@ -2776,7 +2720,6 @@ _EXTENDED_CAPABILITIES = [
             "batch_name": _string("Name for the resulting batch."),
         },
         ["bulk_send_list_id", "envelope_or_template_id"],
-        destructive=True,
     ),
     _cap(
         "docusign.test_bulk_send_list",
@@ -2823,7 +2766,6 @@ _EXTENDED_CAPABILITIES = [
             "batch_name": _string("New batch name."),
         },
         ["bulk_send_batch_id", "batch_name"],
-        destructive=True,
     ),
     _cap(
         "docusign.list_bulk_send_batch_envelopes",
@@ -2873,14 +2815,12 @@ _EXTENDED_CAPABILITIES = [
         "Share an envelope with other account users",
         _env(shares=_SHARE_ITEMS),
         ["envelope_id", "shares"],
-        destructive=True,
     ),
     _cap(
         "docusign.update_envelope_shares",
         "Change the permissions of several envelope shares",
         _env(shares=_SHARE_ITEMS),
         ["envelope_id", "shares"],
-        destructive=True,
     ),
     _cap(
         "docusign.delete_envelope_shares",
@@ -2898,7 +2838,6 @@ _EXTENDED_CAPABILITIES = [
             custom_message=_string("Message included in the share notification."),
         ),
         ["envelope_id", "share_id"],
-        destructive=True,
     ),
     _cap(
         "docusign.delete_envelope_share",
@@ -2941,14 +2880,12 @@ _EXTENDED_CAPABILITIES = [
             **_TRANSFER_RULE_PROPS,
         },
         ["event_type", "to_user_id"],
-        destructive=True,
     ),
     _cap(
         "docusign.update_envelope_transfer_rule",
         "Change one envelope transfer rule",
         {"envelope_transfer_rule_id": _transfer_rule_id_prop(), **_TRANSFER_RULE_PROPS},
         ["envelope_transfer_rule_id"],
-        destructive=True,
     ),
     _cap(
         "docusign.update_envelope_transfer_rules",
@@ -2981,7 +2918,6 @@ _EXTENDED_CAPABILITIES = [
         "Change document visibility for several envelope recipients",
         _env(**_VISIBILITY_LIST_PROPS),
         ["envelope_id", "document_visibility"],
-        destructive=True,
     ),
     _cap(
         "docusign.update_envelope_attachment",
@@ -3018,7 +2954,6 @@ _EXTENDED_CAPABILITIES = [
             ),
         ),
         ["envelope_id", "docgen_form_fields"],
-        destructive=True,
     ),
     _cap(
         "docusign.get_envelope_responsive_html_preview",
@@ -3037,35 +2972,30 @@ _EXTENDED_CAPABILITIES = [
         "Set the signature image for an in-person or captive recipient",
         _env_recipient(**_IMAGE_UPLOAD_PROPS),
         ["envelope_id", "recipient_id", "image_base64"],
-        destructive=True,
     ),
     _cap(
         "docusign.upload_recipient_initials_image",
         "Set the initials image for an in-person or captive recipient",
         _env_recipient(**_IMAGE_UPLOAD_PROPS),
         ["envelope_id", "recipient_id", "image_base64"],
-        destructive=True,
     ),
     _cap(
         "docusign.create_identity_manual_review_view",
         "Create a URL to manually review a recipient's ID verification",
         _env_recipient(),
         ["envelope_id", "recipient_id"],
-        destructive=True,
     ),
     _cap(
         "docusign.create_template_document_tabs",
         "Add tabs (fields) to a template document",
         _tpl_document(tabs=_tabs_prop()),
         ["template_id", "document_id", "tabs"],
-        destructive=True,
     ),
     _cap(
         "docusign.update_template_document_tabs",
         "Update tabs (fields) on a template document",
         _tpl_document(tabs=_tabs_prop()),
         ["template_id", "document_id", "tabs"],
-        destructive=True,
     ),
     _cap(
         "docusign.delete_template_document_tabs",
@@ -3079,14 +3009,12 @@ _EXTENDED_CAPABILITIES = [
         "Add custom name and value fields to a template document",
         _tpl_document(**_DOCUMENT_FIELD_PROPS),
         ["template_id", "document_id", "document_fields"],
-        destructive=True,
     ),
     _cap(
         "docusign.update_template_document_fields",
         "Update custom name and value fields on a template document",
         _tpl_document(**_DOCUMENT_FIELD_PROPS),
         ["template_id", "document_id", "document_fields"],
-        destructive=True,
     ),
     _cap(
         "docusign.delete_template_document_fields",
@@ -3107,7 +3035,6 @@ _EXTENDED_CAPABILITIES = [
         "Change document visibility for several template recipient roles",
         _tpl(**_VISIBILITY_LIST_PROPS),
         ["template_id", "document_visibility"],
-        destructive=True,
     ),
     _cap(
         "docusign.get_template_html_definitions",
@@ -3150,7 +3077,6 @@ _EXTENDED_CAPABILITIES = [
             }
         },
         ["templates"],
-        destructive=True,
     ),
     # -- User administration -------------------------------------------------
     _cap(
@@ -3162,7 +3088,6 @@ _EXTENDED_CAPABILITIES = [
             )
         },
         ["new_users"],
-        destructive=True,
     ),
     _cap(
         "docusign.update_users",
@@ -3172,14 +3097,12 @@ _EXTENDED_CAPABILITIES = [
             "allow_all_languages": _allow_all_languages_prop(),
         },
         ["users"],
-        destructive=True,
     ),
     _cap(
         "docusign.update_user",
         "Change one account user's name, email or permission profile",
         _user(**_USER_FIELD_PROPS, allow_all_languages=_allow_all_languages_prop()),
         ["user_id"],
-        destructive=True,
     ),
     _cap(
         "docusign.close_users",
@@ -3204,7 +3127,6 @@ _EXTENDED_CAPABILITIES = [
             allow_all_languages=_allow_all_languages_prop(),
         ),
         ["user_id", "settings"],
-        destructive=True,
     ),
     _cap(
         "docusign.update_user_profile",
@@ -3216,7 +3138,6 @@ _EXTENDED_CAPABILITIES = [
             }
         ),
         ["user_id", "profile"],
-        destructive=True,
     ),
     _cap(
         "docusign.get_user_profile_image",
@@ -3229,7 +3150,6 @@ _EXTENDED_CAPABILITIES = [
         "Set a user's profile image",
         _user(**_IMAGE_UPLOAD_PROPS),
         ["user_id", "image_base64"],
-        destructive=True,
     ),
     _cap(
         "docusign.delete_user_profile_image",
@@ -3264,7 +3184,6 @@ _EXTENDED_CAPABILITIES = [
             settings_key=_settings_key_prop(),
         ),
         ["user_id", "custom_settings"],
-        destructive=True,
     ),
     _cap(
         "docusign.delete_user_custom_settings",
@@ -3286,14 +3205,12 @@ _EXTENDED_CAPABILITIES = [
             )
         },
         ["groups"],
-        destructive=True,
     ),
     _cap(
         "docusign.update_groups",
         "Rename groups or change their permission profile",
         {"groups": _objects("Groups, each with groupId and the fields to change.")},
         ["groups"],
-        destructive=True,
     ),
     _cap(
         "docusign.delete_groups",
@@ -3316,7 +3233,6 @@ _EXTENDED_CAPABILITIES = [
             "brand_ids": _id_list("Brand IDs from list_brands.", _brand_id_prop()),
         },
         ["group_id", "brand_ids"],
-        destructive=True,
     ),
     _cap(
         "docusign.remove_group_brands",
@@ -3339,7 +3255,6 @@ _EXTENDED_CAPABILITIES = [
             )
         },
         ["signing_groups"],
-        destructive=True,
     ),
     _cap(
         "docusign.update_signing_groups",
@@ -3350,7 +3265,6 @@ _EXTENDED_CAPABILITIES = [
             )
         },
         ["signing_groups"],
-        destructive=True,
     ),
     _cap(
         "docusign.update_signing_group",
@@ -3380,7 +3294,6 @@ _EXTENDED_CAPABILITIES = [
         "Add members to a signing group",
         {"signing_group_id": _signing_group_id_prop(), "users": _SIGNING_GROUP_USERS},
         ["signing_group_id", "users"],
-        destructive=True,
     ),
     _cap(
         "docusign.remove_signing_group_users",
@@ -3404,7 +3317,6 @@ _EXTENDED_CAPABILITIES = [
         "Add contacts to the caller's address book",
         {"contacts": _objects("Contacts, each with name, emails and organization.")},
         ["contacts"],
-        destructive=True,
     ),
     _cap(
         "docusign.update_contacts",
@@ -3415,7 +3327,6 @@ _EXTENDED_CAPABILITIES = [
             )
         },
         ["contacts"],
-        destructive=True,
     ),
     _cap(
         "docusign.delete_contacts",
@@ -3466,7 +3377,6 @@ _EXTENDED_CAPABILITIES = [
             end_date=_string("ISO 8601 date the access ends. Omit for no end."),
         ),
         ["user_id", "agent_user_id", "permission"],
-        destructive=True,
     ),
     _cap(
         "docusign.create_user_authorizations",
@@ -3477,7 +3387,6 @@ _EXTENDED_CAPABILITIES = [
             )
         ),
         ["user_id", "authorizations"],
-        destructive=True,
     ),
     _cap(
         "docusign.update_user_authorization",
@@ -3488,7 +3397,6 @@ _EXTENDED_CAPABILITIES = [
             end_date=_string("ISO 8601 date the access ends."),
         ),
         ["user_id", "authorization_id"],
-        destructive=True,
     ),
     _cap(
         "docusign.delete_user_authorization",
@@ -3531,7 +3439,6 @@ _EXTENDED_CAPABILITIES = [
             )
         ),
         ["user_id", "storage_providers"],
-        destructive=True,
     ),
     _cap(
         "docusign.disconnect_cloud_storage_providers",
@@ -3579,7 +3486,6 @@ _EXTENDED_CAPABILITIES = [
         "Create a sending or signing brand",
         dict(_BRAND_PROPS),
         ["brand_name"],
-        destructive=True,
     ),
     _cap(
         "docusign.update_brand",
@@ -3590,7 +3496,6 @@ _EXTENDED_CAPABILITIES = [
             "replace_brand": _boolean("Replace the whole brand instead of merging."),
         },
         ["brand_id"],
-        destructive=True,
     ),
     _cap(
         "docusign.delete_brand",
@@ -3627,7 +3532,6 @@ _EXTENDED_CAPABILITIES = [
             **_IMAGE_UPLOAD_PROPS,
         },
         ["brand_id", "logo_type", "image_base64"],
-        destructive=True,
     ),
     _cap(
         "docusign.delete_brand_logo",
@@ -3671,7 +3575,6 @@ _EXTENDED_CAPABILITIES = [
         "Create an account-level envelope custom field",
         dict(_CUSTOM_FIELD_DEF_PROPS),
         ["name"],
-        destructive=True,
     ),
     _cap(
         "docusign.update_account_custom_field",
@@ -3681,7 +3584,6 @@ _EXTENDED_CAPABILITIES = [
             **_CUSTOM_FIELD_DEF_PROPS,
         },
         ["custom_field_id"],
-        destructive=True,
     ),
     _cap(
         "docusign.delete_account_custom_field",
@@ -3702,7 +3604,6 @@ _EXTENDED_CAPABILITIES = [
             )
         },
         ["custom_tab"],
-        destructive=True,
     ),
     _cap(
         "docusign.update_custom_tab",
@@ -3712,7 +3613,6 @@ _EXTENDED_CAPABILITIES = [
             "custom_tab": _object_prop("Tab definition fields to change."),
         },
         ["custom_tab_id", "custom_tab"],
-        destructive=True,
     ),
     _cap(
         "docusign.delete_custom_tab",
@@ -3741,7 +3641,6 @@ _EXTENDED_CAPABILITIES = [
             "include": _string("Comma-separated extras to return, such as metadata."),
         },
         ["permission_profile_name"],
-        destructive=True,
     ),
     _cap(
         "docusign.update_permission_profile",
@@ -3753,7 +3652,6 @@ _EXTENDED_CAPABILITIES = [
             "include": _string("Comma-separated extras to return, such as metadata."),
         },
         ["permission_profile_id"],
-        destructive=True,
     ),
     _cap(
         "docusign.delete_permission_profile",
@@ -3772,14 +3670,12 @@ _EXTENDED_CAPABILITIES = [
         "Create a PowerForm self-service signing link from a template",
         {"template_id": _template_id_prop(), **_POWERFORM_PROPS},
         ["template_id", "name"],
-        destructive=True,
     ),
     _cap(
         "docusign.update_powerform",
         "Change a PowerForm's settings or recipients",
         {"powerform_id": _powerform_id_prop(), **_POWERFORM_PROPS},
         ["powerform_id"],
-        destructive=True,
     ),
     _cap(
         "docusign.delete_powerform",
@@ -3815,7 +3711,6 @@ _EXTENDED_CAPABILITIES = [
             )
         },
         ["settings"],
-        destructive=True,
     ),
     _cap(
         "docusign.update_notification_defaults",
@@ -3826,7 +3721,6 @@ _EXTENDED_CAPABILITIES = [
             )
         },
         ["notification_defaults"],
-        destructive=True,
     ),
     _cap(
         "docusign.get_password_rules",
@@ -3843,7 +3737,6 @@ _EXTENDED_CAPABILITIES = [
             )
         },
         ["password_rules"],
-        destructive=True,
     ),
     _cap(
         "docusign.get_tab_settings",
@@ -3860,7 +3753,6 @@ _EXTENDED_CAPABILITIES = [
             )
         },
         ["tab_settings"],
-        destructive=True,
     ),
     _cap(
         "docusign.get_watermark",
@@ -3873,7 +3765,6 @@ _EXTENDED_CAPABILITIES = [
         "Change the account's document watermark",
         dict(_WATERMARK_PROPS),
         [],
-        destructive=True,
     ),
     _cap(
         "docusign.get_watermark_preview",
@@ -3898,7 +3789,6 @@ _EXTENDED_CAPABILITIES = [
             "include_metadata": _boolean("Return setting metadata in the response."),
         },
         ["lang_code", "disclosure"],
-        destructive=True,
     ),
     _cap(
         "docusign.list_bcc_email_archives",
@@ -3921,7 +3811,6 @@ _EXTENDED_CAPABILITIES = [
         "Add a BCC address that receives copies of account emails",
         {"email": _string("Email address that receives the archive copies.")},
         ["email"],
-        destructive=True,
     ),
     _cap(
         "docusign.delete_bcc_email_archive",
@@ -3948,7 +3837,6 @@ _EXTENDED_CAPABILITIES = [
             "enote_configured": _boolean("Whether the eNote integration is on."),
         },
         [],
-        destructive=True,
     ),
     _cap(
         "docusign.delete_enote_configuration",
@@ -4084,7 +3972,6 @@ _EXTENDED_CAPABILITIES = [
         "Create a Connect webhook that publishes envelope events",
         {"configuration": _CONNECT_CONFIGURATION_PROP},
         ["configuration"],
-        destructive=True,
     ),
     _cap(
         "docusign.update_connect_configuration",
@@ -4094,7 +3981,6 @@ _EXTENDED_CAPABILITIES = [
             "configuration": _CONNECT_CONFIGURATION_PROP,
         },
         ["connect_id", "configuration"],
-        destructive=True,
     ),
     _cap(
         "docusign.delete_connect_configuration",
@@ -4136,14 +4022,12 @@ _EXTENDED_CAPABILITIES = [
         "Set the OAuth settings Connect uses to call webhook listeners",
         dict(_CONNECT_OAUTH_PROPS),
         ["authorization_server_url", "client_id"],
-        destructive=True,
     ),
     _cap(
         "docusign.update_connect_oauth_config",
         "Change the OAuth settings Connect uses to call webhook listeners",
         dict(_CONNECT_OAUTH_PROPS),
         [],
-        destructive=True,
     ),
     _cap(
         "docusign.delete_connect_oauth_config",
@@ -4163,7 +4047,6 @@ _EXTENDED_CAPABILITIES = [
         "Generate a new HMAC key for signing Connect messages",
         {},
         [],
-        destructive=True,
     ),
     _cap(
         "docusign.delete_connect_secret",
@@ -4219,7 +4102,6 @@ _EXTENDED_CAPABILITIES = [
         "Retry failed Connect deliveries for one envelope",
         _env(),
         ["envelope_id"],
-        destructive=True,
     ),
     _cap(
         "docusign.retry_connect_envelopes",
@@ -4229,7 +4111,6 @@ _EXTENDED_CAPABILITIES = [
             "synchronous": _boolean("Wait for the retries to finish before returning."),
         },
         ["envelope_ids"],
-        destructive=True,
     ),
     _cap(
         "docusign.republish_connect_envelopes",
@@ -4239,7 +4120,6 @@ _EXTENDED_CAPABILITIES = [
             "configuration": _CONNECT_CONFIGURATION_PROP,
         },
         ["envelope_ids", "configuration"],
-        destructive=True,
     ),
     # -- Notary (current user) ----------------------------------------------
     _cap(
@@ -4257,7 +4137,6 @@ _EXTENDED_CAPABILITIES = [
             "searchable": _boolean("Whether senders can find the notary."),
         },
         [],
-        destructive=True,
         account=False,
     ),
     _cap(
@@ -4268,7 +4147,6 @@ _EXTENDED_CAPABILITIES = [
             "searchable": _boolean("Whether senders can find the notary."),
         },
         [],
-        destructive=True,
         account=False,
     ),
     _cap(
@@ -4306,7 +4184,6 @@ _EXTENDED_CAPABILITIES = [
             **_JURISDICTION_PROPS,
         },
         ["jurisdiction_id"],
-        destructive=True,
         account=False,
     ),
     _cap(
@@ -4314,7 +4191,6 @@ _EXTENDED_CAPABILITIES = [
         "Change one of the caller's notary jurisdictions",
         {"jurisdiction_id": _jurisdiction_id_prop(), **_JURISDICTION_PROPS},
         ["jurisdiction_id"],
-        destructive=True,
         account=False,
     ),
     _cap(
@@ -4372,7 +4248,6 @@ _EXTENDED_CAPABILITIES = [
             ),
         },
         [],
-        destructive=True,
         account=False,
     ),
     _cap(
@@ -4393,3 +4268,8 @@ _EXTENDED_CAPABILITIES = [
 
 CAPABILITIES.extend(_EXTENDED_CAPABILITIES)
 _SCOPE_OPTIONS[0]["capabilities"] = [c["capability_id"] for c in CAPABILITIES]
+
+from annotations import ANNOTATIONS
+from clawband_connector import annotations as _annotations
+
+CAPABILITIES = _annotations.apply(CAPABILITIES, ANNOTATIONS)
