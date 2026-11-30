@@ -175,12 +175,12 @@ _TEAMS_DESTRUCTIVE = {
 
 
 class TestSpecAudit:
-    def test_destructive_flag_matches_spec(self):
+    def test_spec_mutations_are_not_read(self):
         for cap in CAPABILITIES:
-            expected = cap["capability_id"] in _TEAMS_DESTRUCTIVE
-            assert bool(cap.get("destructive")) is expected, (
-                f"{cap['capability_id']}: destructive mismatch"
-            )
+            if cap["capability_id"] in _TEAMS_DESTRUCTIVE:
+                assert cap["effect"] != "read", cap["capability_id"]
+            if cap.get("destructive"):
+                assert cap["effect"] == "destructive", cap["capability_id"]
 
     def test_x_enum_from_targets_known(self):
         known = {c["capability_id"] for c in CAPABILITIES}
@@ -258,6 +258,7 @@ class TestSpecAudit:
             "x-enum-from",
             "x-enum-value-path",
             "x-enum-label-path",
+            "x-scope",
             "anyOf",
             "oneOf",
         }

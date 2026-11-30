@@ -687,7 +687,10 @@ def _sample_params(cap: dict) -> dict:
 class TestSpecAudit:
     def test_destructive_flag_matches_spec(self):
         for cap in CAPABILITIES:
-            expected = cap["capability_id"] in _TWILIO_DESTRUCTIVE
+            expected = (
+                cap["capability_id"] in _TWILIO_DESTRUCTIVE
+                and cap["effect"] == "destructive"
+            )
             assert bool(cap.get("destructive")) is expected, (
                 f"{cap['capability_id']}: destructive mismatch"
             )

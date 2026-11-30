@@ -1,5 +1,9 @@
 """Microsoft Teams capability declarations for the ConnectorService contract."""
 
+from clawband_connector import annotations as _annotations
+
+from annotations import ANNOTATIONS
+
 SCOPE_TEAM_READ = "https://graph.microsoft.com/Team.ReadBasic.All"
 SCOPE_CHANNEL_MESSAGE_READ = "https://graph.microsoft.com/ChannelMessage.Read.All"
 SCOPE_CHANNEL_MESSAGE_SEND = "https://graph.microsoft.com/ChannelMessage.Send"
@@ -2257,7 +2261,6 @@ CAPABILITIES = [
         },
         "required_scopes": _PRESENCE_RW,
         "scope_options": _SCOPE_OPTIONS,
-        "destructive": True,
     },
     {
         "capability_id": "teams.clear_preferred_presence",
@@ -2293,7 +2296,6 @@ CAPABILITIES = [
         },
         "required_scopes": _PRESENCE_RW,
         "scope_options": _SCOPE_OPTIONS,
-        "destructive": True,
     },
     {
         "capability_id": "teams.get_team",
@@ -2369,7 +2371,6 @@ CAPABILITIES = [
         },
         "required_scopes": _TEAM_CREATE,
         "scope_options": _SCOPE_OPTIONS,
-        "destructive": True,
     },
     {
         "capability_id": "teams.update_team",
@@ -2406,7 +2407,6 @@ CAPABILITIES = [
         },
         "required_scopes": _TEAM_SETTINGS,
         "scope_options": _SCOPE_OPTIONS,
-        "destructive": True,
     },
     {
         "capability_id": "teams.archive_team",
@@ -2425,7 +2425,6 @@ CAPABILITIES = [
         },
         "required_scopes": _TEAM_SETTINGS,
         "scope_options": _SCOPE_OPTIONS,
-        "destructive": True,
     },
     {
         "capability_id": "teams.unarchive_team",
@@ -2438,7 +2437,6 @@ CAPABILITIES = [
         },
         "required_scopes": _TEAM_SETTINGS,
         "scope_options": _SCOPE_OPTIONS,
-        "destructive": True,
     },
     {
         "capability_id": "teams.clone_team",
@@ -2475,7 +2473,6 @@ CAPABILITIES = [
         },
         "required_scopes": _TEAM_CREATE,
         "scope_options": _SCOPE_OPTIONS,
-        "destructive": True,
     },
     {
         "capability_id": "teams.get_team_operation",
@@ -2528,7 +2525,6 @@ CAPABILITIES = [
         },
         "required_scopes": _TEAM_MEMBERS_RW,
         "scope_options": _SCOPE_OPTIONS,
-        "destructive": True,
     },
     {
         "capability_id": "teams.update_team_member",
@@ -2545,7 +2541,6 @@ CAPABILITIES = [
         },
         "required_scopes": _TEAM_MEMBERS_RW,
         "scope_options": _SCOPE_OPTIONS,
-        "destructive": True,
     },
     {
         "capability_id": "teams.remove_team_member",
@@ -2655,7 +2650,6 @@ CAPABILITIES = [
         },
         "required_scopes": _CHANNEL_CREATE,
         "scope_options": _SCOPE_OPTIONS,
-        "destructive": True,
     },
     {
         "capability_id": "teams.update_channel",
@@ -2676,7 +2670,6 @@ CAPABILITIES = [
         },
         "required_scopes": _CHANNEL_SETTINGS,
         "scope_options": _SCOPE_OPTIONS,
-        "destructive": True,
     },
     {
         "capability_id": "teams.delete_channel",
@@ -2709,7 +2702,6 @@ CAPABILITIES = [
         },
         "required_scopes": _CHANNEL_SETTINGS,
         "scope_options": _SCOPE_OPTIONS,
-        "destructive": True,
     },
     {
         "capability_id": "teams.unarchive_channel",
@@ -2725,7 +2717,6 @@ CAPABILITIES = [
         },
         "required_scopes": _CHANNEL_SETTINGS,
         "scope_options": _SCOPE_OPTIONS,
-        "destructive": True,
     },
     {
         "capability_id": "teams.get_channel_files_folder",
@@ -2795,7 +2786,6 @@ CAPABILITIES = [
         },
         "required_scopes": _CHANNEL_MEMBERS_RW,
         "scope_options": _SCOPE_OPTIONS,
-        "destructive": True,
     },
     {
         "capability_id": "teams.update_channel_member",
@@ -2813,7 +2803,6 @@ CAPABILITIES = [
         },
         "required_scopes": _CHANNEL_MEMBERS_RW,
         "scope_options": _SCOPE_OPTIONS,
-        "destructive": True,
     },
     {
         "capability_id": "teams.remove_channel_member",
@@ -2906,7 +2895,6 @@ CAPABILITIES = [
         },
         "required_scopes": _CHANNEL_MESSAGES_SEND,
         "scope_options": _SCOPE_OPTIONS,
-        "destructive": True,
     },
     {
         "capability_id": "teams.update_channel_message",
@@ -2931,7 +2919,6 @@ CAPABILITIES = [
         },
         "required_scopes": _CHANNEL_MESSAGES_RW,
         "scope_options": _SCOPE_OPTIONS,
-        "destructive": True,
     },
     {
         "capability_id": "teams.soft_delete_channel_message",
@@ -2949,7 +2936,6 @@ CAPABILITIES = [
         },
         "required_scopes": _CHANNEL_MESSAGES_RW,
         "scope_options": _SCOPE_OPTIONS,
-        "destructive": True,
     },
     {
         "capability_id": "teams.undo_soft_delete_channel_message",
@@ -2967,7 +2953,6 @@ CAPABILITIES = [
         },
         "required_scopes": _CHANNEL_MESSAGES_RW,
         "scope_options": _SCOPE_OPTIONS,
-        "destructive": True,
     },
     {
         "capability_id": "teams.set_channel_message_reaction",
@@ -2986,7 +2971,6 @@ CAPABILITIES = [
         },
         "required_scopes": _CHANNEL_MESSAGES_SEND,
         "scope_options": _SCOPE_OPTIONS,
-        "destructive": True,
     },
     {
         "capability_id": "teams.unset_channel_message_reaction",
@@ -3005,7 +2989,6 @@ CAPABILITIES = [
         },
         "required_scopes": _CHANNEL_MESSAGES_SEND,
         "scope_options": _SCOPE_OPTIONS,
-        "destructive": True,
     },
     {
         "capability_id": "teams.list_channel_messages_delta",
@@ -3067,7 +3050,6 @@ CAPABILITIES = [
         },
         "required_scopes": _CHAT_RW,
         "scope_options": _SCOPE_OPTIONS,
-        "destructive": True,
     },
     {
         "capability_id": "teams.get_chat_message",
@@ -3100,7 +3082,6 @@ CAPABILITIES = [
         },
         "required_scopes": _CHAT_RW,
         "scope_options": _SCOPE_OPTIONS,
-        "destructive": True,
     },
     {
         "capability_id": "teams.soft_delete_chat_message",
@@ -3116,7 +3097,6 @@ CAPABILITIES = [
         },
         "required_scopes": _CHAT_RW,
         "scope_options": _SCOPE_OPTIONS,
-        "destructive": True,
     },
     {
         "capability_id": "teams.undo_soft_delete_chat_message",
@@ -3132,7 +3112,6 @@ CAPABILITIES = [
         },
         "required_scopes": _CHAT_RW,
         "scope_options": _SCOPE_OPTIONS,
-        "destructive": True,
     },
     {
         "capability_id": "teams.set_chat_message_reaction",
@@ -3149,7 +3128,6 @@ CAPABILITIES = [
         },
         "required_scopes": _CHAT_RW,
         "scope_options": _SCOPE_OPTIONS,
-        "destructive": True,
     },
     {
         "capability_id": "teams.unset_chat_message_reaction",
@@ -3166,7 +3144,6 @@ CAPABILITIES = [
         },
         "required_scopes": _CHAT_RW,
         "scope_options": _SCOPE_OPTIONS,
-        "destructive": True,
     },
     {
         "capability_id": "teams.list_pinned_messages",
@@ -3197,7 +3174,6 @@ CAPABILITIES = [
         },
         "required_scopes": _CHAT_RW,
         "scope_options": _SCOPE_OPTIONS,
-        "destructive": True,
     },
     {
         "capability_id": "teams.unpin_chat_message",
@@ -3219,7 +3195,6 @@ CAPABILITIES = [
         },
         "required_scopes": _CHAT_RW,
         "scope_options": _SCOPE_OPTIONS,
-        "destructive": True,
     },
     {
         "capability_id": "teams.hide_chat",
@@ -3236,7 +3211,6 @@ CAPABILITIES = [
         },
         "required_scopes": _CHAT_RW_SELF,
         "scope_options": _SCOPE_OPTIONS,
-        "destructive": True,
     },
     {
         "capability_id": "teams.unhide_chat",
@@ -3253,7 +3227,6 @@ CAPABILITIES = [
         },
         "required_scopes": _CHAT_RW_SELF,
         "scope_options": _SCOPE_OPTIONS,
-        "destructive": True,
     },
     {
         "capability_id": "teams.mark_chat_read",
@@ -3270,7 +3243,6 @@ CAPABILITIES = [
         },
         "required_scopes": _CHAT_RW_SELF,
         "scope_options": _SCOPE_OPTIONS,
-        "destructive": True,
     },
     {
         "capability_id": "teams.mark_chat_unread",
@@ -3291,7 +3263,6 @@ CAPABILITIES = [
         },
         "required_scopes": _CHAT_RW_SELF,
         "scope_options": _SCOPE_OPTIONS,
-        "destructive": True,
     },
     {
         "capability_id": "teams.get_chat_member",
@@ -3326,7 +3297,6 @@ CAPABILITIES = [
         },
         "required_scopes": _CHAT_MEMBERS_RW,
         "scope_options": _SCOPE_OPTIONS,
-        "destructive": True,
     },
     {
         "capability_id": "teams.remove_chat_member",
@@ -3390,7 +3360,6 @@ CAPABILITIES = [
         },
         "required_scopes": _MEETINGS_RW,
         "scope_options": _SCOPE_OPTIONS,
-        "destructive": True,
     },
     {
         "capability_id": "teams.list_attendance_records",
@@ -3501,7 +3470,6 @@ CAPABILITIES = [
         },
         "required_scopes": _ACTIVITY_SEND,
         "scope_options": _SCOPE_OPTIONS,
-        "destructive": True,
     },
     {
         "capability_id": "teams.send_team_activity_notification",
@@ -3528,7 +3496,6 @@ CAPABILITIES = [
         },
         "required_scopes": _ACTIVITY_SEND,
         "scope_options": _SCOPE_OPTIONS,
-        "destructive": True,
     },
     {
         "capability_id": "teams.send_chat_activity_notification",
@@ -3551,7 +3518,6 @@ CAPABILITIES = [
         },
         "required_scopes": _ACTIVITY_SEND,
         "scope_options": _SCOPE_OPTIONS,
-        "destructive": True,
     },
     {
         "capability_id": "teams.list_catalog_apps",
@@ -3649,7 +3615,6 @@ CAPABILITIES = [
         },
         "required_scopes": _TEAM_APPS_RW,
         "scope_options": _SCOPE_OPTIONS,
-        "destructive": True,
     },
     {
         "capability_id": "teams.upgrade_team_app",
@@ -3666,7 +3631,6 @@ CAPABILITIES = [
         },
         "required_scopes": _TEAM_APPS_RW,
         "scope_options": _SCOPE_OPTIONS,
-        "destructive": True,
     },
     {
         "capability_id": "teams.uninstall_team_app",
@@ -3729,7 +3693,6 @@ CAPABILITIES = [
         },
         "required_scopes": _CHAT_APPS_RW,
         "scope_options": _SCOPE_OPTIONS,
-        "destructive": True,
     },
     {
         "capability_id": "teams.upgrade_chat_app",
@@ -3746,7 +3709,6 @@ CAPABILITIES = [
         },
         "required_scopes": _CHAT_APPS_RW,
         "scope_options": _SCOPE_OPTIONS,
-        "destructive": True,
     },
     {
         "capability_id": "teams.uninstall_chat_app",
@@ -3808,7 +3770,6 @@ CAPABILITIES = [
         },
         "required_scopes": _USER_APPS_RW,
         "scope_options": _SCOPE_OPTIONS,
-        "destructive": True,
     },
     {
         "capability_id": "teams.upgrade_user_app",
@@ -3825,7 +3786,6 @@ CAPABILITIES = [
         },
         "required_scopes": _USER_APPS_RW,
         "scope_options": _SCOPE_OPTIONS,
-        "destructive": True,
     },
     {
         "capability_id": "teams.uninstall_user_app",
@@ -3892,7 +3852,6 @@ CAPABILITIES = [
         },
         "required_scopes": _APP_SETTINGS_RW,
         "scope_options": _SCOPE_OPTIONS,
-        "destructive": True,
     },
     {
         "capability_id": "teams.list_channel_tabs",
@@ -3946,7 +3905,6 @@ CAPABILITIES = [
         },
         "required_scopes": _TABS_CREATE,
         "scope_options": _SCOPE_OPTIONS,
-        "destructive": True,
     },
     {
         "capability_id": "teams.update_channel_tab",
@@ -3968,7 +3926,6 @@ CAPABILITIES = [
         },
         "required_scopes": _TABS_RW,
         "scope_options": _SCOPE_OPTIONS,
-        "destructive": True,
     },
     {
         "capability_id": "teams.delete_channel_tab",
@@ -4036,7 +3993,6 @@ CAPABILITIES = [
         },
         "required_scopes": _TABS_CREATE,
         "scope_options": _SCOPE_OPTIONS,
-        "destructive": True,
     },
     {
         "capability_id": "teams.update_chat_tab",
@@ -4057,7 +4013,6 @@ CAPABILITIES = [
         },
         "required_scopes": _TABS_RW,
         "scope_options": _SCOPE_OPTIONS,
-        "destructive": True,
     },
     {
         "capability_id": "teams.delete_chat_tab",
@@ -4134,7 +4089,6 @@ CAPABILITIES = [
         },
         "required_scopes": _TAGS_RW,
         "scope_options": _SCOPE_OPTIONS,
-        "destructive": True,
     },
     {
         "capability_id": "teams.update_tag",
@@ -4152,7 +4106,6 @@ CAPABILITIES = [
         },
         "required_scopes": _TAGS_RW,
         "scope_options": _SCOPE_OPTIONS,
-        "destructive": True,
     },
     {
         "capability_id": "teams.delete_tag",
@@ -4220,7 +4173,6 @@ CAPABILITIES = [
         },
         "required_scopes": _TAGS_RW,
         "scope_options": _SCOPE_OPTIONS,
-        "destructive": True,
     },
     {
         "capability_id": "teams.remove_tag_member",
@@ -4253,7 +4205,6 @@ CAPABILITIES = [
         },
         "required_scopes": _CHANNEL_SETTINGS,
         "scope_options": _SCOPE_OPTIONS,
-        "destructive": True,
     },
     {
         "capability_id": "teams.remove_channel_email",
@@ -4413,7 +4364,6 @@ CAPABILITIES = [
         },
         "required_scopes": _TEAM_MEMBERS_RW,
         "scope_options": _SCOPE_OPTIONS,
-        "destructive": True,
     },
     {
         "capability_id": "teams.remove_team_members",
@@ -4471,7 +4421,6 @@ CAPABILITIES = [
         },
         "required_scopes": _ACTIVITY_SEND,
         "scope_options": _SCOPE_OPTIONS,
-        "destructive": True,
     },
     {
         "capability_id": "teams.get_transcript_metadata",
@@ -4523,7 +4472,6 @@ CAPABILITIES = [
         },
         "required_scopes": _SCHEDULE_RW,
         "scope_options": _SCOPE_OPTIONS,
-        "destructive": True,
     },
     {
         "capability_id": "teams.share_schedule",
@@ -4541,7 +4489,6 @@ CAPABILITIES = [
         },
         "required_scopes": _SCHEDULE_RW,
         "scope_options": _SCOPE_OPTIONS,
-        "destructive": True,
     },
     {
         "capability_id": "teams.list_scheduling_groups",
@@ -4589,7 +4536,6 @@ CAPABILITIES = [
         },
         "required_scopes": _SCHEDULE_RW,
         "scope_options": _SCOPE_OPTIONS,
-        "destructive": True,
     },
     {
         "capability_id": "teams.update_scheduling_group",
@@ -4609,7 +4555,6 @@ CAPABILITIES = [
         },
         "required_scopes": _SCHEDULE_RW,
         "scope_options": _SCOPE_OPTIONS,
-        "destructive": True,
     },
     {
         "capability_id": "teams.delete_scheduling_group",
@@ -4687,7 +4632,6 @@ CAPABILITIES = [
         },
         "required_scopes": _SCHEDULE_RW,
         "scope_options": _SCOPE_OPTIONS,
-        "destructive": True,
     },
     {
         "capability_id": "teams.update_shift",
@@ -4712,7 +4656,6 @@ CAPABILITIES = [
         },
         "required_scopes": _SCHEDULE_RW,
         "scope_options": _SCOPE_OPTIONS,
-        "destructive": True,
     },
     {
         "capability_id": "teams.delete_shift",
@@ -4789,7 +4732,6 @@ CAPABILITIES = [
         },
         "required_scopes": _SCHEDULE_RW,
         "scope_options": _SCOPE_OPTIONS,
-        "destructive": True,
     },
     {
         "capability_id": "teams.update_open_shift",
@@ -4814,7 +4756,6 @@ CAPABILITIES = [
         },
         "required_scopes": _SCHEDULE_RW,
         "scope_options": _SCOPE_OPTIONS,
-        "destructive": True,
     },
     {
         "capability_id": "teams.delete_open_shift",
@@ -4889,7 +4830,6 @@ CAPABILITIES = [
         },
         "required_scopes": _SCHEDULE_RW,
         "scope_options": _SCOPE_OPTIONS,
-        "destructive": True,
     },
     {
         "capability_id": "teams.update_time_off",
@@ -4911,7 +4851,6 @@ CAPABILITIES = [
         },
         "required_scopes": _SCHEDULE_RW,
         "scope_options": _SCOPE_OPTIONS,
-        "destructive": True,
     },
     {
         "capability_id": "teams.delete_time_off",
@@ -4975,7 +4914,6 @@ CAPABILITIES = [
         },
         "required_scopes": _SCHEDULE_RW,
         "scope_options": _SCOPE_OPTIONS,
-        "destructive": True,
     },
     {
         "capability_id": "teams.update_time_off_reason",
@@ -4995,7 +4933,6 @@ CAPABILITIES = [
         },
         "required_scopes": _SCHEDULE_RW,
         "scope_options": _SCOPE_OPTIONS,
-        "destructive": True,
     },
     {
         "capability_id": "teams.delete_time_off_reason",
@@ -5066,7 +5003,6 @@ CAPABILITIES = [
         },
         "required_scopes": _SCHEDULE_RW,
         "scope_options": _SCOPE_OPTIONS,
-        "destructive": True,
     },
     {
         "capability_id": "teams.approve_time_off_request",
@@ -5083,7 +5019,6 @@ CAPABILITIES = [
         },
         "required_scopes": _SCHEDULE_RW,
         "scope_options": _SCOPE_OPTIONS,
-        "destructive": True,
     },
     {
         "capability_id": "teams.decline_time_off_request",
@@ -5100,7 +5035,6 @@ CAPABILITIES = [
         },
         "required_scopes": _SCHEDULE_RW,
         "scope_options": _SCOPE_OPTIONS,
-        "destructive": True,
     },
     {
         "capability_id": "teams.delete_time_off_request",
@@ -5171,7 +5105,6 @@ CAPABILITIES = [
         },
         "required_scopes": _SCHEDULE_RW,
         "scope_options": _SCOPE_OPTIONS,
-        "destructive": True,
     },
     {
         "capability_id": "teams.approve_swap_shift_request",
@@ -5188,7 +5121,6 @@ CAPABILITIES = [
         },
         "required_scopes": _SCHEDULE_RW,
         "scope_options": _SCOPE_OPTIONS,
-        "destructive": True,
     },
     {
         "capability_id": "teams.decline_swap_shift_request",
@@ -5205,7 +5137,6 @@ CAPABILITIES = [
         },
         "required_scopes": _SCHEDULE_RW,
         "scope_options": _SCOPE_OPTIONS,
-        "destructive": True,
     },
     {
         "capability_id": "teams.list_offer_shift_requests",
@@ -5254,7 +5185,6 @@ CAPABILITIES = [
         },
         "required_scopes": _SCHEDULE_RW,
         "scope_options": _SCOPE_OPTIONS,
-        "destructive": True,
     },
     {
         "capability_id": "teams.approve_offer_shift_request",
@@ -5271,7 +5201,6 @@ CAPABILITIES = [
         },
         "required_scopes": _SCHEDULE_RW,
         "scope_options": _SCOPE_OPTIONS,
-        "destructive": True,
     },
     {
         "capability_id": "teams.decline_offer_shift_request",
@@ -5288,7 +5217,6 @@ CAPABILITIES = [
         },
         "required_scopes": _SCHEDULE_RW,
         "scope_options": _SCOPE_OPTIONS,
-        "destructive": True,
     },
     {
         "capability_id": "teams.list_open_shift_requests",
@@ -5336,7 +5264,6 @@ CAPABILITIES = [
         },
         "required_scopes": _SCHEDULE_RW,
         "scope_options": _SCOPE_OPTIONS,
-        "destructive": True,
     },
     {
         "capability_id": "teams.approve_open_shift_request",
@@ -5353,7 +5280,6 @@ CAPABILITIES = [
         },
         "required_scopes": _SCHEDULE_RW,
         "scope_options": _SCOPE_OPTIONS,
-        "destructive": True,
     },
     {
         "capability_id": "teams.decline_open_shift_request",
@@ -5370,7 +5296,6 @@ CAPABILITIES = [
         },
         "required_scopes": _SCHEDULE_RW,
         "scope_options": _SCOPE_OPTIONS,
-        "destructive": True,
     },
     {
         "capability_id": "teams.list_time_cards",
@@ -5423,7 +5348,6 @@ CAPABILITIES = [
         },
         "required_scopes": _SCHEDULE_RW,
         "scope_options": _SCOPE_OPTIONS,
-        "destructive": True,
     },
     {
         "capability_id": "teams.update_time_card",
@@ -5442,7 +5366,6 @@ CAPABILITIES = [
         },
         "required_scopes": _SCHEDULE_RW,
         "scope_options": _SCOPE_OPTIONS,
-        "destructive": True,
     },
     {
         "capability_id": "teams.delete_time_card",
@@ -5476,7 +5399,6 @@ CAPABILITIES = [
         },
         "required_scopes": _SCHEDULE_RW,
         "scope_options": _SCOPE_OPTIONS,
-        "destructive": True,
     },
     {
         "capability_id": "teams.clock_out",
@@ -5494,7 +5416,6 @@ CAPABILITIES = [
         },
         "required_scopes": _SCHEDULE_RW,
         "scope_options": _SCOPE_OPTIONS,
-        "destructive": True,
     },
     {
         "capability_id": "teams.start_break",
@@ -5512,7 +5433,6 @@ CAPABILITIES = [
         },
         "required_scopes": _SCHEDULE_RW,
         "scope_options": _SCOPE_OPTIONS,
-        "destructive": True,
     },
     {
         "capability_id": "teams.end_break",
@@ -5530,7 +5450,6 @@ CAPABILITIES = [
         },
         "required_scopes": _SCHEDULE_RW,
         "scope_options": _SCOPE_OPTIONS,
-        "destructive": True,
     },
     {
         "capability_id": "teams.confirm_time_card",
@@ -5546,7 +5465,6 @@ CAPABILITIES = [
         },
         "required_scopes": _SCHEDULE_RW,
         "scope_options": _SCOPE_OPTIONS,
-        "destructive": True,
     },
     {
         "capability_id": "teams.list_day_notes",
@@ -5595,7 +5513,6 @@ CAPABILITIES = [
         },
         "required_scopes": _SCHEDULE_RW,
         "scope_options": _SCOPE_OPTIONS,
-        "destructive": True,
     },
     {
         "capability_id": "teams.update_day_note",
@@ -5614,7 +5531,6 @@ CAPABILITIES = [
         },
         "required_scopes": _SCHEDULE_RW,
         "scope_options": _SCOPE_OPTIONS,
-        "destructive": True,
     },
     {
         "capability_id": "teams.delete_day_note",
@@ -5705,7 +5621,6 @@ CAPABILITIES = [
         },
         "required_scopes": _WORKFORCE_RW,
         "scope_options": _SCOPE_OPTIONS,
-        "destructive": True,
     },
     {
         "capability_id": "teams.update_workforce_integration",
@@ -5727,7 +5642,6 @@ CAPABILITIES = [
         },
         "required_scopes": _WORKFORCE_RW,
         "scope_options": _SCOPE_OPTIONS,
-        "destructive": True,
     },
     {
         "capability_id": "teams.delete_workforce_integration",
@@ -5809,7 +5723,6 @@ CAPABILITIES = [
         },
         "required_scopes": _VIRTUAL_EVENTS_RW,
         "scope_options": _SCOPE_OPTIONS,
-        "destructive": True,
     },
     {
         "capability_id": "teams.update_webinar",
@@ -5833,7 +5746,6 @@ CAPABILITIES = [
         },
         "required_scopes": _VIRTUAL_EVENTS_RW,
         "scope_options": _SCOPE_OPTIONS,
-        "destructive": True,
     },
     {
         "capability_id": "teams.publish_webinar",
@@ -5848,7 +5760,6 @@ CAPABILITIES = [
         },
         "required_scopes": _VIRTUAL_EVENTS_RW,
         "scope_options": _SCOPE_OPTIONS,
-        "destructive": True,
     },
     {
         "capability_id": "teams.cancel_webinar",
@@ -5879,7 +5790,6 @@ CAPABILITIES = [
         },
         "required_scopes": _VIRTUAL_EVENTS_RW,
         "scope_options": _SCOPE_OPTIONS,
-        "destructive": True,
     },
     {
         "capability_id": "teams.list_webinar_sessions",
@@ -5959,7 +5869,6 @@ CAPABILITIES = [
         },
         "required_scopes": _VIRTUAL_EVENTS_RW,
         "scope_options": _SCOPE_OPTIONS,
-        "destructive": True,
     },
     {
         "capability_id": "teams.update_webinar_presenter",
@@ -5976,7 +5885,6 @@ CAPABILITIES = [
         },
         "required_scopes": _VIRTUAL_EVENTS_RW,
         "scope_options": _SCOPE_OPTIONS,
-        "destructive": True,
     },
     {
         "capability_id": "teams.remove_webinar_presenter",
@@ -6041,7 +5949,6 @@ CAPABILITIES = [
         },
         "required_scopes": _VIRTUAL_EVENTS_RW,
         "scope_options": _SCOPE_OPTIONS,
-        "destructive": True,
     },
     {
         "capability_id": "teams.delete_webinar_registration_question",
@@ -6075,7 +5982,6 @@ CAPABILITIES = [
         },
         "required_scopes": _VIRTUAL_EVENTS_RW,
         "scope_options": _SCOPE_OPTIONS,
-        "destructive": True,
     },
     {
         "capability_id": "teams.get_webinar_registration",
@@ -6208,7 +6114,6 @@ CAPABILITIES = [
         },
         "required_scopes": _VIRTUAL_EVENTS_RW,
         "scope_options": _SCOPE_OPTIONS,
-        "destructive": True,
     },
     {
         "capability_id": "teams.update_townhall",
@@ -6233,7 +6138,6 @@ CAPABILITIES = [
         },
         "required_scopes": _VIRTUAL_EVENTS_RW,
         "scope_options": _SCOPE_OPTIONS,
-        "destructive": True,
     },
     {
         "capability_id": "teams.publish_townhall",
@@ -6248,7 +6152,6 @@ CAPABILITIES = [
         },
         "required_scopes": _VIRTUAL_EVENTS_RW,
         "scope_options": _SCOPE_OPTIONS,
-        "destructive": True,
     },
     {
         "capability_id": "teams.cancel_townhall",
@@ -6279,7 +6182,6 @@ CAPABILITIES = [
         },
         "required_scopes": _VIRTUAL_EVENTS_RW,
         "scope_options": _SCOPE_OPTIONS,
-        "destructive": True,
     },
     {
         "capability_id": "teams.list_townhall_sessions",
@@ -6358,7 +6260,6 @@ CAPABILITIES = [
         },
         "required_scopes": _VIRTUAL_EVENTS_RW,
         "scope_options": _SCOPE_OPTIONS,
-        "destructive": True,
     },
     {
         "capability_id": "teams.remove_townhall_presenter",
@@ -6485,7 +6386,6 @@ CAPABILITIES = [
         },
         "required_scopes": _PRESENCE_RW,
         "scope_options": _SCOPE_OPTIONS,
-        "destructive": True,
     },
     {
         "capability_id": "teams.set_automatic_work_location",
@@ -6501,7 +6401,6 @@ CAPABILITIES = [
         },
         "required_scopes": _PRESENCE_RW,
         "scope_options": _SCOPE_OPTIONS,
-        "destructive": True,
     },
     {
         "capability_id": "teams.clear_work_location",
@@ -6558,7 +6457,6 @@ CAPABILITIES = [
         },
         "required_scopes": _CHAT_DELETE,
         "scope_options": _SCOPE_OPTIONS,
-        "destructive": True,
     },
     {
         "capability_id": "teams.remove_chat_access_for_user",
@@ -6593,7 +6491,6 @@ CAPABILITIES = [
         },
         "required_scopes": _CHAT_MESSAGE_SEND,
         "scope_options": _SCOPE_OPTIONS,
-        "destructive": True,
     },
     {
         "capability_id": "teams.list_all_channel_members",
@@ -6643,7 +6540,6 @@ CAPABILITIES = [
         },
         "required_scopes": _CHANNEL_APPS_MANAGE,
         "scope_options": _SCOPE_OPTIONS,
-        "destructive": True,
     },
     {
         "capability_id": "teams.disable_channel_app",
@@ -6660,7 +6556,6 @@ CAPABILITIES = [
         },
         "required_scopes": _CHANNEL_APPS_MANAGE,
         "scope_options": _SCOPE_OPTIONS,
-        "destructive": True,
     },
     {
         "capability_id": "teams.remove_incoming_channel",
@@ -6797,3 +6692,5 @@ CAPABILITIES = [
         "destructive": True,
     },
 ]
+
+CAPABILITIES = _annotations.apply(CAPABILITIES, ANNOTATIONS)

@@ -37,7 +37,7 @@ def _credentials(**overrides) -> dict:
 # ---- auth & region ---------------------------------------------------------
 
 
-_INTERCOM_DESTRUCTIVE = {
+_INTERCOM_WRITES = {
     "intercom.add_contact_subscription",
     "intercom.add_note",
     "intercom.archive_contact",
@@ -147,11 +147,11 @@ _ORIGINAL_CAPABILITIES = {
 
 
 class TestSpecAudit:
-    def test_destructive_flag_matches_spec(self):
+    def test_effect_matches_spec(self):
         for cap in CAPABILITIES:
-            expected = cap["capability_id"] in _INTERCOM_DESTRUCTIVE
-            assert bool(cap.get("destructive")) is expected, (
-                f"{cap['capability_id']}: destructive mismatch"
+            expected = cap["capability_id"] in _INTERCOM_WRITES
+            assert (cap["effect"] != "read") is expected, (
+                f"{cap['capability_id']}: effect mismatch"
             )
 
     def test_original_capabilities_still_declared(self):

@@ -501,7 +501,6 @@ CAPABILITIES = [
         },
         "required_scopes": [],
         "scope_options": _SCOPE_OPTIONS,
-        "destructive": True,
     },
     {
         "capability_id": "telegram.send_photo",
@@ -588,7 +587,6 @@ CAPABILITIES = [
         },
         "required_scopes": [],
         "scope_options": _SCOPE_OPTIONS,
-        "destructive": True,
     },
     {
         "capability_id": "telegram.send_document",
@@ -675,7 +673,6 @@ CAPABILITIES = [
         },
         "required_scopes": [],
         "scope_options": _SCOPE_OPTIONS,
-        "destructive": True,
     },
     {
         "capability_id": "telegram.send_audio",
@@ -771,7 +768,6 @@ CAPABILITIES = [
         },
         "required_scopes": [],
         "scope_options": _SCOPE_OPTIONS,
-        "destructive": True,
     },
     {
         "capability_id": "telegram.send_video",
@@ -881,7 +877,6 @@ CAPABILITIES = [
         },
         "required_scopes": [],
         "scope_options": _SCOPE_OPTIONS,
-        "destructive": True,
     },
     {
         "capability_id": "telegram.send_voice",
@@ -965,7 +960,6 @@ CAPABILITIES = [
         },
         "required_scopes": [],
         "scope_options": _SCOPE_OPTIONS,
-        "destructive": True,
     },
     {
         "capability_id": "telegram.send_animation",
@@ -1059,7 +1053,6 @@ CAPABILITIES = [
         },
         "required_scopes": [],
         "scope_options": _SCOPE_OPTIONS,
-        "destructive": True,
     },
     {
         "capability_id": "telegram.send_media_group",
@@ -1116,7 +1109,6 @@ CAPABILITIES = [
         },
         "required_scopes": [],
         "scope_options": _SCOPE_OPTIONS,
-        "destructive": True,
     },
     {
         "capability_id": "telegram.send_location",
@@ -1198,7 +1190,6 @@ CAPABILITIES = [
         },
         "required_scopes": [],
         "scope_options": _SCOPE_OPTIONS,
-        "destructive": True,
     },
     {
         "capability_id": "telegram.send_contact",
@@ -1273,7 +1264,6 @@ CAPABILITIES = [
         },
         "required_scopes": [],
         "scope_options": _SCOPE_OPTIONS,
-        "destructive": True,
     },
     {
         "capability_id": "telegram.send_poll",
@@ -1440,7 +1430,6 @@ CAPABILITIES = [
         },
         "required_scopes": [],
         "scope_options": _SCOPE_OPTIONS,
-        "destructive": True,
     },
     {
         "capability_id": "telegram.send_dice",
@@ -1503,7 +1492,6 @@ CAPABILITIES = [
         },
         "required_scopes": [],
         "scope_options": _SCOPE_OPTIONS,
-        "destructive": True,
     },
     {
         "capability_id": "telegram.send_chat_action",
@@ -1599,7 +1587,6 @@ CAPABILITIES = [
         },
         "required_scopes": [],
         "scope_options": _SCOPE_OPTIONS,
-        "destructive": True,
     },
     {
         "capability_id": "telegram.copy_message",
@@ -1682,7 +1669,6 @@ CAPABILITIES = [
         },
         "required_scopes": [],
         "scope_options": _SCOPE_OPTIONS,
-        "destructive": True,
     },
     # -- Edits / deletes / pins ----------------------------------------------
     {
@@ -1741,7 +1727,6 @@ CAPABILITIES = [
         },
         "required_scopes": [],
         "scope_options": _SCOPE_OPTIONS,
-        "destructive": True,
     },
     {
         "capability_id": "telegram.edit_message_caption",
@@ -1792,7 +1777,6 @@ CAPABILITIES = [
         },
         "required_scopes": [],
         "scope_options": _SCOPE_OPTIONS,
-        "destructive": True,
     },
     {
         "capability_id": "telegram.edit_message_reply_markup",
@@ -1826,7 +1810,6 @@ CAPABILITIES = [
         },
         "required_scopes": [],
         "scope_options": _SCOPE_OPTIONS,
-        "destructive": True,
     },
     {
         "capability_id": "telegram.delete_message",
@@ -1878,7 +1861,6 @@ CAPABILITIES = [
         },
         "required_scopes": [],
         "scope_options": _SCOPE_OPTIONS,
-        "destructive": True,
     },
     {
         "capability_id": "telegram.unpin_chat_message",
@@ -1904,7 +1886,6 @@ CAPABILITIES = [
         },
         "required_scopes": [],
         "scope_options": _SCOPE_OPTIONS,
-        "destructive": True,
     },
     # -- Callback / inline ----------------------------------------------------
     {
@@ -2009,7 +1990,6 @@ CAPABILITIES = [
         },
         "required_scopes": [],
         "scope_options": _SCOPE_OPTIONS,
-        "destructive": True,
     },
     {
         "capability_id": "telegram.edit_forum_topic",
@@ -2039,7 +2019,6 @@ CAPABILITIES = [
         },
         "required_scopes": [],
         "scope_options": _SCOPE_OPTIONS,
-        "destructive": True,
     },
     {
         "capability_id": "telegram.close_forum_topic",
@@ -2061,7 +2040,6 @@ CAPABILITIES = [
         },
         "required_scopes": [],
         "scope_options": _SCOPE_OPTIONS,
-        "destructive": True,
     },
     # -- Chat membership / leave ---------------------------------------------
     {
@@ -2111,7 +2089,6 @@ CAPABILITIES = [
         },
         "required_scopes": [],
         "scope_options": _SCOPE_OPTIONS,
-        "destructive": True,
     },
     # -- Commands / webhook (admin) ------------------------------------------
     {
@@ -2139,7 +2116,6 @@ CAPABILITIES = [
         },
         "required_scopes": [],
         "scope_options": _SCOPE_OPTIONS,
-        "destructive": True,
     },
     {
         "capability_id": "telegram.set_webhook",
@@ -2180,7 +2156,6 @@ CAPABILITIES = [
         },
         "required_scopes": [],
         "scope_options": _SCOPE_OPTIONS,
-        "destructive": True,
     },
     {
         "capability_id": "telegram.delete_webhook",
@@ -2263,7 +2238,6 @@ CAPABILITIES = [
         },
         "required_scopes": [],
         "scope_options": _SCOPE_OPTIONS,
-        "destructive": True,
     },
     {
         "capability_id": "telegram.promote_chat_member",
@@ -2357,7 +2331,6 @@ CAPABILITIES = [
         },
         "required_scopes": [],
         "scope_options": _SCOPE_OPTIONS,
-        "destructive": True,
     },
     # -- Messages, reactions and edits -----------------------------------------
     {
@@ -2403,7 +2376,6 @@ CAPABILITIES = [
         },
         "required_scopes": [],
         "scope_options": _SCOPE_OPTIONS,
-        "destructive": True,
     },
     {
         "capability_id": "telegram.copy_messages",
@@ -2452,7 +2424,6 @@ CAPABILITIES = [
         },
         "required_scopes": [],
         "scope_options": _SCOPE_OPTIONS,
-        "destructive": True,
     },
     {
         "capability_id": "telegram.send_live_photo",
@@ -2544,7 +2515,6 @@ CAPABILITIES = [
         },
         "required_scopes": [],
         "scope_options": _SCOPE_OPTIONS,
-        "destructive": True,
     },
     {
         "capability_id": "telegram.send_video_note",
@@ -2619,7 +2589,6 @@ CAPABILITIES = [
         },
         "required_scopes": [],
         "scope_options": _SCOPE_OPTIONS,
-        "destructive": True,
     },
     {
         "capability_id": "telegram.send_venue",
@@ -2701,7 +2670,6 @@ CAPABILITIES = [
         },
         "required_scopes": [],
         "scope_options": _SCOPE_OPTIONS,
-        "destructive": True,
     },
     {
         "capability_id": "telegram.send_sticker",
@@ -2771,7 +2739,6 @@ CAPABILITIES = [
         },
         "required_scopes": [],
         "scope_options": _SCOPE_OPTIONS,
-        "destructive": True,
     },
     {
         "capability_id": "telegram.send_rich_message",
@@ -2837,7 +2804,6 @@ CAPABILITIES = [
         },
         "required_scopes": [],
         "scope_options": _SCOPE_OPTIONS,
-        "destructive": True,
     },
     {
         "capability_id": "telegram.send_message_draft",
@@ -2885,7 +2851,6 @@ CAPABILITIES = [
         },
         "required_scopes": [],
         "scope_options": _SCOPE_OPTIONS,
-        "destructive": True,
     },
     {
         "capability_id": "telegram.send_rich_message_draft",
@@ -2923,7 +2888,6 @@ CAPABILITIES = [
         },
         "required_scopes": [],
         "scope_options": _SCOPE_OPTIONS,
-        "destructive": True,
     },
     {
         "capability_id": "telegram.set_message_reaction",
@@ -2954,7 +2918,6 @@ CAPABILITIES = [
         },
         "required_scopes": [],
         "scope_options": _SCOPE_OPTIONS,
-        "destructive": True,
     },
     {
         "capability_id": "telegram.delete_messages",
@@ -3035,7 +2998,6 @@ CAPABILITIES = [
         },
         "required_scopes": [],
         "scope_options": _SCOPE_OPTIONS,
-        "destructive": True,
     },
     {
         "capability_id": "telegram.edit_message_live_location",
@@ -3093,7 +3055,6 @@ CAPABILITIES = [
         },
         "required_scopes": [],
         "scope_options": _SCOPE_OPTIONS,
-        "destructive": True,
     },
     {
         "capability_id": "telegram.stop_message_live_location",
@@ -3126,7 +3087,6 @@ CAPABILITIES = [
         },
         "required_scopes": [],
         "scope_options": _SCOPE_OPTIONS,
-        "destructive": True,
     },
     {
         "capability_id": "telegram.edit_ephemeral_message_text",
@@ -3178,7 +3138,6 @@ CAPABILITIES = [
         },
         "required_scopes": [],
         "scope_options": _SCOPE_OPTIONS,
-        "destructive": True,
     },
     {
         "capability_id": "telegram.edit_ephemeral_message_media",
@@ -3217,7 +3176,6 @@ CAPABILITIES = [
         },
         "required_scopes": [],
         "scope_options": _SCOPE_OPTIONS,
-        "destructive": True,
     },
     {
         "capability_id": "telegram.edit_ephemeral_message_caption",
@@ -3265,7 +3223,6 @@ CAPABILITIES = [
         },
         "required_scopes": [],
         "scope_options": _SCOPE_OPTIONS,
-        "destructive": True,
     },
     {
         "capability_id": "telegram.edit_ephemeral_message_reply_markup",
@@ -3295,7 +3252,6 @@ CAPABILITIES = [
         },
         "required_scopes": [],
         "scope_options": _SCOPE_OPTIONS,
-        "destructive": True,
     },
     {
         "capability_id": "telegram.delete_ephemeral_message",
@@ -3347,7 +3303,6 @@ CAPABILITIES = [
         },
         "required_scopes": [],
         "scope_options": _SCOPE_OPTIONS,
-        "destructive": True,
     },
     {
         "capability_id": "telegram.decline_suggested_post",
@@ -3373,7 +3328,6 @@ CAPABILITIES = [
         },
         "required_scopes": [],
         "scope_options": _SCOPE_OPTIONS,
-        "destructive": True,
     },
     {
         "capability_id": "telegram.answer_guest_query",
@@ -3395,7 +3349,6 @@ CAPABILITIES = [
         },
         "required_scopes": [],
         "scope_options": _SCOPE_OPTIONS,
-        "destructive": True,
     },
     {
         "capability_id": "telegram.answer_web_app_query",
@@ -3417,7 +3370,6 @@ CAPABILITIES = [
         },
         "required_scopes": [],
         "scope_options": _SCOPE_OPTIONS,
-        "destructive": True,
     },
     {
         "capability_id": "telegram.save_prepared_inline_message",
@@ -3455,7 +3407,6 @@ CAPABILITIES = [
         },
         "required_scopes": [],
         "scope_options": _SCOPE_OPTIONS,
-        "destructive": True,
     },
     {
         "capability_id": "telegram.save_prepared_keyboard_button",
@@ -3477,7 +3428,6 @@ CAPABILITIES = [
         },
         "required_scopes": [],
         "scope_options": _SCOPE_OPTIONS,
-        "destructive": True,
     },
     {
         "capability_id": "telegram.get_user_profile_audios",
@@ -3598,7 +3548,6 @@ CAPABILITIES = [
         },
         "required_scopes": [],
         "scope_options": _SCOPE_OPTIONS,
-        "destructive": True,
     },
     {
         "capability_id": "telegram.set_game_score",
@@ -3637,7 +3586,6 @@ CAPABILITIES = [
         },
         "required_scopes": [],
         "scope_options": _SCOPE_OPTIONS,
-        "destructive": True,
     },
     {
         "capability_id": "telegram.get_game_high_scores",
@@ -3697,7 +3645,6 @@ CAPABILITIES = [
         },
         "required_scopes": [],
         "scope_options": _SCOPE_OPTIONS,
-        "destructive": True,
     },
     {
         "capability_id": "telegram.delete_forum_topic",
@@ -3763,7 +3710,6 @@ CAPABILITIES = [
         },
         "required_scopes": [],
         "scope_options": _SCOPE_OPTIONS,
-        "destructive": True,
     },
     {
         "capability_id": "telegram.close_general_forum_topic",
@@ -3781,7 +3727,6 @@ CAPABILITIES = [
         },
         "required_scopes": [],
         "scope_options": _SCOPE_OPTIONS,
-        "destructive": True,
     },
     {
         "capability_id": "telegram.reopen_general_forum_topic",
@@ -3799,7 +3744,6 @@ CAPABILITIES = [
         },
         "required_scopes": [],
         "scope_options": _SCOPE_OPTIONS,
-        "destructive": True,
     },
     {
         "capability_id": "telegram.hide_general_forum_topic",
@@ -3817,7 +3761,6 @@ CAPABILITIES = [
         },
         "required_scopes": [],
         "scope_options": _SCOPE_OPTIONS,
-        "destructive": True,
     },
     {
         "capability_id": "telegram.unhide_general_forum_topic",
@@ -3835,7 +3778,6 @@ CAPABILITIES = [
         },
         "required_scopes": [],
         "scope_options": _SCOPE_OPTIONS,
-        "destructive": True,
     },
     {
         "capability_id": "telegram.unpin_all_general_forum_topic_messages",
@@ -3880,7 +3822,6 @@ CAPABILITIES = [
         },
         "required_scopes": [],
         "scope_options": _SCOPE_OPTIONS,
-        "destructive": True,
     },
     {
         "capability_id": "telegram.set_chat_administrator_custom_title",
@@ -3906,7 +3847,6 @@ CAPABILITIES = [
         },
         "required_scopes": [],
         "scope_options": _SCOPE_OPTIONS,
-        "destructive": True,
     },
     {
         "capability_id": "telegram.set_chat_member_tag",
@@ -3932,7 +3872,6 @@ CAPABILITIES = [
         },
         "required_scopes": [],
         "scope_options": _SCOPE_OPTIONS,
-        "destructive": True,
     },
     {
         "capability_id": "telegram.ban_chat_sender_chat",
@@ -3954,7 +3893,6 @@ CAPABILITIES = [
         },
         "required_scopes": [],
         "scope_options": _SCOPE_OPTIONS,
-        "destructive": True,
     },
     {
         "capability_id": "telegram.unban_chat_sender_chat",
@@ -3976,7 +3914,6 @@ CAPABILITIES = [
         },
         "required_scopes": [],
         "scope_options": _SCOPE_OPTIONS,
-        "destructive": True,
     },
     {
         "capability_id": "telegram.set_chat_permissions",
@@ -4002,7 +3939,6 @@ CAPABILITIES = [
         },
         "required_scopes": [],
         "scope_options": _SCOPE_OPTIONS,
-        "destructive": True,
     },
     {
         "capability_id": "telegram.export_chat_invite_link",
@@ -4054,7 +3990,6 @@ CAPABILITIES = [
         },
         "required_scopes": [],
         "scope_options": _SCOPE_OPTIONS,
-        "destructive": True,
     },
     {
         "capability_id": "telegram.edit_chat_invite_link",
@@ -4092,7 +4027,6 @@ CAPABILITIES = [
         },
         "required_scopes": [],
         "scope_options": _SCOPE_OPTIONS,
-        "destructive": True,
     },
     {
         "capability_id": "telegram.create_chat_subscription_invite_link",
@@ -4123,7 +4057,6 @@ CAPABILITIES = [
         },
         "required_scopes": [],
         "scope_options": _SCOPE_OPTIONS,
-        "destructive": True,
     },
     {
         "capability_id": "telegram.edit_chat_subscription_invite_link",
@@ -4149,7 +4082,6 @@ CAPABILITIES = [
         },
         "required_scopes": [],
         "scope_options": _SCOPE_OPTIONS,
-        "destructive": True,
     },
     {
         "capability_id": "telegram.revoke_chat_invite_link",
@@ -4193,7 +4125,6 @@ CAPABILITIES = [
         },
         "required_scopes": [],
         "scope_options": _SCOPE_OPTIONS,
-        "destructive": True,
     },
     {
         "capability_id": "telegram.decline_chat_join_request",
@@ -4215,7 +4146,6 @@ CAPABILITIES = [
         },
         "required_scopes": [],
         "scope_options": _SCOPE_OPTIONS,
-        "destructive": True,
     },
     {
         "capability_id": "telegram.answer_chat_join_request_query",
@@ -4238,7 +4168,6 @@ CAPABILITIES = [
         },
         "required_scopes": [],
         "scope_options": _SCOPE_OPTIONS,
-        "destructive": True,
     },
     {
         "capability_id": "telegram.send_chat_join_request_web_app",
@@ -4260,7 +4189,6 @@ CAPABILITIES = [
         },
         "required_scopes": [],
         "scope_options": _SCOPE_OPTIONS,
-        "destructive": True,
     },
     {
         "capability_id": "telegram.delete_chat_photo",
@@ -4300,7 +4228,6 @@ CAPABILITIES = [
         },
         "required_scopes": [],
         "scope_options": _SCOPE_OPTIONS,
-        "destructive": True,
     },
     {
         "capability_id": "telegram.set_chat_description",
@@ -4322,7 +4249,6 @@ CAPABILITIES = [
         },
         "required_scopes": [],
         "scope_options": _SCOPE_OPTIONS,
-        "destructive": True,
     },
     {
         "capability_id": "telegram.set_chat_sticker_set",
@@ -4344,7 +4270,6 @@ CAPABILITIES = [
         },
         "required_scopes": [],
         "scope_options": _SCOPE_OPTIONS,
-        "destructive": True,
     },
     {
         "capability_id": "telegram.delete_chat_sticker_set",
@@ -4444,7 +4369,6 @@ CAPABILITIES = [
         },
         "required_scopes": [],
         "scope_options": _SCOPE_OPTIONS,
-        "destructive": True,
     },
     # -- Bot profile and settings ----------------------------------------------
     {
@@ -4584,7 +4508,6 @@ CAPABILITIES = [
         },
         "required_scopes": [],
         "scope_options": _SCOPE_OPTIONS,
-        "destructive": True,
     },
     {
         "capability_id": "telegram.set_my_description",
@@ -4605,7 +4528,6 @@ CAPABILITIES = [
         },
         "required_scopes": [],
         "scope_options": _SCOPE_OPTIONS,
-        "destructive": True,
     },
     {
         "capability_id": "telegram.set_my_short_description",
@@ -4626,7 +4548,6 @@ CAPABILITIES = [
         },
         "required_scopes": [],
         "scope_options": _SCOPE_OPTIONS,
-        "destructive": True,
     },
     {
         "capability_id": "telegram.remove_my_profile_photo",
@@ -4656,7 +4577,6 @@ CAPABILITIES = [
         },
         "required_scopes": [],
         "scope_options": _SCOPE_OPTIONS,
-        "destructive": True,
     },
     {
         "capability_id": "telegram.set_my_default_administrator_rights",
@@ -4677,7 +4597,6 @@ CAPABILITIES = [
         },
         "required_scopes": [],
         "scope_options": _SCOPE_OPTIONS,
-        "destructive": True,
     },
     {
         "capability_id": "telegram.set_managed_bot_access_settings",
@@ -4704,7 +4623,6 @@ CAPABILITIES = [
         },
         "required_scopes": [],
         "scope_options": _SCOPE_OPTIONS,
-        "destructive": True,
     },
     {
         "capability_id": "telegram.set_passport_data_errors",
@@ -4727,7 +4645,6 @@ CAPABILITIES = [
         },
         "required_scopes": [],
         "scope_options": _SCOPE_OPTIONS,
-        "destructive": True,
     },
     # -- Business accounts -----------------------------------------------------
     {
@@ -4791,7 +4708,6 @@ CAPABILITIES = [
         },
         "required_scopes": [],
         "scope_options": _SCOPE_OPTIONS,
-        "destructive": True,
     },
     {
         "capability_id": "telegram.edit_message_checklist",
@@ -4830,7 +4746,6 @@ CAPABILITIES = [
         },
         "required_scopes": [],
         "scope_options": _SCOPE_OPTIONS,
-        "destructive": True,
     },
     {
         "capability_id": "telegram.read_business_message",
@@ -4856,7 +4771,6 @@ CAPABILITIES = [
         },
         "required_scopes": [],
         "scope_options": _SCOPE_OPTIONS,
-        "destructive": True,
     },
     {
         "capability_id": "telegram.delete_business_messages",
@@ -4907,7 +4821,6 @@ CAPABILITIES = [
         },
         "required_scopes": [],
         "scope_options": _SCOPE_OPTIONS,
-        "destructive": True,
     },
     {
         "capability_id": "telegram.set_business_account_username",
@@ -4929,7 +4842,6 @@ CAPABILITIES = [
         },
         "required_scopes": [],
         "scope_options": _SCOPE_OPTIONS,
-        "destructive": True,
     },
     {
         "capability_id": "telegram.set_business_account_bio",
@@ -4951,7 +4863,6 @@ CAPABILITIES = [
         },
         "required_scopes": [],
         "scope_options": _SCOPE_OPTIONS,
-        "destructive": True,
     },
     {
         "capability_id": "telegram.remove_business_account_profile_photo",
@@ -5003,7 +4914,6 @@ CAPABILITIES = [
         },
         "required_scopes": [],
         "scope_options": _SCOPE_OPTIONS,
-        "destructive": True,
     },
     {
         "capability_id": "telegram.get_business_account_star_balance",
@@ -5229,7 +5139,6 @@ CAPABILITIES = [
         },
         "required_scopes": [],
         "scope_options": _SCOPE_OPTIONS,
-        "destructive": True,
     },
     {
         "capability_id": "telegram.delete_story",
@@ -5539,7 +5448,6 @@ CAPABILITIES = [
         },
         "required_scopes": [],
         "scope_options": _SCOPE_OPTIONS,
-        "destructive": True,
     },
     {
         "capability_id": "telegram.send_invoice",
@@ -5686,7 +5594,6 @@ CAPABILITIES = [
         },
         "required_scopes": [],
         "scope_options": _SCOPE_OPTIONS,
-        "destructive": True,
     },
     {
         "capability_id": "telegram.create_invoice_link",
@@ -5791,7 +5698,6 @@ CAPABILITIES = [
         },
         "required_scopes": [],
         "scope_options": _SCOPE_OPTIONS,
-        "destructive": True,
     },
     {
         "capability_id": "telegram.answer_shipping_query",
@@ -5822,7 +5728,6 @@ CAPABILITIES = [
         },
         "required_scopes": [],
         "scope_options": _SCOPE_OPTIONS,
-        "destructive": True,
     },
     {
         "capability_id": "telegram.answer_pre_checkout_query",
@@ -5924,7 +5829,6 @@ CAPABILITIES = [
         },
         "required_scopes": [],
         "scope_options": _SCOPE_OPTIONS,
-        "destructive": True,
     },
     # -- Stickers --------------------------------------------------------------
     {
@@ -6000,7 +5904,6 @@ CAPABILITIES = [
         },
         "required_scopes": [],
         "scope_options": _SCOPE_OPTIONS,
-        "destructive": True,
     },
     {
         "capability_id": "telegram.add_sticker_to_set",
@@ -6026,7 +5929,6 @@ CAPABILITIES = [
         },
         "required_scopes": [],
         "scope_options": _SCOPE_OPTIONS,
-        "destructive": True,
     },
     {
         "capability_id": "telegram.set_sticker_position_in_set",
@@ -6048,7 +5950,6 @@ CAPABILITIES = [
         },
         "required_scopes": [],
         "scope_options": _SCOPE_OPTIONS,
-        "destructive": True,
     },
     {
         "capability_id": "telegram.delete_sticker_from_set",
@@ -6119,7 +6020,6 @@ CAPABILITIES = [
         },
         "required_scopes": [],
         "scope_options": _SCOPE_OPTIONS,
-        "destructive": True,
     },
     {
         "capability_id": "telegram.set_sticker_keywords",
@@ -6142,7 +6042,6 @@ CAPABILITIES = [
         },
         "required_scopes": [],
         "scope_options": _SCOPE_OPTIONS,
-        "destructive": True,
     },
     {
         "capability_id": "telegram.set_sticker_mask_position",
@@ -6164,7 +6063,6 @@ CAPABILITIES = [
         },
         "required_scopes": [],
         "scope_options": _SCOPE_OPTIONS,
-        "destructive": True,
     },
     {
         "capability_id": "telegram.set_sticker_set_title",
@@ -6186,7 +6084,6 @@ CAPABILITIES = [
         },
         "required_scopes": [],
         "scope_options": _SCOPE_OPTIONS,
-        "destructive": True,
     },
     {
         "capability_id": "telegram.set_sticker_set_thumbnail",
@@ -6217,7 +6114,6 @@ CAPABILITIES = [
         },
         "required_scopes": [],
         "scope_options": _SCOPE_OPTIONS,
-        "destructive": True,
     },
     {
         "capability_id": "telegram.set_custom_emoji_sticker_set_thumbnail",
@@ -6239,7 +6135,6 @@ CAPABILITIES = [
         },
         "required_scopes": [],
         "scope_options": _SCOPE_OPTIONS,
-        "destructive": True,
     },
     {
         "capability_id": "telegram.delete_sticker_set",
@@ -6260,3 +6155,8 @@ CAPABILITIES = [
         "destructive": True,
     },
 ]
+
+from annotations import ANNOTATIONS
+from clawband_connector import annotations as _annotations
+
+CAPABILITIES = _annotations.apply(CAPABILITIES, ANNOTATIONS)
