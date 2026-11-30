@@ -166,7 +166,6 @@ CAPABILITIES = [
             "priorities -2..2, HTML/URL formatting, sound selection, device "
             "targeting, and base64 image attachments."
         ),
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -262,7 +261,6 @@ CAPABILITIES = [
             "Update an Apple Watch glance widget (title/text/subtext/count/"
             "percent). Glances are rate-limited; suitable for status displays."
         ),
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -419,7 +417,6 @@ CAPABILITIES = [
             "Create a new delivery group and return its group key, which can be "
             "used as a send_message user."
         ),
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -439,7 +436,6 @@ CAPABILITIES = [
         "capability_id": "pushover.rename_group",
         "provider": "pushover",
         "description": "Change a delivery group's display name. The group key stays the same.",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -463,7 +459,6 @@ CAPABILITIES = [
             "Add a user, or one of their devices, to a delivery group so they get "
             "group messages."
         ),
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -508,7 +503,6 @@ CAPABILITIES = [
             "Temporarily stop a group member from receiving group messages "
             "without removing them."
         ),
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -528,7 +522,6 @@ CAPABILITIES = [
             "Re-enable a group member that was disabled so they receive group "
             "messages again."
         ),
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -612,3 +605,8 @@ CAPABILITIES = [
         "required_scopes": ["pushover_subscriptions_admin"],
     },
 ]
+
+from annotations import ANNOTATIONS
+from clawband_connector import annotations as _annotations
+
+CAPABILITIES = _annotations.apply(CAPABILITIES, ANNOTATIONS)
