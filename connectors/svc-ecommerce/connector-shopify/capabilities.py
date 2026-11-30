@@ -212,7 +212,6 @@ CAPABILITIES = [
     {
         "capability_id": "shopify.create_product",
         "provider": "shopify",
-        "destructive": True,
         "description": "Create a new product. Granting this is equivalent to full catalog write access.",
         "parameter_schema": {
             "type": "object",
@@ -361,7 +360,6 @@ CAPABILITIES = [
     {
         "capability_id": "shopify.update_variant",
         "provider": "shopify",
-        "destructive": True,
         "description": (
             "Update a single variant. Partial update — only sent fields change."
         ),
@@ -532,7 +530,6 @@ CAPABILITIES = [
     {
         "capability_id": "shopify.fulfill_order",
         "provider": "shopify",
-        "destructive": True,
         "description": (
             "Fulfill an order; with no line items given, every open fulfillment "
             "order ships in full."
@@ -750,7 +747,6 @@ CAPABILITIES = [
             ),
         },
         ["inventory_item_id"],
-        destructive=True,
     ),
     _cap(
         "shopify.adjust_inventory_level",
@@ -766,7 +762,6 @@ CAPABILITIES = [
             ),
         },
         ["inventory_item_id", "location_id", "available_adjustment"],
-        destructive=True,
     ),
     _cap(
         "shopify.set_inventory_level",
@@ -783,7 +778,6 @@ CAPABILITIES = [
             ),
         },
         ["inventory_item_id", "location_id", "available"],
-        destructive=True,
     ),
     _cap(
         "shopify.connect_inventory_level",
@@ -799,7 +793,6 @@ CAPABILITIES = [
             ),
         },
         ["inventory_item_id", "location_id"],
-        destructive=True,
     ),
     _cap(
         "shopify.delete_inventory_level",
@@ -1020,7 +1013,6 @@ CAPABILITIES += [
             ),
         },
         ["title"],
-        destructive=True,
     ),
     _cap(
         "shopify.update_custom_collection",
@@ -1032,7 +1024,6 @@ CAPABILITIES += [
             "collects": _arr("Replacement product list as [{product_id}]"),
         },
         ["custom_collection_id"],
-        destructive=True,
     ),
     _cap(
         "shopify.delete_custom_collection",
@@ -1067,7 +1058,6 @@ CAPABILITIES += [
         ["write_products"],
         {**_collection_props("collection"), **_smart_rules_props()},
         ["title", "rules"],
-        destructive=True,
     ),
     _cap(
         "shopify.update_smart_collection",
@@ -1079,7 +1069,6 @@ CAPABILITIES += [
             **_smart_rules_props(),
         },
         ["smart_collection_id"],
-        destructive=True,
     ),
     _cap(
         "shopify.delete_smart_collection",
@@ -1101,7 +1090,6 @@ CAPABILITIES += [
             "sort_order": _str("Sort order to switch to, usually manual"),
         },
         ["smart_collection_id", "product_ids"],
-        destructive=True,
     ),
     _cap(
         "shopify.get_collection",
@@ -1162,7 +1150,6 @@ CAPABILITIES += [
             "sort_value": _str("Sort key used for manual ordering"),
         },
         ["product_id", "collection_id"],
-        destructive=True,
     ),
     _cap(
         "shopify.delete_collect",
@@ -1300,7 +1287,6 @@ CAPABILITIES += [
             "test": _bool("Mark the order as a test order"),
         },
         ["line_items"],
-        destructive=True,
     ),
     _cap(
         "shopify.update_order",
@@ -1321,7 +1307,6 @@ CAPABILITIES += [
             ),
         },
         ["order_id"],
-        destructive=True,
     ),
     _cap(
         "shopify.delete_order",
@@ -1337,7 +1322,6 @@ CAPABILITIES += [
         ["write_orders"],
         {"order_id": _order_ref()},
         ["order_id"],
-        destructive=True,
     ),
     _cap(
         "shopify.reopen_order",
@@ -1345,7 +1329,6 @@ CAPABILITIES += [
         ["write_orders"],
         {"order_id": _order_ref()},
         ["order_id"],
-        destructive=True,
     ),
     _cap(
         "shopify.list_order_transactions",
@@ -1507,7 +1490,6 @@ CAPABILITIES += [
         ["write_draft_orders"],
         _draft_order_props(),
         ["line_items"],
-        destructive=True,
     ),
     _cap(
         "shopify.update_draft_order",
@@ -1515,7 +1497,6 @@ CAPABILITIES += [
         ["write_draft_orders"],
         {"draft_order_id": _draft_order_ref(), **_draft_order_props()},
         ["draft_order_id"],
-        destructive=True,
     ),
     _cap(
         "shopify.delete_draft_order",
@@ -1534,7 +1515,6 @@ CAPABILITIES += [
             "payment_pending": _bool("Mark payment as pending instead of paid"),
         },
         ["draft_order_id"],
-        destructive=True,
     ),
     _cap(
         "shopify.send_draft_order_invoice",
@@ -1542,7 +1522,6 @@ CAPABILITIES += [
         ["write_draft_orders"],
         {"draft_order_id": _draft_order_ref(), **_invite_props("draft order")},
         ["draft_order_id"],
-        destructive=True,
     ),
 ]
 
@@ -1639,7 +1618,6 @@ CAPABILITIES += [
             "fulfillment_order_line_items": _fo_line_items(),
         },
         ["fulfillment_order_id", "reason"],
-        destructive=True,
     ),
     _cap(
         "shopify.release_fulfillment_order_hold",
@@ -1647,7 +1625,6 @@ CAPABILITIES += [
         ["write_merchant_managed_fulfillment_orders"],
         {"fulfillment_order_id": _fulfillment_order_ref()},
         ["fulfillment_order_id"],
-        destructive=True,
     ),
     _cap(
         "shopify.move_fulfillment_order",
@@ -1661,7 +1638,6 @@ CAPABILITIES += [
             "fulfillment_order_line_items": _fo_line_items(),
         },
         ["fulfillment_order_id", "new_location_id"],
-        destructive=True,
     ),
     _cap(
         "shopify.list_fulfillment_order_move_locations",
@@ -1676,7 +1652,6 @@ CAPABILITIES += [
         ["write_merchant_managed_fulfillment_orders"],
         {"fulfillment_order_id": _fulfillment_order_ref()},
         ["fulfillment_order_id"],
-        destructive=True,
     ),
     _cap(
         "shopify.reschedule_fulfillment_order",
@@ -1687,7 +1662,6 @@ CAPABILITIES += [
             "new_fulfill_at": _datetime("ISO 8601 time the order becomes ready"),
         },
         ["fulfillment_order_id", "new_fulfill_at"],
-        destructive=True,
     ),
     _cap(
         "shopify.set_fulfillment_orders_deadline",
@@ -1700,7 +1674,6 @@ CAPABILITIES += [
             "fulfillment_deadline": _datetime("ISO 8601 ship-by time"),
         },
         ["fulfillment_order_ids", "fulfillment_deadline"],
-        destructive=True,
     ),
     _cap(
         "shopify.list_order_fulfillments",
@@ -1750,7 +1723,6 @@ CAPABILITIES += [
             "notify_customer": _bool("Email the customer the new tracking details"),
         },
         ["fulfillment_id", "tracking_info"],
-        destructive=True,
     ),
     _cap(
         "shopify.list_fulfillment_events",
@@ -1805,7 +1777,6 @@ CAPABILITIES += [
             "longitude": {"type": "number", "description": "Longitude of the event"},
         },
         ["order_id", "fulfillment_id", "status"],
-        destructive=True,
     ),
     _cap(
         "shopify.delete_fulfillment_event",
@@ -1843,7 +1814,6 @@ CAPABILITIES += [
         ["write_fulfillments"],
         _service_props(),
         ["name", "callback_url"],
-        destructive=True,
     ),
     _cap(
         "shopify.update_fulfillment_service",
@@ -1851,7 +1821,6 @@ CAPABILITIES += [
         ["write_fulfillments"],
         {"fulfillment_service_id": _fulfillment_service_ref(), **_service_props()},
         ["fulfillment_service_id"],
-        destructive=True,
     ),
     _cap(
         "shopify.delete_fulfillment_service",
@@ -1879,7 +1848,6 @@ CAPABILITIES += [
         ["write_shipping"],
         _carrier_props(),
         ["name", "callback_url"],
-        destructive=True,
     ),
     _cap(
         "shopify.update_carrier_service",
@@ -1887,7 +1855,6 @@ CAPABILITIES += [
         ["write_shipping"],
         {"carrier_service_id": _carrier_service_ref(), **_carrier_props()},
         ["carrier_service_id"],
-        destructive=True,
     ),
     _cap(
         "shopify.delete_carrier_service",
@@ -1951,7 +1918,6 @@ CAPABILITIES += [
             **_customer_props(),
             "send_email_welcome": _bool("Send the customer a welcome email"),
         },
-        destructive=True,
     ),
     _cap(
         "shopify.update_customer",
@@ -1959,7 +1925,6 @@ CAPABILITIES += [
         ["write_customers"],
         {"customer_id": _customer_ref(), **_customer_props()},
         ["customer_id"],
-        destructive=True,
     ),
     _cap(
         "shopify.delete_customer",
@@ -1986,7 +1951,6 @@ CAPABILITIES += [
         ["write_customers"],
         {"customer_id": _customer_ref(), **_invite_props("customer")},
         ["customer_id"],
-        destructive=True,
     ),
     _cap(
         "shopify.list_customer_addresses",
@@ -2008,7 +1972,6 @@ CAPABILITIES += [
         ["write_customers"],
         {"customer_id": _customer_ref(), **_address_props()},
         ["customer_id"],
-        destructive=True,
     ),
     _cap(
         "shopify.update_customer_address",
@@ -2020,7 +1983,6 @@ CAPABILITIES += [
             **_address_props(),
         },
         ["customer_id", "address_id"],
-        destructive=True,
     ),
     _cap(
         "shopify.delete_customer_address",
@@ -2047,7 +2009,6 @@ CAPABILITIES += [
         ["write_customers"],
         {"customer_id": _customer_ref(), "address_id": _address_ref()},
         ["customer_id", "address_id"],
-        destructive=True,
     ),
 ]
 
@@ -2170,7 +2131,6 @@ CAPABILITIES += [
             "customer_selection",
             "starts_at",
         ],
-        destructive=True,
     ),
     _cap(
         "shopify.update_price_rule",
@@ -2178,7 +2138,6 @@ CAPABILITIES += [
         ["write_price_rules"],
         {"price_rule_id": _price_rule_ref(), **_price_rule_props()},
         ["price_rule_id"],
-        destructive=True,
     ),
     _cap(
         "shopify.delete_price_rule",
@@ -2221,7 +2180,6 @@ CAPABILITIES += [
             "code": _str("Code text customers enter at checkout"),
         },
         ["price_rule_id", "code"],
-        destructive=True,
     ),
     _cap(
         "shopify.update_discount_code",
@@ -2233,7 +2191,6 @@ CAPABILITIES += [
             "code": _str("New code text"),
         },
         ["price_rule_id", "discount_code_id"],
-        destructive=True,
     ),
     _cap(
         "shopify.delete_discount_code",
@@ -2252,7 +2209,6 @@ CAPABILITIES += [
             "discount_codes": _arr("Codes to add as [{code}]", {"type": "object"}),
         },
         ["price_rule_id", "discount_codes"],
-        destructive=True,
     ),
     _cap(
         "shopify.get_discount_code_batch",
@@ -2371,7 +2327,6 @@ def _comment_moderation(action, description):
         ["write_content"],
         {"comment_id": _comment_ref()},
         ["comment_id"],
-        destructive=True,
     )
 
 
@@ -2430,7 +2385,6 @@ CAPABILITIES += [
         ["write_content"],
         _page_props(),
         ["title"],
-        destructive=True,
     ),
     _cap(
         "shopify.update_page",
@@ -2438,7 +2392,6 @@ CAPABILITIES += [
         ["write_content"],
         {"page_id": _page_ref(), **_page_props()},
         ["page_id"],
-        destructive=True,
     ),
     _cap(
         "shopify.delete_page",
@@ -2472,7 +2425,6 @@ CAPABILITIES += [
         ["write_content"],
         _blog_props(),
         ["title"],
-        destructive=True,
     ),
     _cap(
         "shopify.update_blog",
@@ -2480,7 +2432,6 @@ CAPABILITIES += [
         ["write_content"],
         {"blog_id": _blog_ref(), **_blog_props()},
         ["blog_id"],
-        destructive=True,
     ),
     _cap(
         "shopify.delete_blog",
@@ -2525,7 +2476,6 @@ CAPABILITIES += [
         ["write_content"],
         {"blog_id": _blog_ref(), **_article_props()},
         ["blog_id", "title"],
-        destructive=True,
     ),
     _cap(
         "shopify.update_article",
@@ -2533,7 +2483,6 @@ CAPABILITIES += [
         ["write_content"],
         {"blog_id": _blog_ref(), "article_id": _article_ref(), **_article_props()},
         ["blog_id", "article_id"],
-        destructive=True,
     ),
     _cap(
         "shopify.delete_article",
@@ -2586,7 +2535,6 @@ CAPABILITIES += [
             **_comment_props(),
         },
         ["blog_id", "article_id", "body", "author", "email"],
-        destructive=True,
     ),
     _cap(
         "shopify.update_comment",
@@ -2594,7 +2542,6 @@ CAPABILITIES += [
         ["write_content"],
         {"comment_id": _comment_ref(), **_comment_props()},
         ["comment_id"],
-        destructive=True,
     ),
     _comment_moderation("spam", "Mark a blog comment as spam."),
     _comment_moderation("not_spam", "Mark a blog comment as not spam."),
@@ -2637,7 +2584,6 @@ CAPABILITIES += [
             "target": _str("Path or full URL to redirect to"),
         },
         ["path", "target"],
-        destructive=True,
     ),
     _cap(
         "shopify.update_redirect",
@@ -2649,7 +2595,6 @@ CAPABILITIES += [
             "target": _str("New path or full URL to redirect to"),
         },
         ["redirect_id"],
-        destructive=True,
     ),
     _cap(
         "shopify.delete_redirect",
@@ -2690,7 +2635,6 @@ CAPABILITIES += [
         ["write_script_tags"],
         _script_tag_props(),
         ["src", "event"],
-        destructive=True,
     ),
     _cap(
         "shopify.update_script_tag",
@@ -2698,7 +2642,6 @@ CAPABILITIES += [
         ["write_script_tags"],
         {"script_tag_id": _script_tag_ref(), **_script_tag_props()},
         ["script_tag_id"],
-        destructive=True,
     ),
     _cap(
         "shopify.delete_script_tag",
@@ -2733,7 +2676,6 @@ CAPABILITIES += [
             ),
         },
         ["name"],
-        destructive=True,
     ),
     _cap(
         "shopify.update_theme",
@@ -2747,7 +2689,6 @@ CAPABILITIES += [
             ),
         },
         ["theme_id"],
-        destructive=True,
     ),
     _cap(
         "shopify.delete_theme",
@@ -2941,7 +2882,6 @@ CAPABILITIES += [
             **_webhook_props(),
         },
         ["topic", "address"],
-        destructive=True,
     ),
     _cap(
         "shopify.update_webhook",
@@ -2949,7 +2889,6 @@ CAPABILITIES += [
         _SHOP_WRITE,
         {"webhook_id": _webhook_ref(), **_webhook_props()},
         ["webhook_id"],
-        destructive=True,
     ),
     _cap(
         "shopify.delete_webhook",
@@ -3056,7 +2995,6 @@ CAPABILITIES += [
             **_gift_card_props(),
         },
         ["initial_value"],
-        destructive=True,
     ),
     _cap(
         "shopify.update_gift_card",
@@ -3064,7 +3002,6 @@ CAPABILITIES += [
         ["write_gift_cards"],
         {"gift_card_id": _gift_card_ref(), **_gift_card_props()},
         ["gift_card_id"],
-        destructive=True,
     ),
     _cap(
         "shopify.disable_gift_card",
@@ -3183,7 +3120,6 @@ CAPABILITIES += [
         ["write_marketing_events"],
         _marketing_props(),
         ["event_type", "marketing_channel", "paid", "started_at"],
-        destructive=True,
     ),
     _cap(
         "shopify.update_marketing_event",
@@ -3191,7 +3127,6 @@ CAPABILITIES += [
         ["write_marketing_events"],
         {"marketing_event_id": _marketing_event_ref(), **_marketing_props()},
         ["marketing_event_id"],
-        destructive=True,
     ),
     _cap(
         "shopify.delete_marketing_event",
@@ -3212,7 +3147,6 @@ CAPABILITIES += [
             ),
         },
         ["marketing_event_id", "engagements"],
-        destructive=True,
     ),
     _cap(
         "shopify.list_users",
@@ -3313,7 +3247,6 @@ CAPABILITIES += [
             "fulfillment_order_line_items": _fo_line_items(),
         },
         ["fulfillment_order_id"],
-        destructive=True,
     ),
     _cap(
         "shopify.request_fulfillment_cancellation",
@@ -3353,7 +3286,6 @@ CAPABILITIES += [
             "processed_at": _datetime("When the adjustment happened; defaults to now"),
         },
         ["gift_card_id", "amount"],
-        destructive=True,
     ),
 ]
 
@@ -3497,7 +3429,6 @@ def _metafield_caps(owner, noun, id_name, id_ref, read, write):
                 "description": _str("Note describing what the metafield holds"),
             },
             [*owner_required, "namespace", "key", "value", "type"],
-            destructive=True,
         ),
         _cap(
             f"shopify.update_{owner}_metafield",
@@ -3510,7 +3441,6 @@ def _metafield_caps(owner, noun, id_name, id_ref, read, write):
                 "description": _str("Note describing what the metafield holds"),
             },
             item_required,
-            destructive=True,
         ),
         _cap(
             f"shopify.delete_{owner}_metafield",
@@ -3628,7 +3558,6 @@ CAPABILITIES += [
             **_metaobject_definition_props(),
         },
         ["type", "field_definitions"],
-        destructive=True,
     ),
     _cap(
         "shopify.update_metaobject_definition",
@@ -3695,7 +3624,6 @@ CAPABILITIES += [
             "capabilities": _metaobject_capabilities(),
         },
         ["type", "fields"],
-        destructive=True,
     ),
     _cap(
         "shopify.update_metaobject",
@@ -3709,7 +3637,6 @@ CAPABILITIES += [
             "redirect_new_handle": _bool("Redirect the old handle to the new one"),
         },
         ["metaobject_id"],
-        destructive=True,
     ),
     _cap(
         "shopify.delete_metaobject",
@@ -3745,7 +3672,6 @@ CAPABILITIES += [
             )
         },
         ["files"],
-        destructive=True,
     ),
     _cap(
         "shopify.update_files",
@@ -3774,7 +3700,6 @@ CAPABILITIES += [
             ),
         },
         ["product_id", "variants"],
-        destructive=True,
     ),
     _cap(
         "shopify.bulk_update_variants",
@@ -3788,7 +3713,6 @@ CAPABILITIES += [
             "allow_partial_updates": _bool("Apply valid variants even if others fail"),
         },
         ["product_id", "variants"],
-        destructive=True,
     ),
     _cap(
         "shopify.bulk_delete_variants",
@@ -3810,7 +3734,6 @@ CAPABILITIES += [
             "positions": _arr("New positions as [{id, position}] with variant GIDs"),
         },
         ["product_id", "positions"],
-        destructive=True,
     ),
     _cap(
         "shopify.list_publications",
@@ -3824,7 +3747,6 @@ CAPABILITIES += [
         ["write_publications"],
         {"resource_id": _publishable_ref(), "input": _publication_input()},
         ["resource_id", "input"],
-        destructive=True,
     ),
     _cap(
         "shopify.unpublish_resource",
@@ -3832,7 +3754,6 @@ CAPABILITIES += [
         ["write_publications"],
         {"resource_id": _publishable_ref(), "input": _publication_input()},
         ["resource_id", "input"],
-        destructive=True,
     ),
     _cap(
         "shopify.list_shop_locales",
@@ -3859,7 +3780,6 @@ CAPABILITIES += [
             )
         },
         ["locale"],
-        destructive=True,
     ),
     _cap(
         "shopify.update_shop_locale",
@@ -3870,7 +3790,6 @@ CAPABILITIES += [
             "published": _bool("Whether customers can see the store in this language"),
         },
         ["locale", "published"],
-        destructive=True,
     ),
     _cap(
         "shopify.disable_shop_locale",
@@ -3942,7 +3861,6 @@ CAPABILITIES += [
             ),
         },
         ["resource_id", "translations"],
-        destructive=True,
     ),
     _cap(
         "shopify.remove_translations",
@@ -4105,7 +4023,6 @@ def _discount_caps():
                     ["write_discounts"],
                     props,
                     ["title", *code, "starts_at", *required_extra[kind]],
-                    destructive=True,
                 )
             )
             caps.append(
@@ -4115,7 +4032,6 @@ def _discount_caps():
                     ["write_discounts"],
                     {"discount_id": ref(), **props},
                     ["discount_id"],
-                    destructive=True,
                 )
             )
     for owner in ("code", "automatic"):
@@ -4135,7 +4051,7 @@ def _discount_caps():
                     ["write_discounts"],
                     {"discount_id": ref()},
                     ["discount_id"],
-                    destructive=True,
+                    destructive=action == "delete",
                 )
             )
     for action, text in (
@@ -4154,7 +4070,7 @@ def _discount_caps():
                     )
                 },
                 ["discount_ids"],
-                destructive=True,
+                destructive=action == "delete",
             )
         )
     caps.append(
@@ -4223,7 +4139,6 @@ CAPABILITIES += [
             "codes": _arr("Codes as [{code}], for example [{code: SAVE-1}]"),
         },
         ["discount_id", "codes"],
-        destructive=True,
     ),
     _cap(
         "shopify.get_discount_redeem_code_bulk_creation",
@@ -4334,7 +4249,6 @@ CAPABILITIES += [
             "web_presences": _ids("Web presence GIDs from list_web_presences"),
         },
         ["name"],
-        destructive=True,
     ),
     _cap(
         "shopify.update_market",
@@ -4351,7 +4265,6 @@ CAPABILITIES += [
             "remove_price_inclusions": _bool("Remove the market's price inclusions"),
         },
         ["market_id"],
-        destructive=True,
     ),
     _cap(
         "shopify.delete_market",
@@ -4376,7 +4289,6 @@ CAPABILITIES += [
             **_web_presence_props(),
         },
         ["default_locale"],
-        destructive=True,
     ),
     _cap(
         "shopify.update_web_presence",
@@ -4384,7 +4296,6 @@ CAPABILITIES += [
         ["read_markets", "write_markets"],
         {"web_presence_id": _web_presence_ref(), **_web_presence_props()},
         ["web_presence_id"],
-        destructive=True,
     ),
     _cap(
         "shopify.delete_web_presence",
@@ -4425,7 +4336,6 @@ CAPABILITIES += [
             ),
         },
         ["resource_id", "market_localizations"],
-        destructive=True,
     ),
     _cap(
         "shopify.remove_market_localizations",
@@ -4484,7 +4394,6 @@ CAPABILITIES += [
             "query": _str("Segment query, for example number_of_orders > 3"),
         },
         ["name", "query"],
-        destructive=True,
     ),
     _cap(
         "shopify.update_segment",
@@ -4496,7 +4405,6 @@ CAPABILITIES += [
             "query": _str("New segment query, for example amount_spent > 100"),
         },
         ["segment_id"],
-        destructive=True,
     ),
     _cap(
         "shopify.delete_segment",
@@ -4603,7 +4511,6 @@ CAPABILITIES += [
             "requested_at": _datetime("When the customer asked for the return"),
         },
         ["order_id", "return_line_items"],
-        destructive=True,
     ),
     _cap(
         "shopify.request_return",
@@ -4617,7 +4524,6 @@ CAPABILITIES += [
             "return_shipping_fee": _return_shipping_fee(),
         },
         ["order_id", "return_line_items"],
-        destructive=True,
     ),
     _cap(
         "shopify.approve_return_request",
@@ -4625,7 +4531,6 @@ CAPABILITIES += [
         ["write_returns"],
         {"return_id": _return_ref(), "notify_customer": _notify_customer()},
         ["return_id"],
-        destructive=True,
     ),
     _cap(
         "shopify.decline_return_request",
@@ -4656,7 +4561,6 @@ CAPABILITIES += [
         ["write_returns"],
         {"return_id": _return_ref()},
         ["return_id"],
-        destructive=True,
     ),
     _cap(
         "shopify.reopen_return",
@@ -4664,7 +4568,6 @@ CAPABILITIES += [
         ["write_returns"],
         {"return_id": _return_ref()},
         ["return_id"],
-        destructive=True,
     ),
     _cap(
         "shopify.process_return",
@@ -4707,7 +4610,6 @@ CAPABILITIES += [
             "notify_customer": _notify_customer(),
         },
         ["reverse_fulfillment_order_id", "line_items"],
-        destructive=True,
     ),
     _cap(
         "shopify.dispose_reverse_fulfillment_order_items",
@@ -4753,7 +4655,6 @@ def _order_edit_cap(capability_id, description, properties, required=()):
         ["write_order_edits"],
         {"calculated_order_id": _calculated_order_ref(), **properties},
         ["calculated_order_id", *required],
-        destructive=True,
     )
 
 
@@ -4764,7 +4665,6 @@ CAPABILITIES += [
         ["write_order_edits"],
         {"order_id": _return_order_ref()},
         ["order_id"],
-        destructive=True,
     ),
     _order_edit_cap(
         "shopify.add_order_edit_variant",
@@ -4892,7 +4792,9 @@ def _selling_plan_group_props():
     }
 
 
-def _selling_plan_member_cap(capability_id, description, param, ids_description):
+def _selling_plan_member_cap(
+    capability_id, description, param, ids_description, destructive=False
+):
     return _cap(
         capability_id,
         description,
@@ -4902,7 +4804,7 @@ def _selling_plan_member_cap(capability_id, description, param, ids_description)
             param: _ids(ids_description),
         },
         ["selling_plan_group_id", param],
-        destructive=True,
+        destructive=destructive,
     )
 
 
@@ -4931,7 +4833,6 @@ CAPABILITIES += [
             "resources": _obj("Attach as {productIds, productVariantIds} using GIDs"),
         },
         ["name", "options", "selling_plans_to_create"],
-        destructive=True,
     ),
     _cap(
         "shopify.update_selling_plan_group",
@@ -4967,6 +4868,7 @@ CAPABILITIES += [
         "Stop offering a selling plan group on products.",
         "product_ids",
         "Product IDs from list_products or their GIDs",
+        destructive=True,
     ),
     _selling_plan_member_cap(
         "shopify.add_selling_plan_group_variants",
@@ -4979,6 +4881,7 @@ CAPABILITIES += [
         "Stop offering a selling plan group on specific variants.",
         "variant_ids",
         "Variant IDs from list_variants or their GIDs",
+        destructive=True,
     ),
 ]
 
@@ -5070,7 +4973,6 @@ CAPABILITIES += [
             ),
         },
         ["company"],
-        destructive=True,
     ),
     _cap(
         "shopify.update_company",
@@ -5084,7 +4986,6 @@ CAPABILITIES += [
             "customer_since": _datetime("When the company became a customer"),
         },
         ["company_id"],
-        destructive=True,
     ),
     _cap(
         "shopify.delete_company",
@@ -5133,7 +5034,6 @@ CAPABILITIES += [
             "tax_registration_id": _str("Tax registration number"),
         },
         ["company_id"],
-        destructive=True,
     ),
     _cap(
         "shopify.update_company_location",
@@ -5141,7 +5041,6 @@ CAPABILITIES += [
         ["write_companies"],
         {"company_location_id": _company_location_ref(), **_company_location_props()},
         ["company_location_id"],
-        destructive=True,
     ),
     _cap(
         "shopify.delete_company_location",
@@ -5164,7 +5063,6 @@ CAPABILITIES += [
         ["write_companies"],
         {"company_id": _company_ref(), **_company_contact_props()},
         ["company_id"],
-        destructive=True,
     ),
     _cap(
         "shopify.update_company_contact",
@@ -5172,7 +5070,6 @@ CAPABILITIES += [
         ["write_companies"],
         {"company_contact_id": _company_contact_ref(), **_company_contact_props()},
         ["company_contact_id"],
-        destructive=True,
     ),
     _cap(
         "shopify.delete_company_contact",
@@ -5188,7 +5085,6 @@ CAPABILITIES += [
         ["write_companies"],
         {"company_id": _company_ref(), "customer_id": _customer_ref()},
         ["company_id", "customer_id"],
-        destructive=True,
     ),
     _cap(
         "shopify.assign_company_main_contact",
@@ -5196,7 +5092,6 @@ CAPABILITIES += [
         ["write_companies"],
         {"company_id": _company_ref(), "company_contact_id": _company_contact_ref()},
         ["company_id", "company_contact_id"],
-        destructive=True,
     ),
     _cap(
         "shopify.revoke_company_main_contact",
@@ -5217,7 +5112,6 @@ CAPABILITIES += [
             ),
         },
         ["company_contact_id", "roles_to_assign"],
-        destructive=True,
     ),
     _cap(
         "shopify.revoke_company_contact_roles",
@@ -5276,7 +5170,6 @@ CAPABILITIES += [
             "notify": _bool("Email the account owner about the credit"),
         },
         ["store_credit_account_id", "amount"],
-        destructive=True,
     ),
     _cap(
         "shopify.debit_store_credit_account",
@@ -5289,7 +5182,6 @@ CAPABILITIES += [
             "amount": _money_input("Amount to remove"),
         },
         ["store_credit_account_id", "amount"],
-        destructive=True,
     ),
     _cap(
         "shopify.credit_gift_card",
@@ -5302,7 +5194,6 @@ CAPABILITIES += [
             "processed_at": _datetime("When the transaction happened; defaults to now"),
         },
         ["gift_card_id", "amount"],
-        destructive=True,
     ),
     _cap(
         "shopify.debit_gift_card",
@@ -5315,7 +5206,6 @@ CAPABILITIES += [
             "processed_at": _datetime("When the transaction happened; defaults to now"),
         },
         ["gift_card_id", "amount"],
-        destructive=True,
     ),
     _cap(
         "shopify.send_gift_card_notification_to_customer",
@@ -5323,7 +5213,6 @@ CAPABILITIES += [
         ["write_gift_cards"],
         {"gift_card_id": _gift_card_gid_ref()},
         ["gift_card_id"],
-        destructive=True,
     ),
     _cap(
         "shopify.send_gift_card_notification_to_recipient",
@@ -5331,7 +5220,6 @@ CAPABILITIES += [
         ["write_gift_cards"],
         {"gift_card_id": _gift_card_gid_ref()},
         ["gift_card_id"],
-        destructive=True,
     ),
 ]
 
@@ -5379,7 +5267,6 @@ CAPABILITIES += [
             "idempotency_key": _idempotency_key(),
         },
         ["reason", "name", "changes", "idempotency_key"],
-        destructive=True,
     ),
     _cap(
         "shopify.move_inventory_quantities",
@@ -5394,7 +5281,6 @@ CAPABILITIES += [
             "idempotency_key": _idempotency_key(),
         },
         ["reason", "reference_document_uri", "changes", "idempotency_key"],
-        destructive=True,
     ),
     _cap(
         "shopify.set_inventory_quantities",
@@ -5410,7 +5296,6 @@ CAPABILITIES += [
             "idempotency_key": _idempotency_key(),
         },
         ["reason", "name", "quantities", "idempotency_key"],
-        destructive=True,
     ),
 ]
 
@@ -5441,14 +5326,16 @@ def _transfer_line_items():
     return _arr("Items as [{inventoryItemId, quantity}] using inventory item GIDs")
 
 
-def _transfer_cap(capability_id, description, extra=None, required=()):
+def _transfer_cap(
+    capability_id, description, extra=None, required=(), destructive=False
+):
     return _cap(
         capability_id,
         description,
         ["write_inventory_transfers"],
         {"inventory_transfer_id": _transfer_ref(), **(extra or {})},
         ["inventory_transfer_id", *required],
-        destructive=True,
+        destructive=destructive,
     )
 
 
@@ -5490,7 +5377,6 @@ CAPABILITIES += [
             "idempotency_key": _idempotency_key(),
         },
         ["line_items", "idempotency_key"],
-        destructive=True,
     ),
     _cap(
         "shopify.create_ready_to_ship_inventory_transfer",
@@ -5503,7 +5389,6 @@ CAPABILITIES += [
             "idempotency_key": _idempotency_key(),
         },
         ["line_items", "idempotency_key"],
-        destructive=True,
     ),
     _transfer_cap(
         "shopify.edit_inventory_transfer",
@@ -5525,6 +5410,7 @@ CAPABILITIES += [
             )
         },
         ["transfer_line_item_ids"],
+        destructive=True,
     ),
     _transfer_cap(
         "shopify.mark_inventory_transfer_ready_to_ship",
@@ -5533,9 +5419,12 @@ CAPABILITIES += [
     _transfer_cap(
         "shopify.cancel_inventory_transfer",
         "Cancel an inventory transfer, setting its status to canceled.",
+        destructive=True,
     ),
     _transfer_cap(
-        "shopify.delete_inventory_transfer", "Delete a draft inventory transfer."
+        "shopify.delete_inventory_transfer",
+        "Delete a draft inventory transfer.",
+        destructive=True,
     ),
     _transfer_cap(
         "shopify.duplicate_inventory_transfer",
@@ -5558,14 +5447,21 @@ def _shipment_tracking():
     return _obj("Tracking as {trackingNumber, company, trackingUrl, arrivesAt}")
 
 
-def _shipment_cap(capability_id, description, extra=None, required=(), scope=None):
+def _shipment_cap(
+    capability_id,
+    description,
+    extra=None,
+    required=(),
+    scope=None,
+    destructive=False,
+):
     return _cap(
         capability_id,
         description,
         [scope or "write_inventory_shipments"],
         {"inventory_shipment_id": _shipment_ref(), **(extra or {})},
         ["inventory_shipment_id", *required],
-        destructive=True,
+        destructive=destructive,
     )
 
 
@@ -5593,7 +5489,6 @@ CAPABILITIES += [
         ["write_inventory_shipments"],
         _shipment_create_props(),
         ["inventory_transfer_id", "line_items", "idempotency_key"],
-        destructive=True,
     ),
     _cap(
         "shopify.create_in_transit_inventory_shipment",
@@ -5601,7 +5496,6 @@ CAPABILITIES += [
         ["write_inventory_shipments"],
         _shipment_create_props(),
         ["inventory_transfer_id", "line_items", "idempotency_key"],
-        destructive=True,
     ),
     _shipment_cap(
         "shopify.add_inventory_shipment_items",
@@ -5618,6 +5512,7 @@ CAPABILITIES += [
             )
         },
         ["shipment_line_item_ids"],
+        destructive=True,
     ),
     _shipment_cap(
         "shopify.mark_inventory_shipment_in_transit",
@@ -5660,6 +5555,7 @@ CAPABILITIES += [
     _shipment_cap(
         "shopify.delete_inventory_shipment",
         "Delete an inventory shipment from its transfer.",
+        destructive=True,
     ),
 ]
 
@@ -5841,3 +5737,8 @@ def _attach_scope_options(capabilities, options):
 
 
 _attach_scope_options(CAPABILITIES, _SCOPE_OPTIONS)
+
+from annotations import ANNOTATIONS
+from clawband_connector import annotations as _annotations
+
+CAPABILITIES = _annotations.apply(CAPABILITIES, ANNOTATIONS)

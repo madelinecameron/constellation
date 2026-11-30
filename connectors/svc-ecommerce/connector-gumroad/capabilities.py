@@ -584,7 +584,6 @@ CAPABILITIES = [
         "capability_id": "gumroad.update_profile_custom_html",
         "provider": "gumroad",
         "description": "Publish or clear the storefront's custom HTML landing page. Returns the previous HTML.",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -630,7 +629,6 @@ CAPABILITIES = [
             "Add an image to the public media library from a URL. Gumroad "
             "downloads it server-side."
         ),
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -693,7 +691,6 @@ CAPABILITIES = [
         "capability_id": "gumroad.update_product",
         "provider": "gumroad",
         "description": "Publish or unpublish a product. Use edit_product to change its fields.",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -736,7 +733,6 @@ CAPABILITIES = [
         "capability_id": "gumroad.create_product",
         "provider": "gumroad",
         "description": "Create a product, published unless draft is true. Attach files from complete_file_upload.",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -837,7 +833,6 @@ CAPABILITIES = [
         "capability_id": "gumroad.presign_file_upload",
         "provider": "gumroad",
         "description": "Start a file upload. Returns a presigned URL per 100 MB part to PUT the bytes to.",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -860,7 +855,6 @@ CAPABILITIES = [
         "capability_id": "gumroad.complete_file_upload",
         "provider": "gumroad",
         "description": "Finish a file upload and get its file_url. Works once per upload_id.",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -897,7 +891,6 @@ CAPABILITIES = [
             "Cancel an unfinished file upload. Repeat while status is accepted; "
             "stop at already_gone."
         ),
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": _upload_session_props(),
@@ -909,7 +902,6 @@ CAPABILITIES = [
         "capability_id": "gumroad.set_product_thumbnail",
         "provider": "gumroad",
         "description": "Set a product's thumbnail from a public image URL.",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -940,7 +932,6 @@ CAPABILITIES = [
         "capability_id": "gumroad.add_product_cover",
         "provider": "gumroad",
         "description": "Add a cover image or video to a product from a public URL.",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -998,7 +989,6 @@ CAPABILITIES = [
         "capability_id": "gumroad.update_refund_policy",
         "provider": "gumroad",
         "description": "Change the account refund policy. Fails if the seller uses product-level policies.",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -1082,7 +1072,6 @@ CAPABILITIES = [
         "description": (
             "Mark a physical-good sale shipped and optionally attach a tracking URL."
         ),
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -1132,7 +1121,6 @@ CAPABILITIES = [
         "capability_id": "gumroad.restore_sale_access",
         "provider": "gumroad",
         "description": "Restore the buyer's access to a sale whose access was revoked.",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {"sale_id": _sale_id_prop()},
@@ -1144,7 +1132,6 @@ CAPABILITIES = [
         "capability_id": "gumroad.resend_sale_receipt",
         "provider": "gumroad",
         "description": "Email the purchase receipt for a sale to the buyer again.",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {"sale_id": _sale_id_prop()},
@@ -1169,7 +1156,6 @@ CAPABILITIES = [
         "capability_id": "gumroad.create_variant_category",
         "provider": "gumroad",
         "description": "Add a variant category (e.g. Size) to a product.",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -1198,7 +1184,6 @@ CAPABILITIES = [
         "capability_id": "gumroad.update_variant_category",
         "provider": "gumroad",
         "description": "Rename a variant category.",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -1243,7 +1228,6 @@ CAPABILITIES = [
         "capability_id": "gumroad.create_variant",
         "provider": "gumroad",
         "description": "Add an option (e.g. Large) to a variant category.",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -1310,7 +1294,6 @@ CAPABILITIES = [
         "capability_id": "gumroad.create_offer_code",
         "provider": "gumroad",
         "description": "Create a discount code for a product, or for all products with universal=true.",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -1393,7 +1376,6 @@ CAPABILITIES = [
         "capability_id": "gumroad.update_offer_code",
         "provider": "gumroad",
         "description": "Change an offer code's limits, sale label, or validity window. The discount is fixed.",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -1458,7 +1440,6 @@ CAPABILITIES = [
         "capability_id": "gumroad.create_custom_field",
         "provider": "gumroad",
         "description": "Add a checkout question (custom field) to a product.",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -1487,7 +1468,6 @@ CAPABILITIES = [
         "capability_id": "gumroad.update_custom_field",
         "provider": "gumroad",
         "description": "Make a product's custom field required or optional.",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -1557,7 +1537,6 @@ CAPABILITIES = [
         "capability_id": "gumroad.verify_license",
         "provider": "gumroad",
         "description": "Check a license key for a product. Adds one use unless increment_uses_count is false.",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -1577,7 +1556,6 @@ CAPABILITIES = [
         "capability_id": "gumroad.enable_license",
         "provider": "gumroad",
         "description": "Re-enable a previously disabled license.",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -1592,7 +1570,6 @@ CAPABILITIES = [
         "capability_id": "gumroad.disable_license",
         "provider": "gumroad",
         "description": "Disable a license key, for example after a refund or a leaked key.",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -1607,7 +1584,6 @@ CAPABILITIES = [
         "capability_id": "gumroad.decrement_uses_count",
         "provider": "gumroad",
         "description": "Subtract one from a license's use count, for example after a double count.",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -1723,7 +1699,6 @@ CAPABILITIES = [
         "description": (
             "Create a draft audience email, or send it right away with publish=true."
         ),
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -1753,7 +1728,6 @@ CAPABILITIES = [
         "capability_id": "gumroad.preview_email",
         "provider": "gumroad",
         "description": "Send a preview of an audience email to the seller and return its preview link.",
-        "destructive": True,
         "parameter_schema": _email_id_only_schema(),
         "required_scopes": [SCOPE_EDIT_EMAILS],
     },
@@ -1761,7 +1735,6 @@ CAPABILITIES = [
         "capability_id": "gumroad.send_email",
         "provider": "gumroad",
         "description": "Publish a draft audience email and send it to its audience now.",
-        "destructive": True,
         "parameter_schema": _email_id_only_schema(),
         "required_scopes": [SCOPE_EDIT_EMAILS],
     },
@@ -1772,7 +1745,6 @@ CAPABILITIES = [
             "Schedule a draft audience email. Rescheduling replaces the "
             "previous publish time."
         ),
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -1790,7 +1762,6 @@ CAPABILITIES = [
         "capability_id": "gumroad.unschedule_email",
         "provider": "gumroad",
         "description": "Cancel a scheduled audience email and turn it back into a draft.",
-        "destructive": True,
         "parameter_schema": _email_id_only_schema(),
         "required_scopes": [SCOPE_EDIT_EMAILS],
     },
@@ -1827,7 +1798,6 @@ CAPABILITIES = [
             "Add an email step to a workflow. A published workflow starts "
             "scheduling it for recipients."
         ),
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -1848,7 +1818,6 @@ CAPABILITIES = [
         "capability_id": "gumroad.update_workflow_email",
         "provider": "gumroad",
         "description": "Change one workflow email step. Pass delay_amount and delay_unit together.",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -1922,7 +1891,6 @@ CAPABILITIES = [
             "Subscribe a URL to an event type. Gumroad POSTs each event to it "
             "as form data."
         ),
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -1955,7 +1923,6 @@ CAPABILITIES = [
         "capability_id": "gumroad.test_resource_subscription",
         "provider": "gumroad",
         "description": "Send a sample event to a webhook URL. Works only on webhooks this connection created.",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -1966,3 +1933,8 @@ CAPABILITIES = [
         "required_scopes": [SCOPE_VIEW_SALES],
     },
 ]
+
+from annotations import ANNOTATIONS
+from clawband_connector import annotations as _annotations
+
+CAPABILITIES = _annotations.apply(CAPABILITIES, ANNOTATIONS)

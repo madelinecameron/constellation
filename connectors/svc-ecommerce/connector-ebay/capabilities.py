@@ -527,7 +527,6 @@ CAPABILITIES = [
     {
         "capability_id": "ebay.create_offer",
         "provider": "ebay",
-        "destructive": True,
         "description": (
             "Create a draft offer for an inventory item. ebay.publish_offer makes "
             "it live."
@@ -606,7 +605,6 @@ CAPABILITIES = [
     {
         "capability_id": "ebay.publish_offer",
         "provider": "ebay",
-        "destructive": True,
         "description": "Publish a draft offer as a live eBay listing. Returns the listing ID.",
         "parameter_schema": {
             "type": "object",
@@ -695,7 +693,6 @@ CAPABILITIES = [
     {
         "capability_id": "ebay.ship_order",
         "provider": "ebay",
-        "destructive": True,
         "description": (
             "Mark order line items shipped with carrier and tracking number."
         ),
@@ -1083,7 +1080,6 @@ CAPABILITIES += [
             )
         },
         ("requests",),
-        destructive=True,
     ),
     _cap(
         "ebay.get_product_compatibility",
@@ -1159,7 +1155,6 @@ CAPABILITIES += [
             )
         },
         ("requests",),
-        destructive=True,
     ),
     _cap(
         "ebay.get_sku_location_mapping",
@@ -1201,7 +1196,6 @@ CAPABILITIES += [
             )
         },
         ("requests",),
-        destructive=True,
     ),
     _cap(
         "ebay.bulk_publish_offers",
@@ -1213,7 +1207,6 @@ CAPABILITIES += [
             )
         },
         ("requests",),
-        destructive=True,
     ),
     _cap(
         "ebay.get_offer",
@@ -1254,7 +1247,6 @@ CAPABILITIES += [
             "marketplaceId": _marketplace_prop(),
         },
         ("inventoryItemGroupKey",),
-        destructive=True,
     ),
     _cap(
         "ebay.withdraw_offer_by_inventory_item_group",
@@ -1288,7 +1280,6 @@ CAPABILITIES += [
             ),
         },
         ("merchant_location_key", "location"),
-        destructive=True,
     ),
     _cap(
         "ebay.update_location",
@@ -1296,7 +1287,6 @@ CAPABILITIES += [
         SCOPE_INVENTORY_WRITE,
         {"merchant_location_key": _location_key_prop(), **_LOCATION_PROPS},
         ("merchant_location_key",),
-        destructive=True,
     ),
     _cap(
         "ebay.delete_location",
@@ -1312,7 +1302,6 @@ CAPABILITIES += [
         SCOPE_INVENTORY_WRITE,
         {"merchant_location_key": _location_key_prop()},
         ("merchant_location_key",),
-        destructive=True,
     ),
     _cap(
         "ebay.enable_location",
@@ -1320,7 +1309,6 @@ CAPABILITIES += [
         SCOPE_INVENTORY_WRITE,
         {"merchant_location_key": _location_key_prop()},
         ("merchant_location_key",),
-        destructive=True,
     ),
 ]
 
@@ -1409,7 +1397,6 @@ def _policy_caps(kind: str, list_cap: str, list_key: str, props: dict) -> list:
             SCOPE_ACCOUNT_WRITE,
             props,
             ("name",),
-            destructive=True,
         ),
         _cap(
             f"ebay.get_{kind}_policy",
@@ -1497,7 +1484,6 @@ CAPABILITIES += [
             ),
         },
         ("name", "label", "description", "policyType"),
-        destructive=True,
     ),
     _cap(
         "ebay.update_custom_policy",
@@ -1505,7 +1491,6 @@ CAPABILITIES += [
         SCOPE_ACCOUNT_WRITE,
         {"custom_policy_id": _custom_policy_id_prop(), **_CUSTOM_POLICY_PROPS},
         ("custom_policy_id", "name", "label", "description"),
-        destructive=True,
     ),
     _cap(
         "ebay.get_payments_program",
@@ -1547,7 +1532,6 @@ CAPABILITIES += [
             )
         },
         ("programType",),
-        destructive=True,
     ),
     _cap(
         "ebay.opt_out_of_program",
@@ -1555,7 +1539,6 @@ CAPABILITIES += [
         SCOPE_ACCOUNT_WRITE,
         {"programType": _str("Program, from ebay.get_opted_in_programs.")},
         ("programType",),
-        destructive=True,
     ),
     _cap(
         "ebay.get_rate_tables",
@@ -1590,7 +1573,6 @@ CAPABILITIES += [
             ),
         },
         ("country_code", "jurisdiction_id", "salesTaxPercentage"),
-        destructive=True,
     ),
     _cap(
         "ebay.delete_sales_tax",
@@ -1610,7 +1592,6 @@ CAPABILITIES += [
             )
         },
         ("salesTaxInputList",),
-        destructive=True,
     ),
     _cap(
         "ebay.get_selling_subscriptions",
@@ -1775,7 +1756,6 @@ CAPABILITIES += [
             "returnAddress": _RETURN_ADDRESS_PROP,
         },
         ("payment_dispute_id", "revision"),
-        destructive=True,
     ),
     _cap(
         "ebay.add_payment_dispute_evidence",
@@ -1783,7 +1763,6 @@ CAPABILITIES += [
         SCOPE_PAYMENT_DISPUTE,
         {"payment_dispute_id": _dispute_id_prop(), **_EVIDENCE_PROPS},
         ("payment_dispute_id", "evidenceType", "files", "lineItems"),
-        destructive=True,
     ),
     _cap(
         "ebay.update_payment_dispute_evidence",
@@ -1795,7 +1774,6 @@ CAPABILITIES += [
             **_EVIDENCE_PROPS,
         },
         ("payment_dispute_id", "evidenceId", "evidenceType", "files", "lineItems"),
-        destructive=True,
     ),
     _cap(
         "ebay.list_transactions",
@@ -2040,16 +2018,17 @@ def _mkt_read(cid, desc, props=None, required=()):
     return _cap(cid, desc, SCOPE_MARKETING_READ, props, required)
 
 
-def _mkt_write(cid, desc, props=None, required=(), destructive=True):
+def _mkt_write(cid, desc, props=None, required=(), destructive=False):
     return _cap(cid, desc, SCOPE_MARKETING_WRITE, props, required, destructive)
 
 
-def _bulk_cap(cid, desc, item_desc):
+def _bulk_cap(cid, desc, item_desc, destructive=False):
     return _mkt_write(
         cid,
         desc,
         {"campaign_id": _campaign_id_prop(), "requests": _requests(item_desc)},
         ("campaign_id", "requests"),
+        destructive,
     )
 
 
@@ -2127,12 +2106,14 @@ CAPABILITIES += [
         "Delete an ended campaign.",
         _CAMPAIGN_ONLY,
         ("campaign_id",),
+        destructive=True,
     ),
     _mkt_write(
         "ebay.end_campaign",
         "End a running or paused campaign. It cannot be restarted.",
         _CAMPAIGN_ONLY,
         ("campaign_id",),
+        destructive=True,
     ),
     _mkt_write(
         "ebay.pause_campaign",
@@ -2193,7 +2174,6 @@ CAPABILITIES += [
     _mkt_write(
         "ebay.suggest_budget",
         "Get eBay's suggested daily budget for a new cost-per-click campaign.",
-        destructive=False,
     ),
     _mkt_write(
         "ebay.suggest_items",
@@ -2205,7 +2185,6 @@ CAPABILITIES += [
             "offset": _offset(),
         },
         ("campaign_id",),
-        destructive=False,
     ),
     _mkt_write(
         "ebay.suggest_max_cpc",
@@ -2215,7 +2194,6 @@ CAPABILITIES += [
             "marketplaceId": _marketplace_prop(),
         },
         ("listingIds",),
-        destructive=False,
     ),
     _mkt_read(
         "ebay.list_ads",
@@ -2264,6 +2242,7 @@ CAPABILITIES += [
         "Remove an ad from a campaign.",
         {**_CAMPAIGN_ONLY, "ad_id": _AD_ID},
         ("campaign_id", "ad_id"),
+        destructive=True,
     ),
     _mkt_write(
         "ebay.delete_ads_by_inventory_reference",
@@ -2274,6 +2253,7 @@ CAPABILITIES += [
             "inventoryReferenceType": _INV_REF_TYPE,
         },
         ("campaign_id", "inventoryReferenceId", "inventoryReferenceType"),
+        destructive=True,
     ),
     _mkt_read(
         "ebay.get_ads_by_inventory_reference",
@@ -2305,11 +2285,13 @@ CAPABILITIES += [
         "ebay.bulk_delete_ads_by_inventory_reference",
         "Remove up to 500 SKU or item group ads from a campaign.",
         "Entries with inventoryReferenceId and inventoryReferenceType.",
+        destructive=True,
     ),
     _bulk_cap(
         "ebay.bulk_delete_ads_by_listing_id",
         "Remove up to 500 listing ads from a campaign.",
         "Entries of the form {listingId}.",
+        destructive=True,
     ),
     _bulk_cap(
         "ebay.bulk_update_ads_bid_by_inventory_reference",
@@ -2385,7 +2367,6 @@ CAPABILITIES += [
             ),
         },
         ("campaign_id", "ad_group_id", "keywords"),
-        destructive=False,
     ),
     _mkt_write(
         "ebay.suggest_keywords",
@@ -2399,7 +2380,6 @@ CAPABILITIES += [
             "matchType": _enum("Keyword match type.", ["BROAD", "EXACT", "PHRASE"]),
         },
         ("campaign_id", "ad_group_id"),
-        destructive=False,
     ),
     _mkt_read(
         "ebay.list_keywords",
@@ -2541,7 +2521,6 @@ CAPABILITIES += [
             "limit": _limit(500),
             "offset": _offset(),
         },
-        destructive=False,
     ),
     _mkt_write(
         "ebay.create_ad_report_task",
@@ -2554,13 +2533,13 @@ CAPABILITIES += [
         "Read one ad report task, including its report download link.",
         {"report_task_id": _report_task_id_prop()},
         ("report_task_id",),
-        destructive=False,
     ),
     _mkt_write(
         "ebay.delete_ad_report_task",
         "Delete an ad report task and the report it produced.",
         {"report_task_id": _report_task_id_prop()},
         ("report_task_id",),
+        destructive=True,
     ),
     _mkt_read(
         "ebay.list_promotions",
@@ -2586,7 +2565,6 @@ CAPABILITIES += [
             "offset": _offset(),
         },
         ("promotion_id",),
-        destructive=False,
     ),
     _mkt_write(
         "ebay.pause_promotion",
@@ -2632,12 +2610,14 @@ CAPABILITIES += [
         "Replace a threshold, volume, or coded coupon promotion.",
         {"promotion_id": _promotion_id_prop(), **_ITEM_PROMOTION_PROPS},
         ("promotion_id",),
+        destructive=True,
     ),
     _mkt_write(
         "ebay.delete_item_promotion",
         "Delete a threshold, volume, or coded coupon promotion.",
         {"promotion_id": _promotion_id_prop()},
         ("promotion_id",),
+        destructive=True,
     ),
     _mkt_write(
         "ebay.create_item_price_markdown_promotion",
@@ -2650,19 +2630,20 @@ CAPABILITIES += [
         "Discount, dates, and selected listings of one markdown sale.",
         {"promotion_id": _promotion_id_prop()},
         ("promotion_id",),
-        destructive=False,
     ),
     _mkt_write(
         "ebay.update_item_price_markdown_promotion",
         "Replace a markdown sale.",
         {"promotion_id": _promotion_id_prop(), **_MARKDOWN_PROPS},
         ("promotion_id",),
+        destructive=True,
     ),
     _mkt_write(
         "ebay.delete_item_price_markdown_promotion",
         "Delete a markdown sale. Running sales must be ended first.",
         {"promotion_id": _promotion_id_prop()},
         ("promotion_id",),
+        destructive=True,
     ),
     _mkt_write(
         "ebay.list_email_campaigns",
@@ -2673,14 +2654,12 @@ CAPABILITIES += [
             "limit": _limit(200),
             "offset": _offset(),
         },
-        destructive=False,
     ),
     _mkt_write(
         "ebay.get_email_campaign",
         "Subject, audience, status, and schedule of one email campaign.",
         {"email_campaign_id": _email_campaign_id_prop()},
         ("email_campaign_id",),
-        destructive=False,
     ),
     _mkt_write(
         "ebay.create_email_campaign",
@@ -2712,6 +2691,7 @@ CAPABILITIES += [
         "Delete an email campaign; ID from ebay.list_email_campaigns.",
         {"email_campaign_id": _email_campaign_id_prop()},
         ("email_campaign_id",),
+        destructive=True,
     ),
     _mkt_write(
         "ebay.get_email_campaign_audiences",
@@ -2722,14 +2702,12 @@ CAPABILITIES += [
             "offset": _offset(),
         },
         ("emailCampaignType",),
-        destructive=False,
     ),
     _mkt_write(
         "ebay.get_email_preview",
         "Render the HTML preview of an email campaign.",
         {"email_campaign_id": _email_campaign_id_prop()},
         ("email_campaign_id",),
-        destructive=False,
     ),
     _mkt_write(
         "ebay.get_email_report",
@@ -2739,7 +2717,6 @@ CAPABILITIES += [
             "endDate": _str("Report end time in UTC ISO 8601.", format="date-time"),
         },
         ("startDate", "endDate"),
-        destructive=False,
     ),
 ]
 
@@ -2832,7 +2809,6 @@ CAPABILITIES += [
             ),
         },
         ("offeredItems",),
-        destructive=True,
     ),
 ]
 
@@ -3238,7 +3214,6 @@ CAPABILITIES += [
             "emailCopyToSender": _bool("Email a copy to the seller."),
         },
         ("messageText",),
-        destructive=True,
     ),
     _cap(
         "ebay.update_conversation",
@@ -3330,7 +3305,6 @@ CAPABILITIES += [
             ),
         },
         ("listingId", "commentType"),
-        destructive=True,
     ),
     _cap(
         "ebay.respond_to_feedback",
@@ -3343,7 +3317,6 @@ CAPABILITIES += [
             "responseType": _enum("Kind of reply.", ["REPLY", "FOLLOW_UP"]),
         },
         ("feedbackId", "recipientUserId", "responseText", "responseType"),
-        destructive=True,
     ),
     _cap(
         "ebay.list_notification_subscriptions",
@@ -3376,7 +3349,6 @@ CAPABILITIES += [
             "status": _enum("Initial status.", ["ENABLED", "DISABLED"]),
         },
         ("topicId", "destinationId", "payload"),
-        destructive=True,
     ),
     _cap(
         "ebay.update_notification_subscription",
@@ -3389,7 +3361,6 @@ CAPABILITIES += [
             "status": _enum("New status.", ["ENABLED", "DISABLED"]),
         },
         ("subscription_id", "destinationId", "payload", "status"),
-        destructive=True,
     ),
     _cap(
         "ebay.delete_notification_subscription",
@@ -3405,7 +3376,6 @@ CAPABILITIES += [
         SCOPE_NOTIFICATION,
         {"subscription_id": _subscription_id_prop()},
         ("subscription_id",),
-        destructive=True,
     ),
     _cap(
         "ebay.disable_notification_subscription",
@@ -3413,7 +3383,6 @@ CAPABILITIES += [
         SCOPE_NOTIFICATION,
         {"subscription_id": _subscription_id_prop()},
         ("subscription_id",),
-        destructive=True,
     ),
     _cap(
         "ebay.test_notification_subscription",
@@ -3421,7 +3390,6 @@ CAPABILITIES += [
         SCOPE_NOTIFICATION,
         {"subscription_id": _subscription_id_prop()},
         ("subscription_id",),
-        destructive=True,
     ),
     _cap(
         "ebay.create_notification_subscription_filter",
@@ -3432,7 +3400,6 @@ CAPABILITIES += [
             "filterSchema": _obj("JSON Schema that notification payloads must match."),
         },
         ("subscription_id", "filterSchema"),
-        destructive=True,
     ),
     _cap(
         "ebay.get_notification_subscription_filter",
@@ -3499,7 +3466,6 @@ CAPABILITIES += [
             "listingDestinationCategoryId": _LISTING_DESTINATION,
         },
         ("categoryName",),
-        destructive=True,
     ),
     _cap(
         "ebay.rename_store_category",
@@ -3510,7 +3476,6 @@ CAPABILITIES += [
             "categoryName": _str("New category name.", maxLength=35),
         },
         ("category_id", "categoryName"),
-        destructive=True,
     ),
     _cap(
         "ebay.delete_store_category",
@@ -3535,7 +3500,6 @@ CAPABILITIES += [
             "listingDestinationCategoryId": _LISTING_DESTINATION,
         },
         ("categoryId",),
-        destructive=True,
     ),
     _cap(
         "ebay.list_store_tasks",
@@ -3555,7 +3519,6 @@ CAPABILITIES += [
         SCOPE_INVENTORY_WRITE,
         {"imageUrl": _str("HTTPS URL of the image to copy.", format="uri")},
         ("imageUrl",),
-        destructive=True,
     ),
     _cap(
         "ebay.get_image",
@@ -3585,7 +3548,6 @@ CAPABILITIES += [
             "languages": _arr("Document languages, e.g. ENGLISH or GERMAN."),
         },
         ("documentType", "documentUrl", "languages"),
-        destructive=True,
     ),
     _cap(
         "ebay.get_document",
@@ -3618,7 +3580,6 @@ CAPABILITIES += [
             ),
         },
         ("filterCriteria",),
-        destructive=True,
     ),
     _cap(
         "ebay.get_order_task",
@@ -3652,7 +3613,6 @@ CAPABILITIES += [
                 "Filter: {listingFormat: 'FIXED_PRICE' or 'AUCTION'}."
             ),
         },
-        destructive=True,
     ),
     _cap(
         "ebay.get_inventory_task",
@@ -3686,7 +3646,6 @@ CAPABILITIES += [
             ),
         },
         ("filterCriteria",),
-        destructive=True,
     ),
     _cap(
         "ebay.get_customer_service_metric_task",
@@ -3787,7 +3746,6 @@ CAPABILITIES += [
             ),
         },
         ("rate_table_id", "rates"),
-        destructive=True,
     ),
     _cap(
         "ebay.get_payout_settings",
@@ -3804,7 +3762,6 @@ CAPABILITIES += [
             )
         },
         ("payoutInstruments",),
-        destructive=True,
     ),
     _cap(
         "ebay.get_combined_shipping_rules",
@@ -3816,14 +3773,12 @@ CAPABILITIES += [
         "Create combined shipping rules for calculated shipping listings.",
         SCOPE_ACCOUNT_WRITE,
         _CALC_RULE_PROPS,
-        destructive=True,
     ),
     _cap(
         "ebay.update_calculated_shipping_rules",
         "Update combined shipping rules for calculated shipping listings.",
         SCOPE_ACCOUNT_WRITE,
         _CALC_RULE_PROPS,
-        destructive=True,
     ),
     _cap(
         "ebay.create_flat_shipping_rules",
@@ -3831,7 +3786,6 @@ CAPABILITIES += [
         SCOPE_ACCOUNT_WRITE,
         _FLAT_RULE_PROPS,
         ("flatShippingRule",),
-        destructive=True,
     ),
     _cap(
         "ebay.update_flat_shipping_rules",
@@ -3839,7 +3793,6 @@ CAPABILITIES += [
         SCOPE_ACCOUNT_WRITE,
         _FLAT_RULE_PROPS,
         ("flatShippingRule",),
-        destructive=True,
     ),
     _cap(
         "ebay.create_promotional_shipping_rule",
@@ -3847,7 +3800,6 @@ CAPABILITIES += [
         SCOPE_ACCOUNT_WRITE,
         _PROMO_RULE_PROPS,
         ("promotionalShippingRule",),
-        destructive=True,
     ),
     _cap(
         "ebay.update_promotional_shipping_rule",
@@ -3855,7 +3807,6 @@ CAPABILITIES += [
         SCOPE_ACCOUNT_WRITE,
         _PROMO_RULE_PROPS,
         ("promotionalShippingRule",),
-        destructive=True,
     ),
     _cap(
         "ebay.update_combined_payments",
@@ -3863,7 +3814,6 @@ CAPABILITIES += [
         SCOPE_ACCOUNT_WRITE,
         {"combinedDuration": _COMBINED_DURATION},
         ("combinedDuration",),
-        destructive=True,
     ),
     _cap(
         "ebay.get_user_preferences",
@@ -3880,7 +3830,6 @@ CAPABILITIES += [
         "Change one or more of the seller's selling preferences.",
         SCOPE_ACCOUNT_WRITE,
         _USER_PREFERENCE_PROPS,
-        destructive=True,
     ),
 ]
 
@@ -3985,7 +3934,6 @@ CAPABILITIES += [
             **_SCHEDULE_PROPS,
         },
         ("scheduleTemplateId",),
-        destructive=True,
     ),
     _cap(
         "ebay.update_feed_schedule",
@@ -3993,7 +3941,6 @@ CAPABILITIES += [
         SCOPE_FULFILLMENT_WRITE,
         {"schedule_id": _schedule_id_prop(), **_SCHEDULE_PROPS},
         ("schedule_id",),
-        destructive=True,
     ),
     _cap(
         "ebay.delete_feed_schedule",
@@ -4125,7 +4072,6 @@ CAPABILITIES += [
             "trackingNumber": _str("Tracking number of the shipped package."),
         },
         ("cancel_id",),
-        destructive=True,
     ),
     _cap(
         "ebay.search_cases",
@@ -4157,7 +4103,6 @@ CAPABILITIES += [
         SCOPE_FULFILLMENT_WRITE,
         {"case_id": _case_id_prop(), "comments": _PO_TEXT},
         ("case_id",),
-        destructive=True,
     ),
     _cap(
         "ebay.search_inquiries",
@@ -4194,7 +4139,6 @@ CAPABILITIES += [
             ),
         },
         ("inquiry_id", "comments", "escalateInquiryReason"),
-        destructive=True,
     ),
     _cap(
         "ebay.issue_inquiry_refund",
@@ -4220,7 +4164,6 @@ CAPABILITIES += [
             "trackingNumber": _str("Carrier tracking number."),
         },
         ("inquiry_id",),
-        destructive=True,
     ),
     _cap(
         "ebay.send_inquiry_message",
@@ -4228,7 +4171,6 @@ CAPABILITIES += [
         SCOPE_FULFILLMENT_WRITE,
         {"inquiry_id": _inquiry_id_prop(), "message": _PO_TEXT},
         ("inquiry_id", "message"),
-        destructive=True,
     ),
     _cap(
         "ebay.create_return",
@@ -4242,7 +4184,6 @@ CAPABILITIES += [
             "fieldgroups": _PO_FIELDGROUPS,
         },
         ("returnRequest",),
-        destructive=True,
     ),
     _cap(
         "ebay.search_returns",
@@ -4281,7 +4222,6 @@ CAPABILITIES += [
         SCOPE_FULFILLMENT_WRITE,
         {"rmaRequired": _bool("True to require an RMA number on returns.")},
         ("rmaRequired",),
-        destructive=True,
     ),
     _cap(
         "ebay.decide_return",
@@ -4322,7 +4262,6 @@ CAPABILITIES += [
         SCOPE_FULFILLMENT_WRITE,
         {"return_id": _return_id_prop(), "comments": _PO_TEXT},
         ("return_id",),
-        destructive=True,
     ),
     _cap(
         "ebay.escalate_return",
@@ -4334,7 +4273,6 @@ CAPABILITIES += [
             "comments": _PO_TEXT,
         },
         ("return_id",),
-        destructive=True,
     ),
     _cap(
         "ebay.send_return_message",
@@ -4342,7 +4280,6 @@ CAPABILITIES += [
         SCOPE_FULFILLMENT_WRITE,
         {"return_id": _return_id_prop(), "message": _PO_TEXT},
         ("return_id", "message"),
-        destructive=True,
     ),
     _cap(
         "ebay.add_return_shipping_label",
@@ -4368,7 +4305,6 @@ CAPABILITIES += [
             "comments": _PO_TEXT,
         },
         ("return_id", "labelAction"),
-        destructive=True,
     ),
     _cap(
         "ebay.get_return_tracking",
@@ -4403,7 +4339,6 @@ CAPABILITIES += [
             ),
         },
         ("return_id", "data", "fileName", "filePurpose"),
-        destructive=True,
     ),
 ]
 
@@ -4420,3 +4355,8 @@ def _attach_scope_options() -> None:
 
 
 _attach_scope_options()
+
+from annotations import ANNOTATIONS
+from clawband_connector import annotations as _annotations
+
+CAPABILITIES = _annotations.apply(CAPABILITIES, ANNOTATIONS)

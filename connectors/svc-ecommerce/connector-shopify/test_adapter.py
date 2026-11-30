@@ -686,7 +686,7 @@ class TestCapabilityDeclarations:
     def test_enum_references_resolve(self):
         _validate_enum_from_references(CAPABILITIES)
 
-    def test_writes_are_destructive(self):
+    def test_writes_are_not_read_only(self):
         prefixes = (
             "shopify.create_",
             "shopify.update_",
@@ -697,7 +697,7 @@ class TestCapabilityDeclarations:
         )
         for cap in CAPABILITIES:
             if cap["capability_id"].startswith(prefixes):
-                assert cap.get("destructive") is True, cap["capability_id"]
+                assert cap["effect"] in ("write", "destructive"), cap["capability_id"]
 
     def test_new_parameter_descriptions_follow_conventions(self):
         for cap in CAPABILITIES:
@@ -1939,15 +1939,15 @@ class TestRouteValidation:
             assert used - {"limit", "page_info"} <= props, cap_id
             assert path_ids | set(route.required) <= required, cap_id
 
-    def test_mutating_routes_are_destructive(self):
+    def test_mutating_routes_are_not_read_only(self):
         caps = {c["capability_id"]: c for c in CAPABILITIES}
         for cap_id, route in ROUTES.items():
             if route.kind not in ("send", "delete"):
                 continue
             if cap_id == "shopify.calculate_refund":
-                assert not caps[cap_id].get("destructive"), cap_id
+                assert caps[cap_id]["effect"] == "read", cap_id
                 continue
-            assert caps[cap_id].get("destructive") is True, cap_id
+            assert caps[cap_id]["effect"] in ("write", "destructive"), cap_id
 
     def test_path_id_validated_before_request(self):
         session = fake_session([])
@@ -6112,10 +6112,10 @@ class TestGraphQL:
             for _, _, variable in (*route.gids, *route.optional_gids):
                 assert f"${variable}" in route.document, (cap_id, variable)
 
-    def test_mutations_are_destructive(self):
+    def test_only_mutations_change_anything(self):
         caps = {c["capability_id"]: c for c in CAPABILITIES}
         for cap_id, route in GQL_ROUTES.items():
-            assert bool(caps[cap_id].get("destructive")) == (
+            assert (caps[cap_id]["effect"] != "read") == (
                 route.kind == "mutation"
             ), cap_id
 
@@ -6392,10 +6392,10 @@ class TestSingleShotWrites:
         assert out["products"] == []
         assert session.request.call_count == 2
 
-    def test_single_shot_ids_are_destructive_capabilities(self):
+    def test_single_shot_ids_are_not_read_only(self):
         caps = {c["capability_id"]: c for c in CAPABILITIES}
         for capability_id in SINGLE_SHOT:
-            assert caps[capability_id].get("destructive"), capability_id
+            assert caps[capability_id]["effect"] != "read", capability_id
 
 
 class TestQueryCost:
