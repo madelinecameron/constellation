@@ -15,6 +15,10 @@ stays ungated and key-free — it's a bounded mutation tied to one employee
 that moves no money.
 """
 
+from clawband_connector import annotations as _annotations
+
+from annotations import ANNOTATIONS
+
 
 def _company_uuid_prop():
     return {
@@ -1195,8 +1199,13 @@ def _cap(
     required: list[str] = (),
     destructive: bool = False,
     extra_scopes: list[str] = (),
+    mutates: bool = False,
 ) -> dict:
-    props = dict(properties) if destructive else {**properties, "environment": _env()}
+    props = (
+        dict(properties)
+        if mutates or destructive
+        else {**properties, "environment": _env()}
+    )
     schema = {"type": "object", "properties": props}
     if required:
         schema["required"] = list(required)
@@ -1407,7 +1416,7 @@ EXTENDED_CAPABILITIES = [
         SCOPE_COMPANIES_WRITE,
         {**_co(), **_LOCATION_PROPS},
         ["company_uuid", "street_1", "city", "state", "zip", "phone_number"],
-        destructive=True,
+        mutates=True,
     ),
     _cap(
         "gusto.update_location",
@@ -1420,7 +1429,7 @@ EXTENDED_CAPABILITIES = [
             **_LOCATION_PROPS,
         },
         ["location_uuid", "version"],
-        destructive=True,
+        mutates=True,
     ),
     # -- Departments --------------------------------------------------------
     _cap(
@@ -1443,7 +1452,7 @@ EXTENDED_CAPABILITIES = [
         SCOPE_DEPARTMENTS_WRITE,
         {**_co(), "title": _string("Department name.")},
         ["company_uuid", "title"],
-        destructive=True,
+        mutates=True,
     ),
     _cap(
         "gusto.update_department",
@@ -1456,7 +1465,7 @@ EXTENDED_CAPABILITIES = [
             "title": _string("New department name."),
         },
         ["department_uuid", "version", "title"],
-        destructive=True,
+        mutates=True,
     ),
     _cap(
         "gusto.delete_department",
@@ -1477,7 +1486,7 @@ EXTENDED_CAPABILITIES = [
             **_PEOPLE,
         },
         ["department_uuid", "version"],
-        destructive=True,
+        mutates=True,
     ),
     _cap(
         "gusto.remove_department_people",
@@ -1539,7 +1548,7 @@ EXTENDED_CAPABILITIES = [
             ),
         },
         ["company_uuid", "name"],
-        destructive=True,
+        mutates=True,
     ),
     _cap(
         "gusto.update_earning_type",
@@ -1554,7 +1563,7 @@ EXTENDED_CAPABILITIES = [
             ),
         },
         ["company_uuid", "earning_type_uuid"],
-        destructive=True,
+        mutates=True,
     ),
     _cap(
         "gusto.deactivate_earning_type",
@@ -1668,7 +1677,7 @@ EXTENDED_CAPABILITIES = [
             **_TERMINATION_PROPS,
         },
         ["employee_uuid", "version", "effective_date"],
-        destructive=True,
+        mutates=True,
     ),
     _cap(
         "gusto.delete_employee_termination",
@@ -1696,7 +1705,7 @@ EXTENDED_CAPABILITIES = [
             "file_new_hire_report",
             "work_location_uuid",
         ],
-        destructive=True,
+        mutates=True,
     ),
     _cap(
         "gusto.update_employee_rehire",
@@ -1714,7 +1723,7 @@ EXTENDED_CAPABILITIES = [
             "file_new_hire_report",
             "work_location_uuid",
         ],
-        destructive=True,
+        mutates=True,
     ),
     _cap(
         "gusto.delete_employee_rehire",
@@ -1995,7 +2004,7 @@ EXTENDED_CAPABILITIES = [
             },
         },
         ["time_off_policy_uuid", "employees"],
-        destructive=True,
+        mutates=True,
     ),
     _cap(
         "gusto.list_employee_time_off_activities",
@@ -2068,7 +2077,7 @@ EXTENDED_CAPABILITIES = [
         SCOPE_TIME_SHEET_WRITE,
         {**_co(), **_time_sheet_props()},
         ["company_uuid", "entity_uuid", "entity_type", "time_zone", "shift_started_at"],
-        destructive=True,
+        mutates=True,
     ),
     _cap(
         "gusto.update_time_sheet",
@@ -2081,7 +2090,7 @@ EXTENDED_CAPABILITIES = [
             **_time_sheet_props(),
         },
         ["time_sheet_uuid", "version"],
-        destructive=True,
+        mutates=True,
     ),
     _cap(
         "gusto.delete_time_sheet",
@@ -2117,7 +2126,7 @@ EXTENDED_CAPABILITIES = [
             },
         },
         ["company_uuid", "idempotency_key", "time_sheets"],
-        destructive=True,
+        mutates=True,
     ),
     _cap(
         "gusto.get_time_sheets_batch",
@@ -2150,7 +2159,7 @@ EXTENDED_CAPABILITIES = [
             "pay_period_start_date",
             "pay_period_end_date",
         ],
-        destructive=True,
+        mutates=True,
     ),
     _cap(
         "gusto.get_payroll_sync",
@@ -2183,7 +2192,7 @@ EXTENDED_CAPABILITIES = [
             },
         },
         ["payroll_uuid", "aggregation"],
-        destructive=True,
+        mutates=True,
     ),
     _cap(
         "gusto.get_report",
@@ -2290,7 +2299,7 @@ EXTENDED_CAPABILITIES.extend(
                 ),
             },
             ["company_uuid", "first_name", "last_name"],
-            destructive=True,
+            mutates=True,
         ),
         _cap(
             "gusto.update_employee",
@@ -2305,7 +2314,7 @@ EXTENDED_CAPABILITIES.extend(
                 ),
             },
             ["employee_uuid", "version"],
-            destructive=True,
+            mutates=True,
         ),
         _cap(
             "gusto.delete_employee",
@@ -2321,7 +2330,7 @@ EXTENDED_CAPABILITIES.extend(
             SCOPE_EMPLOYEES_WRITE,
             {**_emp(), **_HOME_ADDRESS_PROPS},
             ["employee_uuid", "street_1", "city", "state", "zip"],
-            destructive=True,
+            mutates=True,
         ),
         _cap(
             "gusto.update_home_address",
@@ -2334,7 +2343,7 @@ EXTENDED_CAPABILITIES.extend(
                 **_HOME_ADDRESS_PROPS,
             },
             ["home_address_uuid", "version"],
-            destructive=True,
+            mutates=True,
         ),
         _cap(
             "gusto.delete_home_address",
@@ -2350,7 +2359,7 @@ EXTENDED_CAPABILITIES.extend(
             SCOPE_EMPLOYEES_MANAGE,
             {**_emp(), **_WORK_ADDRESS_PROPS},
             ["employee_uuid", "location_uuid"],
-            destructive=True,
+            mutates=True,
         ),
         _cap(
             "gusto.update_work_address",
@@ -2363,7 +2372,7 @@ EXTENDED_CAPABILITIES.extend(
                 **_WORK_ADDRESS_PROPS,
             },
             ["work_address_uuid", "version"],
-            destructive=True,
+            mutates=True,
         ),
         _cap(
             "gusto.delete_work_address",
@@ -2380,7 +2389,7 @@ EXTENDED_CAPABILITIES.extend(
             SCOPE_COMPENSATIONS_WRITE,
             {**_emp(), "job_uuid": _job_uuid_prop(), **_COMPENSATION_PROPS},
             ["job_uuid", "rate", "payment_unit", "flsa_status"],
-            destructive=True,
+            mutates=True,
         ),
         _cap(
             "gusto.update_compensation",
@@ -2394,7 +2403,7 @@ EXTENDED_CAPABILITIES.extend(
                 **_COMPENSATION_PROPS,
             },
             ["compensation_uuid", "version"],
-            destructive=True,
+            mutates=True,
         ),
         _cap(
             "gusto.delete_compensation",
@@ -2507,7 +2516,7 @@ EXTENDED_CAPABILITIES.extend(
                 **_COMPANY_BENEFIT_PROPS,
             },
             ["company_uuid", "description"],
-            destructive=True,
+            mutates=True,
         ),
         _cap(
             "gusto.update_company_benefit",
@@ -2521,7 +2530,7 @@ EXTENDED_CAPABILITIES.extend(
                 **_COMPANY_BENEFIT_PROPS,
             },
             ["company_benefit_uuid", "version"],
-            destructive=True,
+            mutates=True,
         ),
         _cap(
             "gusto.delete_company_benefit",
@@ -2563,7 +2572,7 @@ EXTENDED_CAPABILITIES.extend(
                 },
             },
             ["company_benefit_uuid", "contribution_exclusions"],
-            destructive=True,
+            mutates=True,
         ),
         # -- Employee benefit writes ----------------------------------------
         _cap(
@@ -2600,7 +2609,7 @@ EXTENDED_CAPABILITIES.extend(
                 },
             },
             ["company_benefit_uuid", "employee_benefits"],
-            destructive=True,
+            mutates=True,
         ),
         _cap(
             "gusto.create_employee_benefit",
@@ -2612,7 +2621,7 @@ EXTENDED_CAPABILITIES.extend(
                 **_EMPLOYEE_BENEFIT_PROPS,
             },
             ["employee_uuid", "company_benefit_uuid"],
-            destructive=True,
+            mutates=True,
         ),
         _cap(
             "gusto.update_employee_benefit",
@@ -2625,7 +2634,7 @@ EXTENDED_CAPABILITIES.extend(
                 **_EMPLOYEE_BENEFIT_PROPS,
             },
             ["employee_benefit_uuid", "version"],
-            destructive=True,
+            mutates=True,
         ),
         _cap(
             "gusto.delete_employee_benefit",
@@ -2660,7 +2669,7 @@ EXTENDED_CAPABILITIES.extend(
                 "ytd_employee_deduction_amount",
                 "ytd_company_contribution_amount",
             ],
-            destructive=True,
+            mutates=True,
         ),
         _cap(
             "gusto.create_section603_status",
@@ -2674,7 +2683,7 @@ EXTENDED_CAPABILITIES.extend(
                 ),
             },
             ["employee_uuid", "effective_year", "is_high_earner"],
-            destructive=True,
+            mutates=True,
         ),
         _cap(
             "gusto.update_section603_status",
@@ -2688,7 +2697,7 @@ EXTENDED_CAPABILITIES.extend(
                 ),
             },
             ["employee_uuid", "effective_year", "is_high_earner"],
-            destructive=True,
+            mutates=True,
         ),
     ]
 )
@@ -2784,7 +2793,7 @@ EXTENDED_CAPABILITIES.extend(
                 **_GARNISHMENT_PROPS,
             },
             ["employee_uuid", "amount", "court_ordered"],
-            destructive=True,
+            mutates=True,
         ),
         _cap(
             "gusto.update_garnishment",
@@ -2797,7 +2806,7 @@ EXTENDED_CAPABILITIES.extend(
                 **_GARNISHMENT_PROPS,
             },
             ["garnishment_uuid", "version"],
-            destructive=True,
+            mutates=True,
         ),
         # -- Recurring reimbursement writes ---------------------------------
         _cap(
@@ -2810,7 +2819,7 @@ EXTENDED_CAPABILITIES.extend(
                 **_REIMBURSEMENT_PROPS,
             },
             ["employee_uuid", "description", "amount"],
-            destructive=True,
+            mutates=True,
         ),
         _cap(
             "gusto.update_recurring_reimbursement",
@@ -2823,7 +2832,7 @@ EXTENDED_CAPABILITIES.extend(
                 **_REIMBURSEMENT_PROPS,
             },
             ["recurring_reimbursement_uuid", "version"],
-            destructive=True,
+            mutates=True,
         ),
         _cap(
             "gusto.delete_recurring_reimbursement",
@@ -2917,7 +2926,7 @@ EXTENDED_CAPABILITIES.extend(
             SCOPE_SALARY_ESTIMATES_WRITE,
             {**_emp(), **_SALARY_ESTIMATE_PROPS},
             ["employee_uuid", "zip_code", "occupations"],
-            destructive=True,
+            mutates=True,
         ),
         _cap(
             "gusto.update_salary_estimate",
@@ -2925,7 +2934,7 @@ EXTENDED_CAPABILITIES.extend(
             SCOPE_SALARY_ESTIMATES_WRITE,
             {"salary_estimate_uuid": _SALARY_ESTIMATE_UUID, **_SALARY_ESTIMATE_PROPS},
             ["salary_estimate_uuid", "zip_code", "occupations"],
-            destructive=True,
+            mutates=True,
         ),
         _cap(
             "gusto.accept_salary_estimate",
@@ -2949,7 +2958,7 @@ EXTENDED_CAPABILITIES.extend(
             SCOPE_CONTRACTORS_MANAGE,
             {**_co(), **_CONTRACTOR_PROPS},
             ["company_uuid", "type", "wage_type", "start_date"],
-            destructive=True,
+            mutates=True,
         ),
         _cap(
             "gusto.update_contractor",
@@ -2962,7 +2971,7 @@ EXTENDED_CAPABILITIES.extend(
                 **_CONTRACTOR_PROPS,
             },
             ["contractor_uuid", "version"],
-            destructive=True,
+            mutates=True,
         ),
     ]
 )
@@ -3069,7 +3078,7 @@ EXTENDED_CAPABILITIES.extend(
                 "per": _per(),
             },
             ["company_uuid", "payroll_uuid"],
-            destructive=True,
+            mutates=True,
             extra_scopes=[SCOPE_EMPLOYEES_READ],
         ),
         _cap(
@@ -3101,7 +3110,7 @@ EXTENDED_CAPABILITIES.extend(
                 ),
             },
             ["company_uuid", "payroll_uuid", "employee_compensations"],
-            destructive=True,
+            mutates=True,
         ),
     ]
 )
@@ -3249,3 +3258,5 @@ _add_props(
 )
 
 CAPABILITIES.extend(EXTENDED_CAPABILITIES)
+
+CAPABILITIES = _annotations.apply(CAPABILITIES, ANNOTATIONS)
