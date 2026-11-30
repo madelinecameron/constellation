@@ -1060,7 +1060,7 @@ class TestReaderCoverage:
             assert exc.value.code == BAD_REQUEST
 
 
-def test_write_capabilities_are_destructive():
+def test_only_reads_are_annotated_read():
     from capabilities import CAPABILITIES
 
     reads = {
@@ -1079,8 +1079,8 @@ def test_write_capabilities_are_destructive():
         "readwise.list_document_tags",
     }
     for cap in CAPABILITIES:
-        expected = cap["capability_id"] not in reads
-        assert bool(cap.get("destructive")) is expected, cap["capability_id"]
+        expected = cap["capability_id"] in reads
+        assert (cap["effect"] == "read") is expected, cap["capability_id"]
 
 
 def test_document_tag_filters_resolve_tag_keys():

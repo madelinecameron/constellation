@@ -500,7 +500,6 @@ CAPABILITIES = [
     {
         "capability_id": "toggl.start_time_entry",
         "provider": "toggl",
-        "destructive": True,
         "description": "Start a new running timer in a workspace. Destructive: mutates the user's tracked-time ledger.",
         "parameter_schema": {
             "type": "object",
@@ -539,7 +538,6 @@ CAPABILITIES = [
     {
         "capability_id": "toggl.stop_time_entry",
         "provider": "toggl",
-        "destructive": True,
         "description": "Stop a running time entry. Destructive: closes the currently-running ledger entry.",
         "parameter_schema": {
             "type": "object",
@@ -557,7 +555,6 @@ CAPABILITIES = [
     {
         "capability_id": "toggl.create_time_entry",
         "provider": "toggl",
-        "destructive": True,
         "description": "Log a finished time entry with a stop time or duration. Destructive: writes tracked time.",
         "parameter_schema": {
             "type": "object",
@@ -604,7 +601,6 @@ CAPABILITIES = [
     {
         "capability_id": "toggl.update_me",
         "provider": "toggl",
-        "destructive": True,
         "description": "Update the authenticated user's profile. Destructive: changes account settings.",
         "parameter_schema": {
             "type": "object",
@@ -772,7 +768,6 @@ CAPABILITIES = [
     {
         "capability_id": "toggl.create_project",
         "provider": "toggl",
-        "destructive": True,
         "description": "Create a project in a workspace. Destructive: adds a project visible to the workspace.",
         "parameter_schema": {
             "type": "object",
@@ -787,7 +782,6 @@ CAPABILITIES = [
     {
         "capability_id": "toggl.update_project",
         "provider": "toggl",
-        "destructive": True,
         "description": "Update a project's name, client, rates or status. Destructive: changes a shared project.",
         "parameter_schema": {
             "type": "object",
@@ -823,7 +817,6 @@ CAPABILITIES = [
     {
         "capability_id": "toggl.pin_project",
         "provider": "toggl",
-        "destructive": True,
         "description": "Pin or unpin a project at the top of the user's project list. Destructive: changes list order.",
         "parameter_schema": {
             "type": "object",
@@ -866,7 +859,6 @@ CAPABILITIES = [
     {
         "capability_id": "toggl.add_project_user",
         "provider": "toggl",
-        "destructive": True,
         "description": "Add a workspace user to a project. Destructive: grants project access.",
         "parameter_schema": {
             "type": "object",
@@ -883,7 +875,6 @@ CAPABILITIES = [
     {
         "capability_id": "toggl.update_project_user",
         "provider": "toggl",
-        "destructive": True,
         "description": "Change a project member's manager flag, rate or labor cost. Destructive: affects billing.",
         "parameter_schema": {
             "type": "object",
@@ -995,7 +986,6 @@ CAPABILITIES = [
     {
         "capability_id": "toggl.create_task",
         "provider": "toggl",
-        "destructive": True,
         "description": "Create a task in a project (paid plans). Destructive: adds a task to a shared project.",
         "parameter_schema": {
             "type": "object",
@@ -1014,7 +1004,6 @@ CAPABILITIES = [
     {
         "capability_id": "toggl.update_task",
         "provider": "toggl",
-        "destructive": True,
         "description": "Rename, reassign, re-estimate or close a task. Destructive: changes a shared task.",
         "parameter_schema": {
             "type": "object",
@@ -1065,7 +1054,6 @@ CAPABILITIES = [
     {
         "capability_id": "toggl.create_client",
         "provider": "toggl",
-        "destructive": True,
         "description": "Create a client in a workspace. Destructive: adds a client visible to the workspace.",
         "parameter_schema": {
             "type": "object",
@@ -1080,7 +1068,6 @@ CAPABILITIES = [
     {
         "capability_id": "toggl.update_client",
         "provider": "toggl",
-        "destructive": True,
         "description": "Rename a client or change its notes. Destructive: changes a shared client.",
         "parameter_schema": {
             "type": "object",
@@ -1111,7 +1098,6 @@ CAPABILITIES = [
     {
         "capability_id": "toggl.archive_client",
         "provider": "toggl",
-        "destructive": True,
         "description": "Archive a client and its projects (paid plans). Destructive: hides them from tracking.",
         "parameter_schema": {
             "type": "object",
@@ -1126,7 +1112,6 @@ CAPABILITIES = [
     {
         "capability_id": "toggl.restore_client",
         "provider": "toggl",
-        "destructive": True,
         "description": "Restore an archived client and some or all of its projects. Destructive: reactivates them.",
         "parameter_schema": {
             "type": "object",
@@ -1149,7 +1134,6 @@ CAPABILITIES = [
     {
         "capability_id": "toggl.create_tag",
         "provider": "toggl",
-        "destructive": True,
         "description": "Create a tag in a workspace. Destructive: adds a tag visible to the workspace.",
         "parameter_schema": {
             "type": "object",
@@ -1164,7 +1148,6 @@ CAPABILITIES = [
     {
         "capability_id": "toggl.update_tag",
         "provider": "toggl",
-        "destructive": True,
         "description": "Rename a tag. Destructive: renames it on every tagged time entry.",
         "parameter_schema": {
             "type": "object",
@@ -1217,7 +1200,6 @@ CAPABILITIES = [
     {
         "capability_id": "toggl.update_time_entry",
         "provider": "toggl",
-        "destructive": True,
         "description": "Edit a time entry's times, description, project or tags. Destructive: rewrites tracked time.",
         "parameter_schema": {
             "type": "object",
@@ -1281,7 +1263,6 @@ CAPABILITIES = [
     {
         "capability_id": "toggl.bulk_update_time_entries",
         "provider": "toggl",
-        "destructive": True,
         "description": "Apply the same field changes to up to 100 time entries. Destructive: rewrites tracked time.",
         "parameter_schema": {
             "type": "object",
@@ -1575,7 +1556,6 @@ CAPABILITIES = [
     {
         "capability_id": "toggl.create_webhook_subscription",
         "provider": "toggl",
-        "destructive": True,
         "description": "Create a webhook that sends workspace events to a URL. Destructive: sends data off-platform.",
         "parameter_schema": {
             "type": "object",
@@ -1592,7 +1572,6 @@ CAPABILITIES = [
     {
         "capability_id": "toggl.update_webhook_subscription",
         "provider": "toggl",
-        "destructive": True,
         "description": "Replace a webhook's URL, label and event filters. Destructive: redirects event data.",
         "parameter_schema": {
             "type": "object",
@@ -1617,7 +1596,6 @@ CAPABILITIES = [
     {
         "capability_id": "toggl.set_webhook_subscription_enabled",
         "provider": "toggl",
-        "destructive": True,
         "description": "Enable or disable a webhook subscription. Destructive: starts or stops event delivery.",
         "parameter_schema": {
             "type": "object",
@@ -1651,7 +1629,6 @@ CAPABILITIES = [
     {
         "capability_id": "toggl.ping_webhook_subscription",
         "provider": "toggl",
-        "destructive": True,
         "description": "Send a test event to a webhook's URL. Destructive: makes an outbound request.",
         "parameter_schema": {
             "type": "object",
@@ -2256,7 +2233,6 @@ EXTENDED_CAPABILITIES = [
         "update_preferences",
         "Update the user's display and notification preferences. Destructive: changes account settings.",
         dict(_PREFERENCE_PROPS),
-        destructive=True,
     ),
     _cap(
         "list_time_entry_sharing",
@@ -2303,14 +2279,12 @@ EXTENDED_CAPABILITIES = [
         "Save a time entry favorite. Destructive: adds a record.",
         _ws_props(**_favorite_body_props()),
         _WS,
-        destructive=True,
     ),
     _cap(
         "update_favorite",
         "Edit a time entry favorite. Destructive: overwrites fields.",
         _ws_props(favorite_id=_favorite_id_prop(), **_favorite_body_props()),
         ("workspace_id", "favorite_id"),
-        destructive=True,
     ),
     _cap(
         "delete_favorite",
@@ -2324,7 +2298,6 @@ EXTENDED_CAPABILITIES = [
         "Create three favorites from the user's recent entries. Destructive: adds records.",
         _ws_props(),
         _WS,
-        destructive=True,
     ),
     # -- Organizations (extended) ---------------------------------------------
     _cap(
@@ -2335,21 +2308,18 @@ EXTENDED_CAPABILITIES = [
             "workspace_name": _str("Name of the first workspace in the organization."),
         },
         ("name", "workspace_name"),
-        destructive=True,
     ),
     _cap(
         "update_organization",
         "Rename an organization. Destructive: changes organization settings.",
         _org_props(name=_str("New organization name.")),
         ("organization_id", "name"),
-        destructive=True,
     ),
     _cap(
         "accept_organization_invitation",
         "Accept an invitation to join an organization. Destructive: joins the organization.",
         {"invitation_code": _INVITATION_CODE_PROP},
         ("invitation_code",),
-        destructive=True,
     ),
     _cap(
         "reject_organization_invitation",
@@ -2420,7 +2390,6 @@ EXTENDED_CAPABILITIES = [
             workspace_ids=_id_array("Workspace IDs to assign, from list_workspaces."),
         ),
         ("organization_id", "name"),
-        destructive=True,
     ),
     _cap(
         "update_organization_group",
@@ -2486,7 +2455,6 @@ EXTENDED_CAPABILITIES = [
             skip_email=_bool("Create the invitation without sending an email."),
         ),
         ("organization_id", "emails"),
-        destructive=True,
     ),
     _cap(
         "resend_organization_invitation",
@@ -2495,7 +2463,6 @@ EXTENDED_CAPABILITIES = [
             invitation_id=_int("Invitation ID, from list_organization_users_detailed.")
         ),
         ("organization_id", "invitation_id"),
-        destructive=True,
     ),
     _cap(
         "list_organization_users_detailed",
@@ -2561,7 +2528,6 @@ EXTENDED_CAPABILITIES = [
         "Create a workspace in an organization (tokens scrubbed). Destructive: adds a workspace.",
         _org_props(**_workspace_settings_props()),
         ("organization_id", "name"),
-        destructive=True,
     ),
     _cap(
         "get_organization_workspace_statistics",
@@ -2612,7 +2578,6 @@ EXTENDED_CAPABILITIES = [
         "Update workspace name, defaults and admin rules (tokens scrubbed). Destructive: changes settings.",
         _ws_props(**_workspace_settings_props()),
         _WS,
-        destructive=True,
     ),
     _cap(
         "get_workspace_preferences",
@@ -2635,7 +2600,6 @@ EXTENDED_CAPABILITIES = [
             ),
         ),
         _WS,
-        destructive=True,
     ),
     _cap(
         "get_workspace_statistics",
@@ -2660,7 +2624,6 @@ EXTENDED_CAPABILITIES = [
         "Set the fields a workspace requires on every time entry. Destructive: changes settings.",
         _ws_props(**_CONSTRAINT_PROPS),
         _WS,
-        destructive=True,
     ),
     _cap("list_expenses", "List work expenses in a workspace", _ws_props(), _WS),
     _cap(
@@ -2704,7 +2667,6 @@ EXTENDED_CAPABILITIES = [
         "Change a member's role, rates or status in a workspace. Destructive: changes access and rates.",
         _ws_props(workspace_user_id=_workspace_user_id_prop(), **_WORKSPACE_USER_PROPS),
         ("workspace_id", "workspace_user_id"),
-        destructive=True,
     ),
     _cap(
         "remove_workspace_membership",
@@ -2718,7 +2680,6 @@ EXTENDED_CAPABILITIES = [
         "Create a user group in a workspace. Destructive: adds a group.",
         _ws_props(name=_str("Group name.")),
         ("workspace_id", "name"),
-        destructive=True,
     ),
     _cap(
         "update_group",
@@ -2728,7 +2689,6 @@ EXTENDED_CAPABILITIES = [
             name=_str("New group name."),
         ),
         ("workspace_id", "group_id", "name"),
-        destructive=True,
     ),
     _cap(
         "delete_group",
@@ -2783,7 +2743,6 @@ EXTENDED_CAPABILITIES = [
             ),
         ),
         ("workspace_id", "project_ids", "operations"),
-        destructive=True,
     ),
     _cap(
         "list_project_periods",
@@ -2817,7 +2776,6 @@ EXTENDED_CAPABILITIES = [
             ),
         ),
         ("workspace_id", "project_id", "task_ids", "operations"),
-        destructive=True,
     ),
     _cap(
         "list_project_users_paginated",
@@ -2849,7 +2807,6 @@ EXTENDED_CAPABILITIES = [
             group_id=_int("Group ID, from list_organization_workspace_groups."),
         ),
         ("workspace_id", "project_id", "group_id"),
-        destructive=True,
     ),
     _cap(
         "remove_project_group",
@@ -2879,7 +2836,6 @@ EXTENDED_CAPABILITIES = [
             }
         ),
         ("workspace_id", "client_ids"),
-        destructive=True,
     ),
     _cap(
         "bulk_delete_clients",
@@ -2979,7 +2935,6 @@ EXTENDED_CAPABILITIES = [
             ),
         ),
         ("workspace_id", "level", "level_id", "amount", "type"),
-        destructive=True,
     ),
     _cap(
         "list_rates",
@@ -3006,7 +2961,6 @@ EXTENDED_CAPABILITIES = [
         "Create a project budget alert. Destructive: adds an alert that emails people.",
         _alert_props(),
         ("workspace_id", "project_id", "source_kind", "threshold_type", "thresholds"),
-        destructive=True,
     ),
     _cap(
         "update_alert",
@@ -3020,7 +2974,6 @@ EXTENDED_CAPABILITIES = [
             "threshold_type",
             "thresholds",
         ),
-        destructive=True,
     ),
     _cap(
         "delete_alert",
@@ -3076,7 +3029,6 @@ EXTENDED_CAPABILITIES = [
             user_id=_user_id_prop("User the goal is for, from list_workspace_users."),
         ),
         ("workspace_id", "name", "target_seconds"),
-        destructive=True,
     ),
     _cap(
         "update_goal",
@@ -3087,7 +3039,6 @@ EXTENDED_CAPABILITIES = [
             active=_bool("Use false to archive the goal."),
         ),
         ("workspace_id", "goal_id"),
-        destructive=True,
     ),
     _cap(
         "delete_goal",
@@ -3108,14 +3059,12 @@ EXTENDED_CAPABILITIES = [
         "Remind people who track too little time. Destructive: adds a reminder that sends messages.",
         _ws_props(**_REMINDER_PROPS),
         ("workspace_id", "frequency", "threshold"),
-        destructive=True,
     ),
     _cap(
         "update_track_reminder",
         "Replace a tracking reminder. Destructive: overwrites the reminder.",
         _ws_props(reminder_id=_reminder_id_prop(), **_REMINDER_PROPS),
         ("workspace_id", "reminder_id", "frequency", "threshold"),
-        destructive=True,
     ),
     _cap(
         "delete_track_reminder",
@@ -3174,7 +3123,6 @@ EXTENDED_CAPABILITIES = [
             **_TIMESHEET_SETUP_COMMON_PROPS,
         ),
         ("workspace_id", "member_ids", "periodicity", "start_date"),
-        destructive=True,
     ),
     _cap(
         "update_timesheet_setup",
@@ -3185,7 +3133,6 @@ EXTENDED_CAPABILITIES = [
             **_TIMESHEET_SETUP_COMMON_PROPS,
         ),
         ("workspace_id", "setup_id"),
-        destructive=True,
     ),
     _cap(
         "delete_timesheet_setup",
@@ -3234,7 +3181,6 @@ EXTENDED_CAPABILITIES = [
             **_TIMESHEET_STATUS_PROPS,
         ),
         ("workspace_id", "setup_id", "start_date"),
-        destructive=True,
     ),
     _cap(
         "bulk_update_timesheets",
@@ -3252,7 +3198,6 @@ EXTENDED_CAPABILITIES = [
             }
         ),
         ("workspace_id", "timesheets"),
-        destructive=True,
     ),
     _cap(
         "get_timesheet_hours",
@@ -3326,7 +3271,6 @@ EXTENDED_CAPABILITIES = [
         "Save report filters under a name. Destructive: adds a report, public ones get a share link.",
         _ws_props(**_SAVED_REPORT_PROPS),
         ("workspace_id", "name", "params"),
-        destructive=True,
     ),
     _cap(
         "update_saved_report",
@@ -3359,7 +3303,6 @@ EXTENDED_CAPABILITIES = [
             }
         ),
         ("workspace_id", "reports"),
-        destructive=True,
     ),
     _cap(
         "delete_saved_report",
@@ -3400,7 +3343,6 @@ EXTENDED_CAPABILITIES = [
             ),
         ),
         ("workspace_id", "report_id", "frequency"),
-        destructive=True,
     ),
     _cap(
         "delete_scheduled_report",
@@ -3617,8 +3559,12 @@ EXTENDED_CAPABILITIES = [
             ),
         ),
         ("workspace_id", "subscription_id", "validation_code"),
-        destructive=True,
     ),
 ]
 
 CAPABILITIES.extend(EXTENDED_CAPABILITIES)
+
+from annotations import ANNOTATIONS
+from clawband_connector import annotations as _annotations
+
+CAPABILITIES = _annotations.apply(CAPABILITIES, ANNOTATIONS)
