@@ -6642,7 +6642,10 @@ class TestCapabilityDeclarations:
             assert "unknown capability" not in exc.value.message
             scope = "write" if cap["capability_id"] in _WRITE_CAPABILITY_IDS else "read"
             assert cap["required_scopes"] == [scope]
-            assert bool(cap.get("destructive")) == (scope == "write")
+            if scope == "write":
+                assert cap["effect"] != "read", cap["capability_id"]
+            else:
+                assert cap["effect"] != "destructive", cap["capability_id"]
 
 
 class TestVerify:

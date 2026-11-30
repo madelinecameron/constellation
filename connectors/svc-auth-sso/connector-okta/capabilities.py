@@ -2218,7 +2218,6 @@ CAPABILITIES = [
         "capability_id": "okta.create_user",
         "provider": "okta",
         "description": "Create a new user (POST /users). High blast radius (provisions a real identity in the tenant).",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -2256,7 +2255,6 @@ CAPABILITIES = [
         "capability_id": "okta.activate_user",
         "provider": "okta",
         "description": "Activate a user (POST /users/{id}/lifecycle/activate). Moves a STAGED or DEPROVISIONED user to ACTIVE.",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -2294,7 +2292,6 @@ CAPABILITIES = [
         "capability_id": "okta.suspend_user",
         "provider": "okta",
         "description": "Suspend a user (POST /users/{id}/lifecycle/suspend). Soft-disable; reversible via unsuspend_user.",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -2308,7 +2305,6 @@ CAPABILITIES = [
         "capability_id": "okta.unsuspend_user",
         "provider": "okta",
         "description": "Unsuspend a user (POST /users/{id}/lifecycle/unsuspend). Restore a suspended user to ACTIVE.",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -2362,7 +2358,6 @@ CAPABILITIES = [
         "capability_id": "okta.add_user_to_group",
         "provider": "okta",
         "description": "Add a user to a group (PUT /groups/{groupId}/users/{userId}). High blast radius (group membership typically maps to app entitlements).",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -2599,7 +2594,6 @@ CAPABILITIES = [
         "capability_id": "okta.update_user",
         "provider": "okta",
         "description": "Partially update a user's profile (POST /users/{id}). Unlisted profile attributes are kept.",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -2637,7 +2631,6 @@ CAPABILITIES = [
         "capability_id": "okta.reactivate_user",
         "provider": "okta",
         "description": "Reactivate a PROVISIONED user who never finished activation (POST /users/{id}/lifecycle/reactivate).",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -2652,7 +2645,6 @@ CAPABILITIES = [
         "capability_id": "okta.unlock_user",
         "provider": "okta",
         "description": "Clear a LOCKED_OUT status so the user can sign in again with their current password.",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {"user_id": _user_id_prop()},
@@ -2707,7 +2699,6 @@ CAPABILITIES = [
         "capability_id": "okta.send_forgot_password_email",
         "provider": "okta",
         "description": "Email the user a forgot-password link (POST /users/{id}/credentials/forgot_password).",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {"user_id": _user_id_prop()},
@@ -2931,7 +2922,6 @@ CAPABILITIES = [
         "capability_id": "okta.set_user_linked_object",
         "provider": "okta",
         "description": "Link a user to a primary user, such as setting their manager (PUT /users/{id}/linkedObjects/...).",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -2985,7 +2975,6 @@ CAPABILITIES = [
         "capability_id": "okta.assign_user_role",
         "provider": "okta",
         "description": "Assign an admin role to a user (POST /users/{id}/roles). High blast radius (grants admin rights).",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {"user_id": _user_id_prop(), **_role_props()},
@@ -3057,7 +3046,6 @@ CAPABILITIES = [
         "capability_id": "okta.create_group",
         "provider": "okta",
         "description": "Create an Okta-mastered group with a name and description. Returns the new group ID.",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -3075,7 +3063,6 @@ CAPABILITIES = [
         "capability_id": "okta.update_group",
         "provider": "okta",
         "description": "Rename a group or change its description (PUT /groups/{id}). Other profile fields are kept.",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -3137,7 +3124,6 @@ CAPABILITIES = [
         "capability_id": "okta.assign_group_owner",
         "provider": "okta",
         "description": "Make a user or group an owner of a group (POST /groups/{id}/owners).",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -3187,7 +3173,6 @@ CAPABILITIES = [
         "capability_id": "okta.assign_group_role",
         "provider": "okta",
         "description": "Assign an admin role to every member of a group (POST /groups/{id}/roles). High blast radius.",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {"group_id": _group_id_prop(), **_role_props()},
@@ -3247,7 +3232,6 @@ CAPABILITIES = [
         "capability_id": "okta.create_group_rule",
         "provider": "okta",
         "description": "Create an inactive group rule (POST /groups/rules). Activate it to start assigning users.",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -3323,7 +3307,6 @@ CAPABILITIES = [
         "capability_id": "okta.activate_group_rule",
         "provider": "okta",
         "description": "Turn on a group rule so Okta starts adding matching users to its target groups.",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {"rule_id": _rule_id_prop()},
@@ -3335,7 +3318,6 @@ CAPABILITIES = [
         "capability_id": "okta.deactivate_group_rule",
         "provider": "okta",
         "description": "Deactivate a group rule (POST /groups/rules/{id}/lifecycle/deactivate). Existing memberships stay.",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {"rule_id": _rule_id_prop()},
@@ -3347,7 +3329,6 @@ CAPABILITIES = [
         "capability_id": "okta.create_application",
         "provider": "okta",
         "description": "Create an application integration (POST /apps). Returned app credentials are removed.",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -3405,7 +3386,6 @@ CAPABILITIES = [
         "capability_id": "okta.update_application",
         "provider": "okta",
         "description": "Update an app (GET then PUT /apps/{id}). Only the fields you pass change.",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -3455,7 +3435,6 @@ CAPABILITIES = [
         "capability_id": "okta.activate_application",
         "provider": "okta",
         "description": "Turn an app back on so assigned users can sign in to it again.",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {"app_id": _app_id_prop()},
@@ -3467,7 +3446,6 @@ CAPABILITIES = [
         "capability_id": "okta.deactivate_application",
         "provider": "okta",
         "description": "Deactivate an app (POST /apps/{id}/lifecycle/deactivate). Assigned users lose sign-in.",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {"app_id": _app_id_prop()},
@@ -3479,7 +3457,6 @@ CAPABILITIES = [
         "capability_id": "okta.assign_user_to_application",
         "provider": "okta",
         "description": "Assign a user to an app (POST /apps/{id}/users). Grants the user access to the app.",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -3516,7 +3493,6 @@ CAPABILITIES = [
         "capability_id": "okta.update_application_user",
         "provider": "okta",
         "description": "Update a user's app profile or app credentials (POST /apps/{id}/users/{userId}).",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -3557,7 +3533,6 @@ CAPABILITIES = [
         "capability_id": "okta.assign_group_to_application",
         "provider": "okta",
         "description": "Assign a group to an app (PUT /apps/{id}/groups/{groupId}). Every member gains access.",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -3659,7 +3634,6 @@ CAPABILITIES = [
         "capability_id": "okta.refresh_session",
         "provider": "okta",
         "description": "Extend an Okta session's lifetime (POST /sessions/{id}/lifecycle/refresh).",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {"session_id": _session_id_prop()},
@@ -3712,7 +3686,6 @@ CAPABILITIES = [
         "capability_id": "okta.create_trusted_origin",
         "provider": "okta",
         "description": "Trust a new origin for CORS, redirects, or iframe embedding (POST /trustedOrigins).",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -3738,7 +3711,6 @@ CAPABILITIES = [
         "capability_id": "okta.update_trusted_origin",
         "provider": "okta",
         "description": "Replace a trusted origin's name, URL, and scopes (PUT /trustedOrigins/{id}).",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -3777,7 +3749,6 @@ CAPABILITIES = [
         "capability_id": "okta.activate_trusted_origin",
         "provider": "okta",
         "description": "Turn a trusted origin back on so Okta accepts CORS and redirects from it again.",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {"trusted_origin_id": _trusted_origin_id_prop()},
@@ -3789,7 +3760,6 @@ CAPABILITIES = [
         "capability_id": "okta.deactivate_trusted_origin",
         "provider": "okta",
         "description": "Stop trusting an origin for CORS, redirects and embedding until it is reactivated.",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {"trusted_origin_id": _trusted_origin_id_prop()},
@@ -3826,7 +3796,6 @@ CAPABILITIES = [
         "capability_id": "okta.create_network_zone",
         "provider": "okta",
         "description": "Create a network zone (POST /zones). A BLOCKLIST zone blocks sign-in from its addresses.",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -3878,7 +3847,6 @@ CAPABILITIES = [
         "capability_id": "okta.update_network_zone",
         "provider": "okta",
         "description": "Update a network zone (GET then PUT /zones/{id}). Only the fields you pass change.",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -3938,7 +3906,6 @@ CAPABILITIES = [
         "capability_id": "okta.activate_network_zone",
         "provider": "okta",
         "description": "Turn on a network zone so policies and blocklists that use it take effect.",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {"zone_id": _zone_id_prop()},
@@ -3950,7 +3917,6 @@ CAPABILITIES = [
         "capability_id": "okta.deactivate_network_zone",
         "provider": "okta",
         "description": "Turn off a network zone. Policies that use it stop matching on it.",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {"zone_id": _zone_id_prop()},
@@ -3980,7 +3946,6 @@ CAPABILITIES = [
         "capability_id": "okta.create_event_hook",
         "provider": "okta",
         "description": "Create an event hook that POSTs Okta events to an HTTPS endpoint (POST /eventHooks).",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": _EVENT_HOOK_PROPS,
@@ -4019,7 +3984,6 @@ CAPABILITIES = [
         "capability_id": "okta.activate_event_hook",
         "provider": "okta",
         "description": "Activate an event hook so Okta starts sending events (POST /eventHooks/{id}/lifecycle/activate).",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {"event_hook_id": _event_hook_id_prop()},
@@ -4031,7 +3995,6 @@ CAPABILITIES = [
         "capability_id": "okta.deactivate_event_hook",
         "provider": "okta",
         "description": "Stop Okta sending events to a hook endpoint until it is reactivated.",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {"event_hook_id": _event_hook_id_prop()},
@@ -4043,7 +4006,6 @@ CAPABILITIES = [
         "capability_id": "okta.verify_event_hook",
         "provider": "okta",
         "description": "Run Okta's one-time ownership check against the hook URL. The hook must pass before it gets events.",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {"event_hook_id": _event_hook_id_prop()},
@@ -4148,7 +4110,6 @@ CAPABILITIES = [
         "capability_id": "okta.create_policy",
         "provider": "okta",
         "description": "Create a policy (POST /policies). Starts inactive unless activate is true.",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -4197,7 +4158,6 @@ CAPABILITIES = [
         "capability_id": "okta.update_policy",
         "provider": "okta",
         "description": "Update a policy (GET then PUT /policies/{id}). Only the fields you pass change.",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -4240,7 +4200,6 @@ CAPABILITIES = [
         "capability_id": "okta.activate_policy",
         "provider": "okta",
         "description": "Turn on a policy so its rules start applying to the users it targets.",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {"policy_id": _policy_id_prop()},
@@ -4252,7 +4211,6 @@ CAPABILITIES = [
         "capability_id": "okta.deactivate_policy",
         "provider": "okta",
         "description": "Turn off a policy. Its rules stop applying and lower-priority policies take over.",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {"policy_id": _policy_id_prop()},
@@ -4264,7 +4222,6 @@ CAPABILITIES = [
         "capability_id": "okta.clone_policy",
         "provider": "okta",
         "description": "Create an inactive copy of a policy and its rules (POST /policies/{id}/clone).",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {"policy_id": _policy_id_prop()},
@@ -4330,7 +4287,6 @@ CAPABILITIES = [
         "capability_id": "okta.map_resource_to_policy",
         "provider": "okta",
         "description": "Map another policy to this one, such as a sign-up policy to a profile enrollment policy.",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -4393,7 +4349,6 @@ CAPABILITIES = [
         "capability_id": "okta.create_policy_rule",
         "provider": "okta",
         "description": "Add a rule to a policy with conditions and actions. Returns the rule with its ID.",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -4428,7 +4383,6 @@ CAPABILITIES = [
         "capability_id": "okta.update_policy_rule",
         "provider": "okta",
         "description": "Update a policy rule (GET then PUT). Only the fields you pass change.",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -4471,7 +4425,6 @@ CAPABILITIES = [
         "capability_id": "okta.activate_policy_rule",
         "provider": "okta",
         "description": "Turn on a policy rule so it starts matching users.",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -4486,7 +4439,6 @@ CAPABILITIES = [
         "capability_id": "okta.deactivate_policy_rule",
         "provider": "okta",
         "description": "Turn off a policy rule. Users it matched fall through to the next rule.",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -4512,7 +4464,6 @@ CAPABILITIES = [
         "capability_id": "okta.create_authorization_server",
         "provider": "okta",
         "description": "Create a custom authorization server with a name and audiences. Returns its ID and issuer.",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -4540,7 +4491,6 @@ CAPABILITIES = [
         "capability_id": "okta.update_authorization_server",
         "provider": "okta",
         "description": "Update an authorization server (GET then PUT). Only the fields you pass change.",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -4581,7 +4531,6 @@ CAPABILITIES = [
         "capability_id": "okta.activate_authorization_server",
         "provider": "okta",
         "description": "Turn a custom authorization server back on so it issues and validates tokens.",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {"auth_server_id": _auth_server_id_prop()},
@@ -4593,7 +4542,6 @@ CAPABILITIES = [
         "capability_id": "okta.deactivate_authorization_server",
         "provider": "okta",
         "description": "Deactivate an authorization server so it stops issuing tokens.",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {"auth_server_id": _auth_server_id_prop()},
@@ -4628,7 +4576,6 @@ CAPABILITIES = [
         "capability_id": "okta.associate_authorization_servers",
         "provider": "okta",
         "description": "Trust other authorization servers from this one (POST /associatedServers).",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -4687,7 +4634,6 @@ CAPABILITIES = [
         "capability_id": "okta.create_authorization_server_claim",
         "provider": "okta",
         "description": "Add a custom claim to tokens from an authorization server (POST /claims).",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -4734,7 +4680,6 @@ CAPABILITIES = [
         "capability_id": "okta.update_authorization_server_claim",
         "provider": "okta",
         "description": "Update a token claim (GET then PUT). Only the fields you pass change.",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -4955,7 +4900,6 @@ CAPABILITIES = [
         "capability_id": "okta.create_authorization_server_policy",
         "provider": "okta",
         "description": "Add an access policy for chosen clients to an authorization server. Returns its ID.",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -4992,7 +4936,6 @@ CAPABILITIES = [
         "capability_id": "okta.update_authorization_server_policy",
         "provider": "okta",
         "description": "Update an access policy (GET then PUT). Only the fields you pass change.",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -5035,7 +4978,6 @@ CAPABILITIES = [
         "capability_id": "okta.activate_authorization_server_policy",
         "provider": "okta",
         "description": "Turn on an access policy so its rules decide which tokens clients can get.",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -5050,7 +4992,6 @@ CAPABILITIES = [
         "capability_id": "okta.deactivate_authorization_server_policy",
         "provider": "okta",
         "description": "Turn off an access policy. Its clients fall through to other policies.",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -5098,7 +5039,6 @@ CAPABILITIES = [
         "capability_id": "okta.create_authorization_server_policy_rule",
         "provider": "okta",
         "description": "Add a rule to an access policy that sets grant types, scopes and token lifetimes.",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -5143,7 +5083,6 @@ CAPABILITIES = [
         "capability_id": "okta.update_authorization_server_policy_rule",
         "provider": "okta",
         "description": "Update an access policy rule (GET then PUT). Only the fields you pass change.",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -5196,7 +5135,6 @@ CAPABILITIES = [
         "capability_id": "okta.activate_authorization_server_policy_rule",
         "provider": "okta",
         "description": "Turn on an access policy rule so it starts allowing token requests.",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -5216,7 +5154,6 @@ CAPABILITIES = [
         "capability_id": "okta.deactivate_authorization_server_policy_rule",
         "provider": "okta",
         "description": "Turn off an access policy rule. Requests fall through to the next rule.",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -5273,7 +5210,6 @@ CAPABILITIES = [
         "capability_id": "okta.create_authorization_server_scope",
         "provider": "okta",
         "description": "Add a scope that clients can request from an authorization server. Returns its ID.",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -5317,7 +5253,6 @@ CAPABILITIES = [
         "capability_id": "okta.update_authorization_server_scope",
         "provider": "okta",
         "description": "Update a custom scope (GET then PUT). Only the fields you pass change.",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -5402,7 +5337,6 @@ CAPABILITIES = [
         "capability_id": "okta.add_resource_server_key",
         "provider": "okta",
         "description": "Add a public RSA key that Okta uses to encrypt access tokens (POST /resourceservercredentials/keys).",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -5450,7 +5384,6 @@ CAPABILITIES = [
         "capability_id": "okta.activate_resource_server_key",
         "provider": "okta",
         "description": "Make an access token encryption key the active one.",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -5465,7 +5398,6 @@ CAPABILITIES = [
         "capability_id": "okta.deactivate_resource_server_key",
         "provider": "okta",
         "description": "Deactivate an access token encryption key.",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -5512,7 +5444,6 @@ CAPABILITIES = [
         "capability_id": "okta.create_identity_provider",
         "provider": "okta",
         "description": "Create an identity provider (POST /idps). Returned secrets and private keys are removed.",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -5547,7 +5478,6 @@ CAPABILITIES = [
         "capability_id": "okta.update_identity_provider",
         "provider": "okta",
         "description": "Update an identity provider (GET then PUT). Only the fields you pass change.",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -5591,7 +5521,6 @@ CAPABILITIES = [
         "capability_id": "okta.activate_identity_provider",
         "provider": "okta",
         "description": "Turn on an identity provider so users can sign in through it again.",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {"idp_id": _idp_id_prop()},
@@ -5603,7 +5532,6 @@ CAPABILITIES = [
         "capability_id": "okta.deactivate_identity_provider",
         "provider": "okta",
         "description": "Deactivate an identity provider so users can no longer sign in through it.",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {"idp_id": _idp_id_prop()},
@@ -5636,7 +5564,6 @@ CAPABILITIES = [
         "capability_id": "okta.create_identity_provider_key",
         "provider": "okta",
         "description": "Add an X.509 certificate to the IdP key store (POST /idps/credentials/keys).",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -5707,7 +5634,6 @@ CAPABILITIES = [
         "capability_id": "okta.generate_identity_provider_csr",
         "provider": "okta",
         "description": "Create a signing key pair and return its CSR for an IdP. The private key stays in Okta.",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -5741,7 +5667,6 @@ CAPABILITIES = [
         "capability_id": "okta.publish_identity_provider_csr",
         "provider": "okta",
         "description": "Upload the CA-signed certificate for an IdP CSR. Returns the new IdP signing key.",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -5796,7 +5721,6 @@ CAPABILITIES = [
         "capability_id": "okta.generate_identity_provider_signing_key",
         "provider": "okta",
         "description": "Create an X.509 signing key for an IdP and return its public JWK. The private key stays in Okta.",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -5816,7 +5740,6 @@ CAPABILITIES = [
         "capability_id": "okta.clone_identity_provider_signing_key",
         "provider": "okta",
         "description": "Copy an IdP signing key to another IdP (POST /credentials/keys/{kid}/clone).",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -5872,7 +5795,6 @@ CAPABILITIES = [
         "capability_id": "okta.link_identity_provider_user",
         "provider": "okta",
         "description": "Link an Okta user to their account at an identity provider (POST /idps/{id}/users/{userId}).",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -5935,7 +5857,6 @@ CAPABILITIES = [
         "capability_id": "okta.create_authenticator",
         "provider": "okta",
         "description": "Add an authenticator to the org (POST /authenticators).",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -5969,7 +5890,6 @@ CAPABILITIES = [
         "capability_id": "okta.update_authenticator",
         "provider": "okta",
         "description": "Update an authenticator (GET then PUT). Only the fields you pass change.",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -5992,7 +5912,6 @@ CAPABILITIES = [
         "capability_id": "okta.activate_authenticator",
         "provider": "okta",
         "description": "Activate an authenticator so users can enroll it.",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {"authenticator_id": _authenticator_id_prop()},
@@ -6004,7 +5923,6 @@ CAPABILITIES = [
         "capability_id": "okta.deactivate_authenticator",
         "provider": "okta",
         "description": "Deactivate an authenticator. Fails while a policy still requires it.",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {"authenticator_id": _authenticator_id_prop()},
@@ -6044,7 +5962,6 @@ CAPABILITIES = [
         "capability_id": "okta.update_authenticator_method",
         "provider": "okta",
         "description": "Update an authenticator method's settings (GET then PUT).",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -6066,7 +5983,6 @@ CAPABILITIES = [
         "capability_id": "okta.activate_authenticator_method",
         "provider": "okta",
         "description": "Turn on a method of an authenticator so users can enroll and verify with it.",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -6084,7 +6000,6 @@ CAPABILITIES = [
         "capability_id": "okta.deactivate_authenticator_method",
         "provider": "okta",
         "description": "Turn off a method of an authenticator. Users can no longer verify with it.",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -6148,7 +6063,6 @@ CAPABILITIES = [
         "capability_id": "okta.create_webauthn_aaguid",
         "provider": "okta",
         "description": "Allow a custom WebAuthn authenticator model by AAGUID (POST /aaguids).",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -6204,7 +6118,6 @@ CAPABILITIES = [
         "capability_id": "okta.update_webauthn_aaguid",
         "provider": "okta",
         "description": "Change fields of a custom AAGUID entry (PATCH /aaguids/{aaguid}).",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -6294,7 +6207,6 @@ CAPABILITIES = [
         "capability_id": "okta.activate_device",
         "provider": "okta",
         "description": "Set a device's status to ACTIVE so it can be linked to users again.",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {"device_id": _device_id_prop()},
@@ -6318,7 +6230,6 @@ CAPABILITIES = [
         "capability_id": "okta.suspend_device",
         "provider": "okta",
         "description": "Suspend an active device so it cannot be used to sign in.",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {"device_id": _device_id_prop()},
@@ -6330,7 +6241,6 @@ CAPABILITIES = [
         "capability_id": "okta.unsuspend_device",
         "provider": "okta",
         "description": "Restore a suspended device to ACTIVE.",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {"device_id": _device_id_prop()},
@@ -6371,7 +6281,6 @@ CAPABILITIES = [
         "capability_id": "okta.create_device_assurance_policy",
         "provider": "okta",
         "description": "Define the OS version, encryption and lock checks a device must pass. Returns its ID.",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -6423,7 +6332,6 @@ CAPABILITIES = [
         "capability_id": "okta.update_device_assurance_policy",
         "provider": "okta",
         "description": "Update a device assurance policy (GET then PUT). Only the fields you pass change.",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -6506,7 +6414,6 @@ CAPABILITIES = [
         "capability_id": "okta.activate_device_integration",
         "provider": "okta",
         "description": "Turn on a device integration so its device signals reach Okta.",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {"device_integration_id": _device_integration_id_prop()},
@@ -6518,7 +6425,6 @@ CAPABILITIES = [
         "capability_id": "okta.deactivate_device_integration",
         "provider": "okta",
         "description": "Turn off a device integration. Okta stops using its device signals.",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {"device_integration_id": _device_integration_id_prop()},
@@ -6548,7 +6454,6 @@ CAPABILITIES = [
         "capability_id": "okta.create_user_type",
         "provider": "okta",
         "description": "Create a user type with its own profile schema (POST /meta/types/user).",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -6573,7 +6478,6 @@ CAPABILITIES = [
         "capability_id": "okta.update_user_type",
         "provider": "okta",
         "description": "Change a user type's display name or description (POST /meta/types/user/{id}).",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -6595,7 +6499,6 @@ CAPABILITIES = [
         "capability_id": "okta.replace_user_type",
         "provider": "okta",
         "description": "Replace a user type (PUT /meta/types/user/{id}). The name cannot change.",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -6765,7 +6668,6 @@ CAPABILITIES = [
         "capability_id": "okta.create_ui_schema",
         "provider": "okta",
         "description": "Create a UI schema for a profile enrollment form (POST /meta/uischemas).",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -6844,7 +6746,6 @@ CAPABILITIES = [
         "capability_id": "okta.update_profile_mapping",
         "provider": "okta",
         "description": "Change the property expressions of a profile mapping. Set a property to null to unmap it.",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -6880,7 +6781,6 @@ CAPABILITIES = [
         "capability_id": "okta.create_linked_object_definition",
         "provider": "okta",
         "description": "Define a new user relationship, such as manager and subordinate (POST /linkedObjects).",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -6939,7 +6839,6 @@ CAPABILITIES = [
         "capability_id": "okta.create_inline_hook",
         "provider": "okta",
         "description": "Create an inline hook that Okta calls during a flow (POST /inlineHooks).",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -6965,7 +6864,6 @@ CAPABILITIES = [
         "capability_id": "okta.update_inline_hook",
         "provider": "okta",
         "description": "Change fields of an inline hook (POST /inlineHooks/{id}).",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -7027,7 +6925,6 @@ CAPABILITIES = [
         "capability_id": "okta.activate_inline_hook",
         "provider": "okta",
         "description": "Turn on an inline hook so Okta calls its endpoint during the flow it serves.",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {"inline_hook_id": _inline_hook_id_prop()},
@@ -7039,7 +6936,6 @@ CAPABILITIES = [
         "capability_id": "okta.deactivate_inline_hook",
         "provider": "okta",
         "description": "Stop Okta calling an inline hook endpoint. Flows run without it.",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {"inline_hook_id": _inline_hook_id_prop()},
@@ -7051,7 +6947,6 @@ CAPABILITIES = [
         "capability_id": "okta.execute_inline_hook",
         "provider": "okta",
         "description": "Send a test payload to an inline hook endpoint and return the endpoint's reply.",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -7097,7 +6992,6 @@ CAPABILITIES = [
         "capability_id": "okta.create_log_stream",
         "provider": "okta",
         "description": "Stream the System Log to AWS EventBridge or Splunk Cloud (POST /logStreams).",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -7156,7 +7050,6 @@ CAPABILITIES = [
         "capability_id": "okta.activate_log_stream",
         "provider": "okta",
         "description": "Turn on a log stream so System Log events start flowing to its destination.",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {"log_stream_id": _log_stream_id_prop()},
@@ -7168,7 +7061,6 @@ CAPABILITIES = [
         "capability_id": "okta.deactivate_log_stream",
         "provider": "okta",
         "description": "Pause a log stream. Events are not sent while it is inactive.",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {"log_stream_id": _log_stream_id_prop()},
@@ -7214,7 +7106,6 @@ CAPABILITIES = [
         "capability_id": "okta.create_hook_key",
         "provider": "okta",
         "description": "Create a key pair for inline hook OAuth calls (POST /hook-keys). Okta keeps the private key.",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -7228,7 +7119,6 @@ CAPABILITIES = [
         "capability_id": "okta.replace_hook_key",
         "provider": "okta",
         "description": "Change a hook key's name. The key material stays the same.",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -7273,7 +7163,6 @@ CAPABILITIES = [
         "capability_id": "okta.create_custom_role",
         "provider": "okta",
         "description": "Create a custom admin role from a list of permissions (POST /iam/roles).",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -7296,7 +7185,6 @@ CAPABILITIES = [
         "capability_id": "okta.replace_custom_role",
         "provider": "okta",
         "description": "Rename a custom role or change its description (PUT /iam/roles/{id}).",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -7355,7 +7243,6 @@ CAPABILITIES = [
         "capability_id": "okta.create_custom_role_permission",
         "provider": "okta",
         "description": "Grant an extra permission, such as okta.users.manage, to a custom role.",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -7435,7 +7322,6 @@ CAPABILITIES = [
         "capability_id": "okta.create_resource_set",
         "provider": "okta",
         "description": "Create a resource set from resource ORNs or URLs (POST /iam/resource-sets).",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -7461,7 +7347,6 @@ CAPABILITIES = [
         "capability_id": "okta.replace_resource_set",
         "provider": "okta",
         "description": "Rename a resource set or change its description (PUT /iam/resource-sets/{id}).",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -7523,7 +7408,6 @@ CAPABILITIES = [
         "capability_id": "okta.add_resource_set_resource",
         "provider": "okta",
         "description": "Add one resource with conditions to a resource set. Use add_resource_set_resources without.",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -7545,7 +7429,6 @@ CAPABILITIES = [
         "capability_id": "okta.add_resource_set_resources",
         "provider": "okta",
         "description": "Add several resources, by ORN or URL and without conditions, to a resource set.",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -7626,7 +7509,6 @@ CAPABILITIES = [
         "capability_id": "okta.create_resource_set_binding",
         "provider": "okta",
         "description": "Grant a custom role over a resource set to users or groups (POST /bindings).",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -7694,7 +7576,6 @@ CAPABILITIES = [
         "capability_id": "okta.add_resource_set_binding_members",
         "provider": "okta",
         "description": "Add users or groups to a role binding (PATCH /members). Grants them admin rights.",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -7770,7 +7651,6 @@ CAPABILITIES = [
         "capability_id": "okta.update_feature_lifecycle",
         "provider": "okta",
         "description": "Enable or disable a feature (POST /features/{id}/{lifecycle}).",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -7812,7 +7692,6 @@ CAPABILITIES = [
         "capability_id": "okta.create_behavior_rule",
         "provider": "okta",
         "description": "Add a behavior detection rule, such as new device or new geo-location. Returns its ID.",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -7840,7 +7719,6 @@ CAPABILITIES = [
         "capability_id": "okta.update_behavior_rule",
         "provider": "okta",
         "description": "Update a behavior detection rule (GET then PUT). Only the fields you pass change.",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -7871,7 +7749,6 @@ CAPABILITIES = [
         "capability_id": "okta.activate_behavior_rule",
         "provider": "okta",
         "description": "Turn on a behavior detection rule so policies can match on it.",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {"behavior_id": _behavior_id_prop()},
@@ -7883,7 +7760,6 @@ CAPABILITIES = [
         "capability_id": "okta.deactivate_behavior_rule",
         "provider": "okta",
         "description": "Turn off a behavior detection rule. Policies stop matching on it.",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {"behavior_id": _behavior_id_prop()},
@@ -7902,7 +7778,6 @@ CAPABILITIES = [
         "capability_id": "okta.update_threat_insight_configuration",
         "provider": "okta",
         "description": "Change how ThreatInsight handles suspicious IPs (POST /threats/configuration).",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -7925,7 +7800,6 @@ CAPABILITIES = [
         "capability_id": "okta.replace_api_token",
         "provider": "okta",
         "description": "Set the name and network restriction of an API token (PUT /api-tokens/{id}).",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -7999,7 +7873,6 @@ CAPABILITIES = [
         "capability_id": "okta.update_provisioning_connection",
         "provider": "okta",
         "description": "Set the app's provisioning connection, with a token or OAuth profile.",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -8036,7 +7909,6 @@ CAPABILITIES = [
         "capability_id": "okta.activate_provisioning_connection",
         "provider": "okta",
         "description": "Activate the app's default provisioning connection.",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {"app_id": _app_id_prop()},
@@ -8048,7 +7920,6 @@ CAPABILITIES = [
         "capability_id": "okta.deactivate_provisioning_connection",
         "provider": "okta",
         "description": "Deactivate the app's default provisioning connection.",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {"app_id": _app_id_prop()},
@@ -8093,7 +7964,6 @@ CAPABILITIES = [
         "capability_id": "okta.create_cross_app_access_connection",
         "provider": "okta",
         "description": "Let one app request access tokens for another app (POST /apps/{id}/cwo/connections).",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -8134,7 +8004,6 @@ CAPABILITIES = [
         "capability_id": "okta.update_cross_app_access_connection",
         "provider": "okta",
         "description": "Turn a Cross App Access connection on or off.",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -8213,7 +8082,6 @@ CAPABILITIES = [
         "capability_id": "okta.grant_application_scope",
         "provider": "okta",
         "description": "Grant an app consent to an Okta API scope (POST /apps/{id}/grants).",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -8269,7 +8137,6 @@ CAPABILITIES = [
         "capability_id": "okta.patch_application_group",
         "provider": "okta",
         "description": "Change an app group assignment with JSON Patch operations, such as its priority.",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -8304,7 +8171,6 @@ CAPABILITIES = [
         "capability_id": "okta.allow_interclient_app",
         "provider": "okta",
         "description": "Allow another app to exchange tokens for this target app.",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -8352,7 +8218,6 @@ CAPABILITIES = [
         "capability_id": "okta.assign_application_policy",
         "provider": "okta",
         "description": "Assign an app sign-in (ACCESS_POLICY) policy to the app.",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {"app_id": _app_id_prop(), "policy_id": _policy_id_prop()},
@@ -8375,7 +8240,6 @@ CAPABILITIES = [
         "capability_id": "okta.generate_application_csr",
         "provider": "okta",
         "description": "Generate a key pair and a CSR for the app; Okta keeps the private key.",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -8420,7 +8284,6 @@ CAPABILITIES = [
         "capability_id": "okta.publish_application_csr",
         "provider": "okta",
         "description": "Upload the CA-signed certificate for an app CSR. Returns the new app signing key.",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -8450,7 +8313,6 @@ CAPABILITIES = [
         "capability_id": "okta.generate_application_key",
         "provider": "okta",
         "description": "Generate a new signing key credential for the app.",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -8479,7 +8341,6 @@ CAPABILITIES = [
         "capability_id": "okta.clone_application_key",
         "provider": "okta",
         "description": "Copy an app signing key credential to another app.",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -8509,7 +8370,6 @@ CAPABILITIES = [
         "capability_id": "okta.create_federated_claim",
         "provider": "okta",
         "description": "Add a claim with an expression that the app's tokens or assertions carry. Returns its ID.",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -8545,7 +8405,6 @@ CAPABILITIES = [
         "capability_id": "okta.replace_federated_claim",
         "provider": "okta",
         "description": "Replace a federated claim's name and expression.",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -8594,7 +8453,6 @@ CAPABILITIES = [
         "capability_id": "okta.add_application_jwk",
         "provider": "okta",
         "description": "Add a public JSON Web Key to the OAuth client.",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -8664,7 +8522,6 @@ CAPABILITIES = [
         "capability_id": "okta.activate_application_jwk",
         "provider": "okta",
         "description": "Activate an OAuth client JSON Web Key.",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {"app_id": _app_id_prop(), "jwk_id": _jwk_id_prop()},
@@ -8676,7 +8533,6 @@ CAPABILITIES = [
         "capability_id": "okta.deactivate_application_jwk",
         "provider": "okta",
         "description": "Deactivate an OAuth client JSON Web Key.",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {"app_id": _app_id_prop(), "jwk_id": _jwk_id_prop()},
@@ -8699,7 +8555,6 @@ CAPABILITIES = [
         "capability_id": "okta.create_application_client_secret",
         "provider": "okta",
         "description": "Add a client secret to the OAuth client. The secret value is not returned.",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -8747,7 +8602,6 @@ CAPABILITIES = [
         "capability_id": "okta.activate_application_client_secret",
         "provider": "okta",
         "description": "Turn on an app's OAuth client secret so the client can authenticate with it.",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -8762,7 +8616,6 @@ CAPABILITIES = [
         "capability_id": "okta.deactivate_application_client_secret",
         "provider": "okta",
         "description": "Turn off an app's OAuth client secret. Clients using it fail to authenticate.",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -8850,7 +8703,6 @@ CAPABILITIES = [
         "capability_id": "okta.create_group_push_mapping",
         "provider": "okta",
         "description": "Push an Okta group to the app, linking or creating the target group.",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -8899,7 +8751,6 @@ CAPABILITIES = [
         "capability_id": "okta.update_group_push_mapping",
         "provider": "okta",
         "description": "Pause or resume a group push mapping.",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -8956,7 +8807,6 @@ CAPABILITIES = [
         "capability_id": "okta.replace_first_party_app_settings",
         "provider": "okta",
         "description": "Set idle timeout and max session lifetime for an Okta first-party app.",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -8996,7 +8846,6 @@ CAPABILITIES = [
         "capability_id": "okta.create_api_service_integration",
         "provider": "okta",
         "description": "Install an API service integration. The generated client secret is not returned.",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -9056,7 +8905,6 @@ CAPABILITIES = [
         "capability_id": "okta.create_api_service_integration_secret",
         "provider": "okta",
         "description": "Add a client secret to an API service integration. The value is not returned.",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {"api_service_id": _api_service_id_prop()},
@@ -9083,7 +8931,6 @@ CAPABILITIES = [
         "capability_id": "okta.activate_api_service_integration_secret",
         "provider": "okta",
         "description": "Turn on an API service integration secret so the service can authenticate with it.",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -9098,7 +8945,6 @@ CAPABILITIES = [
         "capability_id": "okta.deactivate_api_service_integration_secret",
         "provider": "okta",
         "description": "Turn off an API service integration secret. Calls using it fail.",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -9135,7 +8981,6 @@ CAPABILITIES = [
         "capability_id": "okta.create_brand",
         "provider": "okta",
         "description": "Add a brand that custom domains, themes and emails can use. Returns its ID.",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {"name": {"type": "string", "description": "Brand name"}},
@@ -9165,7 +9010,6 @@ CAPABILITIES = [
         "capability_id": "okta.update_brand",
         "provider": "okta",
         "description": "Update a brand (GET then PUT /brands/{id}). Only the fields you pass change.",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -9249,7 +9093,6 @@ CAPABILITIES = [
         "capability_id": "okta.update_brand_theme",
         "provider": "okta",
         "description": "Update a brand theme's colors and page styles. Only the fields you pass change.",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -9517,7 +9360,6 @@ CAPABILITIES = [
         "capability_id": "okta.replace_preview_error_page",
         "provider": "okta",
         "description": "Save a draft error page for a brand. The live page is unchanged.",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -9647,7 +9489,6 @@ CAPABILITIES = [
         "capability_id": "okta.replace_preview_sign_in_page",
         "provider": "okta",
         "description": "Replace the preview sign-in page of a brand.",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -9715,7 +9556,6 @@ CAPABILITIES = [
         "capability_id": "okta.replace_sign_out_page_settings",
         "provider": "okta",
         "description": "Set where users go after they sign out.",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -9791,7 +9631,6 @@ CAPABILITIES = [
         "capability_id": "okta.create_email_customization",
         "provider": "okta",
         "description": "Add a language customization to an email template.",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -9972,7 +9811,6 @@ CAPABILITIES = [
         "capability_id": "okta.replace_email_template_settings",
         "provider": "okta",
         "description": "Set who receives an email template: all users, admins only, or nobody.",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -9992,7 +9830,6 @@ CAPABILITIES = [
         "capability_id": "okta.send_test_email",
         "provider": "okta",
         "description": "Send a test of an email template to the calling admin's own address.",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -10018,7 +9855,6 @@ CAPABILITIES = [
         "capability_id": "okta.create_custom_domain",
         "provider": "okta",
         "description": "Add a custom domain; returns the DNS records to create for verification.",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -10051,7 +9887,6 @@ CAPABILITIES = [
         "capability_id": "okta.replace_custom_domain",
         "provider": "okta",
         "description": "Link a custom domain to a different brand.",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -10081,7 +9916,6 @@ CAPABILITIES = [
         "capability_id": "okta.upsert_custom_domain_certificate",
         "provider": "okta",
         "description": "Upload a PEM TLS certificate, chain, and private key for a MANUAL custom domain.",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -10118,7 +9952,6 @@ CAPABILITIES = [
         "capability_id": "okta.verify_custom_domain",
         "provider": "okta",
         "description": "Check a custom domain's DNS records and start certificate issuance.",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {"domain_id": _domain_id_prop()},
@@ -10146,7 +9979,6 @@ CAPABILITIES = [
         "capability_id": "okta.create_email_domain",
         "provider": "okta",
         "description": "Add a sender email domain; returns DNS records to create for verification.",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -10197,7 +10029,6 @@ CAPABILITIES = [
         "capability_id": "okta.replace_email_domain",
         "provider": "okta",
         "description": "Change the sender display name and user name of an email domain.",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -10231,7 +10062,6 @@ CAPABILITIES = [
         "capability_id": "okta.verify_email_domain",
         "provider": "okta",
         "description": "Check an email domain's DNS records.",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {"email_domain_id": _email_domain_id_prop()},
@@ -10250,7 +10080,6 @@ CAPABILITIES = [
         "capability_id": "okta.create_email_server",
         "provider": "okta",
         "description": "Add a custom SMTP server for org email (POST /email-servers).",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -10320,7 +10149,6 @@ CAPABILITIES = [
         "capability_id": "okta.update_email_server",
         "provider": "okta",
         "description": "Change an SMTP server; pass authType plus the fields to change.",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -10392,7 +10220,6 @@ CAPABILITIES = [
         "capability_id": "okta.test_email_server",
         "provider": "okta",
         "description": "Send a test email through an SMTP server.",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -10448,7 +10275,6 @@ CAPABILITIES = [
         "capability_id": "okta.create_sms_template",
         "provider": "okta",
         "description": "Add a custom SMS verification message with translations. Returns its ID.",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -10486,7 +10312,6 @@ CAPABILITIES = [
         "capability_id": "okta.update_sms_template",
         "provider": "okta",
         "description": "Change an SMS template; only the fields you pass change (translations merge).",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -10561,7 +10386,6 @@ CAPABILITIES = [
         "capability_id": "okta.update_org_settings",
         "provider": "okta",
         "description": "Change org general settings; only the fields you pass change.",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -10657,7 +10481,6 @@ CAPABILITIES = [
         "capability_id": "okta.replace_org_contact",
         "provider": "okta",
         "description": "Set the user who is the org's billing or technical contact.",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -10686,7 +10509,6 @@ CAPABILITIES = [
         "capability_id": "okta.hide_end_user_footer",
         "provider": "okta",
         "description": "Hide the footer on the end-user dashboard.",
-        "destructive": True,
         "parameter_schema": {"type": "object", "properties": {}},
         "required_scopes": ["default"],
     },
@@ -10694,7 +10516,6 @@ CAPABILITIES = [
         "capability_id": "okta.show_end_user_footer",
         "provider": "okta",
         "description": "Show the footer on the end-user dashboard.",
-        "destructive": True,
         "parameter_schema": {"type": "object", "properties": {}},
         "required_scopes": ["default"],
     },
@@ -10709,7 +10530,6 @@ CAPABILITIES = [
         "capability_id": "okta.opt_in_okta_communication",
         "provider": "okta",
         "description": "Opt the org's users in to Okta communication emails.",
-        "destructive": True,
         "parameter_schema": {"type": "object", "properties": {}},
         "required_scopes": ["default"],
     },
@@ -10717,7 +10537,6 @@ CAPABILITIES = [
         "capability_id": "okta.opt_out_okta_communication",
         "provider": "okta",
         "description": "Opt the org's users out of Okta communication emails.",
-        "destructive": True,
         "parameter_schema": {"type": "object", "properties": {}},
         "required_scopes": ["default"],
     },
@@ -10739,7 +10558,6 @@ CAPABILITIES = [
         "capability_id": "okta.update_okta_support_case",
         "provider": "okta",
         "description": "Grant, extend, or revoke Okta Support sign-in access for one support case.",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -10771,7 +10589,6 @@ CAPABILITIES = [
         "capability_id": "okta.grant_aerial_consent",
         "provider": "okta",
         "description": "Let an Okta Aerial account manage this org.",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -10812,7 +10629,6 @@ CAPABILITIES = [
         "capability_id": "okta.update_third_party_admin_setting",
         "provider": "okta",
         "description": "Mark admins as third-party admins so they do not get Okta admin emails.",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -10836,7 +10652,6 @@ CAPABILITIES = [
         "capability_id": "okta.update_auto_assign_admin_app_setting",
         "provider": "okta",
         "description": "Turn auto-assignment of the Admin Console app to new admins on or off.",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -10860,7 +10675,6 @@ CAPABILITIES = [
         "capability_id": "okta.replace_client_privileges_setting",
         "provider": "okta",
         "description": "Set whether new public client apps get the Super Admin role by default.",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -10884,7 +10698,6 @@ CAPABILITIES = [
         "capability_id": "okta.replace_authenticator_settings",
         "provider": "okta",
         "description": "Set whether a knowledge factor is required after 2FA (attack protection).",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -10908,7 +10721,6 @@ CAPABILITIES = [
         "capability_id": "okta.replace_user_lockout_settings",
         "provider": "okta",
         "description": "Set whether failed sign-ins from unknown devices can lock out users.",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -10932,7 +10744,6 @@ CAPABILITIES = [
         "capability_id": "okta.update_bot_protection_configuration",
         "provider": "okta",
         "description": "Change bot protection mode and sensitivity.",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -10972,7 +10783,6 @@ CAPABILITIES = [
         "capability_id": "okta.replace_breached_credential_protection",
         "provider": "okta",
         "description": "Set how Okta checks passwords against breached credential lists.",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -10997,7 +10807,6 @@ CAPABILITIES = [
         "capability_id": "okta.create_captcha",
         "provider": "okta",
         "description": "Add an hCaptcha or reCAPTCHA v2 instance.",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -11035,7 +10844,6 @@ CAPABILITIES = [
         "capability_id": "okta.update_captcha",
         "provider": "okta",
         "description": "Change a CAPTCHA instance; only the fields you pass change.",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -11110,7 +10918,6 @@ CAPABILITIES = [
         "capability_id": "okta.replace_org_captcha_settings",
         "provider": "okta",
         "description": "Choose the CAPTCHA instance and the pages it protects.",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -11147,7 +10954,6 @@ CAPABILITIES = [
         "capability_id": "okta.replace_rate_limit_admin_notifications",
         "provider": "okta",
         "description": "Turn rate limit notification emails to admins on or off.",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -11171,7 +10977,6 @@ CAPABILITIES = [
         "capability_id": "okta.replace_per_client_rate_limit_settings",
         "provider": "okta",
         "description": "Set the per-client rate limit mode and use-case overrides.",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -11200,7 +11005,6 @@ CAPABILITIES = [
         "capability_id": "okta.replace_rate_limit_warning_threshold",
         "provider": "okta",
         "description": "Set the percentage of a rate limit that triggers a warning.",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -11235,7 +11039,6 @@ CAPABILITIES = [
         "capability_id": "okta.create_principal_rate_limit",
         "provider": "okta",
         "description": "Set the rate limit share of an API token or OAuth client.",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -11276,7 +11079,6 @@ CAPABILITIES = [
         "capability_id": "okta.replace_principal_rate_limit",
         "provider": "okta",
         "description": "Replace the rate limit percentages set for one API token or client.",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -11318,7 +11120,6 @@ CAPABILITIES = [
         "capability_id": "okta.create_policy_branch",
         "provider": "okta",
         "description": "Create a draft branch of a policy to stage changes.",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -11390,7 +11191,6 @@ CAPABILITIES = [
         "capability_id": "okta.promote_policy_branch",
         "provider": "okta",
         "description": "Make a staged branch the live policy. Changes how users sign in.",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -11428,7 +11228,6 @@ CAPABILITIES = [
         "capability_id": "okta.stage_policy_branch",
         "provider": "okta",
         "description": "Stage a branch for testing before promotion.",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -11465,7 +11264,6 @@ CAPABILITIES = [
         "capability_id": "okta.create_policy_branch_rule",
         "provider": "okta",
         "description": "Stage a new rule in a policy branch. The live policy is unchanged.",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -11518,7 +11316,6 @@ CAPABILITIES = [
         "capability_id": "okta.update_policy_branch_rule",
         "provider": "okta",
         "description": "Update a branch rule (GET then PUT). Only the fields you pass change.",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -11563,7 +11360,6 @@ CAPABILITIES = [
         "capability_id": "okta.activate_policy_branch_rule",
         "provider": "okta",
         "description": "Mark a staged rule in a policy branch as active.",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -11579,7 +11375,6 @@ CAPABILITIES = [
         "capability_id": "okta.deactivate_policy_branch_rule",
         "provider": "okta",
         "description": "Mark a staged rule in a policy branch as inactive.",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -11660,7 +11455,6 @@ CAPABILITIES = [
         "capability_id": "okta.create_authenticator_group",
         "provider": "okta",
         "description": "Group authenticators that an enrollment policy can require users to enroll in.",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -11811,7 +11605,6 @@ CAPABILITIES = [
         "capability_id": "okta.assign_client_role",
         "provider": "okta",
         "description": "Assign an admin role to a service app's OAuth client. High blast radius.",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -11891,7 +11684,6 @@ CAPABILITIES = [
         "capability_id": "okta.assign_all_apps_to_user_role",
         "provider": "okta",
         "description": "Let a user's APP_ADMIN role manage every app again (clear app targets).",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -11906,7 +11698,6 @@ CAPABILITIES = [
         "capability_id": "okta.assign_user_role_app_target",
         "provider": "okta",
         "description": "Limit an APP_ADMIN role of a user to every instance of one catalog app.",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -11944,7 +11735,6 @@ CAPABILITIES = [
         "capability_id": "okta.assign_user_role_app_instance_target",
         "provider": "okta",
         "description": "Limit an APP_ADMIN role of a user to one app instance.",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -12000,7 +11790,6 @@ CAPABILITIES = [
         "capability_id": "okta.assign_user_role_group_target",
         "provider": "okta",
         "description": "Limit a group-scoped admin role of a user to a group.",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -12048,7 +11837,6 @@ CAPABILITIES = [
         "capability_id": "okta.assign_group_role_app_target",
         "provider": "okta",
         "description": "Limit an APP_ADMIN role of a group to every instance of one catalog app.",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -12086,7 +11874,6 @@ CAPABILITIES = [
         "capability_id": "okta.assign_group_role_app_instance_target",
         "provider": "okta",
         "description": "Limit an APP_ADMIN role of a group to one app instance.",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -12152,7 +11939,6 @@ CAPABILITIES = [
         "capability_id": "okta.assign_group_role_group_target",
         "provider": "okta",
         "description": "Limit a group-scoped admin role of a group to a group.",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -12203,7 +11989,6 @@ CAPABILITIES = [
         "capability_id": "okta.assign_client_role_app_target",
         "provider": "okta",
         "description": "Limit an APP_ADMIN role of a client to every instance of one catalog app.",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -12255,7 +12040,6 @@ CAPABILITIES = [
         "capability_id": "okta.assign_client_role_app_instance_target",
         "provider": "okta",
         "description": "Limit an APP_ADMIN role of a client to one app instance.",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -12330,7 +12114,6 @@ CAPABILITIES = [
         "capability_id": "okta.assign_client_role_group_target",
         "provider": "okta",
         "description": "Limit a group-scoped admin role of a client to a group.",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -12436,7 +12219,6 @@ CAPABILITIES = [
         "capability_id": "okta.subscribe_role_notification",
         "provider": "okta",
         "description": "Subscribe an admin role to a notification type.",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -12457,7 +12239,6 @@ CAPABILITIES = [
         "capability_id": "okta.unsubscribe_role_notification",
         "provider": "okta",
         "description": "Unsubscribe an admin role from a notification type.",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -12506,7 +12287,6 @@ CAPABILITIES = [
         "capability_id": "okta.subscribe_user_notification",
         "provider": "okta",
         "description": "Subscribe an admin user to a notification type.",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -12524,7 +12304,6 @@ CAPABILITIES = [
         "capability_id": "okta.unsubscribe_user_notification",
         "provider": "okta",
         "description": "Unsubscribe an admin user from a notification type.",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -12618,7 +12397,6 @@ CAPABILITIES = [
         "capability_id": "okta.enroll_user_phone_authenticator",
         "provider": "okta",
         "description": "Enroll a phone number for a user, already activated.",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -12685,7 +12463,6 @@ CAPABILITIES = [
         "capability_id": "okta.replace_user_classification",
         "provider": "okta",
         "description": "Classify a user as STANDARD or LITE.",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -12715,7 +12492,6 @@ CAPABILITIES = [
         "capability_id": "okta.upsert_user_risk",
         "provider": "okta",
         "description": "Set a user's risk level, which risk-based policies act on.",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -12758,7 +12534,6 @@ CAPABILITIES = [
         "capability_id": "okta.enroll_user_factor",
         "provider": "okta",
         "description": "Enroll a factor for a user (POST /users/{id}/factors). TOTP seeds are not returned.",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -12826,7 +12601,6 @@ CAPABILITIES = [
         "capability_id": "okta.activate_user_factor",
         "provider": "okta",
         "description": "Activate a pending factor with the code the user received.",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -12857,7 +12631,6 @@ CAPABILITIES = [
         "capability_id": "okta.resend_user_factor_enrollment",
         "provider": "okta",
         "description": "Resend the activation code of a pending sms, call, or email factor.",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -12899,7 +12672,6 @@ CAPABILITIES = [
         "capability_id": "okta.verify_user_factor",
         "provider": "okta",
         "description": "Challenge a user's factor (sends a push, SMS, or call) or check a code they give.",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -13002,7 +12774,6 @@ CAPABILITIES = [
         "capability_id": "okta.mark_webauthn_preregistration_error",
         "provider": "okta",
         "description": "Mark a preregistered WebAuthn factor as failed in fulfillment.",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -13017,7 +12788,6 @@ CAPABILITIES = [
         "capability_id": "okta.initiate_webauthn_fulfillment",
         "provider": "okta",
         "description": "Ask Yubico to ship a preregistered security key to a user.",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -13044,7 +12814,6 @@ CAPABILITIES = [
         "capability_id": "okta.enroll_webauthn_preregistration",
         "provider": "okta",
         "description": "Start preregistering a WebAuthn security key for a user.",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -13075,7 +12844,6 @@ CAPABILITIES = [
         "capability_id": "okta.activate_webauthn_preregistration",
         "provider": "okta",
         "description": "Finish preregistering a WebAuthn security key with Yubico's response.",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -13119,7 +12887,6 @@ CAPABILITIES = [
         "capability_id": "okta.send_webauthn_preregistration_pin",
         "provider": "okta",
         "description": "Email the user the PIN of their preregistered security key.",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -13257,7 +13024,6 @@ CAPABILITIES = [
         "capability_id": "okta.create_device_posture_check",
         "provider": "okta",
         "description": "Create a custom device posture check (osquery).",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -13417,7 +13183,6 @@ CAPABILITIES = [
         "capability_id": "okta.create_push_provider",
         "provider": "okta",
         "description": "Add an APNs or FCM push provider.",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -13494,7 +13259,6 @@ CAPABILITIES = [
         "capability_id": "okta.create_telephony_provider",
         "provider": "okta",
         "description": "Add a Twilio or Telesign account for SMS and voice.",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -13540,7 +13304,6 @@ CAPABILITIES = [
         "capability_id": "okta.update_telephony_provider",
         "provider": "okta",
         "description": "Change a telephony provider's SID, token, or settings.",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -13578,7 +13341,6 @@ CAPABILITIES = [
         "capability_id": "okta.activate_telephony_provider",
         "provider": "okta",
         "description": "Send Okta's SMS and voice messages through this custom telephony provider.",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {"telephony_provider_id": _telephony_provider_id_prop()},
@@ -13590,7 +13352,6 @@ CAPABILITIES = [
         "capability_id": "okta.deactivate_telephony_provider",
         "provider": "okta",
         "description": "Stop using this telephony provider. Okta sends messages through its default.",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {"telephony_provider_id": _telephony_provider_id_prop()},
@@ -13602,7 +13363,6 @@ CAPABILITIES = [
         "capability_id": "okta.set_primary_telephony_provider",
         "provider": "okta",
         "description": "Make a telephony provider the primary one for SMS and voice.",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {"telephony_provider_id": _telephony_provider_id_prop()},
@@ -13614,7 +13374,6 @@ CAPABILITIES = [
         "capability_id": "okta.test_telephony_provider",
         "provider": "okta",
         "description": "Send a test SMS or call through a telephony provider.",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -13741,7 +13500,6 @@ CAPABILITIES = [
         "capability_id": "okta.renew_certificate_authority",
         "provider": "okta",
         "description": "Move SCEP configurations onto a CA's pre-generated replacement certificate.",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -13845,7 +13603,6 @@ CAPABILITIES = [
         "capability_id": "okta.create_realm",
         "provider": "okta",
         "description": "Add a realm that partitions users for delegated admin. Returns its ID.",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -13913,7 +13670,6 @@ CAPABILITIES = [
         "capability_id": "okta.create_realm_assignment",
         "provider": "okta",
         "description": "Add a rule that places matching users into a realm. Returns the rule with its ID.",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -13949,7 +13705,6 @@ CAPABILITIES = [
         "capability_id": "okta.execute_realm_assignment",
         "provider": "okta",
         "description": "Run a realm assignment rule against existing users now.",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -14016,7 +13771,6 @@ CAPABILITIES = [
         "capability_id": "okta.activate_realm_assignment",
         "provider": "okta",
         "description": "Turn on a realm assignment rule so it starts placing users into its realm.",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {"realm_assignment_id": _realm_assignment_id_prop()},
@@ -14028,7 +13782,6 @@ CAPABILITIES = [
         "capability_id": "okta.deactivate_realm_assignment",
         "provider": "okta",
         "description": "Turn off a realm assignment rule. Users already placed stay in their realm.",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {"realm_assignment_id": _realm_assignment_id_prop()},
@@ -14040,7 +13793,6 @@ CAPABILITIES = [
         "capability_id": "okta.create_identity_source_group",
         "provider": "okta",
         "description": "Add a group to a custom identity source for Okta to import.",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -14085,7 +13837,6 @@ CAPABILITIES = [
         "capability_id": "okta.update_identity_source_group",
         "provider": "okta",
         "description": "Change a group's profile fields in a custom identity source.",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -14156,7 +13907,6 @@ CAPABILITIES = [
         "capability_id": "okta.add_identity_source_group_member",
         "provider": "okta",
         "description": "Put identity source users into a custom identity source group.",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -14226,7 +13976,6 @@ CAPABILITIES = [
         "capability_id": "okta.create_identity_source_session",
         "provider": "okta",
         "description": "Open an import session for a custom identity source.",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -14278,7 +14027,6 @@ CAPABILITIES = [
         "capability_id": "okta.upload_identity_source_upsert",
         "provider": "okta",
         "description": "Upload users to create or update in an identity source import session.",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -14342,7 +14090,6 @@ CAPABILITIES = [
         "capability_id": "okta.upload_identity_source_groups_upsert",
         "provider": "okta",
         "description": "Upload groups to create or update in an identity source import session.",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -14396,7 +14143,6 @@ CAPABILITIES = [
         "capability_id": "okta.upload_identity_source_group_memberships_upsert",
         "provider": "okta",
         "description": "Upload group memberships to add in an identity source import session.",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -14450,7 +14196,6 @@ CAPABILITIES = [
         "capability_id": "okta.upload_identity_source_devices_upsert",
         "provider": "okta",
         "description": "Upload devices to create or update in an identity source import session.",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -14522,7 +14267,6 @@ CAPABILITIES = [
         "capability_id": "okta.create_identity_source_user",
         "provider": "okta",
         "description": "Add a user to a custom identity source for Okta to import.",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -14596,7 +14340,6 @@ CAPABILITIES = [
         "capability_id": "okta.update_identity_source_user",
         "provider": "okta",
         "description": "Change some profile attributes of an identity source user.",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -14778,7 +14521,6 @@ CAPABILITIES = [
         "capability_id": "okta.create_agent_pool_update",
         "provider": "okta",
         "description": "Schedule an agent version rollout for a pool. Returns the update with its ID.",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -14838,7 +14580,6 @@ CAPABILITIES = [
         "capability_id": "okta.update_agent_pool_update_settings",
         "provider": "okta",
         "description": "Change auto-update settings of an agent pool.",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -14888,7 +14629,6 @@ CAPABILITIES = [
         "capability_id": "okta.update_agent_pool_update",
         "provider": "okta",
         "description": "Change a scheduled agent pool update.",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -14953,7 +14693,6 @@ CAPABILITIES = [
         "capability_id": "okta.activate_agent_pool_update",
         "provider": "okta",
         "description": "Turn on a scheduled agent pool update so it runs at its set time.",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -14968,7 +14707,6 @@ CAPABILITIES = [
         "capability_id": "okta.deactivate_agent_pool_update",
         "provider": "okta",
         "description": "Turn off a scheduled agent pool update so it does not run.",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -14983,7 +14721,6 @@ CAPABILITIES = [
         "capability_id": "okta.pause_agent_pool_update",
         "provider": "okta",
         "description": "Pause a running agent rollout. Agents already updated stay updated.",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -14998,7 +14735,6 @@ CAPABILITIES = [
         "capability_id": "okta.resume_agent_pool_update",
         "provider": "okta",
         "description": "Continue a paused agent rollout from where it stopped.",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -15013,7 +14749,6 @@ CAPABILITIES = [
         "capability_id": "okta.retry_agent_pool_update",
         "provider": "okta",
         "description": "Run a failed agent rollout again for the agents that did not update.",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -15050,7 +14785,6 @@ CAPABILITIES = [
         "capability_id": "okta.create_security_events_provider",
         "provider": "okta",
         "description": "Add a provider that sends security events to Okta.",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -15122,7 +14856,6 @@ CAPABILITIES = [
         "capability_id": "okta.activate_security_events_provider",
         "provider": "okta",
         "description": "Turn on a Shared Signals provider so Okta accepts its security events.",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -15136,7 +14869,6 @@ CAPABILITIES = [
         "capability_id": "okta.deactivate_security_events_provider",
         "provider": "okta",
         "description": "Turn off a Shared Signals provider. Okta ignores its security events.",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -15172,7 +14904,6 @@ CAPABILITIES = [
         "capability_id": "okta.create_ssf_stream",
         "provider": "okta",
         "description": "Create a Shared Signals stream that pushes security events to a receiver.",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -15238,7 +14969,6 @@ CAPABILITIES = [
         "capability_id": "okta.update_ssf_stream",
         "provider": "okta",
         "description": "Change some fields of a Shared Signals stream.",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -15309,7 +15039,6 @@ CAPABILITIES = [
         "capability_id": "okta.verify_ssf_stream",
         "provider": "okta",
         "description": "Ask Okta to send a verification event on a Shared Signals stream.",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -15327,3 +15056,8 @@ CAPABILITIES = [
         "required_scopes": ["default"],
     },
 ]
+
+from annotations import ANNOTATIONS
+from clawband_connector import annotations as _annotations
+
+CAPABILITIES = _annotations.apply(CAPABILITIES, ANNOTATIONS)

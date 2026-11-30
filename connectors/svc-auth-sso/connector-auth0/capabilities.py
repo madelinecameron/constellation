@@ -1,5 +1,9 @@
 """Auth0 connector capability declarations."""
 
+from clawband_connector import annotations as _annotations
+
+from annotations import ANNOTATIONS
+
 _AUTH0_USER_ID = {
     "type": "string",
     "minLength": 1,
@@ -2806,7 +2810,6 @@ CAPABILITIES = [
             "Create a new user in a specified connection. High blast radius "
             "(writes to the tenant's identity store)."
         ),
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -2873,7 +2876,6 @@ CAPABILITIES = [
             "Update an Auth0 user (PATCH). Mutates identity store; "
             "app_metadata writes are authorization-relevant."
         ),
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -3007,7 +3009,6 @@ CAPABILITIES = [
             "Assign one or more RBAC roles to a user. High blast radius "
             "(directly grants authorization)."
         ),
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -3303,7 +3304,6 @@ CAPABILITIES = [
         "description": (
             "Grant API permissions directly to a user. High blast radius (authorization grant)."
         ),
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -3596,7 +3596,6 @@ CAPABILITIES = [
         "capability_id": "auth0.unblock_user",
         "provider": "auth0",
         "description": "Remove all brute force blocks on a user.",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -3632,7 +3631,6 @@ CAPABILITIES = [
         "description": (
             "Remove brute force blocks for a username, email, or phone number."
         ),
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -3665,7 +3663,6 @@ CAPABILITIES = [
         "capability_id": "auth0.unblock_ip",
         "provider": "auth0",
         "description": "Remove a suspicious IP throttling block from an IP address.",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -3692,7 +3689,6 @@ CAPABILITIES = [
         "capability_id": "auth0.create_role",
         "provider": "auth0",
         "description": "Create an RBAC role. Attach permissions afterwards with add_role_permissions.",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -3716,7 +3712,6 @@ CAPABILITIES = [
         "capability_id": "auth0.update_role",
         "provider": "auth0",
         "description": "Rename a role or change its description.",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -3755,7 +3750,6 @@ CAPABILITIES = [
         "capability_id": "auth0.add_role_permissions",
         "provider": "auth0",
         "description": "Add API permissions to a role. Every holder of the role gains them.",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -3785,7 +3779,6 @@ CAPABILITIES = [
         "capability_id": "auth0.assign_role_users",
         "provider": "auth0",
         "description": "Assign a role to one or more users. High blast radius (authorization grant).",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -3830,7 +3823,6 @@ CAPABILITIES = [
         "capability_id": "auth0.create_organization",
         "provider": "auth0",
         "description": "Create an organization, optionally enabling connections for it.",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -3862,7 +3854,6 @@ CAPABILITIES = [
         "capability_id": "auth0.update_organization",
         "provider": "auth0",
         "description": "Update an organization's name, display name, branding, or metadata.",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -3923,7 +3914,6 @@ CAPABILITIES = [
         "capability_id": "auth0.add_organization_members",
         "provider": "auth0",
         "description": "Add users to an organization as members.",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -3970,7 +3960,6 @@ CAPABILITIES = [
         "capability_id": "auth0.assign_organization_member_roles",
         "provider": "auth0",
         "description": "Assign roles to an organization member. High blast radius (authorization grant).",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -4037,7 +4026,6 @@ CAPABILITIES = [
         "capability_id": "auth0.create_organization_invitation",
         "provider": "auth0",
         "description": "Invite a person to an organization by email. Auth0 sends the invite email.",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -4133,7 +4121,6 @@ CAPABILITIES = [
         "capability_id": "auth0.add_organization_connection",
         "provider": "auth0",
         "description": "Enable a connection for an organization.",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -4151,7 +4138,6 @@ CAPABILITIES = [
         "capability_id": "auth0.update_organization_connection",
         "provider": "auth0",
         "description": "Change login settings of a connection enabled for an organization.",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -4198,7 +4184,6 @@ CAPABILITIES = [
         "capability_id": "auth0.create_client",
         "provider": "auth0",
         "description": "Create an application. The new client_secret is not returned; read it in the dashboard.",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -4217,7 +4202,6 @@ CAPABILITIES = [
         "capability_id": "auth0.update_client",
         "provider": "auth0",
         "description": "Update an application's settings (URLs, grant types, token settings).",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -4293,7 +4277,6 @@ CAPABILITIES = [
         "capability_id": "auth0.create_client_credential",
         "provider": "auth0",
         "description": "Register a public key or certificate for an application (private_key_jwt or mTLS).",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -4345,7 +4328,6 @@ CAPABILITIES = [
         "capability_id": "auth0.update_client_credential",
         "provider": "auth0",
         "description": "Change or clear the expiry of an application credential.",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -4423,7 +4405,6 @@ CAPABILITIES = [
         "capability_id": "auth0.create_client_grant",
         "provider": "auth0",
         "description": "Authorize an application to call an API with the given permissions. High blast radius.",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -4450,7 +4431,6 @@ CAPABILITIES = [
         "capability_id": "auth0.update_client_grant",
         "provider": "auth0",
         "description": "Change the permissions or organization settings of a client grant.",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -4512,7 +4492,6 @@ CAPABILITIES = [
         "capability_id": "auth0.create_resource_server",
         "provider": "auth0",
         "description": "Register an API (resource server) and its permissions.",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -4531,7 +4510,6 @@ CAPABILITIES = [
         "capability_id": "auth0.update_resource_server",
         "provider": "auth0",
         "description": "Update an API's name, permissions, or token settings.",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -4857,7 +4835,6 @@ CAPABILITIES = [
         "capability_id": "auth0.create_users_export",
         "provider": "auth0",
         "description": "Start a job that exports users to a file. Poll get_job for the download location.",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -4899,7 +4876,6 @@ CAPABILITIES = [
         "capability_id": "auth0.send_verification_email",
         "provider": "auth0",
         "description": "Send a user the email address verification email.",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -4932,7 +4908,6 @@ CAPABILITIES = [
         "capability_id": "auth0.create_action",
         "provider": "auth0",
         "description": "Create an Action (draft). Set deploy to publish it right away.",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -4956,7 +4931,6 @@ CAPABILITIES = [
         "capability_id": "auth0.update_action",
         "provider": "auth0",
         "description": "Update an Action draft (code, dependencies, secrets). Deploy to make it live.",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -4991,7 +4965,6 @@ CAPABILITIES = [
         "capability_id": "auth0.deploy_action",
         "provider": "auth0",
         "description": "Deploy the current draft of an Action as a new live version.",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -5005,7 +4978,6 @@ CAPABILITIES = [
         "capability_id": "auth0.test_action",
         "provider": "auth0",
         "description": "Run an Action against a sample event. Its code runs and may call external services.",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -5052,7 +5024,6 @@ CAPABILITIES = [
         "capability_id": "auth0.deploy_action_version",
         "provider": "auth0",
         "description": "Roll an Action back to an earlier version by redeploying it.",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -5179,7 +5150,6 @@ CAPABILITIES = [
         "capability_id": "auth0.update_brute_force_protection",
         "provider": "auth0",
         "description": "Change brute force protection settings. Weakening it lowers account security.",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -5214,7 +5184,6 @@ CAPABILITIES = [
         "capability_id": "auth0.update_suspicious_ip_throttling",
         "provider": "auth0",
         "description": "Change suspicious IP throttling settings.",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -5240,7 +5209,6 @@ CAPABILITIES = [
         "capability_id": "auth0.update_breached_password_detection",
         "provider": "auth0",
         "description": "Change breached password detection settings.",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -5278,7 +5246,6 @@ CAPABILITIES = [
         "capability_id": "auth0.update_bot_detection",
         "provider": "auth0",
         "description": "Change bot detection level and CAPTCHA challenge policies.",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -5390,7 +5357,6 @@ CAPABILITIES = [
         "capability_id": "auth0.assign_group_roles",
         "provider": "auth0",
         "description": "Assign roles to a group. Every member gets their permissions.",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -5435,7 +5401,6 @@ CAPABILITIES = [
         "capability_id": "auth0.assign_role_groups",
         "provider": "auth0",
         "description": "Grant a role to groups. Every member gets its permissions.",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -5615,7 +5580,6 @@ CAPABILITIES = [
         "capability_id": "auth0.create_user_authentication_method",
         "provider": "auth0",
         "description": "Enroll an MFA factor for a user. A supplied totp_secret is never returned.",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -5698,7 +5662,6 @@ CAPABILITIES = [
         "capability_id": "auth0.update_user_authentication_method",
         "provider": "auth0",
         "description": "Rename an MFA factor or change how its phone codes are sent.",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -5774,7 +5737,6 @@ CAPABILITIES = [
         "capability_id": "auth0.update_session",
         "provider": "auth0",
         "description": "Set or clear the metadata stored on a login session.",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -5789,7 +5751,6 @@ CAPABILITIES = [
         "capability_id": "auth0.update_refresh_token",
         "provider": "auth0",
         "description": "Set or clear the metadata stored on a refresh token.",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -5916,7 +5877,6 @@ CAPABILITIES = [
         "capability_id": "auth0.add_organization_client_grant",
         "provider": "auth0",
         "description": "Let an organization use a client grant for M2M tokens.",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -5975,7 +5935,6 @@ CAPABILITIES = [
         "capability_id": "auth0.add_organization_clients",
         "provider": "auth0",
         "description": "Associate applications with an organization.",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -6008,7 +5967,6 @@ CAPABILITIES = [
         "capability_id": "auth0.update_organization_client",
         "provider": "auth0",
         "description": "Change whether an associated application is used for member access.",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -6081,7 +6039,6 @@ CAPABILITIES = [
         "capability_id": "auth0.add_organization_connection_config",
         "provider": "auth0",
         "description": "Add a connection to an organization with per-org name and access levels.",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -6097,7 +6054,6 @@ CAPABILITIES = [
         "capability_id": "auth0.update_organization_connection_config",
         "provider": "auth0",
         "description": "Change an organization connection's per-org name, flags or access levels.",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -6176,7 +6132,6 @@ CAPABILITIES = [
         "capability_id": "auth0.create_organization_discovery_domain",
         "provider": "auth0",
         "description": "Add an email domain for organization discovery. Verify it with the TXT record returned.",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -6197,7 +6152,6 @@ CAPABILITIES = [
         "capability_id": "auth0.update_organization_discovery_domain",
         "provider": "auth0",
         "description": "Change a discovery domain's status or whether it routes logins.",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -6310,7 +6264,6 @@ CAPABILITIES = [
         "capability_id": "auth0.assign_organization_group_roles",
         "provider": "auth0",
         "description": "Grant roles to a group within an organization.",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -6400,7 +6353,6 @@ CAPABILITIES = [
         "capability_id": "auth0.update_connection_clients",
         "provider": "auth0",
         "description": "Enable or disable a connection for specific applications.",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -6465,7 +6417,6 @@ CAPABILITIES = [
         "capability_id": "auth0.create_connection_keys",
         "provider": "auth0",
         "description": "Provision signing keys for a connection that has none.",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -6521,7 +6472,6 @@ CAPABILITIES = [
         "capability_id": "auth0.create_scim_configuration",
         "provider": "auth0",
         "description": "Enable inbound SCIM provisioning on a connection.",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -6645,7 +6595,6 @@ CAPABILITIES = [
         "capability_id": "auth0.create_directory_provisioning",
         "provider": "auth0",
         "description": "Turn on directory provisioning (user sync) for a Google Workspace connection.",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -6660,7 +6609,6 @@ CAPABILITIES = [
         "capability_id": "auth0.update_directory_provisioning",
         "provider": "auth0",
         "description": "Change a connection's directory sync mapping, schedule or group scope.",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -6721,7 +6669,6 @@ CAPABILITIES = [
         "capability_id": "auth0.add_synchronized_groups",
         "provider": "auth0",
         "description": "Add directory groups to a connection's sync selection.",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -6941,7 +6888,6 @@ CAPABILITIES = [
         "capability_id": "auth0.create_encryption_key",
         "provider": "auth0",
         "description": "Create an encryption key, e.g. to bring your own root key.",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -6992,7 +6938,6 @@ CAPABILITIES = [
         "capability_id": "auth0.create_encryption_wrapping_key",
         "provider": "auth0",
         "description": "Create the public wrapping key used to import a root key.",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -7040,7 +6985,6 @@ CAPABILITIES = [
         "capability_id": "auth0.create_network_acl_key",
         "provider": "auth0",
         "description": "Register an HMAC key for network ACL request signatures. The value is write-only.",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -7112,7 +7056,6 @@ CAPABILITIES = [
         "capability_id": "auth0.create_network_acl",
         "provider": "auth0",
         "description": "Create a network access rule that can block, allow, log or redirect traffic.",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -7141,7 +7084,6 @@ CAPABILITIES = [
         "capability_id": "auth0.update_network_acl",
         "provider": "auth0",
         "description": "Change some fields of a network access rule.",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -7193,7 +7135,6 @@ CAPABILITIES = [
         "capability_id": "auth0.create_log_stream",
         "provider": "auth0",
         "description": "Start streaming tenant logs (with PII) to an external sink.",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -7225,7 +7166,6 @@ CAPABILITIES = [
         "capability_id": "auth0.update_log_stream",
         "provider": "auth0",
         "description": "Change a log stream's sink, filters or status (pause or resume).",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -7306,7 +7246,6 @@ CAPABILITIES = [
         "capability_id": "auth0.create_custom_domain",
         "provider": "auth0",
         "description": "Add a custom login domain. Verify it with the DNS records returned.",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -7336,7 +7275,6 @@ CAPABILITIES = [
         "capability_id": "auth0.update_custom_domain",
         "provider": "auth0",
         "description": "Change a custom domain's TLS policy, client IP header or metadata.",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -7351,7 +7289,6 @@ CAPABILITIES = [
         "capability_id": "auth0.set_default_custom_domain",
         "provider": "auth0",
         "description": "Make a verified custom domain the tenant default.",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -7397,7 +7334,6 @@ CAPABILITIES = [
         "capability_id": "auth0.verify_custom_domain",
         "provider": "auth0",
         "description": "Check a custom domain's DNS records and mark it verified if they match.",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -7424,7 +7360,6 @@ CAPABILITIES = [
         "capability_id": "auth0.configure_email_provider",
         "provider": "auth0",
         "description": "Set up the email provider Auth0 sends mail through.",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -7439,7 +7374,6 @@ CAPABILITIES = [
         "capability_id": "auth0.update_email_provider",
         "provider": "auth0",
         "description": "Change the email provider, its credentials or from address.",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -7477,7 +7411,6 @@ CAPABILITIES = [
         "capability_id": "auth0.create_email_template",
         "provider": "auth0",
         "description": "Create an email template.",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -7499,7 +7432,6 @@ CAPABILITIES = [
         "capability_id": "auth0.update_email_template",
         "provider": "auth0",
         "description": "Change some fields of an email template.",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -7549,7 +7481,6 @@ CAPABILITIES = [
         "capability_id": "auth0.update_tenant_settings",
         "provider": "auth0",
         "description": "Change tenant settings. Session and flag changes affect every user.",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -7572,7 +7503,6 @@ CAPABILITIES = [
         "capability_id": "auth0.update_prompt_settings",
         "provider": "auth0",
         "description": "Change the login experience and identifier-first or passkey-first flow.",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -7684,7 +7614,6 @@ CAPABILITIES = [
         "capability_id": "auth0.update_prompt_renderings",
         "provider": "auth0",
         "description": "Change rendering settings of several screens at once.",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -7745,7 +7674,6 @@ CAPABILITIES = [
         "capability_id": "auth0.update_prompt_screen_rendering",
         "provider": "auth0",
         "description": "Change how one login screen renders, e.g. switch it to a custom UI bundle.",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -7771,7 +7699,6 @@ CAPABILITIES = [
         "capability_id": "auth0.update_risk_assessment_settings",
         "provider": "auth0",
         "description": "Turn login risk assessment on or off.",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -7798,7 +7725,6 @@ CAPABILITIES = [
         "capability_id": "auth0.update_new_device_assessment",
         "provider": "auth0",
         "description": "Set how long the new-device assessor remembers devices.",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -7827,7 +7753,6 @@ CAPABILITIES = [
         "capability_id": "auth0.update_captcha_settings",
         "provider": "auth0",
         "description": "Pick the CAPTCHA provider and set its keys.",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -7878,7 +7803,6 @@ CAPABILITIES = [
         "capability_id": "auth0.update_phone_provider_protection",
         "provider": "auth0",
         "description": "Set the SMS and voice backoff strategy against toll fraud.",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -7923,7 +7847,6 @@ CAPABILITIES = [
         "capability_id": "auth0.create_guardian_enrollment_ticket",
         "provider": "auth0",
         "description": "Send a user an MFA enrollment email. The ticket link is not returned.",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -7975,7 +7898,6 @@ CAPABILITIES = [
         "capability_id": "auth0.set_guardian_factor",
         "provider": "auth0",
         "description": "Turn an MFA factor on or off for the tenant.",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -8048,7 +7970,6 @@ CAPABILITIES = [
         "capability_id": "auth0.set_guardian_settings",
         "provider": "auth0",
         "description": "Set MFA session timeouts and the remember-me checkbox.",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -8096,7 +8017,6 @@ CAPABILITIES = [
         "capability_id": "auth0.set_duo_settings",
         "provider": "auth0",
         "description": "Replace the Duo factor configuration.",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -8109,7 +8029,6 @@ CAPABILITIES = [
         "capability_id": "auth0.update_duo_settings",
         "provider": "auth0",
         "description": "Change some Duo factor settings.",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -8132,7 +8051,6 @@ CAPABILITIES = [
         "capability_id": "auth0.set_email_factor_settings",
         "provider": "auth0",
         "description": "Set the email MFA code length and lifetime.",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -8157,7 +8075,6 @@ CAPABILITIES = [
         "capability_id": "auth0.set_phone_factor_settings",
         "provider": "auth0",
         "description": "Set the phone MFA code length and lifetime.",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -8182,7 +8099,6 @@ CAPABILITIES = [
         "capability_id": "auth0.set_phone_message_types",
         "provider": "auth0",
         "description": "Choose whether phone MFA uses SMS, voice or both.",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -8211,7 +8127,6 @@ CAPABILITIES = [
         "capability_id": "auth0.set_phone_selected_provider",
         "provider": "auth0",
         "description": "Choose which provider sends phone MFA messages.",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -8239,7 +8154,6 @@ CAPABILITIES = [
         "capability_id": "auth0.set_phone_templates",
         "provider": "auth0",
         "description": "Set the phone MFA enrollment and verification message templates.",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -8272,7 +8186,6 @@ CAPABILITIES = [
         "capability_id": "auth0.set_phone_twilio_provider",
         "provider": "auth0",
         "description": "Set the Twilio account phone MFA sends through.",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -8295,7 +8208,6 @@ CAPABILITIES = [
         "capability_id": "auth0.set_push_selected_provider",
         "provider": "auth0",
         "description": "Choose which provider delivers Guardian push notifications.",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -8323,7 +8235,6 @@ CAPABILITIES = [
         "capability_id": "auth0.set_push_apns_provider",
         "provider": "auth0",
         "description": "Replace the APNs settings for push MFA.",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -8336,7 +8247,6 @@ CAPABILITIES = [
         "capability_id": "auth0.update_push_apns_provider",
         "provider": "auth0",
         "description": "Change some APNs settings for push MFA.",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -8359,7 +8269,6 @@ CAPABILITIES = [
         "capability_id": "auth0.set_push_sns_provider",
         "provider": "auth0",
         "description": "Replace the AWS SNS settings for push MFA.",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -8372,7 +8281,6 @@ CAPABILITIES = [
         "capability_id": "auth0.update_push_sns_provider",
         "provider": "auth0",
         "description": "Change some AWS SNS settings for push MFA.",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -8385,7 +8293,6 @@ CAPABILITIES = [
         "capability_id": "auth0.set_push_fcm_provider",
         "provider": "auth0",
         "description": "Set the Firebase (legacy API) key for push MFA.",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -8403,7 +8310,6 @@ CAPABILITIES = [
         "capability_id": "auth0.update_push_fcm_provider",
         "provider": "auth0",
         "description": "Change the Firebase (legacy API) key for push MFA.",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -8421,7 +8327,6 @@ CAPABILITIES = [
         "capability_id": "auth0.set_push_fcmv1_provider",
         "provider": "auth0",
         "description": "Set the Firebase HTTP v1 credentials for push MFA.",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -8439,7 +8344,6 @@ CAPABILITIES = [
         "capability_id": "auth0.update_push_fcmv1_provider",
         "provider": "auth0",
         "description": "Change the Firebase HTTP v1 credentials for push MFA.",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -8483,7 +8387,6 @@ CAPABILITIES = [
         "capability_id": "auth0.create_action_module",
         "provider": "auth0",
         "description": "Create a shared code module for actions.",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -8519,7 +8422,6 @@ CAPABILITIES = [
         "capability_id": "auth0.update_action_module",
         "provider": "auth0",
         "description": "Change the draft code, dependencies or secrets of a module.",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -8599,7 +8501,6 @@ CAPABILITIES = [
         "capability_id": "auth0.publish_action_module",
         "provider": "auth0",
         "description": "Publish the module draft as a new version.",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -8654,7 +8555,6 @@ CAPABILITIES = [
         "capability_id": "auth0.create_event_stream",
         "provider": "auth0",
         "description": "Create an event stream to a webhook, EventBridge or an action.",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -8668,7 +8568,6 @@ CAPABILITIES = [
         "capability_id": "auth0.update_event_stream",
         "provider": "auth0",
         "description": "Change an event stream's name, subscriptions, destination or status.",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -8734,7 +8633,6 @@ CAPABILITIES = [
         "capability_id": "auth0.redeliver_events",
         "provider": "auth0",
         "description": "Retry failed deliveries in a time window.",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -8751,7 +8649,6 @@ CAPABILITIES = [
         "capability_id": "auth0.redeliver_event",
         "provider": "auth0",
         "description": "Retry delivery of one failed event.",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -8766,7 +8663,6 @@ CAPABILITIES = [
         "capability_id": "auth0.test_event_stream",
         "provider": "auth0",
         "description": "Send a test event to an event stream's destination.",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -8799,7 +8695,6 @@ CAPABILITIES = [
         "capability_id": "auth0.update_branding_settings",
         "provider": "auth0",
         "description": "Change the tenant's logo, favicon, colors or font.",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -8908,7 +8803,6 @@ CAPABILITIES = [
         "capability_id": "auth0.create_branding_theme",
         "provider": "auth0",
         "description": "Create the Universal Login theme. A tenant has at most one.",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -8983,7 +8877,6 @@ CAPABILITIES = [
         "capability_id": "auth0.create_branding_phone_provider",
         "provider": "auth0",
         "description": "Configure the phone provider for SMS and voice notifications.",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -8997,7 +8890,6 @@ CAPABILITIES = [
         "capability_id": "auth0.update_branding_phone_provider",
         "provider": "auth0",
         "description": "Change a phone provider's settings or credentials.",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -9026,7 +8918,6 @@ CAPABILITIES = [
         "capability_id": "auth0.test_branding_phone_provider",
         "provider": "auth0",
         "description": "Send a test message through a phone provider.",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -9066,7 +8957,6 @@ CAPABILITIES = [
         "capability_id": "auth0.create_branding_phone_template",
         "provider": "auth0",
         "description": "Create a phone notification template.",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -9091,7 +8981,6 @@ CAPABILITIES = [
         "capability_id": "auth0.update_branding_phone_template",
         "provider": "auth0",
         "description": "Change a phone template's content or turn it on or off.",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -9138,7 +9027,6 @@ CAPABILITIES = [
         "capability_id": "auth0.test_branding_phone_template",
         "provider": "auth0",
         "description": "Send a test message using a phone template.",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -9194,7 +9082,6 @@ CAPABILITIES = [
         "capability_id": "auth0.create_flow",
         "provider": "auth0",
         "description": "Create a flow.",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -9214,7 +9101,6 @@ CAPABILITIES = [
         "capability_id": "auth0.update_flow",
         "provider": "auth0",
         "description": "Rename a flow or replace its steps.",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -9328,7 +9214,6 @@ CAPABILITIES = [
         "capability_id": "auth0.create_flow_vault_connection",
         "provider": "auth0",
         "description": "Store credentials for a third-party app used by flows.",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -9375,7 +9260,6 @@ CAPABILITIES = [
         "capability_id": "auth0.update_flow_vault_connection",
         "provider": "auth0",
         "description": "Rename a Flows Vault connection or replace its credentials.",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -9447,7 +9331,6 @@ CAPABILITIES = [
         "capability_id": "auth0.create_form",
         "provider": "auth0",
         "description": "Create a form.",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -9461,7 +9344,6 @@ CAPABILITIES = [
         "capability_id": "auth0.update_form",
         "provider": "auth0",
         "description": "Change a form's nodes, text, style or settings.",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -9516,7 +9398,6 @@ CAPABILITIES = [
         "capability_id": "auth0.create_client_profile",
         "provider": "auth0",
         "description": "Create a client profile.",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -9530,7 +9411,6 @@ CAPABILITIES = [
         "capability_id": "auth0.update_client_profile",
         "provider": "auth0",
         "description": "Change a client profile.",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -9572,7 +9452,6 @@ CAPABILITIES = [
         "capability_id": "auth0.register_cimd_client",
         "provider": "auth0",
         "description": "Create or update an application from a Client ID Metadata Document.",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -9617,7 +9496,6 @@ CAPABILITIES = [
         "capability_id": "auth0.create_connection_profile",
         "provider": "auth0",
         "description": "Create a connection profile.",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -9631,7 +9509,6 @@ CAPABILITIES = [
         "capability_id": "auth0.update_connection_profile",
         "provider": "auth0",
         "description": "Change a connection profile.",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -9709,7 +9586,6 @@ CAPABILITIES = [
         "capability_id": "auth0.create_user_attribute_profile",
         "provider": "auth0",
         "description": "Create a user attribute profile.",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -9723,7 +9599,6 @@ CAPABILITIES = [
         "capability_id": "auth0.update_user_attribute_profile",
         "provider": "auth0",
         "description": "Change a user attribute profile.",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -9801,7 +9676,6 @@ CAPABILITIES = [
         "capability_id": "auth0.create_token_exchange_profile",
         "provider": "auth0",
         "description": "Create a Custom Token Exchange profile backed by an action.",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -9831,7 +9705,6 @@ CAPABILITIES = [
         "capability_id": "auth0.update_token_exchange_profile",
         "provider": "auth0",
         "description": "Rename a token exchange profile or change its token type.",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -9893,7 +9766,6 @@ CAPABILITIES = [
         "capability_id": "auth0.create_self_service_profile",
         "provider": "auth0",
         "description": "Create a self-service SSO profile for customer admins.",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -9907,7 +9779,6 @@ CAPABILITIES = [
         "capability_id": "auth0.update_self_service_profile",
         "provider": "auth0",
         "description": "Change a self-service SSO profile.",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -10024,7 +9895,6 @@ CAPABILITIES = [
         "capability_id": "auth0.create_experiment",
         "provider": "auth0",
         "description": "Create a draft experiment on a feature flag.",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -10049,7 +9919,6 @@ CAPABILITIES = [
         "capability_id": "auth0.update_experiment",
         "provider": "auth0",
         "description": "Change an experiment or move it to active, paused, completed or archived.",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -10083,7 +9952,6 @@ CAPABILITIES = [
         "capability_id": "auth0.advance_experiment_ramp",
         "provider": "auth0",
         "description": "Raise a ramp experiment to its next exposure level.",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -10152,7 +10020,6 @@ CAPABILITIES = [
         "capability_id": "auth0.create_feature_flag",
         "provider": "auth0",
         "description": "Create a feature flag.",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -10171,7 +10038,6 @@ CAPABILITIES = [
         "capability_id": "auth0.update_feature_flag",
         "provider": "auth0",
         "description": "Change a feature flag or its status.",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -10237,7 +10103,6 @@ CAPABILITIES = [
         "capability_id": "auth0.create_feature_flag_variation",
         "provider": "auth0",
         "description": "Add a variation to a feature flag.",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -10257,7 +10122,6 @@ CAPABILITIES = [
         "capability_id": "auth0.update_feature_flag_variation",
         "provider": "auth0",
         "description": "Change a variation of a feature flag.",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -10329,7 +10193,6 @@ CAPABILITIES = [
         "capability_id": "auth0.create_experiment_segment",
         "provider": "auth0",
         "description": "Create a segment of traffic for experiments.",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -10345,7 +10208,6 @@ CAPABILITIES = [
         "capability_id": "auth0.update_experiment_segment",
         "provider": "auth0",
         "description": "Change a segment's rules or status.",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -10407,7 +10269,6 @@ CAPABILITIES = [
         "capability_id": "auth0.create_agent",
         "provider": "auth0",
         "description": "Register an AI agent.",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -10436,7 +10297,6 @@ CAPABILITIES = [
         "capability_id": "auth0.update_agent",
         "provider": "auth0",
         "description": "Rename an AI agent or change its metadata.",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -10492,7 +10352,6 @@ CAPABILITIES = [
         "capability_id": "auth0.create_portal",
         "provider": "auth0",
         "description": "Create a self-service portal.",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -10506,7 +10365,6 @@ CAPABILITIES = [
         "capability_id": "auth0.update_portal",
         "provider": "auth0",
         "description": "Change a self-service portal.",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -10572,7 +10430,6 @@ CAPABILITIES = [
         "capability_id": "auth0.create_rate_limit_policy",
         "provider": "auth0",
         "description": "Create a rate limit policy for an application.",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -10597,7 +10454,6 @@ CAPABILITIES = [
         "capability_id": "auth0.update_rate_limit_policy",
         "provider": "auth0",
         "description": "Change the limit or action of a rate limit policy.",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -10636,7 +10492,6 @@ CAPABILITIES = [
         "capability_id": "auth0.update_supplemental_signals",
         "provider": "auth0",
         "description": "Turn Akamai supplemental signals on or off.",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -10679,7 +10534,6 @@ CAPABILITIES = [
         "capability_id": "auth0.create_vc_template",
         "provider": "auth0",
         "description": "Create a template for verifying digital credentials like mDLs.",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -10704,7 +10558,6 @@ CAPABILITIES = [
         "capability_id": "auth0.update_vc_template",
         "provider": "auth0",
         "description": "Change a verifiable credential verification template.",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -10734,3 +10587,5 @@ CAPABILITIES = [
         "required_scopes": ["write"],
     },
 ]
+
+CAPABILITIES = _annotations.apply(CAPABILITIES, ANNOTATIONS)
