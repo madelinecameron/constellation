@@ -27,7 +27,6 @@ CAPABILITIES = [
     {
         "capability_id": "spotify.play",
         "provider": "spotify",
-        "destructive": True,
         "description": "Start or resume playback, optionally with specific tracks or context",
         "parameter_schema": {
             "type": "object",
@@ -76,7 +75,6 @@ CAPABILITIES = [
     {
         "capability_id": "spotify.pause",
         "provider": "spotify",
-        "destructive": True,
         "description": "Pause playback on the active device",
         "parameter_schema": {
             "type": "object",
@@ -93,7 +91,6 @@ CAPABILITIES = [
     {
         "capability_id": "spotify.skip_next",
         "provider": "spotify",
-        "destructive": True,
         "description": "Skip to the next track",
         "parameter_schema": {
             "type": "object",
@@ -110,7 +107,6 @@ CAPABILITIES = [
     {
         "capability_id": "spotify.skip_previous",
         "provider": "spotify",
-        "destructive": True,
         "description": "Skip to the previous track",
         "parameter_schema": {
             "type": "object",
@@ -193,7 +189,6 @@ CAPABILITIES = [
     {
         "capability_id": "spotify.create_playlist",
         "provider": "spotify",
-        "destructive": True,
         "description": "Create a new playlist for the current user",
         "parameter_schema": {
             "type": "object",
@@ -238,7 +233,6 @@ CAPABILITIES = [
     {
         "capability_id": "spotify.add_to_playlist",
         "provider": "spotify",
-        "destructive": True,
         "description": "Add tracks to a playlist",
         "parameter_schema": {
             "type": "object",
@@ -385,7 +379,6 @@ CAPABILITIES = [
     {
         "capability_id": "spotify.save_tracks",
         "provider": "spotify",
-        "destructive": True,
         "description": "Save tracks to the user's library",
         "parameter_schema": {
             "type": "object",
@@ -444,7 +437,6 @@ CAPABILITIES = [
         "capability_id": "spotify.add_to_queue",
         "provider": "spotify",
         "description": "Append a track or episode to the user's playback queue on the active device. Premium-only.",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -525,7 +517,6 @@ CAPABILITIES = [
     {
         "capability_id": "spotify.transfer_playback",
         "provider": "spotify",
-        "destructive": True,
         "description": "Move playback to another Spotify Connect device. Premium-only.",
         "parameter_schema": {
             "type": "object",
@@ -570,7 +561,6 @@ CAPABILITIES = [
     {
         "capability_id": "spotify.seek",
         "provider": "spotify",
-        "destructive": True,
         "description": "Seek to a position in the current track. Premium-only.",
         "parameter_schema": {
             "type": "object",
@@ -593,7 +583,6 @@ CAPABILITIES = [
     {
         "capability_id": "spotify.set_repeat",
         "provider": "spotify",
-        "destructive": True,
         "description": "Set the repeat mode for playback. Premium-only.",
         "parameter_schema": {
             "type": "object",
@@ -616,7 +605,6 @@ CAPABILITIES = [
     {
         "capability_id": "spotify.set_volume",
         "provider": "spotify",
-        "destructive": True,
         "description": "Set the playback volume on the device. Premium-only.",
         "parameter_schema": {
             "type": "object",
@@ -640,7 +628,6 @@ CAPABILITIES = [
     {
         "capability_id": "spotify.set_shuffle",
         "provider": "spotify",
-        "destructive": True,
         "description": "Turn shuffle on or off. Premium-only.",
         "parameter_schema": {
             "type": "object",
@@ -1006,7 +993,6 @@ CAPABILITIES = [
     {
         "capability_id": "spotify.update_playlist",
         "provider": "spotify",
-        "destructive": True,
         "description": "Change a playlist's name, description, or visibility",
         "parameter_schema": {
             "type": "object",
@@ -1054,7 +1040,6 @@ CAPABILITIES = [
     {
         "capability_id": "spotify.reorder_playlist_items",
         "provider": "spotify",
-        "destructive": True,
         "description": "Move a run of items to a new position in a playlist",
         "parameter_schema": {
             "type": "object",
@@ -1134,7 +1119,6 @@ CAPABILITIES = [
     {
         "capability_id": "spotify.save_to_library",
         "provider": "spotify",
-        "destructive": True,
         "description": "Save tracks, albums, episodes, shows, or audiobooks to the user's library",
         "parameter_schema": {
             "type": "object",
@@ -1190,7 +1174,6 @@ CAPABILITIES = [
     {
         "capability_id": "spotify.follow",
         "provider": "spotify",
-        "destructive": True,
         "description": "Follow artists or Spotify users",
         "parameter_schema": {
             "type": "object",
@@ -1220,7 +1203,6 @@ CAPABILITIES = [
     {
         "capability_id": "spotify.unfollow",
         "provider": "spotify",
-        "destructive": True,
         "description": "Unfollow artists or Spotify users",
         "parameter_schema": {
             "type": "object",
@@ -1268,7 +1250,6 @@ CAPABILITIES = [
     {
         "capability_id": "spotify.follow_playlist",
         "provider": "spotify",
-        "destructive": True,
         "description": "Follow playlists so they appear in the user's library",
         "parameter_schema": {
             "type": "object",
@@ -1450,3 +1431,8 @@ CAPABILITIES = [
         ],
     },
 ]
+
+from annotations import ANNOTATIONS
+from clawband_connector import annotations as _annotations
+
+CAPABILITIES = _annotations.apply(CAPABILITIES, ANNOTATIONS)
