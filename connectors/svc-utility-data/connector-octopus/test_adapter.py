@@ -2480,8 +2480,8 @@ class TestCapabilitySchemas:
         assert cap["description"].startswith("Register readings for the electricity")
 
 
-class TestDestructiveFlags:
-    def test_mutations_are_destructive_and_reads_are_not(self):
+class TestEffects:
+    def test_mutations_are_not_reads_and_reads_are(self):
         from capabilities import CAPABILITIES
 
         mutating = {
@@ -2496,7 +2496,7 @@ class TestDestructiveFlags:
         for cap in CAPABILITIES:
             name = cap["capability_id"].split(".", 1)[1]
             expected = any(name.startswith(p) for p in mutating)
-            assert bool(cap.get("destructive")) is expected, cap["capability_id"]
+            assert (cap["effect"] != "read") is expected, cap["capability_id"]
 
 
 class TestCapabilityRegistry:
@@ -2532,4 +2532,4 @@ class TestVerify:
         assert session.request.call_count == 1
 
     def test_verify_probe_is_read_only_capability(self):
-        assert not _capability("octopus.get_viewer").get("destructive")
+        assert _capability("octopus.get_viewer")["effect"] == "read"
