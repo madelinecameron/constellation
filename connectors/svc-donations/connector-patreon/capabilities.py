@@ -332,7 +332,6 @@ CAPABILITIES = [
         "capability_id": "patreon.create_live",
         "provider": "patreon",
         "description": "Schedule or start a livestream; returns the RTMP URL and stream key",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -444,7 +443,6 @@ CAPABILITIES = [
         "capability_id": "patreon.update_webhook",
         "provider": "patreon",
         "description": "Change a webhook's triggers or URI, or pause/unpause it",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -486,3 +484,8 @@ CAPABILITIES = [
         "scope_options": _SCOPE_OPTIONS,
     },
 ]
+
+from annotations import ANNOTATIONS
+from clawband_connector import annotations as _annotations
+
+CAPABILITIES = _annotations.apply(CAPABILITIES, ANNOTATIONS)
