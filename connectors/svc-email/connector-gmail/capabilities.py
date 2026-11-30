@@ -439,7 +439,6 @@ CAPABILITIES = [
         "description": (
             "Send an email via the signed-in user. Destructive — requires "
         ),
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -470,7 +469,6 @@ CAPABILITIES = [
         "capability_id": "gmail.trash_message",
         "provider": "gmail",
         "description": "Move a message to Trash.",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -485,7 +483,6 @@ CAPABILITIES = [
         "capability_id": "gmail.untrash_message",
         "provider": "gmail",
         "description": ("Restore a message from Trash."),
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -515,7 +512,6 @@ CAPABILITIES = [
         "capability_id": "gmail.modify_labels",
         "provider": "gmail",
         "description": ("Add or remove labels from a message. Destructive — requires "),
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -556,7 +552,6 @@ CAPABILITIES = [
         "capability_id": "gmail.create_label",
         "provider": "gmail",
         "description": "Create a new label.",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -659,7 +654,6 @@ CAPABILITIES = [
         "capability_id": "gmail.modify_thread_labels",
         "provider": "gmail",
         "description": "Add or remove labels on every message in a thread",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {"thread_id": _thread_id_prop(), **_label_change_props()},
@@ -672,7 +666,6 @@ CAPABILITIES = [
         "capability_id": "gmail.trash_thread",
         "provider": "gmail",
         "description": "Move a thread and all its messages to Trash",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {"thread_id": _thread_id_prop()},
@@ -685,7 +678,6 @@ CAPABILITIES = [
         "capability_id": "gmail.untrash_thread",
         "provider": "gmail",
         "description": "Restore a thread and its messages from Trash",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {"thread_id": _thread_id_prop()},
@@ -739,7 +731,6 @@ CAPABILITIES = [
         "capability_id": "gmail.create_draft",
         "provider": "gmail",
         "description": "Create a draft message without sending it",
-        "destructive": True,
         "parameter_schema": {"type": "object", "properties": _compose_props()},
         "required_scopes": _COMPOSE,
         "scope_options": _SCOPE_OPTIONS,
@@ -761,7 +752,6 @@ CAPABILITIES = [
         "capability_id": "gmail.send_draft",
         "provider": "gmail",
         "description": "Send an existing draft to its recipients",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {"draft_id": _draft_id_prop()},
@@ -787,7 +777,6 @@ CAPABILITIES = [
         "capability_id": "gmail.batch_modify_messages",
         "provider": "gmail",
         "description": "Add or remove labels on up to 1000 messages at once",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {"message_ids": _message_ids_prop(), **_label_change_props()},
@@ -813,7 +802,6 @@ CAPABILITIES = [
         "capability_id": "gmail.insert_message",
         "provider": "gmail",
         "description": "Insert a message straight into the mailbox, without scanning or sending",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": _store_props(),
@@ -826,7 +814,6 @@ CAPABILITIES = [
         "capability_id": "gmail.import_message",
         "provider": "gmail",
         "description": "Import a message with normal delivery scanning and classification",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -877,7 +864,6 @@ CAPABILITIES = [
         "capability_id": "gmail.watch_mailbox",
         "provider": "gmail",
         "description": "Start push notifications of mailbox changes to a Cloud Pub/Sub topic",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -902,7 +888,6 @@ CAPABILITIES = [
         "capability_id": "gmail.stop_watch",
         "provider": "gmail",
         "description": "Stop push notifications for the mailbox",
-        "destructive": True,
         "parameter_schema": {"type": "object"},
         "required_scopes": _READ,
         "scope_options": _SCOPE_OPTIONS,
@@ -923,7 +908,6 @@ CAPABILITIES = [
         "capability_id": "gmail.update_label",
         "provider": "gmail",
         "description": "Rename a label or change its visibility or color",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -966,7 +950,6 @@ CAPABILITIES = [
         "capability_id": "gmail.update_imap",
         "provider": "gmail",
         "description": "Change IMAP access settings; omitted fields keep their current value",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -1005,7 +988,6 @@ CAPABILITIES = [
         "capability_id": "gmail.update_pop",
         "provider": "gmail",
         "description": "Change POP access settings; omitted fields keep their current value",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -1036,7 +1018,6 @@ CAPABILITIES = [
         "capability_id": "gmail.update_language",
         "provider": "gmail",
         "description": "Change the Gmail display language",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -1062,7 +1043,6 @@ CAPABILITIES = [
         "capability_id": "gmail.update_vacation",
         "provider": "gmail",
         "description": "Change the vacation auto-reply; omitted fields keep their current value",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -1129,7 +1109,6 @@ CAPABILITIES = [
         "capability_id": "gmail.create_filter",
         "provider": "gmail",
         "description": "Create a filter that labels, archives, or forwards matching mail",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -1267,7 +1246,6 @@ CAPABILITIES = [
         "capability_id": "gmail.update_send_as",
         "provider": "gmail",
         "description": "Change a send-as address's display name, reply-to, or signature",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -1331,7 +1309,6 @@ CAPABILITIES = [
         "capability_id": "gmail.insert_smime_info",
         "provider": "gmail",
         "description": "Upload an S/MIME certificate and private key for a send-as address",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -1370,7 +1347,6 @@ CAPABILITIES = [
         "capability_id": "gmail.set_default_smime_info",
         "provider": "gmail",
         "description": "Make an S/MIME certificate the default for a send-as address",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -1383,3 +1359,8 @@ CAPABILITIES = [
         "scope_options": _SCOPE_OPTIONS,
     },
 ]
+
+from annotations import ANNOTATIONS
+from clawband_connector import annotations as _annotations
+
+CAPABILITIES = _annotations.apply(CAPABILITIES, ANNOTATIONS)

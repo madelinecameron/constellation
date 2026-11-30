@@ -542,7 +542,7 @@ class TestListApiKeys:
 
 
 def test_capabilities_module_loads():
-    """Destructive capabilities declare the SDK flag."""
+    """Mutating capabilities declare a write or destructive effect."""
     import json
 
     from capabilities import CAPABILITIES
@@ -567,8 +567,9 @@ def test_capabilities_module_loads():
     for cap in CAPABILITIES:
         cid = cap["capability_id"]
         if cid in expected_destructive:
-            assert cap.get("destructive") is True, f"{cid} missing destructive"
+            assert cap["effect"] in ("write", "destructive"), cid
         else:
+            assert cap["effect"] == "read", cid
             assert cap.get("destructive") is not True
     json.dumps(CAPABILITIES)
 
