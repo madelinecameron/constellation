@@ -2546,7 +2546,7 @@ class TestCatalog:
                 assert len(desc) <= 100, (cap["capability_id"], name)
                 assert "—" not in desc and "–" not in desc
 
-    def test_writes_are_marked_destructive(self):
+    def test_writes_are_not_annotated_read(self):
         from capabilities import CAPABILITIES
 
         read_prefixes = ("get_", "list_", "read_", "search", "lookup_", "verify_")
@@ -2555,6 +2555,7 @@ class TestCatalog:
             name = cap["capability_id"].split(".", 1)[1]
             is_read = name.startswith(read_prefixes) or name.startswith("trending_")
             if is_read or cap["capability_id"] in read_extra:
-                assert not cap.get("destructive"), cap["capability_id"]
+                assert cap["effect"] == "read", cap["capability_id"]
             else:
-                assert cap.get("destructive") is True, cap["capability_id"]
+                assert cap["effect"] in ("write", "destructive"), cap["capability_id"]
+            assert cap.get("destructive", False) == (cap["effect"] == "destructive")

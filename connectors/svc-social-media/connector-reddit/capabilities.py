@@ -874,7 +874,6 @@ CAPABILITIES = [
         "capability_id": "reddit.hide",
         "provider": "reddit",
         "description": "Hide or unhide one or more posts from the user's feeds.",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -1033,7 +1032,6 @@ CAPABILITIES = [
         "capability_id": "reddit.block_user",
         "provider": "reddit",
         "description": "Block another user from interacting with the signed-in user.",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -1118,7 +1116,6 @@ CAPABILITIES = [
         "capability_id": "reddit.add_friend",
         "provider": "reddit",
         "description": "Follow a user as a friend.",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -1141,7 +1138,6 @@ CAPABILITIES = [
         "capability_id": "reddit.remove_friend",
         "provider": "reddit",
         "description": "Stop following a user as a friend.",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -1417,7 +1413,6 @@ CAPABILITIES = [
         "capability_id": "reddit.crosspost",
         "provider": "reddit",
         "description": "Crosspost an existing post into another subreddit.",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -1466,7 +1461,6 @@ CAPABILITIES = [
         "capability_id": "reddit.report",
         "provider": "reddit",
         "description": "Report a post, comment, or message to moderators or Reddit.",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -1504,7 +1498,6 @@ CAPABILITIES = [
         "capability_id": "reddit.set_send_replies",
         "provider": "reddit",
         "description": "Turn inbox replies on or off for the user's own post or comment.",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -1526,7 +1519,6 @@ CAPABILITIES = [
         "capability_id": "reddit.set_nsfw",
         "provider": "reddit",
         "description": "Mark or unmark a post as NSFW (own post or as a moderator).",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -1577,7 +1569,6 @@ CAPABILITIES = [
         "capability_id": "reddit.set_spoiler",
         "provider": "reddit",
         "description": "Mark or unmark a post as a spoiler (own post or as a moderator).",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -1600,7 +1591,6 @@ CAPABILITIES = [
         "capability_id": "reddit.mark_unread",
         "provider": "reddit",
         "description": "Mark inbox items as unread.",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -1641,7 +1631,6 @@ CAPABILITIES = [
         "capability_id": "reddit.collapse_message",
         "provider": "reddit",
         "description": "Collapse or expand private messages in the inbox view.",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -1666,7 +1655,6 @@ CAPABILITIES = [
         "capability_id": "reddit.block_author",
         "provider": "reddit",
         "description": "Block the author of an inbox message or comment reply.",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -1742,7 +1730,6 @@ CAPABILITIES = [
         "capability_id": "reddit.select_flair",
         "provider": "reddit",
         "description": "Set flair on the user's post or on the user in a subreddit.",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -1780,7 +1767,6 @@ CAPABILITIES = [
         "capability_id": "reddit.set_flair_enabled",
         "provider": "reddit",
         "description": "Show or hide the user's flair in a subreddit.",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -1873,7 +1859,6 @@ CAPABILITIES = [
         "capability_id": "reddit.create_multi",
         "provider": "reddit",
         "description": "Create a multireddit owned by the signed-in user.",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -1961,7 +1946,6 @@ CAPABILITIES = [
         "capability_id": "reddit.add_multi_subreddit",
         "provider": "reddit",
         "description": "Add a subreddit to a multireddit.",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -1999,7 +1983,6 @@ CAPABILITIES = [
         "capability_id": "reddit.copy_multi",
         "provider": "reddit",
         "description": "Copy any multireddit into a new one owned by the signed-in user.",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -2121,7 +2104,6 @@ CAPABILITIES = [
         "capability_id": "reddit.edit_wiki_page",
         "provider": "reddit",
         "description": "Create or replace the content of a subreddit wiki page.",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -2164,7 +2146,6 @@ CAPABILITIES = [
         "capability_id": "reddit.set_prefs",
         "provider": "reddit",
         "description": "Change the user's Reddit preferences. Only the fields given are changed.",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -2321,7 +2302,6 @@ CAPABILITIES = [
         "capability_id": "reddit.unblock_user",
         "provider": "reddit",
         "description": "Unblock a user the signed-in user has blocked.",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -2342,7 +2322,6 @@ CAPABILITIES = [
         "capability_id": "reddit.unblock_subreddit",
         "provider": "reddit",
         "description": "Allow messages from a subreddit whose messages the user blocked.",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {"subreddit": _SUBREDDIT_PARAM},
@@ -2363,7 +2342,6 @@ CAPABILITIES = [
         "capability_id": "reddit.set_quarantine_optin",
         "provider": "reddit",
         "description": "Opt in to or out of viewing a quarantined subreddit.",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -2449,7 +2427,6 @@ CAPABILITIES = [
         "capability_id": "reddit.approve",
         "provider": "reddit",
         "description": "Approve a post or comment as a moderator.",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {"thing_id": _THING_PARAM},
@@ -2482,7 +2459,6 @@ CAPABILITIES = [
         "capability_id": "reddit.set_ignore_reports",
         "provider": "reddit",
         "description": "Ignore or stop ignoring future reports on a post or comment.",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -2501,7 +2477,6 @@ CAPABILITIES = [
         "capability_id": "reddit.set_locked",
         "provider": "reddit",
         "description": "Lock or unlock a post or comment so no one can reply.",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -2520,7 +2495,6 @@ CAPABILITIES = [
         "capability_id": "reddit.distinguish",
         "provider": "reddit",
         "description": "Mark a post or comment as a moderator post, or clear the mark.",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -2546,7 +2520,6 @@ CAPABILITIES = [
         "capability_id": "reddit.set_contest_mode",
         "provider": "reddit",
         "description": "Turn contest mode on or off for a post.",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -2568,7 +2541,6 @@ CAPABILITIES = [
         "capability_id": "reddit.set_sticky",
         "provider": "reddit",
         "description": "Pin or unpin a post at the top of its subreddit or the user's profile.",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -2600,7 +2572,6 @@ CAPABILITIES = [
         "capability_id": "reddit.set_suggested_sort",
         "provider": "reddit",
         "description": "Set or clear the suggested comment sort for a post.",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -2634,7 +2605,6 @@ CAPABILITIES = [
         "capability_id": "reddit.show_comment",
         "provider": "reddit",
         "description": "Show a comment that the crowd control filter collapsed.",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -2652,7 +2622,6 @@ CAPABILITIES = [
         "capability_id": "reddit.set_crowd_control_level",
         "provider": "reddit",
         "description": "Set the crowd control level on a post.",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -2675,7 +2644,6 @@ CAPABILITIES = [
         "capability_id": "reddit.add_removal_reason",
         "provider": "reddit",
         "description": "Attach a removal reason or mod note to removed posts or comments.",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -2704,7 +2672,6 @@ CAPABILITIES = [
         "capability_id": "reddit.send_removal_message",
         "provider": "reddit",
         "description": "Tell the author why their post or comment was removed.",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -2844,7 +2811,6 @@ CAPABILITIES = [
         "capability_id": "reddit.ban_user",
         "provider": "reddit",
         "description": "Ban a user from a subreddit the signed-in user moderates.",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -2903,7 +2869,6 @@ CAPABILITIES = [
         "capability_id": "reddit.unban_user",
         "provider": "reddit",
         "description": "Lift a user's ban from a subreddit.",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -2922,7 +2887,6 @@ CAPABILITIES = [
         "capability_id": "reddit.mute_user",
         "provider": "reddit",
         "description": "Mute a user so they cannot send modmail to the subreddit.",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -2943,7 +2907,6 @@ CAPABILITIES = [
         "capability_id": "reddit.unmute_user",
         "provider": "reddit",
         "description": "Unmute a user in a subreddit's modmail.",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -2962,7 +2925,6 @@ CAPABILITIES = [
         "capability_id": "reddit.add_contributor",
         "provider": "reddit",
         "description": "Add a user as an approved user of a subreddit.",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -2997,7 +2959,6 @@ CAPABILITIES = [
         "capability_id": "reddit.ban_wiki_user",
         "provider": "reddit",
         "description": "Ban a user from editing a subreddit's wiki.",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -3024,7 +2985,6 @@ CAPABILITIES = [
         "capability_id": "reddit.unban_wiki_user",
         "provider": "reddit",
         "description": "Lift a user's wiki ban in a subreddit.",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -3043,7 +3003,6 @@ CAPABILITIES = [
         "capability_id": "reddit.add_wiki_contributor",
         "provider": "reddit",
         "description": "Let a user edit a subreddit's wiki.",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -3078,7 +3037,6 @@ CAPABILITIES = [
         "capability_id": "reddit.invite_moderator",
         "provider": "reddit",
         "description": "Invite a user to moderate a subreddit.",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -3146,7 +3104,6 @@ CAPABILITIES = [
         "capability_id": "reddit.set_moderator_permissions",
         "provider": "reddit",
         "description": "Change the permissions of a moderator or a pending invite.",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -3183,7 +3140,6 @@ CAPABILITIES = [
         "capability_id": "reddit.accept_moderator_invite",
         "provider": "reddit",
         "description": "Accept an invite to moderate a subreddit.",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -3243,7 +3199,6 @@ CAPABILITIES = [
         "capability_id": "reddit.mute_message_author",
         "provider": "reddit",
         "description": "Mute or unmute the author of a message sent to a subreddit.",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -3301,7 +3256,6 @@ CAPABILITIES = [
         "capability_id": "reddit.update_subreddit_settings",
         "provider": "reddit",
         "description": "Change a subreddit's settings. Fields not given keep their current value.",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -3460,7 +3414,6 @@ CAPABILITIES = [
         "capability_id": "reddit.add_subreddit_rule",
         "provider": "reddit",
         "description": "Add a rule to a subreddit.",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -3496,7 +3449,6 @@ CAPABILITIES = [
         "capability_id": "reddit.update_subreddit_rule",
         "provider": "reddit",
         "description": "Change a subreddit rule. Fields not given keep their current value.",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -3554,7 +3506,6 @@ CAPABILITIES = [
         "capability_id": "reddit.reorder_subreddit_rules",
         "provider": "reddit",
         "description": "Set the display order of a subreddit's rules.",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -3587,7 +3538,6 @@ CAPABILITIES = [
         "capability_id": "reddit.create_removal_reason",
         "provider": "reddit",
         "description": "Add a saved removal reason to a subreddit.",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -3611,7 +3561,6 @@ CAPABILITIES = [
         "capability_id": "reddit.update_removal_reason",
         "provider": "reddit",
         "description": "Change the title and message of a saved removal reason.",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -3770,7 +3719,6 @@ CAPABILITIES = [
         "capability_id": "reddit.assign_flair",
         "provider": "reddit",
         "description": "Set any user's or post's flair text as a moderator.",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -3858,7 +3806,6 @@ CAPABILITIES = [
         "capability_id": "reddit.create_flair_template",
         "provider": "reddit",
         "description": "Create a post or user flair template.",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": _flair_template_props(update=False),
@@ -3871,7 +3818,6 @@ CAPABILITIES = [
         "capability_id": "reddit.update_flair_template",
         "provider": "reddit",
         "description": "Change a flair template. Fields not given keep their current value.",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": _flair_template_props(update=True),
@@ -3919,7 +3865,6 @@ CAPABILITIES = [
         "capability_id": "reddit.reorder_flair_templates",
         "provider": "reddit",
         "description": "Set the display order of a subreddit's flair templates.",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -3941,7 +3886,6 @@ CAPABILITIES = [
         "capability_id": "reddit.configure_flair",
         "provider": "reddit",
         "description": "Set where flair shows and whether users can pick their own.",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -4001,7 +3945,6 @@ CAPABILITIES = [
         "capability_id": "reddit.hide_wiki_revision",
         "provider": "reddit",
         "description": "Hide or unhide a wiki revision. Each call flips the hidden state.",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -4036,7 +3979,6 @@ CAPABILITIES = [
         "capability_id": "reddit.revert_wiki_page",
         "provider": "reddit",
         "description": "Revert a wiki page to an earlier revision.",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -4065,7 +4007,6 @@ CAPABILITIES = [
         "capability_id": "reddit.update_wiki_page_settings",
         "provider": "reddit",
         "description": "Change who may edit a wiki page and whether it is listed.",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -4090,7 +4031,6 @@ CAPABILITIES = [
         "capability_id": "reddit.add_wiki_editor",
         "provider": "reddit",
         "description": "Let a user edit one wiki page.",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -4200,7 +4140,6 @@ CAPABILITIES = [
         "capability_id": "reddit.create_modmail",
         "provider": "reddit",
         "description": "Start a modmail conversation from a subreddit to a user.",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -4230,7 +4169,6 @@ CAPABILITIES = [
         "capability_id": "reddit.reply_modmail",
         "provider": "reddit",
         "description": "Reply to a modmail conversation, or add a private mod note to it.",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -4256,7 +4194,6 @@ CAPABILITIES = [
         "capability_id": "reddit.archive_modmail",
         "provider": "reddit",
         "description": "Archive or unarchive a modmail conversation.",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -4276,7 +4213,6 @@ CAPABILITIES = [
         "capability_id": "reddit.highlight_modmail",
         "provider": "reddit",
         "description": "Highlight a modmail conversation or remove the highlight.",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -4296,7 +4232,6 @@ CAPABILITIES = [
         "capability_id": "reddit.mute_modmail_user",
         "provider": "reddit",
         "description": "Mute the user in a modmail conversation for 3, 7, or 28 days.",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -4317,7 +4252,6 @@ CAPABILITIES = [
         "capability_id": "reddit.unmute_modmail_user",
         "provider": "reddit",
         "description": "Unmute the user in a modmail conversation.",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {"conversation_id": _CONVERSATION_PARAM},
@@ -4330,7 +4264,6 @@ CAPABILITIES = [
         "capability_id": "reddit.temp_ban_modmail_user",
         "provider": "reddit",
         "description": "Temporarily ban the user in a modmail conversation from the subreddit.",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -4351,7 +4284,6 @@ CAPABILITIES = [
         "capability_id": "reddit.unban_modmail_user",
         "provider": "reddit",
         "description": "Lift the subreddit ban on the user in a modmail conversation.",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {"conversation_id": _CONVERSATION_PARAM},
@@ -4364,7 +4296,6 @@ CAPABILITIES = [
         "capability_id": "reddit.approve_modmail_user",
         "provider": "reddit",
         "description": "Approve or unapprove the user in a modmail conversation.",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -4384,7 +4315,6 @@ CAPABILITIES = [
         "capability_id": "reddit.mark_modmail_read",
         "provider": "reddit",
         "description": "Mark modmail conversations read or unread.",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -4409,7 +4339,6 @@ CAPABILITIES = [
         "capability_id": "reddit.bulk_read_modmail",
         "provider": "reddit",
         "description": "Mark every modmail conversation in a folder read.",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -4507,7 +4436,6 @@ CAPABILITIES = [
         "capability_id": "reddit.create_mod_note",
         "provider": "reddit",
         "description": "Add a moderator note about a user.",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -4601,7 +4529,6 @@ CAPABILITIES = [
         "capability_id": "reddit.set_reports_snoozed",
         "provider": "reddit",
         "description": "Snooze or unsnooze reports with one reason on a post or comment for 7 days.",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -4624,7 +4551,6 @@ CAPABILITIES = [
         "capability_id": "reddit.report_user",
         "provider": "reddit",
         "description": "Report a user to Reddit admins.",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -4644,7 +4570,6 @@ CAPABILITIES = [
         "capability_id": "reddit.follow_post",
         "provider": "reddit",
         "description": "Follow or unfollow a post to get notified about new comments.",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -4667,7 +4592,6 @@ CAPABILITIES = [
         "capability_id": "reddit.mark_visited",
         "provider": "reddit",
         "description": "Mark posts as visited. Needs Reddit Premium.",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -4805,7 +4729,6 @@ CAPABILITIES = [
         "capability_id": "reddit.mark_announcements_read",
         "provider": "reddit",
         "description": "Mark announcements as read, or all of them.",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -4851,7 +4774,6 @@ CAPABILITIES = [
         "capability_id": "reddit.add_feed_filter",
         "provider": "reddit",
         "description": "Hide a subreddit from the user's r/all or r/popular feed.",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -4943,7 +4865,6 @@ CAPABILITIES = [
         "capability_id": "reddit.update_emoji",
         "provider": "reddit",
         "description": "Change where a custom emoji can be used. Only the flags given are changed.",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -4974,7 +4895,6 @@ CAPABILITIES = [
         "capability_id": "reddit.set_emoji_size",
         "provider": "reddit",
         "description": "Set a custom display size for a subreddit's emoji. Omit both to turn it off.",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -5015,7 +4935,6 @@ CAPABILITIES = [
         "capability_id": "reddit.create_text_widget",
         "provider": "reddit",
         "description": "Add a Markdown text widget to a subreddit's sidebar.",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -5032,7 +4951,6 @@ CAPABILITIES = [
         "capability_id": "reddit.create_community_list_widget",
         "provider": "reddit",
         "description": "Add a widget that lists related subreddits.",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -5054,7 +4972,6 @@ CAPABILITIES = [
         "capability_id": "reddit.create_post_flair_widget",
         "provider": "reddit",
         "description": "Add a widget that links to post flair filters.",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -5082,7 +4999,6 @@ CAPABILITIES = [
         "capability_id": "reddit.create_calendar_widget",
         "provider": "reddit",
         "description": "Add a widget that shows events from a public Google Calendar.",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -5139,7 +5055,6 @@ CAPABILITIES = [
         "capability_id": "reddit.create_button_widget",
         "provider": "reddit",
         "description": "Add a widget with text link buttons.",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -5191,7 +5106,6 @@ CAPABILITIES = [
         "capability_id": "reddit.create_menu_widget",
         "provider": "reddit",
         "description": "Add a menu of links to a subreddit's topbar.",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -5250,7 +5164,6 @@ CAPABILITIES = [
         "capability_id": "reddit.update_widget",
         "provider": "reddit",
         "description": "Change a widget. Only the fields given are changed.",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -5302,7 +5215,6 @@ CAPABILITIES = [
         "capability_id": "reddit.reorder_widgets",
         "provider": "reddit",
         "description": "Set the order of a subreddit's sidebar widgets.",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -5356,7 +5268,6 @@ CAPABILITIES = [
         "capability_id": "reddit.follow_collection",
         "provider": "reddit",
         "description": "Follow or unfollow a post collection.",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -5376,7 +5287,6 @@ CAPABILITIES = [
         "capability_id": "reddit.create_collection",
         "provider": "reddit",
         "description": "Create a post collection in a subreddit you moderate.",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -5406,7 +5316,6 @@ CAPABILITIES = [
         "capability_id": "reddit.update_collection",
         "provider": "reddit",
         "description": "Change a collection's title, description, or layout.",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -5451,7 +5360,6 @@ CAPABILITIES = [
         "capability_id": "reddit.add_collection_post",
         "provider": "reddit",
         "description": "Add a post to a collection.",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -5489,7 +5397,6 @@ CAPABILITIES = [
         "capability_id": "reddit.reorder_collection",
         "provider": "reddit",
         "description": "Set the order of posts in a collection.",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -5611,7 +5518,6 @@ CAPABILITIES = [
         "capability_id": "reddit.create_live_thread",
         "provider": "reddit",
         "description": "Create a new live thread.",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -5639,7 +5545,6 @@ CAPABILITIES = [
         "capability_id": "reddit.update_live_thread",
         "provider": "reddit",
         "description": "Change a live thread's settings. Only the fields given are changed.",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -5684,7 +5589,6 @@ CAPABILITIES = [
         "capability_id": "reddit.post_live_update",
         "provider": "reddit",
         "description": "Post an update to a live thread.",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -5747,7 +5651,6 @@ CAPABILITIES = [
         "capability_id": "reddit.invite_live_contributor",
         "provider": "reddit",
         "description": "Invite a user to contribute to a live thread.",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -5764,7 +5667,6 @@ CAPABILITIES = [
         "capability_id": "reddit.accept_live_invite",
         "provider": "reddit",
         "description": "Accept an invite to contribute to a live thread.",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -5818,7 +5720,6 @@ CAPABILITIES = [
         "capability_id": "reddit.set_live_contributor_permissions",
         "provider": "reddit",
         "description": "Change a live contributor's permissions, or those of a pending invite.",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -5843,7 +5744,6 @@ CAPABILITIES = [
         "capability_id": "reddit.report_live_thread",
         "provider": "reddit",
         "description": "Report a live thread to Reddit admins.",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -5869,7 +5769,6 @@ CAPABILITIES = [
         "capability_id": "reddit.set_live_discussion_hidden",
         "provider": "reddit",
         "description": "Hide or show a linked post in a live thread's discussions list.",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -5889,3 +5788,8 @@ CAPABILITIES = [
         "scope_options": [],
     },
 ]
+
+from annotations import ANNOTATIONS
+from clawband_connector import annotations as _annotations
+
+CAPABILITIES = _annotations.apply(CAPABILITIES, ANNOTATIONS)

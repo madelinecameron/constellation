@@ -1995,12 +1995,12 @@ class TestCapabilityDeclarations:
                 for cap_id in option["capabilities"]:
                     assert by_id[cap_id]["required_scopes"] == [option["scope"]]
 
-    def test_writes_are_destructive(self):
+    def test_writes_are_not_read(self):
         from capabilities import CAPABILITIES, WRITE
 
         for c in CAPABILITIES:
             if c["required_scopes"] == [WRITE]:
-                assert c.get("destructive") is True, c["capability_id"]
+                assert c["effect"] in ("write", "destructive"), c["capability_id"]
 
     def test_enum_from_targets_exist(self):
         from capabilities import CAPABILITIES

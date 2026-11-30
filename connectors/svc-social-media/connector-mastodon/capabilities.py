@@ -5,7 +5,6 @@ CAPABILITIES = [
         "capability_id": "mastodon.post_status",
         "provider": "mastodon",
         "description": "Post a new status (toot) to Mastodon",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -175,7 +174,6 @@ CAPABILITIES = [
         "capability_id": "mastodon.boost_status",
         "provider": "mastodon",
         "description": "Boost (reblog) a status",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -210,7 +208,6 @@ CAPABILITIES = [
         "capability_id": "mastodon.favourite_status",
         "provider": "mastodon",
         "description": "Favourite (like) a status",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -296,7 +293,6 @@ CAPABILITIES = [
         "capability_id": "mastodon.upload_media",
         "provider": "mastodon",
         "description": "Upload a media attachment for use in statuses",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -679,7 +675,6 @@ CAPABILITIES = [
         "capability_id": "mastodon.unreblog",
         "provider": "mastodon",
         "description": "Undo a boost on a status.",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -697,7 +692,6 @@ CAPABILITIES = [
         "capability_id": "mastodon.unfavourite",
         "provider": "mastodon",
         "description": "Remove a favourite.",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -715,7 +709,6 @@ CAPABILITIES = [
         "capability_id": "mastodon.bookmark",
         "provider": "mastodon",
         "description": "Bookmark a status.",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -740,7 +733,6 @@ CAPABILITIES = [
         "capability_id": "mastodon.unbookmark",
         "provider": "mastodon",
         "description": "Remove a bookmark.",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -834,7 +826,6 @@ CAPABILITIES = [
         "capability_id": "mastodon.vote_poll",
         "provider": "mastodon",
         "description": "Vote in a poll.",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -858,7 +849,6 @@ CAPABILITIES = [
         "capability_id": "mastodon.follow",
         "provider": "mastodon",
         "description": "Follow an account.",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -904,7 +894,6 @@ CAPABILITIES = [
         "capability_id": "mastodon.unfollow",
         "provider": "mastodon",
         "description": "Unfollow an account.",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -922,7 +911,6 @@ CAPABILITIES = [
         "capability_id": "mastodon.mute",
         "provider": "mastodon",
         "description": "Mute an account.",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -960,7 +948,6 @@ CAPABILITIES = [
         "capability_id": "mastodon.unmute",
         "provider": "mastodon",
         "description": "Unmute an account.",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -1022,7 +1009,6 @@ CAPABILITIES = [
         "capability_id": "mastodon.authorize_follow_request",
         "provider": "mastodon",
         "description": "Accept an inbound follow request.",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -1231,7 +1217,6 @@ CAPABILITIES = [
         "capability_id": "mastodon.create_list",
         "provider": "mastodon",
         "description": "Create a new list.",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -1268,7 +1253,6 @@ CAPABILITIES = [
         "capability_id": "mastodon.update_list",
         "provider": "mastodon",
         "description": "Update a list's title or replies policy.",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -1551,7 +1535,6 @@ CAPABILITIES = [
         "capability_id": "mastodon.edit_status",
         "provider": "mastodon",
         "description": "Edit the text, media, or poll of one of your statuses.",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -1641,7 +1624,6 @@ CAPABILITIES = [
         "capability_id": "mastodon.update_interaction_policy",
         "provider": "mastodon",
         "description": "Change who may quote one of your statuses.",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -1686,7 +1668,6 @@ CAPABILITIES = [
         "capability_id": "mastodon.mute_conversation",
         "provider": "mastodon",
         "description": "Stop notifications from the thread a status belongs to.",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -1704,7 +1685,6 @@ CAPABILITIES = [
         "capability_id": "mastodon.unmute_conversation",
         "provider": "mastodon",
         "description": "Resume notifications from a muted thread.",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -1722,7 +1702,6 @@ CAPABILITIES = [
         "capability_id": "mastodon.pin_status",
         "provider": "mastodon",
         "description": "Pin one of your statuses to the top of your profile.",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -1764,7 +1743,6 @@ CAPABILITIES = [
         "capability_id": "mastodon.unpin_status",
         "provider": "mastodon",
         "description": "Unpin a status from your profile.",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -1834,7 +1812,6 @@ CAPABILITIES = [
         "capability_id": "mastodon.update_scheduled_status",
         "provider": "mastodon",
         "description": "Move a scheduled status to a new time.",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -1898,7 +1875,6 @@ CAPABILITIES = [
         "capability_id": "mastodon.update_media",
         "provider": "mastodon",
         "description": "Change alt text or focal point of an unattached media upload.",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -2200,7 +2176,6 @@ CAPABILITIES = [
         "capability_id": "mastodon.unblock",
         "provider": "mastodon",
         "description": "Remove a block so the account can see and follow you again.",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -2218,7 +2193,6 @@ CAPABILITIES = [
         "capability_id": "mastodon.endorse",
         "provider": "mastodon",
         "description": "Feature an account you follow on your profile.",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -2236,7 +2210,6 @@ CAPABILITIES = [
         "capability_id": "mastodon.unendorse",
         "provider": "mastodon",
         "description": "Stop featuring an account on your profile.",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -2254,7 +2227,6 @@ CAPABILITIES = [
         "capability_id": "mastodon.set_account_note",
         "provider": "mastodon",
         "description": "Set your private note about an account.",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -2316,7 +2288,6 @@ CAPABILITIES = [
         "capability_id": "mastodon.update_credentials",
         "provider": "mastodon",
         "description": "Update your profile text, flags, and posting defaults.",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -2420,7 +2391,6 @@ CAPABILITIES = [
         "capability_id": "mastodon.update_profile",
         "provider": "mastodon",
         "description": "Update your profile text, flags, and profile tabs (Mastodon 4.6+).",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -2651,7 +2621,6 @@ CAPABILITIES = [
         "capability_id": "mastodon.unblock_domain",
         "provider": "mastodon",
         "description": "Remove a domain block.",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -2710,7 +2679,6 @@ CAPABILITIES = [
         "capability_id": "mastodon.follow_tag",
         "provider": "mastodon",
         "description": "Follow a hashtag so its posts appear in your home feed.",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -2728,7 +2696,6 @@ CAPABILITIES = [
         "capability_id": "mastodon.unfollow_tag",
         "provider": "mastodon",
         "description": "Stop following a hashtag.",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -2746,7 +2713,6 @@ CAPABILITIES = [
         "capability_id": "mastodon.feature_tag",
         "provider": "mastodon",
         "description": "Feature a hashtag on your profile (Mastodon 4.4+).",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -2764,7 +2730,6 @@ CAPABILITIES = [
         "capability_id": "mastodon.unfeature_tag",
         "provider": "mastodon",
         "description": "Stop featuring a hashtag on your profile (Mastodon 4.4+).",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -2790,7 +2755,6 @@ CAPABILITIES = [
         "capability_id": "mastodon.create_featured_tag",
         "provider": "mastodon",
         "description": "Feature a hashtag on your profile.",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -2885,7 +2849,6 @@ CAPABILITIES = [
         "capability_id": "mastodon.create_report",
         "provider": "mastodon",
         "description": "Report an account or statuses to moderators.",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -3011,7 +2974,6 @@ CAPABILITIES = [
         "capability_id": "mastodon.update_notification_policy",
         "provider": "mastodon",
         "description": "Change how notifications from unknown accounts are filtered.",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -3100,7 +3062,6 @@ CAPABILITIES = [
         "capability_id": "mastodon.accept_notification_request",
         "provider": "mastodon",
         "description": "Accept a filtered notification request.",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -3142,7 +3103,6 @@ CAPABILITIES = [
         "capability_id": "mastodon.accept_notification_requests",
         "provider": "mastodon",
         "description": "Accept several filtered notification requests.",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -3380,7 +3340,6 @@ CAPABILITIES = [
         "capability_id": "mastodon.mark_conversation_read",
         "provider": "mastodon",
         "description": "Mark a direct conversation as read.",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -3452,7 +3411,6 @@ CAPABILITIES = [
         "capability_id": "mastodon.add_list_accounts",
         "provider": "mastodon",
         "description": "Add accounts you follow to a list.",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -3521,7 +3479,6 @@ CAPABILITIES = [
         "capability_id": "mastodon.save_markers",
         "provider": "mastodon",
         "description": "Save your read position in home or notifications.",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -3621,7 +3578,6 @@ CAPABILITIES = [
         "capability_id": "mastodon.create_filter",
         "provider": "mastodon",
         "description": "Create a filter that hides or warns on statuses matching keywords.",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -3804,7 +3760,6 @@ CAPABILITIES = [
         "capability_id": "mastodon.add_filter_keyword",
         "provider": "mastodon",
         "description": "Add a keyword to a content filter.",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -3850,7 +3805,6 @@ CAPABILITIES = [
         "capability_id": "mastodon.update_filter_keyword",
         "provider": "mastodon",
         "description": "Change a filter keyword.",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -3914,7 +3868,6 @@ CAPABILITIES = [
         "capability_id": "mastodon.add_filter_status",
         "provider": "mastodon",
         "description": "Add a status to a content filter.",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -4148,7 +4101,6 @@ CAPABILITIES = [
         "capability_id": "mastodon.dismiss_announcement",
         "provider": "mastodon",
         "description": "Mark an announcement as read.",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -4169,7 +4121,6 @@ CAPABILITIES = [
         "capability_id": "mastodon.add_announcement_reaction",
         "provider": "mastodon",
         "description": "React to an announcement with an emoji.",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -4220,7 +4171,6 @@ CAPABILITIES = [
         "capability_id": "mastodon.create_collection",
         "provider": "mastodon",
         "description": "Create a collection of featured accounts (Mastodon 4.6+).",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -4363,7 +4313,6 @@ CAPABILITIES = [
         "capability_id": "mastodon.update_collection",
         "provider": "mastodon",
         "description": "Update a collection's details (Mastodon 4.6+).",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -4423,7 +4372,6 @@ CAPABILITIES = [
         "capability_id": "mastodon.add_collection_account",
         "provider": "mastodon",
         "description": "Add an account to one of your collections (Mastodon 4.6+).",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -4538,7 +4486,6 @@ CAPABILITIES = [
         "capability_id": "mastodon.mark_annual_report_read",
         "provider": "mastodon",
         "description": "Mark a yearly recap report as read (Mastodon 4.3+).",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -4559,7 +4506,6 @@ CAPABILITIES = [
         "capability_id": "mastodon.generate_annual_report",
         "provider": "mastodon",
         "description": "Start generating your recap report for a year (Mastodon 4.6+).",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -4574,3 +4520,8 @@ CAPABILITIES = [
         "scope_options": [],
     },
 ]
+
+from annotations import ANNOTATIONS
+from clawband_connector import annotations as _annotations
+
+CAPABILITIES = _annotations.apply(CAPABILITIES, ANNOTATIONS)

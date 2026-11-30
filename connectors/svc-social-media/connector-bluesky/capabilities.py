@@ -474,7 +474,6 @@ CAPABILITIES = [
         "capability_id": "bluesky.create_post",
         "provider": "bluesky",
         "description": "Compose a new post (with optional reply parent, embed, or facets)",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -590,7 +589,6 @@ CAPABILITIES = [
         "capability_id": "bluesky.like",
         "provider": "bluesky",
         "description": "Like a post",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -609,7 +607,6 @@ CAPABILITIES = [
         "capability_id": "bluesky.unlike",
         "provider": "bluesky",
         "description": "Remove a previously created like",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -627,7 +624,6 @@ CAPABILITIES = [
         "capability_id": "bluesky.repost",
         "provider": "bluesky",
         "description": "Repost (boost) a post",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -643,7 +639,6 @@ CAPABILITIES = [
         "capability_id": "bluesky.follow",
         "provider": "bluesky",
         "description": "Follow another account",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -661,7 +656,6 @@ CAPABILITIES = [
         "capability_id": "bluesky.unfollow",
         "provider": "bluesky",
         "description": "Stop following an account",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -676,7 +670,6 @@ CAPABILITIES = [
         "capability_id": "bluesky.upload_blob",
         "provider": "bluesky",
         "description": "Upload an image (or other blob) for use in create_post",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -692,7 +685,6 @@ CAPABILITIES = [
         "capability_id": "bluesky.mark_notifications_seen",
         "provider": "bluesky",
         "description": "Mark notifications as seen up to a timestamp",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -818,7 +810,6 @@ CAPABILITIES = [
         "capability_id": "bluesky.send_message",
         "provider": "bluesky",
         "description": "Send a DM",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -1000,7 +991,6 @@ CAPABILITIES = [
         "capability_id": "bluesky.mute_actor",
         "provider": "bluesky",
         "description": "Mute an actor (hides their content from feeds).",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -1015,7 +1005,6 @@ CAPABILITIES = [
         "capability_id": "bluesky.unmute_actor",
         "provider": "bluesky",
         "description": "Unmute an actor.",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {"actor": {"type": "string"}},
@@ -1028,7 +1017,6 @@ CAPABILITIES = [
         "capability_id": "bluesky.block",
         "provider": "bluesky",
         "description": "Block an actor (mutual hide and interaction wall).",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -1043,7 +1031,6 @@ CAPABILITIES = [
         "capability_id": "bluesky.unblock",
         "provider": "bluesky",
         "description": "Remove a block record.",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {"block_uri": {"type": "string"}},
@@ -1113,7 +1100,6 @@ CAPABILITIES = [
         "capability_id": "bluesky.update_profile",
         "provider": "bluesky",
         "description": "Update the signed-in user's profile. Unset fields keep their value.",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -1296,7 +1282,6 @@ CAPABILITIES = [
         "capability_id": "bluesky.unrepost",
         "provider": "bluesky",
         "description": "Undo a repost by deleting the repost record.",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -1326,7 +1311,6 @@ CAPABILITIES = [
         "capability_id": "bluesky.create_bookmark",
         "provider": "bluesky",
         "description": "Bookmark a post (private to the signed-in user).",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -1577,7 +1561,6 @@ CAPABILITIES = [
         "capability_id": "bluesky.mute_list",
         "provider": "bluesky",
         "description": "Mute every account on a moderation list.",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -1595,7 +1578,6 @@ CAPABILITIES = [
         "capability_id": "bluesky.unmute_list",
         "provider": "bluesky",
         "description": "Stop muting accounts on a moderation list.",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -1613,7 +1595,6 @@ CAPABILITIES = [
         "capability_id": "bluesky.mute_thread",
         "provider": "bluesky",
         "description": "Mute notifications from a thread.",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -1631,7 +1612,6 @@ CAPABILITIES = [
         "capability_id": "bluesky.unmute_thread",
         "provider": "bluesky",
         "description": "Unmute notifications from a thread.",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -1649,7 +1629,6 @@ CAPABILITIES = [
         "capability_id": "bluesky.block_list",
         "provider": "bluesky",
         "description": "Block every account on a moderation list.",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -1667,7 +1646,6 @@ CAPABILITIES = [
         "capability_id": "bluesky.unblock_list",
         "provider": "bluesky",
         "description": "Remove a list block.",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -1685,7 +1663,6 @@ CAPABILITIES = [
         "capability_id": "bluesky.create_list",
         "provider": "bluesky",
         "description": "Create a curated or moderation list owned by the signed-in user.",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -1715,7 +1692,6 @@ CAPABILITIES = [
         "capability_id": "bluesky.update_list",
         "provider": "bluesky",
         "description": "Rename a list or change its description.",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -1761,7 +1737,6 @@ CAPABILITIES = [
         "capability_id": "bluesky.add_list_member",
         "provider": "bluesky",
         "description": "Add an account to a list owned by the signed-in user.",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -1831,7 +1806,6 @@ CAPABILITIES = [
         "capability_id": "bluesky.put_notification_preferences",
         "provider": "bluesky",
         "description": "Change notification settings. Only the types passed are updated.",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -1870,7 +1844,6 @@ CAPABILITIES = [
         "capability_id": "bluesky.put_activity_subscription",
         "provider": "bluesky",
         "description": "Subscribe to, or unsubscribe from, an account's new posts and replies.",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -1952,7 +1925,6 @@ CAPABILITIES = [
         "capability_id": "bluesky.create_report",
         "provider": "bluesky",
         "description": "Report an account or post to Bluesky moderation.",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -2134,7 +2106,6 @@ CAPABILITIES = [
         "capability_id": "bluesky.get_convo_for_members",
         "provider": "bluesky",
         "description": "Find the DM conversation with given accounts, creating it if none exists.",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -2208,7 +2179,6 @@ CAPABILITIES = [
         "capability_id": "bluesky.send_message_batch",
         "provider": "bluesky",
         "description": "Send up to 100 DMs, each to a given conversation.",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -2258,7 +2228,6 @@ CAPABILITIES = [
         "capability_id": "bluesky.add_reaction",
         "provider": "bluesky",
         "description": "React to a DM with an emoji.",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -2306,7 +2275,6 @@ CAPABILITIES = [
         "capability_id": "bluesky.mark_convo_read",
         "provider": "bluesky",
         "description": "Mark a DM conversation as read.",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -2325,7 +2293,6 @@ CAPABILITIES = [
         "capability_id": "bluesky.mark_all_convos_read",
         "provider": "bluesky",
         "description": "Mark every DM conversation as read.",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -2343,7 +2310,6 @@ CAPABILITIES = [
         "capability_id": "bluesky.accept_convo",
         "provider": "bluesky",
         "description": "Accept a DM request so it moves to the main inbox.",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -2361,7 +2327,6 @@ CAPABILITIES = [
         "capability_id": "bluesky.mute_convo",
         "provider": "bluesky",
         "description": "Mute notifications for a DM conversation.",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -2376,7 +2341,6 @@ CAPABILITIES = [
         "capability_id": "bluesky.unmute_convo",
         "provider": "bluesky",
         "description": "Unmute notifications for a DM conversation.",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -2513,7 +2477,6 @@ CAPABILITIES = [
         "capability_id": "bluesky.set_status",
         "provider": "bluesky",
         "description": "Show a live status badge on the signed-in user's profile.",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -2559,7 +2522,6 @@ CAPABILITIES = [
         "capability_id": "bluesky.set_content_visibility",
         "provider": "bluesky",
         "description": "Ask apps to keep the user's posts out of algorithmic recommendations.",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -2577,7 +2539,6 @@ CAPABILITIES = [
         "capability_id": "bluesky.create_profile_link",
         "provider": "bluesky",
         "description": "Add a link to the signed-in user's profile.",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -2624,7 +2585,6 @@ CAPABILITIES = [
         "capability_id": "bluesky.send_interactions",
         "provider": "bluesky",
         "description": "Tell a custom feed which posts the user saw, liked or wants less of.",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -2837,7 +2797,6 @@ CAPABILITIES = [
         "capability_id": "bluesky.create_draft",
         "provider": "bluesky",
         "description": "Save a post or thread as a private draft.",
-        "destructive": True,
         "parameter_schema": DRAFT_SCHEMA,
         "required_scopes": [WRITE],
         "scope_options": [],
@@ -2873,7 +2832,6 @@ CAPABILITIES = [
         "capability_id": "bluesky.create_starter_pack",
         "provider": "bluesky",
         "description": "Create a starter pack from one of the user's lists and up to 3 feeds.",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -2899,7 +2857,6 @@ CAPABILITIES = [
         "capability_id": "bluesky.update_starter_pack",
         "provider": "bluesky",
         "description": "Edit a starter pack the user owns. Unset fields keep their value.",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -2977,7 +2934,6 @@ CAPABILITIES = [
         "capability_id": "bluesky.opt_out_of_list",
         "provider": "bluesky",
         "description": "Ask to be hidden from a public reference list someone else made.",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -2995,7 +2951,6 @@ CAPABILITIES = [
         "capability_id": "bluesky.undo_list_opt_out",
         "provider": "bluesky",
         "description": "Withdraw an earlier opt-out from a reference list.",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -3013,7 +2968,6 @@ CAPABILITIES = [
         "capability_id": "bluesky.set_activity_subscription_policy",
         "provider": "bluesky",
         "description": "Choose who may subscribe to notifications about the user's posts.",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -3045,7 +2999,6 @@ CAPABILITIES = [
         "capability_id": "bluesky.lock_convo",
         "provider": "bluesky",
         "description": "Lock a group chat so nobody can post new messages or reactions.",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {"convoId": CONVO_ID},
@@ -3058,7 +3011,6 @@ CAPABILITIES = [
         "capability_id": "bluesky.unlock_convo",
         "provider": "bluesky",
         "description": "Unlock a group chat so members can post again.",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {"convoId": CONVO_ID},
@@ -3079,7 +3031,6 @@ CAPABILITIES = [
         "capability_id": "bluesky.set_chat_declaration",
         "provider": "bluesky",
         "description": "Choose who may start DMs with the user or invite them to groups.",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -3111,7 +3062,6 @@ CAPABILITIES = [
         "capability_id": "bluesky.put_chat_notification_preferences",
         "provider": "bluesky",
         "description": "Change DM notification settings. Omitted groups stay unchanged.",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -3133,7 +3083,6 @@ CAPABILITIES = [
         "capability_id": "bluesky.create_group_chat",
         "provider": "bluesky",
         "description": "Start a new group chat. Members get an invite they must accept.",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -3152,7 +3101,6 @@ CAPABILITIES = [
         "capability_id": "bluesky.edit_group_chat",
         "provider": "bluesky",
         "description": "Rename a group chat the user owns.",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {"convoId": CONVO_ID, "name": GROUP_NAME},
@@ -3165,7 +3113,6 @@ CAPABILITIES = [
         "capability_id": "bluesky.add_group_members",
         "provider": "bluesky",
         "description": "Invite more accounts to a group chat.",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -3203,7 +3150,6 @@ CAPABILITIES = [
         "capability_id": "bluesky.create_group_join_link",
         "provider": "bluesky",
         "description": "Create an invite link for a group chat the user owns.",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -3224,7 +3170,6 @@ CAPABILITIES = [
         "capability_id": "bluesky.edit_group_join_link",
         "provider": "bluesky",
         "description": "Change who can use a group chat's invite link.",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -3244,7 +3189,6 @@ CAPABILITIES = [
         "capability_id": "bluesky.enable_group_join_link",
         "provider": "bluesky",
         "description": "Turn a disabled group chat invite link back on.",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {"convoId": CONVO_ID},
@@ -3257,7 +3201,6 @@ CAPABILITIES = [
         "capability_id": "bluesky.disable_group_join_link",
         "provider": "bluesky",
         "description": "Turn off a group chat's invite link.",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {"convoId": CONVO_ID},
@@ -3301,7 +3244,6 @@ CAPABILITIES = [
         "capability_id": "bluesky.approve_join_request",
         "provider": "bluesky",
         "description": "Let an account that asked to join into the group chat.",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {"convoId": CONVO_ID, "member": JOIN_REQUESTER},
@@ -3327,7 +3269,6 @@ CAPABILITIES = [
         "capability_id": "bluesky.request_join_group",
         "provider": "bluesky",
         "description": "Join a group chat with an invite code, or ask the owner to let you in.",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -3363,7 +3304,6 @@ CAPABILITIES = [
         "capability_id": "bluesky.mark_join_requests_read",
         "provider": "bluesky",
         "description": "Mark all join requests for a group chat as read.",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {"convoId": CONVO_ID},
@@ -3453,7 +3393,6 @@ CAPABILITIES = [
         "capability_id": "bluesky.refresh_identity",
         "provider": "bluesky",
         "description": "Ask the PDS to re-resolve a handle or DID after a handle change.",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -3467,3 +3406,8 @@ CAPABILITIES = [
         "scope_options": [],
     },
 ]
+
+from annotations import ANNOTATIONS
+from clawband_connector import annotations as _annotations
+
+CAPABILITIES = _annotations.apply(CAPABILITIES, ANNOTATIONS)
