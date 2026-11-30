@@ -160,7 +160,6 @@ CAPABILITIES = [
         "capability_id": "google_meet.create_space",
         "provider": "google_meet",
         "description": "Create a new Google Meet meeting space",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -191,7 +190,6 @@ CAPABILITIES = [
         "capability_id": "google_meet.create_meeting",
         "provider": "google_meet",
         "description": "Schedule a Google Meet meeting via Calendar API",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -374,7 +372,6 @@ CAPABILITIES = [
         "capability_id": "google_meet.update_space",
         "provider": "google_meet",
         "description": "Patch space-level configuration (access type, moderation, restrictions)",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -549,7 +546,6 @@ CAPABILITIES = [
         "capability_id": "google_meet.create_space_member",
         "provider": "google_meet",
         "description": "Add a member to a Meet space so they can join without knocking",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -569,7 +565,6 @@ CAPABILITIES = [
         "capability_id": "google_meet.update_space_member",
         "provider": "google_meet",
         "description": "Change the role of a member in a Meet space",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {"member_name": _MEMBER_NAME, "role": _MEMBER_ROLE},
@@ -595,7 +590,6 @@ CAPABILITIES = [
         "capability_id": "google_meet.batch_update_space_members",
         "provider": "google_meet",
         "description": "Change the roles of up to 500 members of one Meet space at once",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -647,3 +641,8 @@ CAPABILITIES = [
         "scope_options": _SCOPE_OPTIONS,
     },
 ]
+
+from annotations import ANNOTATIONS
+from clawband_connector import annotations as _annotations
+
+CAPABILITIES = _annotations.apply(CAPABILITIES, ANNOTATIONS)
