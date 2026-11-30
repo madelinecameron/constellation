@@ -331,7 +331,6 @@ CAPABILITIES = [
         "capability_id": "google_contacts.create_contact",
         "provider": "google_contacts",
         "description": "Create a new contact",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": _PERSON_FIELDS_PROPS,
@@ -343,7 +342,6 @@ CAPABILITIES = [
         "capability_id": "google_contacts.update_contact",
         "provider": "google_contacts",
         "description": "Update fields on a contact (etag required from latest read)",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -417,7 +415,6 @@ CAPABILITIES = [
         "capability_id": "google_contacts.create_group",
         "provider": "google_contacts",
         "description": "Create a contact group (label)",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -433,7 +430,6 @@ CAPABILITIES = [
         "capability_id": "google_contacts.update_group",
         "provider": "google_contacts",
         "description": "Rename a contact group",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -466,7 +462,6 @@ CAPABILITIES = [
         "capability_id": "google_contacts.modify_group_members",
         "provider": "google_contacts",
         "description": "Add or remove contacts from a group",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -541,7 +536,6 @@ CAPABILITIES = [
         "capability_id": "google_contacts.copy_other_contact",
         "provider": "google_contacts",
         "description": "Copy an 'Other contact' into the user's My Contacts group",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -651,7 +645,6 @@ CAPABILITIES = [
         "capability_id": "google_contacts.batch_create_contacts",
         "provider": "google_contacts",
         "description": "Create up to 200 contacts in one call",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -676,7 +669,6 @@ CAPABILITIES = [
         "capability_id": "google_contacts.batch_update_contacts",
         "provider": "google_contacts",
         "description": "Update up to 200 contacts in one call (etag required per contact)",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -799,3 +791,8 @@ CAPABILITIES = [
         "scope_options": _SCOPE_OPTIONS,
     },
 ]
+
+from annotations import ANNOTATIONS
+from clawband_connector import annotations as _annotations
+
+CAPABILITIES = _annotations.apply(CAPABILITIES, ANNOTATIONS)

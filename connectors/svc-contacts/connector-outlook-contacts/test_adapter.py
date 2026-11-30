@@ -707,14 +707,14 @@ class TestCapabilityCatalog:
             for name, prop in cap["parameter_schema"]["properties"].items():
                 assert prop.get("description"), f"{cap['capability_id']}.{name}"
 
-    def test_writes_are_destructive_and_reads_are_not(self):
+    def test_reads_have_the_read_effect_and_writes_do_not(self):
         from capabilities import CAPABILITIES
 
         reads = ("list_", "get_", "delta_")
         for cap in CAPABILITIES:
             action = cap["capability_id"].split(".", 1)[1]
-            expected = not action.startswith(reads)
-            assert cap.get("destructive", False) is expected, cap["capability_id"]
+            is_read = action.startswith(reads)
+            assert (cap["effect"] == "read") is is_read, cap["capability_id"]
 
     def test_param_descriptions_are_short_ui_copy(self):
         from capabilities import CAPABILITIES

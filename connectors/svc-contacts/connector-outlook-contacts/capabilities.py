@@ -399,7 +399,6 @@ CAPABILITIES = [
         "capability_id": "outlook_contacts.create_contact",
         "provider": "outlook_contacts",
         "description": "Create a contact",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -416,7 +415,6 @@ CAPABILITIES = [
         "capability_id": "outlook_contacts.update_contact",
         "provider": "outlook_contacts",
         "description": "Patch fields on a contact",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -607,7 +605,6 @@ CAPABILITIES = [
         "capability_id": "outlook_contacts.create_folder",
         "provider": "outlook_contacts",
         "description": "Create a contact folder, optionally nested under another folder",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -629,7 +626,6 @@ CAPABILITIES = [
         "capability_id": "outlook_contacts.update_folder",
         "provider": "outlook_contacts",
         "description": "Rename a contact folder or move it under another folder",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -722,7 +718,6 @@ CAPABILITIES = [
         "capability_id": "outlook_contacts.create_contact_extension",
         "provider": "outlook_contacts",
         "description": "Store custom app data on a contact as a new open extension",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -744,7 +739,6 @@ CAPABILITIES = [
         "capability_id": "outlook_contacts.update_contact_extension",
         "provider": "outlook_contacts",
         "description": "Add or change keys in an open extension on a contact",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -869,7 +863,6 @@ CAPABILITIES = [
         "capability_id": "outlook_contacts.create_category",
         "provider": "outlook_contacts",
         "description": "Add a category to the master category list",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -888,7 +881,6 @@ CAPABILITIES = [
         "capability_id": "outlook_contacts.update_category",
         "provider": "outlook_contacts",
         "description": "Change a category's color (names cannot be changed)",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -925,7 +917,6 @@ CAPABILITIES = [
         "capability_id": "outlook_contacts.create_subscription",
         "provider": "outlook_contacts",
         "description": "Subscribe a webhook URL to contact change notifications",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -984,7 +975,6 @@ CAPABILITIES = [
         "capability_id": "outlook_contacts.renew_subscription",
         "provider": "outlook_contacts",
         "description": "Extend a contact subscription's expiration time",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -1013,7 +1003,6 @@ CAPABILITIES = [
         "capability_id": "outlook_contacts.reauthorize_subscription",
         "provider": "outlook_contacts",
         "description": "Reauthorize a contact subscription after a reauthorizationRequired notice",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {"subscription_id": _SUBSCRIPTION_ID},
@@ -1023,3 +1012,8 @@ CAPABILITIES = [
         "scope_options": _SCOPE_OPTIONS,
     },
 ]
+
+from annotations import ANNOTATIONS
+from clawband_connector import annotations as _annotations
+
+CAPABILITIES = _annotations.apply(CAPABILITIES, ANNOTATIONS)
