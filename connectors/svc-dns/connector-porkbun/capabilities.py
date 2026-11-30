@@ -2,8 +2,8 @@
 
 Porkbun uses an API key + secret key pair (FlowAPIKey) — no OAuth scopes.
 ``required_scopes`` and ``scope_options`` are left empty; capability-level
-deny is the permissioning lever. Destructive operations are flagged via
-``destructive: True`` (advisory metadata for the agent).
+deny is the permissioning lever. Effects and scope roles are in
+``annotations.py``.
 """
 
 DNS_RECORD_TYPES = [
@@ -749,7 +749,6 @@ CAPABILITIES = [
             },
         },
         ["domain", "status"],
-        destructive=True,
     ),
     _cap(
         "porkbun.list_glue_records",
@@ -766,7 +765,6 @@ CAPABILITIES = [
             "ips": _GLUE_IPS_PROP,
         },
         ["domain", "subdomain", "ips"],
-        destructive=True,
     ),
     _cap(
         "porkbun.update_glue_record",
@@ -780,7 +778,6 @@ CAPABILITIES = [
             "ips": _GLUE_IPS_PROP,
         },
         ["domain", "subdomain", "ips"],
-        destructive=True,
     ),
     _cap(
         "porkbun.delete_glue_record",
@@ -954,7 +951,6 @@ CAPABILITIES = [
             ),
         },
         ["domain"],
-        destructive=True,
     ),
     _cap(
         "porkbun.start_transfer",
@@ -996,7 +992,6 @@ CAPABILITIES = [
             },
         },
         ["domain", "authCode"],
-        destructive=True,
     ),
     _cap(
         "porkbun.preflight_dns",
@@ -1049,7 +1044,6 @@ CAPABILITIES = [
             },
         },
         ["domain"],
-        destructive=True,
     ),
     _cap(
         "porkbun.list_dns_restore_points",
@@ -1102,7 +1096,6 @@ CAPABILITIES = [
             "dryRun": _DRY_RUN_PROP,
         },
         ["domain", "address", "forwardTo"],
-        destructive=True,
     ),
     _cap(
         "porkbun.delete_email_forward",
@@ -1144,7 +1137,6 @@ CAPABILITIES = [
             "dryRun": _DRY_RUN_PROP,
         },
         ["domain", "address"],
-        destructive=True,
     ),
     _cap(
         "porkbun.create_mailbox",
@@ -1268,7 +1260,6 @@ CAPABILITIES = [
             },
             "dryRun": _DRY_RUN_PROP,
         },
-        destructive=True,
     ),
     _cap(
         "porkbun.topup_account",
@@ -1300,7 +1291,6 @@ CAPABILITIES = [
             "idempotency_key": _idempotency_prop(),
         },
         ["amount"],
-        destructive=True,
     ),
     _cap(
         "porkbun.get_crypto_topup_status",
@@ -1328,7 +1318,6 @@ CAPABILITIES = [
                 "description": "HTTPS URL to send the user to after sign-up",
             },
         },
-        destructive=True,
     ),
     _cap(
         "porkbun.get_account_invite_status",
@@ -1352,7 +1341,6 @@ CAPABILITIES = [
             },
             "dryRun": _DRY_RUN_PROP,
         },
-        destructive=True,
     ),
     _cap(
         "porkbun.confirm_phone_verification",
@@ -1364,12 +1352,10 @@ CAPABILITIES = [
             }
         },
         ["code"],
-        destructive=True,
     ),
     _cap(
         "porkbun.send_email_verification",
         "Email a verification code to the account's email address",
-        destructive=True,
     ),
     _cap(
         "porkbun.confirm_email_verification",
@@ -1381,7 +1367,6 @@ CAPABILITIES = [
             }
         },
         ["code"],
-        destructive=True,
     ),
     _cap(
         "porkbun.list_webhook_event_types",
@@ -1409,7 +1394,6 @@ CAPABILITIES = [
             "events": _webhook_events_prop(),
         },
         ["url"],
-        destructive=True,
     ),
     _cap(
         "porkbun.update_webhook",
@@ -1429,7 +1413,6 @@ CAPABILITIES = [
             },
         },
         ["webhook_id"],
-        destructive=True,
     ),
     _cap(
         "porkbun.rotate_webhook_secret",
@@ -1443,7 +1426,6 @@ CAPABILITIES = [
         "Send a webhook.test event to an active endpoint",
         {"webhook_id": _webhook_id_prop()},
         ["webhook_id"],
-        destructive=True,
     ),
     _cap(
         "porkbun.delete_webhook",
@@ -1489,7 +1471,6 @@ CAPABILITIES = [
         "Queue a past webhook delivery again under its original event ID",
         {"delivery_id": _delivery_id_prop()},
         ["delivery_id"],
-        destructive=True,
     ),
     _cap(
         "porkbun.search_closeouts",
@@ -1757,7 +1738,6 @@ CAPABILITIES = [
             "path": _hosting_path_prop("Folder to create, such as assets/img"),
         },
         ["domain", "path"],
-        destructive=True,
     ),
     _cap(
         "porkbun.delete_hosting_file",
@@ -1855,7 +1835,6 @@ CAPABILITIES = [
         "Undo a Cloudflare move by restoring Porkbun nameservers",
         {"domain": _domain_prop(), "dryRun": _DRY_RUN_PROP},
         ["domain"],
-        destructive=True,
     ),
     _cap(
         "porkbun.cloudflare_disconnect",
@@ -1907,7 +1886,6 @@ CAPABILITIES = [
             "dryRun": _DRY_RUN_PROP,
         },
         ["domain"],
-        destructive=True,
     ),
     _cap(
         "porkbun.cloudflare_set_proxy",
@@ -1926,7 +1904,6 @@ CAPABILITIES = [
             "dryRun": _DRY_RUN_PROP,
         },
         ["domain", "enabled"],
-        destructive=True,
     ),
     _cap(
         "porkbun.cloudflare_list_records",
@@ -1939,7 +1916,6 @@ CAPABILITIES = [
         "Create a DNS record in a moved domain's Cloudflare zone",
         {"domain": _domain_prop(), **_CLOUDFLARE_RECORD_PROPS},
         ["domain", "type"],
-        destructive=True,
     ),
     _cap(
         "porkbun.cloudflare_update_record",
@@ -1950,7 +1926,6 @@ CAPABILITIES = [
             **_CLOUDFLARE_RECORD_PROPS,
         },
         ["domain", "record_id"],
-        destructive=True,
     ),
     _cap(
         "porkbun.cloudflare_delete_record",
@@ -1964,3 +1939,8 @@ CAPABILITIES = [
         destructive=True,
     ),
 ]
+
+from annotations import ANNOTATIONS
+from clawband_connector import annotations as _annotations
+
+CAPABILITIES = _annotations.apply(CAPABILITIES, ANNOTATIONS)
