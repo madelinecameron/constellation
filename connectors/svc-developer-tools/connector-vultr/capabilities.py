@@ -555,7 +555,6 @@ CAPABILITIES = [
         "capability_id": "vultr.create_instance",
         "provider": "vultr",
         "description": "Provision a new cloud compute instance.",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "required": ["region", "plan"],
@@ -646,7 +645,6 @@ CAPABILITIES = [
         "capability_id": "vultr.start_instance",
         "provider": "vultr",
         "description": "Power on a stopped instance.",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "required": ["instance_id"],
@@ -658,7 +656,6 @@ CAPABILITIES = [
         "capability_id": "vultr.halt_instance",
         "provider": "vultr",
         "description": "Hard stop a running instance.",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "required": ["instance_id"],
@@ -670,7 +667,6 @@ CAPABILITIES = [
         "capability_id": "vultr.reboot_instance",
         "provider": "vultr",
         "description": "Reboot a running instance.",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "required": ["instance_id"],
@@ -700,7 +696,6 @@ CAPABILITIES = [
         "capability_id": "vultr.resize_instance",
         "provider": "vultr",
         "description": "Move an instance to a different plan. May cause a reboot.",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "required": ["instance_id", "plan"],
@@ -762,7 +757,6 @@ CAPABILITIES = [
         "capability_id": "vultr.create_snapshot",
         "provider": "vultr",
         "description": "Create a snapshot of an instance.",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "required": ["instance_id"],
@@ -799,7 +793,6 @@ CAPABILITIES = [
         "capability_id": "vultr.create_ssh_key",
         "provider": "vultr",
         "description": "Upload an SSH public key for use on new instances.",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "required": ["name", "ssh_key"],
@@ -854,7 +847,6 @@ CAPABILITIES = [
         "capability_id": "vultr.create_block",
         "provider": "vultr",
         "description": "Create a block-storage volume.",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "required": ["region", "size_gb"],
@@ -896,7 +888,6 @@ CAPABILITIES = [
         "capability_id": "vultr.attach_block",
         "provider": "vultr",
         "description": "Attach a block-storage volume to an instance.",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "required": ["block_id", "instance_id"],
@@ -916,7 +907,6 @@ CAPABILITIES = [
         "capability_id": "vultr.detach_block",
         "provider": "vultr",
         "description": "Detach a block-storage volume from its instance.",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "required": ["block_id"],
@@ -942,7 +932,6 @@ CAPABILITIES = [
         "capability_id": "vultr.create_dns_domain",
         "provider": "vultr",
         "description": "Add a domain to Vultr DNS.",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "required": ["domain"],
@@ -979,7 +968,6 @@ CAPABILITIES = [
         "capability_id": "vultr.create_dns_record",
         "provider": "vultr",
         "description": "Create a DNS record on a domain.",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "required": ["domain", "name", "type", "data"],
@@ -1026,7 +1014,6 @@ CAPABILITIES = [
         "capability_id": "vultr.update_dns_record",
         "provider": "vultr",
         "description": "Update fields on an existing DNS record.",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "required": ["domain", "record_id"],
@@ -1097,7 +1084,6 @@ CAPABILITIES = [
         "capability_id": "vultr.create_kubernetes_cluster",
         "provider": "vultr",
         "description": "Create a Vultr Kubernetes Engine (VKE) cluster.",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "required": ["region", "version", "node_pools"],
@@ -1388,7 +1374,6 @@ CAPABILITIES += [
             "subaccount_id": _str("Your own reference id for the subaccount."),
         },
         ("email",),
-        destructive=True,
     ),
     _cap(
         "vultr.list_logs",
@@ -1445,21 +1430,18 @@ CAPABILITIES += [
         "Power on several instances at once.",
         _INSTANCE_IDS,
         ("instance_ids",),
-        destructive=True,
     ),
     _cap(
         "vultr.halt_instances",
         "Hard stop several instances at once.",
         _INSTANCE_IDS,
         ("instance_ids",),
-        destructive=True,
     ),
     _cap(
         "vultr.reboot_instances",
         "Reboot several instances at once.",
         _INSTANCE_IDS,
         ("instance_ids",),
-        destructive=True,
     ),
     _cap(
         "vultr.restore_instance",
@@ -1495,14 +1477,12 @@ CAPABILITIES += [
         "Attach a VPC to an instance.",
         {**_INST, "vpc_id": _VPC_ID},
         ("instance_id", "vpc_id"),
-        destructive=True,
     ),
     _cap(
         "vultr.detach_instance_vpc",
         "Detach a VPC from an instance.",
         {**_INST, "vpc_id": _VPC_ID},
         ("instance_id", "vpc_id"),
-        destructive=True,
     ),
     _cap(
         "vultr.get_instance_iso_status",
@@ -1518,14 +1498,12 @@ CAPABILITIES += [
             "iso_id": _ref(_ISO_ID, "ISO id from list_isos or list_public_isos."),
         },
         ("instance_id", "iso_id"),
-        destructive=True,
     ),
     _cap(
         "vultr.detach_instance_iso",
         "Unmount the ISO from an instance. The instance reboots.",
         _INST,
         ("instance_id",),
-        destructive=True,
     ),
     _cap(
         "vultr.get_instance_backup_schedule",
@@ -1547,7 +1525,6 @@ CAPABILITIES += [
             "dom": _int("Day of month for monthly backups, 1 to 28."),
         },
         ("instance_id", "type"),
-        destructive=True,
     ),
     _cap(
         "vultr.list_instance_ipv4",
@@ -1564,7 +1541,6 @@ CAPABILITIES += [
         "Add an extra IPv4 address to an instance. Adds cost.",
         {**_INST, "reboot": _bool("Reboot the instance to apply the new address.")},
         ("instance_id",),
-        destructive=True,
     ),
     _cap(
         "vultr.delete_instance_ipv4",
@@ -1594,7 +1570,6 @@ CAPABILITIES += [
             "reverse": _str("Hostname the address resolves back to."),
         },
         ("instance_id", "ip", "reverse"),
-        destructive=True,
     ),
     _cap(
         "vultr.delete_instance_reverse_ipv6",
@@ -1612,14 +1587,12 @@ CAPABILITIES += [
             "reverse": _str("Hostname the address resolves back to."),
         },
         ("instance_id", "ip", "reverse"),
-        destructive=True,
     ),
     _cap(
         "vultr.set_instance_default_reverse_ipv4",
         "Reset reverse DNS for an IPv4 address to the Vultr default.",
         {**_INST, "ip": _str("IPv4 address from list_instance_ipv4.")},
         ("instance_id", "ip"),
-        destructive=True,
     ),
     _cap(
         "vultr.get_instance_user_data",
@@ -1684,7 +1657,6 @@ CAPABILITIES += [
             "app_variables": _obj("Marketplace app variables as a name to value map."),
         },
         ("region", "plan"),
-        destructive=True,
     ),
     _cap(
         "vultr.update_bare_metal",
@@ -1743,21 +1715,18 @@ CAPABILITIES += [
         "Power on a bare metal server.",
         _BM,
         ("baremetal_id",),
-        destructive=True,
     ),
     _cap(
         "vultr.halt_bare_metal",
         "Hard stop a bare metal server.",
         _BM,
         ("baremetal_id",),
-        destructive=True,
     ),
     _cap(
         "vultr.reboot_bare_metal",
         "Reboot a bare metal server.",
         _BM,
         ("baremetal_id",),
-        destructive=True,
     ),
     _cap(
         "vultr.reinstall_bare_metal",
@@ -1771,21 +1740,18 @@ CAPABILITIES += [
         "Power on several bare metal servers at once.",
         _BARE_METAL_IDS,
         ("baremetal_ids",),
-        destructive=True,
     ),
     _cap(
         "vultr.halt_bare_metals",
         "Hard stop several bare metal servers at once.",
         _BARE_METAL_IDS,
         ("baremetal_ids",),
-        destructive=True,
     ),
     _cap(
         "vultr.reboot_bare_metals",
         "Reboot several bare metal servers at once.",
         _BARE_METAL_IDS,
         ("baremetal_ids",),
-        destructive=True,
     ),
     _cap(
         "vultr.list_bare_metal_upgrades",
@@ -1804,14 +1770,12 @@ CAPABILITIES += [
         "Attach a VPC to a bare metal server.",
         {**_BM, "vpc_id": _VPC_ID},
         ("baremetal_id", "vpc_id"),
-        destructive=True,
     ),
     _cap(
         "vultr.detach_bare_metal_vpc",
         "Detach a VPC from a bare metal server.",
         {**_BM, "vpc_id": _VPC_ID},
         ("baremetal_id", "vpc_id"),
-        destructive=True,
     ),
     # ---- block storage ----------------------------------------------------
     _cap(
@@ -1829,7 +1793,6 @@ CAPABILITIES += [
             "label": _str("New volume label."),
         },
         ("block_id",),
-        destructive=True,
     ),
     _cap(
         "vultr.delete_block",
@@ -1857,7 +1820,6 @@ CAPABILITIES += [
             "description": _str("Optional snapshot description."),
         },
         ("block_id",),
-        destructive=True,
     ),
     _cap(
         "vultr.update_block_snapshot",
@@ -1867,7 +1829,6 @@ CAPABILITIES += [
             "description": _str("New snapshot description."),
         },
         ("block_snapshot_id", "description"),
-        destructive=True,
     ),
     _cap(
         "vultr.delete_block_snapshot",
@@ -1891,7 +1852,6 @@ CAPABILITIES += [
             "description": _str("New snapshot description."),
         },
         ("snapshot_id", "description"),
-        destructive=True,
     ),
     _cap(
         "vultr.create_snapshot_from_url",
@@ -1902,7 +1862,6 @@ CAPABILITIES += [
             "uefi": _bool("Boot the imported image with UEFI."),
         },
         ("url",),
-        destructive=True,
     ),
     # ---- ssh keys ---------------------------------------------------------
     _cap(
@@ -1920,7 +1879,6 @@ CAPABILITIES += [
             "ssh_key": _str("New OpenSSH public key contents."),
         },
         ("ssh_key_id",),
-        destructive=True,
     ),
     # ---- startup scripts --------------------------------------------------
     _cap("vultr.list_startup_scripts", "List startup scripts.", _PAGING),
@@ -1939,7 +1897,6 @@ CAPABILITIES += [
             "type": _str("Script kind.", enum=["boot", "pxe"]),
         },
         ("name", "script"),
-        destructive=True,
     ),
     _cap(
         "vultr.update_startup_script",
@@ -1951,7 +1908,6 @@ CAPABILITIES += [
             "type": _str("Script kind.", enum=["boot", "pxe"]),
         },
         ("startup_script_id",),
-        destructive=True,
     ),
     _cap(
         "vultr.delete_startup_script",
@@ -1968,7 +1924,6 @@ CAPABILITIES += [
         "Import a custom ISO from a public URL.",
         {"url": _str("Public HTTP or HTTPS URL of the ISO file.")},
         ("url",),
-        destructive=True,
     ),
     _cap(
         "vultr.delete_iso",
@@ -1989,14 +1944,12 @@ CAPABILITIES += [
         "vultr.create_firewall_group",
         "Create a firewall group.",
         {"description": _str("Human-readable group description.")},
-        destructive=True,
     ),
     _cap(
         "vultr.update_firewall_group",
         "Change the description of a firewall group.",
         {**_FW, "description": _str("New group description.")},
         ("firewall_group_id", "description"),
-        destructive=True,
     ),
     _cap(
         "vultr.delete_firewall_group",
@@ -2033,7 +1986,6 @@ CAPABILITIES += [
             "notes": _str("Free-form note on the rule."),
         },
         ("firewall_group_id", "ip_type", "protocol", "subnet", "subnet_size"),
-        destructive=True,
     ),
     _cap(
         "vultr.delete_firewall_rule",
@@ -2059,14 +2011,12 @@ CAPABILITIES += [
             "label": _str("Human-readable label."),
         },
         ("region", "ip_type"),
-        destructive=True,
     ),
     _cap(
         "vultr.update_reserved_ip",
         "Change the label of a reserved IP.",
         {"reserved_ip_id": _RESERVED_IP_ID, "label": _str("New label.")},
         ("reserved_ip_id", "label"),
-        destructive=True,
     ),
     _cap(
         "vultr.delete_reserved_ip",
@@ -2083,21 +2033,18 @@ CAPABILITIES += [
             "label": _str("Human-readable label."),
         },
         ("ip_address",),
-        destructive=True,
     ),
     _cap(
         "vultr.attach_reserved_ip",
         "Attach a reserved IP to an instance.",
         {"reserved_ip_id": _RESERVED_IP_ID, "instance_id": _INSTANCE_ID},
         ("reserved_ip_id", "instance_id"),
-        destructive=True,
     ),
     _cap(
         "vultr.detach_reserved_ip",
         "Detach a reserved IP from its instance.",
         {"reserved_ip_id": _RESERVED_IP_ID},
         ("reserved_ip_id",),
-        destructive=True,
     ),
     # ---- vpcs -------------------------------------------------------------
     _cap("vultr.list_vpcs", "List VPC networks.", _PAGING),
@@ -2112,14 +2059,12 @@ CAPABILITIES += [
             "v4_subnet_mask": _int("IPv4 prefix length, such as 24."),
         },
         ("region",),
-        destructive=True,
     ),
     _cap(
         "vultr.update_vpc",
         "Change the description of a VPC.",
         {"vpc_id": _VPC_ID, "description": _str("New VPC description.")},
         ("vpc_id", "description"),
-        destructive=True,
     ),
     _cap(
         "vultr.delete_vpc",
@@ -2147,14 +2092,12 @@ CAPABILITIES += [
         "Create a load balancer. Adds cost.",
         {"region": _REGION_ID, **_LB_FIELDS},
         ("region",),
-        destructive=True,
     ),
     _cap(
         "vultr.update_load_balancer",
         "Update a load balancer's settings.",
         {**_LB, **_LB_FIELDS},
         ("load_balancer_id",),
-        destructive=True,
     ),
     _cap(
         "vultr.delete_load_balancer",
@@ -2196,7 +2139,6 @@ CAPABILITIES += [
             "backend_protocol",
             "backend_port",
         ),
-        destructive=True,
     ),
     _cap(
         "vultr.delete_load_balancer_forwarding_rule",
@@ -2227,7 +2169,6 @@ CAPABILITIES += [
             ),
         },
         ("load_balancer_id", "firewall_rules"),
-        destructive=True,
     ),
     _cap(
         "vultr.delete_load_balancer_firewall_rule",
@@ -2257,7 +2198,6 @@ CAPABILITIES += [
         "Turn DNSSEC on or off for a domain.",
         {**_DOMAIN, "dns_sec": _str("DNSSEC state.", enum=["enabled", "disabled"])},
         ("domain", "dns_sec"),
-        destructive=True,
     ),
     _cap(
         "vultr.delete_dns_domain",
@@ -2278,7 +2218,6 @@ CAPABILITIES += [
             "email": _str("Administrative contact email."),
         },
         ("domain",),
-        destructive=True,
     ),
     _cap(
         "vultr.get_dns_dnssec",
@@ -2310,7 +2249,6 @@ CAPABILITIES += [
             ),
         },
         ("cluster_id",),
-        destructive=True,
     ),
     _cap(
         "vultr.list_kubernetes_cluster_upgrades",
@@ -2359,14 +2297,12 @@ CAPABILITIES += [
             **_NODE_POOL_FIELDS,
         },
         ("cluster_id", "node_quantity", "label", "plan"),
-        destructive=True,
     ),
     _cap(
         "vultr.update_kubernetes_node_pool",
         "Resize or reconfigure a VKE node pool.",
         {**_POOL, **_NODE_POOL_FIELDS},
         ("cluster_id", "node_pool_id"),
-        destructive=True,
     ),
     _cap(
         "vultr.delete_kubernetes_node_pool",
@@ -2412,7 +2348,6 @@ CAPABILITIES += [
         "Add a Kubernetes label to a VKE node pool.",
         {**_POOL, "key": _str("Label key."), "value": _str("Label value.")},
         ("cluster_id", "node_pool_id", "key", "value"),
-        destructive=True,
     ),
     _cap(
         "vultr.delete_kubernetes_node_pool_label",
@@ -2445,7 +2380,6 @@ CAPABILITIES += [
             ),
         },
         ("cluster_id", "node_pool_id", "key", "value", "effect"),
-        destructive=True,
     ),
     _cap(
         "vultr.delete_kubernetes_node_pool_taint",
@@ -2466,14 +2400,12 @@ CAPABILITIES += [
             "label": _str("Human-readable subscription label."),
         },
         ("cluster_id",),
-        destructive=True,
     ),
     _cap(
         "vultr.update_object_storage",
         "Change the label of an object-storage subscription.",
         {**_OBJ, "label": _str("New subscription label.")},
         ("object_storage_id", "label"),
-        destructive=True,
     ),
     _cap(
         "vultr.delete_object_storage",
@@ -2521,7 +2453,6 @@ CAPABILITIES += [
             "enable_object_lock": _bool("Enable object lock. Requires versioning."),
         },
         ("object_storage_id", "name"),
-        destructive=True,
     ),
     _cap(
         "vultr.delete_object_storage_bucket",
@@ -2632,7 +2563,6 @@ CAPABILITIES += [
             **_DB_FIELDS,
         },
         ("database_engine", "database_engine_version", "region", "plan", "label"),
-        destructive=True,
     ),
     _cap(
         "vultr.get_database",
@@ -2649,7 +2579,6 @@ CAPABILITIES += [
             "cluster_time_zone": _str("Cluster time zone, such as UTC or Europe/Oslo."),
         },
         ("database_id",),
-        destructive=True,
     ),
     _cap(
         "vultr.delete_database",
@@ -2686,7 +2615,6 @@ CAPABILITIES += [
             ),
         },
         ("database_id", "username"),
-        destructive=True,
     ),
     _cap(
         "vultr.get_database_user",
@@ -2727,7 +2655,6 @@ CAPABILITIES += [
             ),
         },
         ("database_id", "username"),
-        destructive=True,
     ),
     _cap(
         "vultr.list_database_dbs",
@@ -2740,7 +2667,6 @@ CAPABILITIES += [
         "Create a logical database in a MySQL or PostgreSQL cluster.",
         {**_DB, "name": _str("New logical database name.")},
         ("database_id", "name"),
-        destructive=True,
     ),
     _cap(
         "vultr.get_database_db",
@@ -2766,7 +2692,6 @@ CAPABILITIES += [
         "Create a topic in a Kafka cluster.",
         {**_DB, "name": _str("New topic name."), **_DB_TOPIC_FIELDS},
         ("database_id", "name", *_DB_TOPIC_FIELDS),
-        destructive=True,
     ),
     _cap(
         "vultr.get_database_topic",
@@ -2779,7 +2704,6 @@ CAPABILITIES += [
         "Change partitions, replication or retention of a Kafka topic.",
         {**_DB, "topic_name": _DB_TOPIC_NAME, **_DB_TOPIC_FIELDS},
         ("database_id", "topic_name", *_DB_TOPIC_FIELDS),
-        destructive=True,
     ),
     _cap(
         "vultr.delete_database_topic",
@@ -2804,7 +2728,6 @@ CAPABILITIES += [
             **_DB_QUOTA_FIELDS,
         },
         ("database_id", "client_id", "user", *_DB_QUOTA_FIELDS),
-        destructive=True,
     ),
     _cap(
         "vultr.get_database_quota",
@@ -2817,7 +2740,6 @@ CAPABILITIES += [
         "Change the limits of a Kafka client quota.",
         {**_DB_QUOTA_KEY, **_DB_QUOTA_FIELDS},
         ("database_id", "client_id", "username"),
-        destructive=True,
     ),
     _cap(
         "vultr.delete_database_quota",
@@ -2837,7 +2759,6 @@ CAPABILITIES += [
         "Apply pending maintenance updates now. May restart the cluster.",
         _DB,
         ("database_id",),
-        destructive=True,
     ),
     _cap(
         "vultr.list_database_available_connectors",
@@ -2870,7 +2791,6 @@ CAPABILITIES += [
             "config": _obj("Connector settings from get_database_connector_schema."),
         },
         ("database_id", "name", "class", "topics"),
-        destructive=True,
     ),
     _cap(
         "vultr.get_database_connector",
@@ -2887,7 +2807,6 @@ CAPABILITIES += [
             "config": _obj("Connector settings from get_database_connector_schema."),
         },
         ("database_id", "connector_name"),
-        destructive=True,
     ),
     _cap(
         "vultr.delete_database_connector",
@@ -2907,21 +2826,18 @@ CAPABILITIES += [
         "Restart a Kafka Connect connector.",
         _DB_CONNECTOR,
         ("database_id", "connector_name"),
-        destructive=True,
     ),
     _cap(
         "vultr.pause_database_connector",
         "Pause a Kafka Connect connector.",
         _DB_CONNECTOR,
         ("database_id", "connector_name"),
-        destructive=True,
     ),
     _cap(
         "vultr.resume_database_connector",
         "Resume a paused Kafka Connect connector.",
         _DB_CONNECTOR,
         ("database_id", "connector_name"),
-        destructive=True,
     ),
     _cap(
         "vultr.restart_database_connector_task",
@@ -2931,7 +2847,6 @@ CAPABILITIES += [
             "task_id": _int("Task id from get_database_connector_status."),
         },
         ("database_id", "connector_name", "task_id"),
-        destructive=True,
     ),
     _cap(
         "vultr.list_database_alerts",
@@ -2980,7 +2895,6 @@ CAPABILITIES += [
             "label": _str("Human-readable replica label."),
         },
         ("database_id", "region", "label"),
-        destructive=True,
     ),
     _cap(
         "vultr.promote_database_read_replica",
@@ -3000,7 +2914,6 @@ CAPABILITIES += [
         "Restore a backup into a new managed database cluster. Adds cost.",
         {**_DB, "label": _str("Label for the new cluster."), **_DB_RESTORE_FIELDS},
         ("database_id", "label"),
-        destructive=True,
     ),
     _cap(
         "vultr.fork_database",
@@ -3013,7 +2926,6 @@ CAPABILITIES += [
             **_DB_RESTORE_FIELDS,
         },
         ("database_id", "label", "region", "plan"),
-        destructive=True,
     ),
     _cap(
         "vultr.list_database_connection_pools",
@@ -3026,7 +2938,6 @@ CAPABILITIES += [
         "Create a PgBouncer connection pool.",
         {**_DB, "name": _str("New pool name."), **_DB_POOL_FIELDS},
         ("database_id", "name", *_DB_POOL_FIELDS),
-        destructive=True,
     ),
     _cap(
         "vultr.get_database_connection_pool",
@@ -3039,7 +2950,6 @@ CAPABILITIES += [
         "Change a PgBouncer connection pool.",
         {**_DB, "pool_name": _DB_POOL_NAME, **_DB_POOL_FIELDS},
         ("database_id", "pool_name"),
-        destructive=True,
     ),
     _cap(
         "vultr.delete_database_connection_pool",
@@ -3059,7 +2969,6 @@ CAPABILITIES += [
         "Set engine options of a managed database. May restart the cluster.",
         {**_DB, **_DB_OPTIONS},
         ("database_id", "options"),
-        destructive=True,
     ),
     _cap(
         "vultr.get_database_kafka_rest_options",
@@ -3072,7 +2981,6 @@ CAPABILITIES += [
         "Set Kafka REST proxy options.",
         {**_DB, **_DB_OPTIONS},
         ("database_id", "options"),
-        destructive=True,
     ),
     _cap(
         "vultr.get_database_schema_registry_options",
@@ -3085,7 +2993,6 @@ CAPABILITIES += [
         "Set Kafka schema registry options.",
         {**_DB, **_DB_OPTIONS},
         ("database_id", "options"),
-        destructive=True,
     ),
     _cap(
         "vultr.get_database_kafka_connect_options",
@@ -3098,7 +3005,6 @@ CAPABILITIES += [
         "Set Kafka Connect options.",
         {**_DB, **_DB_OPTIONS},
         ("database_id", "options"),
-        destructive=True,
     ),
     _cap(
         "vultr.list_database_versions",
@@ -3150,7 +3056,6 @@ CAPABILITIES += [
         "Create a NAT gateway for a VPC. Adds cost.",
         {**_NAT_VPC, **_NAT_GATEWAY_FIELDS},
         ("vpc_id",),
-        destructive=True,
     ),
     _cap(
         "vultr.get_vpc_nat_gateway",
@@ -3163,7 +3068,6 @@ CAPABILITIES += [
         "Change the label or tag of a VPC NAT gateway.",
         {**_NAT, **_NAT_GATEWAY_FIELDS},
         ("vpc_id", "nat_gateway_id"),
-        destructive=True,
     ),
     _cap(
         "vultr.delete_vpc_nat_gateway",
@@ -3190,7 +3094,6 @@ CAPABILITIES += [
             "notes": _str("Free-form note on the rule."),
         },
         ("vpc_id", "nat_gateway_id", "protocol", "port", "subnet", "subnet_size"),
-        destructive=True,
     ),
     _cap(
         "vultr.get_nat_gateway_firewall_rule",
@@ -3203,7 +3106,6 @@ CAPABILITIES += [
         "Change the note on a NAT gateway firewall rule.",
         {**_NAT_FW, "notes": _str("New note on the rule.")},
         ("vpc_id", "nat_gateway_id", "nat_rule_id", "notes"),
-        destructive=True,
     ),
     _cap(
         "vultr.delete_nat_gateway_firewall_rule",
@@ -3231,7 +3133,6 @@ CAPABILITIES += [
             "external_port",
             "internal_port",
         ),
-        destructive=True,
     ),
     _cap(
         "vultr.get_nat_gateway_port_forwarding_rule",
@@ -3244,7 +3145,6 @@ CAPABILITIES += [
         "Change a NAT gateway port forwarding rule.",
         {**_NAT_PF, **_NAT_PFR_FIELDS},
         ("vpc_id", "nat_gateway_id", "nat_rule_id"),
-        destructive=True,
     ),
     _cap(
         "vultr.delete_nat_gateway_port_forwarding_rule",
@@ -3287,7 +3187,6 @@ CAPABILITIES += [
             "origin_domain": _str("Origin hostname, such as www.example.com."),
         },
         ("label", "origin_scheme", "origin_domain"),
-        destructive=True,
     ),
     _cap(
         "vultr.get_cdn_pull_zone",
@@ -3300,7 +3199,6 @@ CAPABILITIES += [
         "Change settings of a CDN pull zone.",
         {**_PULL, **_CDN_FIELDS},
         ("pull_zone_id",),
-        destructive=True,
     ),
     _cap(
         "vultr.delete_cdn_pull_zone",
@@ -3325,7 +3223,6 @@ CAPABILITIES += [
         "Create a CDN push zone. Adds cost.",
         _CDN_FIELDS,
         ("label",),
-        destructive=True,
     ),
     _cap(
         "vultr.get_cdn_push_zone",
@@ -3338,7 +3235,6 @@ CAPABILITIES += [
         "Change settings of a CDN push zone.",
         {**_PUSH, **_CDN_FIELDS},
         ("push_zone_id",),
-        destructive=True,
     ),
     _cap(
         "vultr.delete_cdn_push_zone",
@@ -3392,7 +3288,6 @@ CAPABILITIES += [
             "plan": _VCR_PLAN,
         },
         ("name", "public", "region", "plan"),
-        destructive=True,
     ),
     _cap(
         "vultr.get_registry",
@@ -3405,7 +3300,6 @@ CAPABILITIES += [
         "Change visibility or plan of a container registry.",
         {**_VCR, "public": _bool("Allow anonymous pulls."), "plan": _VCR_PLAN},
         ("registry_id",),
-        destructive=True,
     ),
     _cap(
         "vultr.delete_registry",
@@ -3431,7 +3325,6 @@ CAPABILITIES += [
         "Change the description of an image repository.",
         {**_VCR_REPO, "description": _str("New repository description.")},
         ("registry_id", "image_name", "description"),
-        destructive=True,
     ),
     _cap(
         "vultr.delete_registry_repository",
@@ -3473,7 +3366,6 @@ CAPABILITIES += [
             "region": _ref(_REGISTRY_REGION, "Region name from list_registry_regions."),
         },
         ("registry_id", "region"),
-        destructive=True,
     ),
     _cap(
         "vultr.get_registry_replication",
@@ -3493,7 +3385,6 @@ CAPABILITIES += [
         "Set when the registry retention policy runs.",
         {**_VCR, "cron": _str("Cron expression, such as 0 0 * * 0 for weekly.")},
         ("registry_id", "cron"),
-        destructive=True,
     ),
     _cap(
         "vultr.execute_registry_retention",
@@ -3529,7 +3420,6 @@ CAPABILITIES += [
             "untagged": _bool("Also apply the rule to untagged artifacts."),
         },
         ("registry_id", "rule_type"),
-        destructive=True,
     ),
     _cap(
         "vultr.get_registry_retention_rule",
@@ -3546,7 +3436,6 @@ CAPABILITIES += [
             "disabled": _bool("True to disable the rule."),
         },
         ("registry_id", "retention_rule_id", "disabled"),
-        destructive=True,
     ),
     _cap(
         "vultr.delete_registry_retention_rule",
@@ -3579,7 +3468,6 @@ CAPABILITIES += [
             "access": _obj("Access object with action, resource and effect."),
         },
         ("registry_id", "robot_name"),
-        destructive=True,
     ),
     _cap(
         "vultr.delete_registry_robot",
@@ -3614,7 +3502,6 @@ CAPABILITIES += [
             "tags": _strs("Tags for the volume."),
         },
         ("region", "label", "storage_size"),
-        destructive=True,
     ),
     _cap(
         "vultr.get_vfs",
@@ -3627,7 +3514,6 @@ CAPABILITIES += [
         "Rename or grow a file system storage volume.",
         {**_VFS, "label": _str("New volume label."), "storage_size": _VFS_SIZE},
         ("vfs_id",),
-        destructive=True,
     ),
     _cap(
         "vultr.delete_vfs",
@@ -3647,7 +3533,6 @@ CAPABILITIES += [
         "Attach a file system storage volume to an instance.",
         {**_VFS, "target_id": _ref(_INSTANCE_ID, "Instance id from list_instances.")},
         ("vfs_id", "target_id"),
-        destructive=True,
     ),
     _cap(
         "vultr.get_vfs_attachment",
@@ -3660,7 +3545,6 @@ CAPABILITIES += [
         "Detach a file system storage volume from an instance.",
         {**_VFS, "target_id": _VFS_TARGET_ID},
         ("vfs_id", "target_id"),
-        destructive=True,
     ),
 ]
 
@@ -3678,7 +3562,6 @@ CAPABILITIES += [
         "Create a serverless inference subscription. Adds cost. Key is redacted.",
         {"label": _str("Human-readable subscription label.")},
         ("label",),
-        destructive=True,
     ),
     _cap(
         "vultr.get_inference",
@@ -3691,7 +3574,6 @@ CAPABILITIES += [
         "Rename a serverless inference subscription.",
         {**_INF, "label": _str("New subscription label.")},
         ("inference_id", "label"),
-        destructive=True,
     ),
     _cap(
         "vultr.delete_inference",
@@ -3729,7 +3611,6 @@ CAPABILITIES += [
             "service_user": _bool("Create an API-only service user without a login."),
         },
         ("email", "name"),
-        destructive=True,
     ),
     _cap(
         "vultr.get_user",
@@ -3742,7 +3623,6 @@ CAPABILITIES += [
         "Change an account user's details, password or permissions.",
         {**_USER, **_USER_FIELDS},
         ("user_id",),
-        destructive=True,
     ),
     _cap(
         "vultr.delete_user",
@@ -3811,7 +3691,6 @@ CAPABILITIES += [
         "Create an organization.",
         _ORG_FIELDS,
         ("name",),
-        destructive=True,
     ),
     _cap(
         "vultr.get_organization",
@@ -3824,7 +3703,6 @@ CAPABILITIES += [
         "Rename an organization.",
         {**_ORG, **_ORG_NAME},
         ("organization_id", "name"),
-        destructive=True,
     ),
     _cap(
         "vultr.delete_organization",
@@ -3838,7 +3716,6 @@ CAPABILITIES += [
         "Restore a deleted organization.",
         _ORG,
         ("organization_id",),
-        destructive=True,
     ),
     _cap(
         "vultr.remove_organization_user",
@@ -3852,14 +3729,12 @@ CAPABILITIES += [
         "Suspend a user's access to an organization.",
         _ORG_USER,
         ("organization_id", "user_id"),
-        destructive=True,
     ),
     _cap(
         "vultr.unsuspend_organization_user",
         "Restore a suspended user's access to an organization.",
         {**_ORG, "user_id": _SUSPENDED_USER_ID},
         ("organization_id", "user_id"),
-        destructive=True,
     ),
     _cap(
         "vultr.list_organization_suspended_users",
@@ -3876,7 +3751,6 @@ CAPABILITIES += [
             "permissions": _obj("Permissions object with an api_enabled flag."),
         },
         ("email_invited",),
-        destructive=True,
     ),
     _cap(
         "vultr.get_invitation",
@@ -3889,7 +3763,6 @@ CAPABILITIES += [
         "Send an organization invitation email again.",
         _INVITE,
         ("invitation_id",),
-        destructive=True,
     ),
     _cap("vultr.list_groups", "List IAM groups.", _PAGING),
     _cap(
@@ -3897,7 +3770,6 @@ CAPABILITIES += [
         "Create an IAM group.",
         _GROUP_FIELDS,
         ("display_name",),
-        destructive=True,
     ),
     _cap(
         "vultr.get_group",
@@ -3910,7 +3782,6 @@ CAPABILITIES += [
         "Rename or describe an IAM group.",
         {**_GROUP, **_GROUP_FIELDS},
         ("group_id",),
-        destructive=True,
     ),
     _cap(
         "vultr.delete_group",
@@ -3928,7 +3799,6 @@ CAPABILITIES += [
             "display_name": _str("Name to show for the member."),
         },
         ("group_id", "user_id"),
-        destructive=True,
     ),
     _cap(
         "vultr.remove_group_member",
@@ -3955,7 +3825,6 @@ CAPABILITIES += [
         "Create an IAM role.",
         _ROLE_FIELDS,
         ("name",),
-        destructive=True,
     ),
     _cap(
         "vultr.get_role", "Fetch one IAM role with its policies.", _ROLE, ("role_id",)
@@ -3965,7 +3834,6 @@ CAPABILITIES += [
         "Change an IAM role.",
         {**_ROLE, **_ROLE_FIELDS},
         ("role_id",),
-        destructive=True,
     ),
     _cap(
         "vultr.delete_role",
@@ -3979,7 +3847,6 @@ CAPABILITIES += [
         "Restore a deleted IAM role.",
         _ROLE,
         ("role_id",),
-        destructive=True,
     ),
     _cap("vultr.list_policies", "List IAM policies.", _PAGING),
     _cap(
@@ -3987,7 +3854,6 @@ CAPABILITIES += [
         "Create an IAM policy.",
         _POLICY_FIELDS,
         ("name", "policy_document"),
-        destructive=True,
     ),
     _cap("vultr.get_policy", "Fetch one IAM policy.", _POLICY, ("policy_id",)),
     _cap(
@@ -3995,7 +3861,6 @@ CAPABILITIES += [
         "Change an IAM policy and its document.",
         {**_POLICY, **_POLICY_FIELDS},
         ("policy_id",),
-        destructive=True,
     ),
     _cap(
         "vultr.delete_policy",
@@ -4009,7 +3874,6 @@ CAPABILITIES += [
         "Restore a deleted IAM policy.",
         _POLICY,
         ("policy_id",),
-        destructive=True,
     ),
     _cap(
         "vultr.list_role_policies",
@@ -4022,7 +3886,6 @@ CAPABILITIES += [
         "Attach an IAM policy to a role.",
         {**_ROLE, **_POLICY},
         ("role_id", "policy_id"),
-        destructive=True,
     ),
     _cap(
         "vultr.detach_role_policy",
@@ -4042,7 +3905,6 @@ CAPABILITIES += [
         "Assign an IAM role to a user.",
         {**_ROLE, **_IAM_USER},
         ("role_id", "user_id"),
-        destructive=True,
     ),
     _cap(
         "vultr.detach_role_user",
@@ -4062,7 +3924,6 @@ CAPABILITIES += [
         "Assign an IAM role to a group.",
         {**_ROLE, **_GROUP},
         ("role_id", "group_id"),
-        destructive=True,
     ),
     _cap(
         "vultr.detach_role_group",
@@ -4082,7 +3943,6 @@ CAPABILITIES += [
         "Attach an IAM policy directly to a user.",
         {**_POLICY, **_IAM_USER},
         ("policy_id", "user_id"),
-        destructive=True,
     ),
     _cap(
         "vultr.detach_policy_user",
@@ -4102,7 +3962,6 @@ CAPABILITIES += [
         "Attach an IAM policy directly to a group.",
         {**_POLICY, **_GROUP},
         ("policy_id", "group_id"),
-        destructive=True,
     ),
     _cap(
         "vultr.detach_policy_group",
@@ -4117,7 +3976,6 @@ CAPABILITIES += [
         "Let a user or group assume an IAM role, with optional conditions.",
         _TRUST_FIELDS,
         ("role_id",),
-        destructive=True,
     ),
     _cap(
         "vultr.get_role_trust", "Fetch one IAM role trust.", _TRUST, ("role_trust_id",)
@@ -4127,7 +3985,6 @@ CAPABILITIES += [
         "Change an IAM role trust's type, conditions or expiry.",
         {**_TRUST, **_TRUST_UPDATE},
         ("role_trust_id",),
-        destructive=True,
     ),
     _cap(
         "vultr.delete_role_trust",
@@ -4141,7 +3998,6 @@ CAPABILITIES += [
         "Restore a deleted IAM role trust.",
         _TRUST,
         ("role_trust_id",),
-        destructive=True,
     ),
     _cap(
         "vultr.list_role_trusts_by_role",
@@ -4196,7 +4052,6 @@ CAPABILITIES += [
         "Create an OIDC identity provider.",
         {"name": _str("Provider name.")},
         ("name",),
-        destructive=True,
     ),
     _cap(
         "vultr.get_oidc_provider",
@@ -4227,7 +4082,6 @@ CAPABILITIES += [
             )
         },
         ("issuer",),
-        destructive=True,
     ),
     _cap(
         "vultr.get_oidc_issuer",
@@ -4243,3 +4097,8 @@ CAPABILITIES += [
         destructive=True,
     ),
 ]
+
+from annotations import ANNOTATIONS
+from clawband_connector import annotations as _annotations
+
+CAPABILITIES = _annotations.apply(CAPABILITIES, ANNOTATIONS)

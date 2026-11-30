@@ -3153,6 +3153,6 @@ class TestCapabilityDeclarations:
             cid = cap["capability_id"]
             assert cid in scoped, cid
             if cap["required_scopes"] != ["read"]:
-                assert cap.get("destructive") is True, cid
+                assert cap["effect"] != "read", cid
         with pytest.raises(ExecutionError):
             adapter.execute("opsgenie.nope", {}, CREDS)

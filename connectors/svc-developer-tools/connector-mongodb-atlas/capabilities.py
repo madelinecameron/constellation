@@ -7,6 +7,10 @@ capabilities are flagged ``destructive: True`` so the agent confirms with the
 user before pausing/deleting clusters or rotating users.
 """
 
+from clawband_connector import annotations as _annotations
+
+from annotations import ANNOTATIONS
+
 _ORG_ID = {
     "type": "string",
     "x-enum-from": "mongodb_atlas.list_organizations",
@@ -257,7 +261,6 @@ CAPABILITIES = [
         "capability_id": "mongodb_atlas.create_project",
         "provider": "mongodb_atlas",
         "description": "Create a new Atlas project in an organization.",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "required": ["name", "org_id"],
@@ -310,7 +313,6 @@ CAPABILITIES = [
         "capability_id": "mongodb_atlas.create_cluster",
         "provider": "mongodb_atlas",
         "description": "Create a dedicated Atlas cluster (M10 and up).",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "required": [
@@ -360,7 +362,6 @@ CAPABILITIES = [
         "capability_id": "mongodb_atlas.update_cluster",
         "provider": "mongodb_atlas",
         "description": "Patch a cluster (resize, version bump, toggle backup, etc.).",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "required": ["group_id", "cluster_name"],
@@ -394,7 +395,6 @@ CAPABILITIES = [
         "capability_id": "mongodb_atlas.pause_cluster",
         "provider": "mongodb_atlas",
         "description": "Pause a cluster to stop compute billing (M10+ only).",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "required": ["group_id", "cluster_name"],
@@ -409,7 +409,6 @@ CAPABILITIES = [
         "capability_id": "mongodb_atlas.resume_cluster",
         "provider": "mongodb_atlas",
         "description": "Resume a paused cluster and restart compute billing.",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "required": ["group_id", "cluster_name"],
@@ -439,7 +438,6 @@ CAPABILITIES = [
         "capability_id": "mongodb_atlas.create_database_user",
         "provider": "mongodb_atlas",
         "description": "Create a database user with one or more built-in roles.",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "required": [
@@ -573,7 +571,6 @@ CAPABILITIES = [
         "capability_id": "mongodb_atlas.add_ip_access_entry",
         "provider": "mongodb_atlas",
         "description": "Add one or more IPs, CIDR blocks, or AWS security groups to the project access list.",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "required": ["group_id", "entries"],
@@ -627,7 +624,6 @@ CAPABILITIES = [
         "capability_id": "mongodb_atlas.take_snapshot",
         "provider": "mongodb_atlas",
         "description": "Take an on-demand snapshot of a cluster (returns PENDING; poll list_backups).",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "required": [
@@ -712,7 +708,6 @@ CAPABILITIES = [
         "capability_id": "mongodb_atlas.acknowledge_alert",
         "provider": "mongodb_atlas",
         "description": "Acknowledge an alert until a given time.",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "required": ["group_id", "alert_id"],
@@ -766,7 +761,6 @@ CAPABILITIES = [
         "capability_id": "mongodb_atlas.create_search_index",
         "provider": "mongodb_atlas",
         "description": "Create an Atlas Search index (text or vector search).",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "required": [
@@ -1225,7 +1219,6 @@ ORGANIZATION_CAPABILITIES = [
             },
         },
         required=["name"],
-        destructive=True,
     ),
     _cap(
         "update_organization",
@@ -1243,7 +1236,6 @@ ORGANIZATION_CAPABILITIES = [
             },
         },
         required=["org_id", "name"],
-        destructive=True,
     ),
     _cap(
         "delete_organization",
@@ -1311,7 +1303,6 @@ ORGANIZATION_CAPABILITIES = [
             },
         },
         required=["org_id"],
-        destructive=True,
     ),
 ]
 
@@ -1334,7 +1325,6 @@ PROJECT_CAPABILITIES = [
             },
         },
         required=["group_id"],
-        destructive=True,
     ),
     _cap(
         "delete_project",
@@ -1376,7 +1366,6 @@ PROJECT_CAPABILITIES = [
             "value": {"type": "integer", "description": "New value for the limit."},
         },
         required=["group_id", "limit_name", "value"],
-        destructive=True,
     ),
     _cap(
         "delete_project_limit",
@@ -1453,7 +1442,6 @@ CLOUD_USER_CAPABILITIES = [
             "team_ids": _TEAM_IDS,
         },
         required=["org_id", "username", "org_roles"],
-        destructive=True,
     ),
     _cap(
         "update_org_user",
@@ -1488,7 +1476,6 @@ CLOUD_USER_CAPABILITIES = [
             },
         },
         required=["org_id", "user_id", "org_role"],
-        destructive=True,
     ),
     _cap(
         "remove_org_user_role",
@@ -1553,7 +1540,6 @@ CLOUD_USER_CAPABILITIES = [
             },
         },
         required=["group_id", "username", "roles"],
-        destructive=True,
     ),
     _cap(
         "remove_project_user",
@@ -1567,7 +1553,6 @@ CLOUD_USER_CAPABILITIES = [
         "Grant one project role to a user.",
         {"group_id": _GROUP_ID, "user_id": _PROJECT_USER_ID, "group_role": _GROUP_ROLE},
         required=["group_id", "user_id", "group_role"],
-        destructive=True,
     ),
     _cap(
         "remove_project_user_role",
@@ -1596,7 +1581,6 @@ CLOUD_USER_CAPABILITIES = [
         "Add an organization user to a team.",
         {"org_id": _ORG_ID, "team_id": _TEAM_ID, "user_id": _ORG_USER_ID},
         required=["org_id", "team_id", "user_id"],
-        destructive=True,
     ),
     _cap(
         "remove_team_user",
@@ -1648,7 +1632,6 @@ TEAM_CAPABILITIES = [
             },
         },
         required=["org_id", "name", "usernames"],
-        destructive=True,
     ),
     _cap(
         "rename_team",
@@ -1659,7 +1642,6 @@ TEAM_CAPABILITIES = [
             "name": {"type": "string", "minLength": 1, "description": "New team name."},
         },
         required=["org_id", "team_id", "name"],
-        destructive=True,
     ),
     _cap(
         "delete_team",
@@ -1708,7 +1690,6 @@ TEAM_CAPABILITIES = [
             },
         },
         required=["group_id", "teams"],
-        destructive=True,
     ),
     _cap(
         "update_project_team_roles",
@@ -1780,7 +1761,6 @@ DATABASE_ACCESS_CAPABILITIES = [
             "inherited_roles": _INHERITED_ROLES,
         },
         required=["group_id", "role_name"],
-        destructive=True,
     ),
     _cap(
         "update_custom_db_role",
@@ -1864,7 +1844,6 @@ ALERT_CAPABILITIES = [
             },
         },
         required=["group_id", "alert_config"],
-        destructive=True,
     ),
     _cap(
         "update_alert_config",
@@ -1890,7 +1869,6 @@ ALERT_CAPABILITIES = [
             },
         },
         required=["group_id", "alert_config_id", "alert_config"],
-        destructive=True,
     ),
     _cap(
         "toggle_alert_config",
@@ -1904,7 +1882,6 @@ ALERT_CAPABILITIES = [
             },
         },
         required=["group_id", "alert_config_id", "enabled"],
-        destructive=True,
     ),
     _cap(
         "delete_alert_config",
@@ -2049,21 +2026,18 @@ CLUSTER_OPERATION_CAPABILITIES = [
             },
         },
         required=["group_id", "cluster_name", "patch"],
-        destructive=True,
     ),
     _cap(
         "restart_cluster_primaries",
         "Trigger a rolling restart of the primary nodes in a cluster.",
         _GROUP_CLUSTER["properties"],
         required=["group_id", "cluster_name"],
-        destructive=True,
     ),
     _cap(
         "upgrade_shared_cluster",
         "Upgrade a shared tier cluster to a dedicated tier.",
         {"group_id": _GROUP_ID, "cluster": _CLUSTER_OBJECT},
         required=["group_id", "cluster"],
-        destructive=True,
     ),
     _cap(
         "pin_feature_compatibility_version",
@@ -2077,7 +2051,6 @@ CLUSTER_OPERATION_CAPABILITIES = [
             },
         },
         required=["group_id", "cluster_name"],
-        destructive=True,
     ),
     _cap(
         "unpin_feature_compatibility_version",
@@ -2107,7 +2080,6 @@ CLUSTER_OPERATION_CAPABILITIES = [
             },
         },
         required=["group_id", "cluster_name", "grant_type", "expiration_time"],
-        destructive=True,
     ),
     _cap(
         "revoke_mongodb_employee_access",
@@ -2121,7 +2093,6 @@ CLUSTER_OPERATION_CAPABILITIES = [
         "Load the MongoDB sample dataset into a cluster.",
         _GROUP_CLUSTER["properties"],
         required=["group_id", "cluster_name"],
-        destructive=True,
     ),
     _cap(
         "get_sample_dataset_load",
@@ -2161,7 +2132,6 @@ CLUSTER_OPERATION_CAPABILITIES = [
             },
         },
         required=["group_id", "cluster_name", "db", "collection", "keys"],
-        destructive=True,
     ),
     _cap(
         "start_outage_simulation",
@@ -2196,7 +2166,6 @@ CLUSTER_OPERATION_CAPABILITIES = [
             },
         },
         required=["group_id", "cluster_name", "outage_filters"],
-        destructive=True,
     ),
     _cap(
         "get_outage_simulation",
@@ -2209,7 +2178,6 @@ CLUSTER_OPERATION_CAPABILITIES = [
         "End the outage simulation running on a cluster.",
         _GROUP_CLUSTER["properties"],
         required=["group_id", "cluster_name"],
-        destructive=True,
     ),
     _cap(
         "get_aws_custom_dns",
@@ -2228,7 +2196,6 @@ CLUSTER_OPERATION_CAPABILITIES = [
             },
         },
         required=["group_id", "enabled"],
-        destructive=True,
     ),
 ]
 
@@ -2273,7 +2240,6 @@ FLEX_CAPABILITIES = [
             "tags": _TAGS,
         },
         required=["group_id", "name", "backing_provider_name", "region_name"],
-        destructive=True,
     ),
     _cap(
         "update_flex_cluster",
@@ -2288,7 +2254,6 @@ FLEX_CAPABILITIES = [
             "tags": _TAGS,
         },
         required=["group_id", "name"],
-        destructive=True,
     ),
     _cap(
         "delete_flex_cluster",
@@ -2302,7 +2267,6 @@ FLEX_CAPABILITIES = [
         "Upgrade a Flex cluster to a dedicated cluster.",
         {"group_id": _GROUP_ID, "cluster": _CLUSTER_OBJECT},
         required=["group_id", "cluster"],
-        destructive=True,
     ),
 ]
 
@@ -2332,7 +2296,6 @@ SEARCH_CAPABILITIES = [
             },
         },
         required=["group_id", "cluster_name", "index_id", "definition"],
-        destructive=True,
     ),
     _cap(
         "get_search_index_by_name",
@@ -2364,7 +2327,6 @@ SEARCH_CAPABILITIES = [
             "index_name",
             "definition",
         ],
-        destructive=True,
     ),
     _cap(
         "delete_search_index_by_name",
@@ -2390,14 +2352,12 @@ SEARCH_CAPABILITIES = [
         "Deploy dedicated Search Nodes for a cluster.",
         {**_GROUP_CLUSTER["properties"], "specs": _SEARCH_NODE_SPECS},
         required=["group_id", "cluster_name", "specs"],
-        destructive=True,
     ),
     _cap(
         "update_search_deployment",
         "Resize the dedicated Search Nodes of a cluster.",
         {**_GROUP_CLUSTER["properties"], "specs": _SEARCH_NODE_SPECS},
         required=["group_id", "cluster_name", "specs"],
-        destructive=True,
     ),
     _cap(
         "delete_search_deployment",
@@ -2975,7 +2935,6 @@ BACKUP_CAPABILITIES = [
             },
         },
         required=["group_id", "cloud_provider", "region_name"],
-        destructive=True,
     ),
     _cap(
         "get_backup_private_endpoint",
@@ -3040,7 +2999,6 @@ BACKUP_CAPABILITIES = [
             },
         },
         required=["group_id", "cloud_provider"],
-        destructive=True,
     ),
     _cap(
         "get_backup_export_bucket",
@@ -3060,7 +3018,6 @@ BACKUP_CAPABILITIES = [
             },
         },
         required=["group_id", "export_bucket_id", "require_private_networking"],
-        destructive=True,
     ),
     _cap(
         "delete_backup_export_bucket",
@@ -3166,7 +3123,6 @@ BACKUP_CAPABILITIES = [
             },
         },
         required=["group_id", "cluster_name", "snapshot_id", "export_bucket_id"],
-        destructive=True,
     ),
     _cap(
         "get_backup_export",
@@ -3203,7 +3159,6 @@ BACKUP_CAPABILITIES = [
             "restore_job_id": _RESTORE_JOB_ID,
         },
         required=["group_id", "cluster_name", "restore_job_id"],
-        destructive=True,
     ),
     _cap(
         "get_backup_schedule",
@@ -3223,7 +3178,6 @@ BACKUP_CAPABILITIES = [
             },
         },
         required=["group_id", "cluster_name", "schedule"],
-        destructive=True,
     ),
     _cap(
         "delete_backup_schedule",
@@ -3267,7 +3221,6 @@ BACKUP_CAPABILITIES = [
             "retention_unit",
             "retention_value",
         ],
-        destructive=True,
     ),
     _cap(
         "delete_snapshot",
@@ -3539,7 +3492,6 @@ FLEX_BACKUP_CAPABILITIES = [
         "Start a download job for one Flex cluster snapshot. The download link is not returned.",
         {"group_id": _GROUP_ID, "name": _FLEX_NAME, "snapshot_id": _FLEX_SNAPSHOT_ID},
         required=["group_id", "name", "snapshot_id"],
-        destructive=True,
     ),
     _cap(
         "list_flex_restore_jobs",
@@ -4189,7 +4141,6 @@ COLLECTION_METRICS_CAPABILITIES = [
             },
         },
         required=["group_id", "cluster_name", "namespaces"],
-        destructive=True,
     ),
     _cap(
         "unpin_namespaces",
@@ -4359,14 +4310,12 @@ PERFORMANCE_CAPABILITIES = [
         "Let Atlas manage the slow operation threshold of a project.",
         {"group_id": _GROUP_ID},
         required=["group_id"],
-        destructive=True,
     ),
     _cap(
         "disable_managed_slow_ms",
         "Stop Atlas from managing the slow operation threshold of a project.",
         {"group_id": _GROUP_ID},
         required=["group_id"],
-        destructive=True,
     ),
 ]
 
@@ -4485,7 +4434,6 @@ QUERY_SHAPE_CAPABILITIES = [
             },
         },
         required=["group_id", "cluster_name", "query_shape_hash", "status"],
-        destructive=True,
     ),
 ]
 
@@ -4509,7 +4457,6 @@ CLUSTER_SETTINGS_CAPABILITIES = [
             },
         },
         required=["group_id", "cluster_name", "adaptive_settings_overrides"],
-        destructive=True,
     ),
     _cap(
         "list_overload_simulations",
@@ -4530,7 +4477,6 @@ CLUSTER_SETTINGS_CAPABILITIES = [
             },
         },
         required=["group_id", "cluster_name", "duration_seconds"],
-        destructive=True,
     ),
     _cap(
         "get_overload_simulation",
@@ -4586,7 +4532,6 @@ CLUSTER_SETTINGS_CAPABILITIES = [
             },
         },
         required=["group_id", "cluster_name", "custom_zone_mappings"],
-        destructive=True,
     ),
     _cap(
         "delete_custom_zone_mappings",
@@ -4629,7 +4574,6 @@ CLUSTER_SETTINGS_CAPABILITIES = [
             },
         },
         required=["group_id", "cluster_name", "db", "collection", "custom_shard_key"],
-        destructive=True,
     ),
     _cap(
         "delete_managed_namespace",
@@ -4698,7 +4642,6 @@ CLUSTER_SETTINGS_CAPABILITIES = [
             },
         },
         required=["group_id", "cluster_name", "db_name", "coll_name", "criteria"],
-        destructive=True,
     ),
     _cap(
         "get_online_archive",
@@ -4735,7 +4678,6 @@ CLUSTER_SETTINGS_CAPABILITIES = [
             },
         },
         required=["group_id", "cluster_name", "archive_id"],
-        destructive=True,
     ),
     _cap(
         "delete_online_archive",
@@ -4792,7 +4734,6 @@ DATA_FEDERATION_CAPABILITIES = [
             },
         },
         required=["group_id", "name"],
-        destructive=True,
     ),
     _cap(
         "get_federated_database",
@@ -4828,7 +4769,6 @@ DATA_FEDERATION_CAPABILITIES = [
             },
         },
         required=["group_id", "tenant_name", "skip_role_validation"],
-        destructive=True,
     ),
     _cap(
         "delete_federated_database",
@@ -4890,7 +4830,6 @@ DATA_FEDERATION_CAPABILITIES = [
             },
         },
         required=["group_id", "tenant_name", "limit_name", "value"],
-        destructive=True,
     ),
     _cap(
         "delete_federated_database_limit",
@@ -4954,7 +4893,6 @@ DATA_FEDERATION_CAPABILITIES = [
             },
         },
         required=["group_id", "endpoint_id"],
-        destructive=True,
     ),
     _cap(
         "get_federated_private_endpoint",
@@ -5012,7 +4950,6 @@ NETWORK_CAPABILITIES = [
             },
         },
         required=["group_id", "container"],
-        destructive=True,
     ),
     _cap(
         "get_network_container",
@@ -5040,7 +4977,6 @@ NETWORK_CAPABILITIES = [
             },
         },
         required=["group_id", "container_id", "container"],
-        destructive=True,
     ),
     _cap(
         "delete_network_container",
@@ -5082,7 +5018,6 @@ NETWORK_CAPABILITIES = [
             },
         },
         required=["group_id", "peer"],
-        destructive=True,
     ),
     _cap(
         "get_network_peer",
@@ -5110,7 +5045,6 @@ NETWORK_CAPABILITIES = [
             },
         },
         required=["group_id", "peer_id", "peer"],
-        destructive=True,
     ),
     _cap(
         "delete_network_peer",
@@ -5150,7 +5084,6 @@ NETWORK_CAPABILITIES = [
             },
         },
         required=["group_id", "provider_name", "region"],
-        destructive=True,
     ),
     _cap(
         "get_private_endpoint_service",
@@ -5183,7 +5116,6 @@ NETWORK_CAPABILITIES = [
             },
         },
         required=["group_id", "endpoint_service_id", "cloud_provider"],
-        destructive=True,
     ),
     _cap(
         "delete_private_endpoint_service",
@@ -5209,7 +5141,6 @@ NETWORK_CAPABILITIES = [
             },
         },
         required=["group_id", "cloud_provider", "endpoint_service_id", "endpoint"],
-        destructive=True,
     ),
     _cap(
         "get_private_endpoint",
@@ -5257,7 +5188,6 @@ NETWORK_CAPABILITIES = [
             },
         },
         required=["group_id", "enabled"],
-        destructive=True,
     ),
 ]
 
@@ -5285,7 +5215,6 @@ SECURITY_CAPABILITIES = [
             },
         },
         required=["group_id"],
-        destructive=True,
     ),
     _cap(
         "list_cloud_provider_access_roles",
@@ -5317,7 +5246,6 @@ SECURITY_CAPABILITIES = [
             },
         },
         required=["group_id", "provider_name"],
-        destructive=True,
     ),
     _cap(
         "get_cloud_provider_access_role",
@@ -5363,7 +5291,6 @@ SECURITY_CAPABILITIES = [
             },
         },
         required=["group_id", "role_id", "provider_name"],
-        destructive=True,
     ),
     _cap(
         "deauthorize_cloud_provider_access_role",
@@ -5408,7 +5335,6 @@ SECURITY_CAPABILITIES = [
             },
         },
         required=["group_id"],
-        destructive=True,
     ),
     _cap(
         "list_encryption_private_endpoints",
@@ -5440,7 +5366,6 @@ SECURITY_CAPABILITIES = [
             },
         },
         required=["group_id", "cloud_provider", "region_name"],
-        destructive=True,
     ),
     _cap(
         "get_encryption_private_endpoint",
@@ -5492,7 +5417,6 @@ SECURITY_CAPABILITIES = [
             },
         },
         required=["group_id"],
-        destructive=True,
     ),
     _cap(
         "verify_ldap_configuration",
@@ -5626,7 +5550,6 @@ INTEGRATION_CAPABILITIES = [
             },
         },
         required=["group_id", "integration_type", "integration"],
-        destructive=True,
     ),
     _cap(
         "update_integration",
@@ -5654,7 +5577,6 @@ INTEGRATION_CAPABILITIES = [
             },
         },
         required=["group_id", "integration_type", "integration"],
-        destructive=True,
     ),
     _cap(
         "delete_integration",
@@ -5719,7 +5641,6 @@ INTEGRATION_CAPABILITIES = [
             },
         },
         required=["group_id", "integration"],
-        destructive=True,
     ),
     _cap(
         "get_log_integration",
@@ -5754,7 +5675,6 @@ INTEGRATION_CAPABILITIES = [
             },
         },
         required=["group_id", "integration_id", "integration"],
-        destructive=True,
     ),
     _cap(
         "delete_log_integration",
@@ -5795,7 +5715,6 @@ INTEGRATION_CAPABILITIES = [
             },
         },
         required=["org_id", "integration"],
-        destructive=True,
     ),
     _cap(
         "get_org_log_integration",
@@ -5830,7 +5749,6 @@ INTEGRATION_CAPABILITIES = [
             },
         },
         required=["org_id", "integration_id", "integration"],
-        destructive=True,
     ),
     _cap(
         "delete_org_log_integration",
@@ -5877,7 +5795,6 @@ INTEGRATION_CAPABILITIES = [
             },
         },
         required=["group_id", "integration"],
-        destructive=True,
     ),
     _cap(
         "get_metric_integration",
@@ -5905,7 +5822,6 @@ INTEGRATION_CAPABILITIES = [
             },
         },
         required=["group_id", "integration_id", "integration"],
-        destructive=True,
     ),
     _cap(
         "delete_metric_integration",
@@ -5955,7 +5871,6 @@ MAINTENANCE_CAPABILITIES = [
             },
         },
         required=["group_id"],
-        destructive=True,
     ),
     _cap(
         "reset_maintenance_window",
@@ -5969,14 +5884,12 @@ MAINTENANCE_CAPABILITIES = [
         "Turn automatic deferral of project maintenance on or off.",
         {"group_id": _GROUP_ID},
         required=["group_id"],
-        destructive=True,
     ),
     _cap(
         "defer_maintenance",
         "Defer the next scheduled maintenance of a project by one week.",
         {"group_id": _GROUP_ID},
         required=["group_id"],
-        destructive=True,
     ),
     _cap(
         "get_org_maintenance_settings",
@@ -5996,7 +5909,6 @@ MAINTENANCE_CAPABILITIES = [
             },
         },
         required=["org_id", "wave_assignment_mode"],
-        destructive=True,
     ),
     _cap(
         "reset_org_maintenance_settings",
@@ -6038,7 +5950,6 @@ MAINTENANCE_CAPABILITIES = [
             },
         },
         required=["org_id"],
-        destructive=True,
     ),
     _cap(
         "get_project_settings",
@@ -6101,7 +6012,6 @@ MAINTENANCE_CAPABILITIES = [
             },
         },
         required=["group_id"],
-        destructive=True,
     ),
     _cap(
         "migrate_project",
@@ -6310,7 +6220,6 @@ API_KEY_CAPABILITIES = [
             "roles": _ORG_KEY_ROLES,
         },
         required=["org_id", "description", "roles"],
-        destructive=True,
     ),
     _cap(
         "get_org_api_key",
@@ -6332,7 +6241,6 @@ API_KEY_CAPABILITIES = [
             "roles": _ORG_KEY_ROLES,
         },
         required=["org_id", "api_user_id"],
-        destructive=True,
     ),
     _cap(
         "delete_org_api_key",
@@ -6352,7 +6260,6 @@ API_KEY_CAPABILITIES = [
         "Allow more IP addresses or CIDR blocks to use an organization API key.",
         {"org_id": _ORG_ID, "api_user_id": _API_KEY_ID, "entries": _CIDR_ENTRIES},
         required=["org_id", "api_user_id", "entries"],
-        destructive=True,
     ),
     _cap(
         "get_api_key_access_entry",
@@ -6405,7 +6312,6 @@ API_KEY_CAPABILITIES = [
             },
         },
         required=["group_id", "description", "roles"],
-        destructive=True,
     ),
     _cap(
         "assign_project_api_key",
@@ -6422,7 +6328,6 @@ API_KEY_CAPABILITIES = [
             },
         },
         required=["group_id", "api_user_id", "roles"],
-        destructive=True,
     ),
     _cap(
         "update_project_api_key_roles",
@@ -6443,7 +6348,6 @@ API_KEY_CAPABILITIES = [
             },
         },
         required=["group_id", "api_user_id"],
-        destructive=True,
     ),
     _cap(
         "remove_project_api_key",
@@ -6496,7 +6400,6 @@ SERVICE_ACCOUNT_CAPABILITIES = [
             },
         },
         required=["org_id", "name", "description", "roles"],
-        destructive=True,
     ),
     _cap(
         "get_org_service_account",
@@ -6523,7 +6426,6 @@ SERVICE_ACCOUNT_CAPABILITIES = [
             "roles": _ORG_KEY_ROLES,
         },
         required=["org_id", "client_id"],
-        destructive=True,
     ),
     _cap(
         "delete_org_service_account",
@@ -6543,7 +6445,6 @@ SERVICE_ACCOUNT_CAPABILITIES = [
         "Allow more IP addresses or CIDR blocks to use a service account.",
         {"org_id": _ORG_ID, "client_id": _ORG_SA_CLIENT_ID, "entries": _CIDR_ENTRIES},
         required=["org_id", "client_id", "entries"],
-        destructive=True,
     ),
     _cap(
         "delete_org_service_account_access_entry",
@@ -6572,7 +6473,6 @@ SERVICE_ACCOUNT_CAPABILITIES = [
             },
         },
         required=["org_id", "client_id", "secret_expires_after_hours"],
-        destructive=True,
     ),
     _cap(
         "delete_org_service_account_secret",
@@ -6639,7 +6539,6 @@ SERVICE_ACCOUNT_CAPABILITIES = [
             },
         },
         required=["group_id", "name", "description", "roles"],
-        destructive=True,
     ),
     _cap(
         "get_project_service_account",
@@ -6671,7 +6570,6 @@ SERVICE_ACCOUNT_CAPABILITIES = [
             },
         },
         required=["group_id", "client_id"],
-        destructive=True,
     ),
     _cap(
         "delete_project_service_account",
@@ -6695,7 +6593,6 @@ SERVICE_ACCOUNT_CAPABILITIES = [
             "entries": _CIDR_ENTRIES,
         },
         required=["group_id", "client_id", "entries"],
-        destructive=True,
     ),
     _cap(
         "delete_project_service_account_access_entry",
@@ -6724,7 +6621,6 @@ SERVICE_ACCOUNT_CAPABILITIES = [
             },
         },
         required=["group_id", "client_id", "secret_expires_after_hours"],
-        destructive=True,
     ),
     _cap(
         "delete_project_service_account_secret",
@@ -6755,7 +6651,6 @@ SERVICE_ACCOUNT_CAPABILITIES = [
             },
         },
         required=["group_id", "client_id", "roles"],
-        destructive=True,
     ),
 ]
 
@@ -6856,7 +6751,6 @@ RESOURCE_POLICY_CAPABILITIES = [
             },
         },
         required=["org_id", "name", "policies"],
-        destructive=True,
     ),
     _cap(
         "validate_resource_policy",
@@ -6920,7 +6814,6 @@ RESOURCE_POLICY_CAPABILITIES = [
             },
         },
         required=["org_id", "resource_policy_id"],
-        destructive=True,
     ),
     _cap(
         "delete_resource_policy",
@@ -7231,7 +7124,6 @@ STREAM_CAPABILITIES = [
             },
         },
         required=["group_id", "name", "data_process_region"],
-        destructive=True,
     ),
     _cap(
         "create_sample_stream_workspace",
@@ -7263,7 +7155,6 @@ STREAM_CAPABILITIES = [
             },
         },
         required=["group_id", "name", "data_process_region"],
-        destructive=True,
     ),
     _cap(
         "update_stream_workspace",
@@ -7295,7 +7186,6 @@ STREAM_CAPABILITIES = [
             },
         },
         required=["group_id", "workspace_name"],
-        destructive=True,
     ),
     _cap(
         "delete_stream_workspace",
@@ -7339,7 +7229,6 @@ STREAM_CAPABILITIES = [
             },
         },
         required=["group_id", "workspace_name", "connection"],
-        destructive=True,
     ),
     _cap(
         "update_stream_connection",
@@ -7361,7 +7250,6 @@ STREAM_CAPABILITIES = [
             },
         },
         required=["group_id", "workspace_name", "connection_name", "connection"],
-        destructive=True,
     ),
     _cap(
         "delete_stream_connection",
@@ -7421,7 +7309,6 @@ STREAM_CAPABILITIES = [
             },
         },
         required=["group_id", "workspace_name", "connection_name", "connection"],
-        destructive=True,
     ),
     _cap(
         "update_stream_failover_connection",
@@ -7450,7 +7337,6 @@ STREAM_CAPABILITIES = [
             "failover_connection_id",
             "connection",
         ],
-        destructive=True,
     ),
     _cap(
         "delete_stream_failover_connection",
@@ -7516,7 +7402,6 @@ STREAM_CAPABILITIES = [
             },
         },
         required=["group_id", "workspace_name", "name", "pipeline"],
-        destructive=True,
     ),
     _cap(
         "update_stream_processor",
@@ -7549,7 +7434,6 @@ STREAM_CAPABILITIES = [
             },
         },
         required=["group_id", "workspace_name", "processor_name"],
-        destructive=True,
     ),
     _cap(
         "delete_stream_processor",
@@ -7571,7 +7455,6 @@ STREAM_CAPABILITIES = [
             "processor_name": _STREAM_PROCESSOR,
         },
         required=["group_id", "workspace_name", "processor_name"],
-        destructive=True,
     ),
     _cap(
         "start_stream_processor_with_options",
@@ -7604,7 +7487,6 @@ STREAM_CAPABILITIES = [
             },
         },
         required=["group_id", "workspace_name", "processor_name"],
-        destructive=True,
     ),
     _cap(
         "stop_stream_processor",
@@ -7615,7 +7497,6 @@ STREAM_CAPABILITIES = [
             "processor_name": _STREAM_PROCESSOR,
         },
         required=["group_id", "workspace_name", "processor_name"],
-        destructive=True,
     ),
     _cap(
         "get_stream_account_details",
@@ -7703,7 +7584,6 @@ STREAM_CAPABILITIES = [
             },
         },
         required=["group_id", "provider"],
-        destructive=True,
     ),
     _cap(
         "update_stream_private_link_connection",
@@ -7717,7 +7597,6 @@ STREAM_CAPABILITIES = [
             },
         },
         required=["group_id", "connection_id", "dns_domain"],
-        destructive=True,
     ),
     _cap(
         "delete_stream_private_link_connection",
@@ -7764,7 +7643,6 @@ STREAM_CAPABILITIES = [
             },
         },
         required=["group_id", "peering_id", "requester_account_id", "requester_vpc_id"],
-        destructive=True,
     ),
     _cap(
         "reject_stream_vpc_peering_connection",
@@ -7823,7 +7701,6 @@ STREAM_CAPABILITIES = [
             },
         },
         required=["group_id", "endpoint_id", "region", "customer_dns_name"],
-        destructive=True,
     ),
     _cap(
         "delete_stream_workspace_private_endpoint",
@@ -7904,7 +7781,6 @@ FEDERATED_AUTH_CAPABILITIES = [
             },
         },
         required=["federation_settings_id", "org_id", "domain_restriction_enabled"],
-        destructive=True,
     ),
     _cap(
         "remove_federation_org_config",
@@ -7958,7 +7834,6 @@ FEDERATED_AUTH_CAPABILITIES = [
             "external_group_name",
             "role_assignments",
         ],
-        destructive=True,
     ),
     _cap(
         "update_federation_role_mapping",
@@ -7985,7 +7860,6 @@ FEDERATED_AUTH_CAPABILITIES = [
             "external_group_name",
             "role_assignments",
         ],
-        destructive=True,
     ),
     _cap(
         "delete_federation_role_mapping",
@@ -8058,7 +7932,6 @@ FEDERATED_AUTH_CAPABILITIES = [
             },
         },
         required=["federation_settings_id", "identity_provider"],
-        destructive=True,
     ),
     _cap(
         "update_identity_provider",
@@ -8076,7 +7949,6 @@ FEDERATED_AUTH_CAPABILITIES = [
             "identity_provider_id",
             "identity_provider",
         ],
-        destructive=True,
     ),
     _cap(
         "delete_identity_provider",
@@ -8096,7 +7968,6 @@ FEDERATED_AUTH_CAPABILITIES = [
             "identity_provider_id": _IDENTITY_PROVIDER_ID,
         },
         required=["federation_settings_id", "identity_provider_id"],
-        destructive=True,
     ),
 ]
 
@@ -8148,7 +8019,6 @@ MCP_CONFIG_CAPABILITIES = [
             },
         },
         required=["group_id", "mcp_config_name", "roles"],
-        destructive=True,
     ),
     _cap(
         "update_project_mcp_config",
@@ -8185,7 +8055,6 @@ MCP_CONFIG_CAPABILITIES = [
             },
         },
         required=["group_id", "mcp_config_id"],
-        destructive=True,
     ),
     _cap(
         "delete_project_mcp_config",
@@ -8230,7 +8099,6 @@ MCP_CONFIG_CAPABILITIES = [
             },
         },
         required=["group_id", "mcp_config_id", "secret_expires_after_hours"],
-        destructive=True,
     ),
     _cap(
         "delete_project_mcp_config_secret",
@@ -8284,7 +8152,6 @@ MCP_CONFIG_CAPABILITIES = [
             },
         },
         required=["org_id", "mcp_config_name", "roles"],
-        destructive=True,
     ),
     _cap(
         "update_org_mcp_config",
@@ -8316,7 +8183,6 @@ MCP_CONFIG_CAPABILITIES = [
             },
         },
         required=["org_id", "mcp_config_id"],
-        destructive=True,
     ),
     _cap(
         "delete_org_mcp_config",
@@ -8361,7 +8227,6 @@ MCP_CONFIG_CAPABILITIES = [
             },
         },
         required=["org_id", "mcp_config_id", "secret_expires_after_hours"],
-        destructive=True,
     ),
     _cap(
         "delete_org_mcp_config_secret",
@@ -8408,7 +8273,6 @@ AI_MODEL_CAPABILITIES = [
             },
         },
         required=["group_id", "name", "cloud", "geography"],
-        destructive=True,
     ),
     _cap(
         "update_project_ai_model_api_key",
@@ -8419,7 +8283,6 @@ AI_MODEL_CAPABILITIES = [
             "name": {"type": "string", "description": "New name for the API key."},
         },
         required=["group_id", "api_key_id", "name"],
-        destructive=True,
     ),
     _cap(
         "delete_project_ai_model_api_key",
@@ -8513,7 +8376,6 @@ AI_MODEL_CAPABILITIES = [
             "requests_per_minute_limit",
             "tokens_per_minute_limit",
         ],
-        destructive=True,
     ),
     _cap(
         "reset_project_ai_model_rate_limit",
@@ -8605,3 +8467,5 @@ CAPABILITIES += (
     + MCP_CONFIG_CAPABILITIES
     + AI_MODEL_CAPABILITIES
 )
+
+CAPABILITIES = _annotations.apply(CAPABILITIES, ANNOTATIONS)

@@ -6492,19 +6492,19 @@ class TestAccessKeyValidation:
         _assert_rejected(capability, params)
 
 
-def test_new_writes_are_destructive_and_reads_are_not():
+def test_new_write_and_read_effects():
     from capabilities import CAPABILITIES
 
     by_id = {c["capability_id"].split(".", 1)[1]: c for c in CAPABILITIES}
     for read in ("list_processes", "get_snapshot", "list_slow_queries"):
-        assert not by_id[read].get("destructive"), read
+        assert by_id[read]["effect"] == "read", read
     for write in (
         "delete_snapshot",
         "create_org_api_key",
         "cutover_live_migration",
         "set_query_shape_status",
     ):
-        assert by_id[write].get("destructive") is True, write
+        assert by_id[write]["effect"] != "read", write
 
 
 class TestStreamsShaping:
@@ -6614,14 +6614,14 @@ class TestStreamsValidation:
         _assert_rejected(capability, params)
 
 
-def test_streams_destructive_flags():
+def test_streams_effects():
     from capabilities import CAPABILITIES
 
     by_id = {c["capability_id"].split(".", 1)[1]: c for c in CAPABILITIES}
     for read in ("list_stream_workspaces",):
-        assert not by_id[read].get("destructive"), read
+        assert by_id[read]["effect"] == "read", read
     for write in ("start_stream_processor", "accept_stream_vpc_peering_connection"):
-        assert by_id[write].get("destructive") is True, write
+        assert by_id[write]["effect"] != "read", write
 
 
 class TestFederatedAuthShaping:
@@ -6675,14 +6675,14 @@ class TestFederatedAuthValidation:
         _assert_rejected(capability, params)
 
 
-def test_federated_auth_destructive_flags():
+def test_federated_auth_effects():
     from capabilities import CAPABILITIES
 
     by_id = {c["capability_id"].split(".", 1)[1]: c for c in CAPABILITIES}
     for read in ("get_identity_provider_metadata",):
-        assert not by_id[read].get("destructive"), read
+        assert by_id[read]["effect"] == "read", read
     for write in ("revoke_identity_provider_jwks",):
-        assert by_id[write].get("destructive") is True, write
+        assert by_id[write]["effect"] != "read", write
 
 
 class TestMcpConfigShaping:
@@ -6715,14 +6715,14 @@ class TestMcpConfigValidation:
         _assert_rejected(capability, params)
 
 
-def test_mcp_config_destructive_flags():
+def test_mcp_config_effects():
     from capabilities import CAPABILITIES
 
     by_id = {c["capability_id"].split(".", 1)[1]: c for c in CAPABILITIES}
     for read in ("list_org_mcp_config_secrets",):
-        assert not by_id[read].get("destructive"), read
+        assert by_id[read]["effect"] == "read", read
     for write in ("create_project_mcp_config_secret",):
-        assert by_id[write].get("destructive") is True, write
+        assert by_id[write]["effect"] != "read", write
 
 
 class TestAiModelShaping:
@@ -6766,14 +6766,14 @@ class TestAiModelValidation:
         _assert_rejected(capability, params)
 
 
-def test_ai_model_destructive_flags():
+def test_ai_model_effects():
     from capabilities import CAPABILITIES
 
     by_id = {c["capability_id"].split(".", 1)[1]: c for c in CAPABILITIES}
     for read in ("get_org_ai_model_rate_limit",):
-        assert not by_id[read].get("destructive"), read
+        assert by_id[read]["effect"] == "read", read
     for write in ("reset_project_ai_model_rate_limits",):
-        assert by_id[write].get("destructive") is True, write
+        assert by_id[write]["effect"] != "read", write
 
 
 class TestDownloads:

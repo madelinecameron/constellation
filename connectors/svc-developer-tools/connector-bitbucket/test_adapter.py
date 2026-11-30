@@ -4587,7 +4587,7 @@ class TestCapabilityDeclarations:
             if o["scope"] == "repository"
         )
         for cid in option["capabilities"]:
-            assert not by_id[cid].get("destructive"), cid
+            assert by_id[cid]["effect"] == "read", cid
 
     def test_enum_from_targets_exist(self):
         def walk(node):
@@ -4614,7 +4614,7 @@ class TestCapabilityDeclarations:
                 assert len(text) <= 100, (cap["capability_id"], text)
                 assert "—" not in text and "–" not in text
 
-    def test_mutating_capabilities_are_destructive(self):
+    def test_mutating_capabilities_are_not_read(self):
         import re
 
         readonly = {
@@ -4631,7 +4631,7 @@ class TestCapabilityDeclarations:
             if cid in readonly:
                 continue
             if re.search(verbs, cid):
-                assert cap.get("destructive") is True, cid
+                assert cap["effect"] in ("write", "destructive"), cid
 
 
 class TestPathSafety:
@@ -5570,4 +5570,4 @@ class TestVerify:
         cap = next(
             c for c in CAPABILITIES if c["capability_id"] == "bitbucket.user.get"
         )
-        assert not cap.get("destructive")
+        assert cap["effect"] == "read"

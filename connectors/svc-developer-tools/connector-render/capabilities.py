@@ -2,8 +2,7 @@
 
 Render authenticates with a single API key (no OAuth scopes), so the
 ``required_scopes`` values below are advisory read/write grouping hints, not
-enforced grants. Destructive capabilities (create/update/delete/restart/
-suspend/scale/rollback) are flagged with ``destructive: True``.
+enforced grants. Effects and scope roles are in ``annotations.py``.
 """
 
 _LIMIT = {
@@ -357,7 +356,6 @@ CAPABILITIES = [
         "capability_id": "render.create_service",
         "provider": "render",
         "description": "Create a new service from a structured spec.",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "required": ["spec"],
@@ -374,7 +372,6 @@ CAPABILITIES = [
         "capability_id": "render.update_service",
         "provider": "render",
         "description": "Update a service's settings (name, build/start commands, plan, etc.).",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "required": ["service_id", "updates"],
@@ -404,7 +401,6 @@ CAPABILITIES = [
         "capability_id": "render.restart_service",
         "provider": "render",
         "description": "Restart all instances of a service.",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "required": ["service_id"],
@@ -416,7 +412,6 @@ CAPABILITIES = [
         "capability_id": "render.suspend_service",
         "provider": "render",
         "description": "Suspend a service, stopping its instances until resumed.",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "required": ["service_id"],
@@ -439,7 +434,6 @@ CAPABILITIES = [
         "capability_id": "render.scale_service",
         "provider": "render",
         "description": "Set the number of running instances for a service.",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "required": ["service_id", "num_instances"],
@@ -496,7 +490,6 @@ CAPABILITIES = [
         "capability_id": "render.trigger_deploy",
         "provider": "render",
         "description": "Start a new deploy for a service.",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "required": ["service_id"],
@@ -532,7 +525,6 @@ CAPABILITIES = [
         "capability_id": "render.cancel_deploy",
         "provider": "render",
         "description": "Cancel an in-progress deploy.",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "required": ["service_id", "deploy_id"],
@@ -555,7 +547,6 @@ CAPABILITIES = [
         "capability_id": "render.rollback_deploy",
         "provider": "render",
         "description": "Roll a service back to a prior deploy. Creates a new deploy.",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "required": ["service_id", "deploy_id"],
@@ -668,7 +659,6 @@ CAPABILITIES = [
         "capability_id": "render.create_env_group",
         "provider": "render",
         "description": "Create an environment group.",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "required": ["name"],
@@ -701,7 +691,6 @@ CAPABILITIES = [
         "capability_id": "render.update_env_group",
         "provider": "render",
         "description": "Update an env group's name or members.",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "required": ["env_group_id", "updates"],
@@ -731,7 +720,6 @@ CAPABILITIES = [
         "capability_id": "render.link_env_group",
         "provider": "render",
         "description": "Link an env group to a service.",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "required": ["env_group_id", "service_id"],
@@ -746,7 +734,6 @@ CAPABILITIES = [
         "capability_id": "render.unlink_env_group",
         "provider": "render",
         "description": "Unlink an env group from a service.",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "required": ["env_group_id", "service_id"],
@@ -777,7 +764,6 @@ CAPABILITIES = [
         "capability_id": "render.add_custom_domain",
         "provider": "render",
         "description": "Attach a custom domain to a service.",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "required": ["service_id", "name"],
@@ -863,7 +849,6 @@ CAPABILITIES = [
         "capability_id": "render.run_job",
         "provider": "render",
         "description": "Run a one-off command in a fresh instance of a service.",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "required": ["service_id", "startCommand"],
@@ -922,7 +907,6 @@ CAPABILITIES = [
         "capability_id": "render.cancel_job",
         "provider": "render",
         "description": "Cancel a running one-off job.",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "required": ["service_id", "job_id"],
@@ -980,7 +964,6 @@ CAPABILITIES = [
         "capability_id": "render.create_postgres",
         "provider": "render",
         "description": "Provision a new Postgres instance from a structured spec.",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "required": ["spec"],
@@ -997,7 +980,6 @@ CAPABILITIES = [
         "capability_id": "render.update_postgres",
         "provider": "render",
         "description": "Update a Postgres instance (name, plan, allowed IPs, etc.).",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "required": ["postgres_id", "updates"],
@@ -1027,7 +1009,6 @@ CAPABILITIES = [
         "capability_id": "render.restart_postgres",
         "provider": "render",
         "description": "Restart a Postgres instance. Brief downtime.",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "required": ["postgres_id"],
@@ -1039,7 +1020,6 @@ CAPABILITIES = [
         "capability_id": "render.suspend_postgres",
         "provider": "render",
         "description": "Suspend a Postgres instance until resumed.",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "required": ["postgres_id"],
@@ -1103,7 +1083,6 @@ CAPABILITIES = [
         "capability_id": "render.create_key_value",
         "provider": "render",
         "description": "Provision a new Key Value instance from a structured spec.",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "required": ["spec"],
@@ -1120,7 +1099,6 @@ CAPABILITIES = [
         "capability_id": "render.update_key_value",
         "provider": "render",
         "description": "Update a Key Value instance (name, plan, eviction policy, etc.).",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "required": ["key_value_id", "updates"],
@@ -1150,7 +1128,6 @@ CAPABILITIES = [
         "capability_id": "render.suspend_key_value",
         "provider": "render",
         "description": "Suspend a Key Value instance until resumed.",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "required": ["key_value_id"],
@@ -1217,7 +1194,6 @@ CAPABILITIES = [
         "capability_id": "render.add_disk",
         "provider": "render",
         "description": "Attach a persistent disk to a service.",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "required": ["serviceId", "name", "mountPath"],
@@ -1244,7 +1220,6 @@ CAPABILITIES = [
         "capability_id": "render.update_disk",
         "provider": "render",
         "description": "Rename or grow a persistent disk. Disks cannot shrink.",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "required": ["disk_id"],
@@ -1558,7 +1533,6 @@ CAPABILITIES = [
         "capability_id": "render.preview_service",
         "provider": "render",
         "description": "Create a preview instance of an image-backed service from another image.",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "required": ["service_id", "imagePath"],
@@ -1585,7 +1559,6 @@ CAPABILITIES = [
         "capability_id": "render.update_autoscaling",
         "provider": "render",
         "description": "Set the autoscaling config of a service.",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "required": ["service_id", "enabled", "min", "max", "criteria"],
@@ -1629,7 +1602,6 @@ CAPABILITIES = [
         "capability_id": "render.run_cron_job",
         "provider": "render",
         "description": "Trigger an immediate run of a cron job service.",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "required": ["service_id"],
@@ -1641,7 +1613,6 @@ CAPABILITIES = [
         "capability_id": "render.cancel_cron_job_run",
         "provider": "render",
         "description": "Cancel the active run of a cron job service.",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "required": ["service_id"],
@@ -1676,7 +1647,6 @@ CAPABILITIES = [
         "capability_id": "render.set_env_var",
         "provider": "render",
         "description": "Add or update one env var on a service. Takes effect on next deploy.",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "required": ["service_id", "key"],
@@ -1747,7 +1717,6 @@ CAPABILITIES = [
         "capability_id": "render.set_secret_file",
         "provider": "render",
         "description": "Add or update one secret file on a service.",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "required": ["service_id", "name", "content"],
@@ -1835,7 +1804,6 @@ CAPABILITIES = [
         "capability_id": "render.set_env_group_env_var",
         "provider": "render",
         "description": "Add or update one env var in an env group.",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "required": ["env_group_id", "key"],
@@ -1896,7 +1864,6 @@ CAPABILITIES = [
         "capability_id": "render.set_env_group_secret_file",
         "provider": "render",
         "description": "Add or update one secret file in an env group.",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "required": ["env_group_id", "name", "content"],
@@ -1967,7 +1934,6 @@ CAPABILITIES = [
         "capability_id": "render.add_header",
         "provider": "render",
         "description": "Add an HTTP response header rule to a static site.",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "required": ["service_id", "path", "name", "value"],
@@ -2070,7 +2036,6 @@ CAPABILITIES = [
         "capability_id": "render.add_route",
         "provider": "render",
         "description": "Add a redirect or rewrite rule to a static site.",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "required": ["service_id", "type", "source", "destination"],
@@ -2129,7 +2094,6 @@ CAPABILITIES = [
         "capability_id": "render.update_route_priority",
         "provider": "render",
         "description": "Change the priority of one redirect or rewrite rule.",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "required": ["service_id", "route_id", "priority"],
@@ -2192,7 +2156,6 @@ CAPABILITIES = [
         "capability_id": "render.create_postgres_user",
         "provider": "render",
         "description": "Create a database user on a Postgres instance.",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "required": ["postgres_id", "username"],
@@ -2244,7 +2207,6 @@ CAPABILITIES = [
         "capability_id": "render.create_postgres_export",
         "provider": "render",
         "description": "Start a logical backup of a Postgres instance.",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "required": ["postgres_id"],
@@ -2279,7 +2241,6 @@ CAPABILITIES = [
         "capability_id": "render.recover_postgres",
         "provider": "render",
         "description": "Restore a Postgres instance to a point in time as a new instance.",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "required": ["postgres_id", "restoreTime"],
@@ -2447,7 +2408,6 @@ CAPABILITIES = [
         "capability_id": "render.create_project",
         "provider": "render",
         "description": "Create a project with one or more environments.",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "required": ["name", "ownerId", "environments"],
@@ -2482,7 +2442,6 @@ CAPABILITIES = [
         "capability_id": "render.update_project",
         "provider": "render",
         "description": "Rename a project.",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "required": ["project_id", "name"],
@@ -2571,7 +2530,6 @@ CAPABILITIES = [
         "capability_id": "render.create_environment",
         "provider": "render",
         "description": "Create an environment in a project.",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "required": ["name", "projectId"],
@@ -2603,7 +2561,6 @@ CAPABILITIES = [
         "capability_id": "render.update_environment",
         "provider": "render",
         "description": "Update an environment's name, protection or network settings.",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "required": ["environment_id"],
@@ -2652,7 +2609,6 @@ CAPABILITIES = [
         "capability_id": "render.add_environment_resources",
         "provider": "render",
         "description": "Move services, databases or env groups into an environment.",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "required": ["environment_id", "resourceIds"],
@@ -2726,7 +2682,6 @@ CAPABILITIES = [
         "capability_id": "render.update_owner_member",
         "provider": "render",
         "description": "Change a workspace member's role.",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "required": ["owner_id", "user_id", "role"],
@@ -2864,7 +2819,6 @@ CAPABILITIES = [
         "capability_id": "render.create_webhook",
         "provider": "render",
         "description": "Create a webhook that posts Render events to a URL.",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "required": ["ownerId", "url", "name", "eventFilter"],
@@ -2892,7 +2846,6 @@ CAPABILITIES = [
         "capability_id": "render.update_webhook",
         "provider": "render",
         "description": "Update a webhook's name, URL, events or enabled state.",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "required": ["webhook_id"],
@@ -3018,7 +2971,6 @@ CAPABILITIES = [
         "capability_id": "render.create_registry_credential",
         "provider": "render",
         "description": "Save a credential for pulling images from a private registry.",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "required": ["registry", "name", "username", "authToken", "ownerId"],
@@ -3049,7 +3001,6 @@ CAPABILITIES = [
         "capability_id": "render.update_registry_credential",
         "provider": "render",
         "description": "Replace a saved registry credential's details and token.",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "required": [
@@ -3110,7 +3061,6 @@ CAPABILITIES = [
         "capability_id": "render.update_notification_settings",
         "provider": "render",
         "description": "Update a workspace's default notification settings.",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "required": ["owner_id"],
@@ -3167,7 +3117,6 @@ CAPABILITIES = [
         "capability_id": "render.update_notification_override",
         "provider": "render",
         "description": "Override notification settings for one service.",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "required": ["service_id"],
@@ -3235,7 +3184,6 @@ CAPABILITIES = [
         "capability_id": "render.update_maintenance",
         "provider": "render",
         "description": "Reschedule a maintenance run.",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "required": ["maintenance_id", "scheduledAt"],
@@ -3336,7 +3284,6 @@ CAPABILITIES = [
         "capability_id": "render.update_owner_log_stream",
         "provider": "render",
         "description": "Set where a workspace streams its logs.",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "required": ["owner_id", "preview"],
@@ -3420,7 +3367,6 @@ CAPABILITIES = [
         "capability_id": "render.update_log_stream_override",
         "provider": "render",
         "description": "Override where, or whether, one resource streams its logs.",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "required": ["resource_id", "setting"],
@@ -3529,7 +3475,6 @@ CAPABILITIES = [
         "capability_id": "render.upsert_metrics_stream",
         "provider": "render",
         "description": "Set where a workspace streams its metrics.",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "required": ["owner_id"],
@@ -3609,7 +3554,6 @@ CAPABILITIES = [
         "capability_id": "render.create_dedicated_ip",
         "provider": "render",
         "description": "Create a dedicated outbound IP set. This is a paid add-on.",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "required": ["name", "ownerId", "region"],
@@ -3638,7 +3582,6 @@ CAPABILITIES = [
         "capability_id": "render.update_dedicated_ip",
         "provider": "render",
         "description": "Update a dedicated IP set's name, description or environments.",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "required": ["dedicated_ip_id"],
@@ -3701,7 +3644,6 @@ CAPABILITIES = [
         "capability_id": "render.update_blueprint",
         "provider": "render",
         "description": "Update a Blueprint's name, branch, file path or auto-sync.",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "required": ["blueprint_id"],
@@ -3827,7 +3769,6 @@ CAPABILITIES = [
         "capability_id": "render.create_build_source",
         "provider": "render",
         "description": "Create a build source from a Git repo or a prebuilt image.",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "required": ["ownerId", "name"],
@@ -3891,7 +3832,6 @@ CAPABILITIES = [
         "capability_id": "render.update_build_source",
         "provider": "render",
         "description": "Update a build source's name, Git settings or image. Does not start a build.",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "required": ["build_source_id"],
@@ -3974,7 +3914,6 @@ CAPABILITIES = [
         "capability_id": "render.trigger_build",
         "provider": "render",
         "description": "Start a build of a Git build source at its branch HEAD. Linked services may deploy.",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "required": ["build_source_id"],
@@ -4034,7 +3973,6 @@ CAPABILITIES = [
         "capability_id": "render.set_build_source_env_var",
         "provider": "render",
         "description": "Add or update one build-time env var. Takes effect on the next build.",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "required": ["build_source_id", "key"],
@@ -4123,7 +4061,6 @@ CAPABILITIES = [
         "capability_id": "render.set_build_source_secret_file",
         "provider": "render",
         "description": "Add or update one secret file on a build source.",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "required": ["build_source_id", "name", "content"],
@@ -4160,7 +4097,6 @@ CAPABILITIES = [
         "capability_id": "render.link_build_source_env_group",
         "provider": "render",
         "description": "Link an env group to a Git build source so its builds use it.",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "required": ["build_source_id", "env_group_id"],
@@ -4175,7 +4111,6 @@ CAPABILITIES = [
         "capability_id": "render.unlink_build_source_env_group",
         "provider": "render",
         "description": "Unlink an env group from a build source.",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "required": ["build_source_id", "env_group_id"],
@@ -4227,7 +4162,6 @@ CAPABILITIES = [
         "capability_id": "render.create_workflow",
         "provider": "render",
         "description": "Create a workflow that builds from a Git repo.",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "required": ["name", "ownerId", "region", "runCommand", "buildConfig"],
@@ -4274,7 +4208,6 @@ CAPABILITIES = [
         "capability_id": "render.update_workflow",
         "provider": "render",
         "description": "Update a workflow's name, build config, run command or autodeploy.",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "required": ["workflow_id"],
@@ -4353,7 +4286,6 @@ CAPABILITIES = [
         "capability_id": "render.deploy_workflow_version",
         "provider": "render",
         "description": "Build and deploy a new version of a workflow. Runs asynchronously.",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "required": ["workflowId"],
@@ -4440,7 +4372,6 @@ CAPABILITIES = [
         "capability_id": "render.run_task",
         "provider": "render",
         "description": "Start a workflow task run. Retries with the same key reuse the first run.",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "required": ["task", "input"],
@@ -4467,7 +4398,6 @@ CAPABILITIES = [
         "capability_id": "render.cancel_task_run",
         "provider": "render",
         "description": "Cancel a running or pending task run.",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "required": ["task_run_id"],
@@ -4476,3 +4406,8 @@ CAPABILITIES = [
         "required_scopes": ["write"],
     },
 ]
+
+from annotations import ANNOTATIONS
+from clawband_connector import annotations as _annotations
+
+CAPABILITIES = _annotations.apply(CAPABILITIES, ANNOTATIONS)

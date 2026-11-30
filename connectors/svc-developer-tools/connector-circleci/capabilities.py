@@ -326,7 +326,6 @@ CAPABILITIES = [
         "capability_id": "circleci.cancel_workflow",
         "provider": "circleci",
         "description": "Cancel a running workflow. Destructive.",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -367,7 +366,6 @@ CAPABILITIES = [
         "capability_id": "circleci.approve_job",
         "provider": "circleci",
         "description": "Approve a held / manual-approval job.",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -388,7 +386,6 @@ CAPABILITIES = [
         "capability_id": "circleci.cancel_job",
         "provider": "circleci",
         "description": "Cancel a single running job. Destructive.",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -481,7 +478,6 @@ CAPABILITIES = [
         "capability_id": "circleci.create_schedule",
         "provider": "circleci",
         "description": "Create a schedule on a project. Destructive.",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -558,7 +554,6 @@ CAPABILITIES = [
         "description": (
             "Subscribe a webhook to a project. Destructive — emits events to a URL."
         ),
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -631,7 +626,6 @@ CAPABILITIES += [
             ),
         },
         ("name", "vcs_type"),
-        destructive=True,
     ),
     _cap(
         "circleci.delete_organization",
@@ -659,7 +653,6 @@ CAPABILITIES += [
             ),
         },
         ("org_slug", "name", "prefix", "auth"),
-        destructive=True,
     ),
     _cap(
         "circleci.delete_url_orb_allow_list_entry",
@@ -687,7 +680,6 @@ CAPABILITIES += [
             "name": _str("Name for the new project"),
         },
         ("org_slug", "name"),
-        destructive=True,
     ),
     _cap(
         "circleci.delete_project",
@@ -757,7 +749,6 @@ CAPABILITIES += [
             },
         },
         ("project_slug", "advanced"),
-        destructive=True,
     ),
     _cap(
         "circleci.get_project_env_var",
@@ -811,7 +802,6 @@ CAPABILITIES += [
             ),
         },
         ("project_slug", "type"),
-        destructive=True,
     ),
     _cap(
         "circleci.delete_checkout_key",
@@ -897,7 +887,6 @@ CAPABILITIES += [
             "parameters": _PIPELINE_PARAMS,
         },
         ("project_slug",),
-        destructive=True,
     ),
     _cap(
         "circleci.get_job_by_id",
@@ -910,7 +899,6 @@ CAPABILITIES += [
         "Cancel a running job by job UUID.",
         {"job_id": _uuid("Job UUID from list_workflow_jobs")},
         ("job_id",),
-        destructive=True,
     ),
     _cap(
         "circleci.update_schedule",
@@ -930,7 +918,6 @@ CAPABILITIES += [
             "parameters": _PIPELINE_PARAMS,
         },
         ("schedule_id",),
-        destructive=True,
     ),
     _cap(
         "circleci.get_webhook",
@@ -994,7 +981,6 @@ CAPABILITIES += [
         "Create an empty context in an organization.",
         {"name": _str("Name for the new context"), **_CONTEXT_OWNER},
         ("name",),
-        destructive=True,
     ),
     _cap(
         "circleci.delete_context",
@@ -1055,7 +1041,6 @@ CAPABILITIES += [
             ),
         },
         ("context_id", "restriction_type", "restriction_value"),
-        destructive=True,
     ),
     _cap(
         "circleci.delete_context_restriction",
@@ -1266,7 +1251,6 @@ CAPABILITIES += [
         "Set the org-wide OIDC token audience or TTL.",
         {"org_id": _org_id_prop(), "audience": _OIDC_AUDIENCE, "ttl": _OIDC_TTL},
         ("org_id",),
-        destructive=True,
     ),
     _cap(
         "circleci.delete_org_oidc_claims",
@@ -1291,7 +1275,6 @@ CAPABILITIES += [
             "ttl": _OIDC_TTL,
         },
         ("org_id", "project_id"),
-        destructive=True,
     ),
     _cap(
         "circleci.delete_project_oidc_claims",
@@ -1408,7 +1391,6 @@ CAPABILITIES += [
             },
         },
         ("owner_id", "enabled"),
-        destructive=True,
     ),
     _cap(
         "circleci.get_policy_bundle",
@@ -1488,7 +1470,6 @@ CAPABILITIES += [
             "description": _str("What the group is for"),
         },
         ("org_id", "name"),
-        destructive=True,
     ),
     _cap(
         "circleci.delete_group",
@@ -1511,7 +1492,6 @@ CAPABILITIES += [
             },
         },
         ("org_id", "start", "end"),
-        destructive=True,
     ),
     _cap(
         "circleci.get_usage_export",
@@ -1548,7 +1528,6 @@ CAPABILITIES += [
             },
         },
         ("org_id", "endpoint", "protocol"),
-        destructive=True,
     ),
     _cap(
         "circleci.delete_otel_exporter",
@@ -1675,7 +1654,6 @@ CAPABILITIES += [
             "checkout_source": _CHECKOUT_SOURCE,
         },
         ("project_id", "name", "config_source", "checkout_source"),
-        destructive=True,
     ),
     _cap(
         "circleci.update_pipeline_definition",
@@ -1693,7 +1671,6 @@ CAPABILITIES += [
             "checkout_source": _CHECKOUT_SOURCE,
         },
         ("project_id", "pipeline_definition_id"),
-        destructive=True,
     ),
     _cap(
         "circleci.delete_pipeline_definition",
@@ -1729,7 +1706,6 @@ CAPABILITIES += [
             **_trigger_props(create=True),
         },
         ("project_id", "pipeline_definition_id", "event_source"),
-        destructive=True,
     ),
     _cap(
         "circleci.update_trigger",
@@ -1740,7 +1716,6 @@ CAPABILITIES += [
             **_trigger_props(create=False),
         },
         ("project_id", "trigger_id"),
-        destructive=True,
     ),
     _cap(
         "circleci.delete_trigger",
@@ -1842,7 +1817,6 @@ CAPABILITIES += [
             "current_version",
             "target_version",
         ),
-        destructive=True,
     ),
 ]
 
@@ -1883,7 +1857,6 @@ CAPABILITIES += [
         "Follow a project so it shows in list_projects and sends notifications.",
         {"project_slug": _str("Project slug like gh/acme/api, from the VCS repo path")},
         ("project_slug",),
-        destructive=True,
     ),
     _cap(
         "circleci.list_recent_jobs",
@@ -1957,7 +1930,6 @@ CAPABILITIES += [
             ),
         },
         ("project_slug", "hostname", "private_key"),
-        destructive=True,
     ),
     _cap(
         "circleci.delete_ssh_key",
@@ -1975,3 +1947,8 @@ CAPABILITIES += [
         destructive=True,
     ),
 ]
+
+from annotations import ANNOTATIONS
+from clawband_connector import annotations as _annotations
+
+CAPABILITIES = _annotations.apply(CAPABILITIES, ANNOTATIONS)

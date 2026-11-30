@@ -2067,7 +2067,7 @@ def test_every_capability_has_a_handler_and_flags():
                 assert "unknown capability" not in e.message
         verb = cap["capability_id"].split(".", 1)[1].split("_", 1)[0]
         readonly = verb in ("list", "get", "download")
-        assert cap.get("destructive", False) is (not readonly), cap["capability_id"]
+        assert (cap["effect"] == "read") is readonly, cap["capability_id"]
 
 
 def _prepared_query(mock_request) -> str:

@@ -1028,7 +1028,6 @@ CAPABILITIES = [
             "workload to hit the returned ping URL periodically; UptimeRobot "
             "marks them down if no ping arrives within `interval`."
         ),
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "required": ["friendly_name", "url", "type"],
@@ -1115,7 +1114,6 @@ CAPABILITIES = [
             "Edit a monitor (any subset of new_monitor fields, plus "
             "pause/resume via status)."
         ),
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "required": ["id"],
@@ -1197,7 +1195,6 @@ CAPABILITIES = [
         "capability_id": "uptimerobot.new_alert_contact",
         "provider": "uptimerobot",
         "description": "Create an alert contact.",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "required": ["type", "value", "friendly_name"],
@@ -1268,7 +1265,6 @@ CAPABILITIES = [
         "capability_id": "uptimerobot.new_m_window",
         "provider": "uptimerobot",
         "description": "Schedule a maintenance window.",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "required": ["friendly_name", "type", "start_time", "duration"],
@@ -1310,7 +1306,6 @@ CAPABILITIES = [
         "capability_id": "uptimerobot.edit_m_window",
         "provider": "uptimerobot",
         "description": "Modify a maintenance window.",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "required": ["id"],
@@ -1370,7 +1365,6 @@ CAPABILITIES = [
         "capability_id": "uptimerobot.new_psp",
         "provider": "uptimerobot",
         "description": "Create a public status page.",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "required": ["type", "friendly_name", "monitors"],
@@ -1455,7 +1449,6 @@ CAPABILITIES = [
         "capability_id": "uptimerobot.pause_monitor",
         "provider": "uptimerobot",
         "description": "Pause one monitor so it stops being checked.",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "required": ["id"],
@@ -1472,7 +1465,6 @@ CAPABILITIES = [
         "capability_id": "uptimerobot.start_monitor",
         "provider": "uptimerobot",
         "description": "Resume checks on a paused monitor.",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "required": ["id"],
@@ -1491,7 +1483,6 @@ CAPABILITIES = [
         "description": (
             "Pause every monitor in a group and/or with a tag. Returns per-monitor results."
         ),
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -1511,7 +1502,6 @@ CAPABILITIES = [
         "description": (
             "Resume every monitor in a group and/or with a tag. Returns per-monitor results."
         ),
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -1761,7 +1751,6 @@ CAPABILITIES = [
         "capability_id": "uptimerobot.edit_storm_protection",
         "provider": "uptimerobot",
         "description": "Change alert grouping (storm protection) settings.",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -1828,7 +1817,6 @@ CAPABILITIES = [
         "capability_id": "uptimerobot.new_monitor_group",
         "provider": "uptimerobot",
         "description": "Create a monitor group, optionally moving monitors into it.",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "required": ["name"],
@@ -1857,7 +1845,6 @@ CAPABILITIES = [
         "capability_id": "uptimerobot.edit_monitor_group",
         "provider": "uptimerobot",
         "description": "Rename a monitor group.",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "required": ["id", "name"],
@@ -1994,7 +1981,6 @@ CAPABILITIES = [
         "capability_id": "uptimerobot.new_incident_comment",
         "provider": "uptimerobot",
         "description": "Add a comment to an incident, optionally shown on status pages.",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "required": ["id", "content"],
@@ -2018,7 +2004,6 @@ CAPABILITIES = [
         "capability_id": "uptimerobot.edit_incident_comment",
         "provider": "uptimerobot",
         "description": "Replace the text of an incident comment.",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "required": ["id", "comment_id", "content"],
@@ -2122,7 +2107,6 @@ CAPABILITIES = [
         "capability_id": "uptimerobot.edit_alert_contact",
         "provider": "uptimerobot",
         "description": "Rename an alert contact or change a webhook contact's URL.",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "required": ["id"],
@@ -2233,7 +2217,6 @@ CAPABILITIES = [
         "capability_id": "uptimerobot.edit_psp",
         "provider": "uptimerobot",
         "description": "Edit a public status page. Only the fields you pass change.",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "required": ["id"],
@@ -2331,7 +2314,6 @@ CAPABILITIES = [
         "description": (
             "Post an announcement on a status page. Published ones email subscribers."
         ),
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "required": ["psp_id", "title", "content"],
@@ -2380,7 +2362,6 @@ CAPABILITIES = [
         "capability_id": "uptimerobot.edit_announcement",
         "provider": "uptimerobot",
         "description": "Edit a status page announcement. Only the fields you pass change.",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "required": ["psp_id", "id"],
@@ -2456,7 +2437,6 @@ CAPABILITIES = [
         "capability_id": "uptimerobot.pin_announcement",
         "provider": "uptimerobot",
         "description": "Pin an announcement to the top of its status page.",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "required": ["psp_id", "id"],
@@ -2478,7 +2458,6 @@ CAPABILITIES = [
         "capability_id": "uptimerobot.unpin_announcement",
         "provider": "uptimerobot",
         "description": "Unpin an announcement from its status page.",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "required": ["psp_id", "id"],
@@ -2549,7 +2528,6 @@ CAPABILITIES = [
             "Create a monitor of any type, including DNS, API, UDP, visual, and "
             "dependency."
         ),
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "required": ["friendly_name", "type", "interval"],
@@ -2587,7 +2565,6 @@ CAPABILITIES = [
             "Edit any monitor field, including tags, regions, and type config. "
             "Only the fields you pass change."
         ),
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "required": ["id"],
@@ -2636,7 +2613,6 @@ CAPABILITIES = [
             "Pause or activate a personal alert contact, or change its name, "
             "events, and SSL reminders."
         ),
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "required": ["id"],
@@ -2676,7 +2652,6 @@ CAPABILITIES = [
             "Connect a team integration such as Slack, Teams, webhook, PagerDuty, "
             "or Discord."
         ),
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "required": ["type"],
@@ -2695,7 +2670,6 @@ CAPABILITIES = [
         "capability_id": "uptimerobot.edit_integration",
         "provider": "uptimerobot",
         "description": "Edit an integration. Only the fields you pass change.",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "required": ["id", "type"],
@@ -2721,7 +2695,6 @@ CAPABILITIES = [
         "description": (
             "Schedule a maintenance window and choose which monitors it mutes."
         ),
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "required": ["name", "interval", "date", "time", "duration"],
@@ -2747,7 +2720,6 @@ CAPABILITIES = [
             "Edit a maintenance window's schedule, monitors, or paused state. "
             "Only the fields you pass change."
         ),
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "required": ["id"],
@@ -2779,7 +2751,6 @@ CAPABILITIES = [
             "Create a public status page with tags, branding, subscriptions, and "
             "SEO settings."
         ),
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "required": ["friendly_name"],
@@ -2801,7 +2772,6 @@ CAPABILITIES = [
             "Edit any status page setting, including branding and the pinned "
             "announcement."
         ),
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "required": ["id"],
@@ -2823,3 +2793,8 @@ CAPABILITIES = [
         "required_scopes": ["write_status_pages"],
     },
 ]
+
+from annotations import ANNOTATIONS
+from clawband_connector import annotations as _annotations
+
+CAPABILITIES = _annotations.apply(CAPABILITIES, ANNOTATIONS)

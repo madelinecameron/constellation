@@ -178,7 +178,6 @@ CAPABILITIES = [
         "capability_id": "pypi.yank_release",
         "provider": "pypi",
         "description": "Yank a release so new installs skip it. Existing installs still resolve.",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "required": ["project_name", "version"],
@@ -198,7 +197,6 @@ CAPABILITIES = [
         "capability_id": "pypi.unyank_release",
         "provider": "pypi",
         "description": "Reverse a yank so new installs can resolve the release again.",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "required": ["project_name", "version"],
@@ -228,7 +226,6 @@ CAPABILITIES = [
         "capability_id": "pypi.upload_release",
         "provider": "pypi",
         "description": "Upload a wheel or sdist artifact fetched from a pre-signed URL.",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "required": ["project_name", "version", "filetype", "file_url"],
@@ -434,3 +431,8 @@ CAPABILITIES = [
         "required_scopes": [],
     },
 ]
+
+from annotations import ANNOTATIONS
+from clawband_connector import annotations as _annotations
+
+CAPABILITIES = _annotations.apply(CAPABILITIES, ANNOTATIONS)

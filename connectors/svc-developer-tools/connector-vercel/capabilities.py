@@ -6,6 +6,10 @@ integrations, KMS, microfrontends, networking, observability, organizations,
 rolling releases, firewall, Web Analytics, storage, Vercel CI, sandboxes and
 container registry."""
 
+from clawband_connector import annotations as _annotations
+
+from annotations import ANNOTATIONS
+
 WEBHOOK_EVENTS = [
     "budget.reached",
     "domain.created",
@@ -323,7 +327,6 @@ CAPABILITIES = [
     {
         "capability_id": "vercel.projects.create",
         "provider": "vercel",
-        "destructive": True,
         "description": "Create a new project",
         "parameter_schema": {
             "type": "object",
@@ -450,7 +453,6 @@ CAPABILITIES = [
     {
         "capability_id": "vercel.domains.add",
         "provider": "vercel",
-        "destructive": True,
         "description": "Add a domain to a project",
         "parameter_schema": {
             "type": "object",
@@ -536,7 +538,6 @@ CAPABILITIES = [
     {
         "capability_id": "vercel.envvars.create",
         "provider": "vercel",
-        "destructive": True,
         "description": "Create an environment variable for a project",
         "parameter_schema": {
             "type": "object",
@@ -697,7 +698,6 @@ CAPABILITIES = [
         "capability_id": "vercel.projects.update",
         "provider": "vercel",
         "description": "Update project settings (name, framework, build_command, env vars, ...). Destructive — requires confirm=true.",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -718,7 +718,6 @@ CAPABILITIES = [
         "capability_id": "vercel.projects.pause",
         "provider": "vercel",
         "description": "Pause a project (block new deployments). Destructive — requires confirm=true.",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -735,7 +734,6 @@ CAPABILITIES = [
         "capability_id": "vercel.projects.unpause",
         "provider": "vercel",
         "description": "Unpause a project. Destructive — requires confirm=true.",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -826,7 +824,6 @@ CAPABILITIES = [
         "capability_id": "vercel.aliases.assign",
         "provider": "vercel",
         "description": "Point an alias to a deployment. Destructive — requires confirm=true.",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -884,7 +881,6 @@ CAPABILITIES = [
         "capability_id": "vercel.deployments.create",
         "provider": "vercel",
         "description": "Create a deployment from a Git source, inline files, or by redeploying an existing one",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -1086,7 +1082,6 @@ CAPABILITIES = [
         "capability_id": "vercel.projects.promote",
         "provider": "vercel",
         "description": "Point production traffic to a given deployment",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -1143,7 +1138,6 @@ CAPABILITIES = [
         "capability_id": "vercel.projects.rollback",
         "provider": "vercel",
         "description": "Point production traffic back to a previous production deployment",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -1169,7 +1163,6 @@ CAPABILITIES = [
         "capability_id": "vercel.projects.update_rollback_description",
         "provider": "vercel",
         "description": "Update the reason recorded for a rollback",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -1221,7 +1214,6 @@ CAPABILITIES = [
         "capability_id": "vercel.projects.accept_transfer_request",
         "provider": "vercel",
         "description": "Accept a project transfer into the current team using its transfer code",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -1272,7 +1264,6 @@ CAPABILITIES = [
         "capability_id": "vercel.domains.update",
         "provider": "vercel",
         "description": "Update the branch or redirect settings of a project domain",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -1307,7 +1298,6 @@ CAPABILITIES = [
         "capability_id": "vercel.domains.move",
         "provider": "vercel",
         "description": "Move a domain from one project to another",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -1429,7 +1419,6 @@ CAPABILITIES = [
         "capability_id": "vercel.project_members.add",
         "provider": "vercel",
         "description": "Add a team member to a project with a project role",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -1529,7 +1518,6 @@ CAPABILITIES = [
         "capability_id": "vercel.custom_environments.create",
         "provider": "vercel",
         "description": "Add a custom environment, with optional branch matching, to a project",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -1575,7 +1563,6 @@ CAPABILITIES = [
         "capability_id": "vercel.custom_environments.update",
         "provider": "vercel",
         "description": "Change a custom environment's slug, description or branch matcher",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -1683,7 +1670,6 @@ CAPABILITIES = [
         "capability_id": "vercel.shared_envvars.create",
         "provider": "vercel",
         "description": "Create a team level shared environment variable",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -1870,7 +1856,6 @@ CAPABILITIES = [
         "capability_id": "vercel.apex_domains.add",
         "provider": "vercel",
         "description": "Add an existing domain you own to the account or team",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -1895,7 +1880,6 @@ CAPABILITIES = [
         "capability_id": "vercel.apex_domains.update",
         "provider": "vercel",
         "description": "Set DNS zone management or Encrypted Client Hello mode of a domain",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -2046,7 +2030,6 @@ CAPABILITIES = [
         "capability_id": "vercel.dns_records.create",
         "provider": "vercel",
         "description": "Create a DNS record on a domain managed by Vercel",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -2122,7 +2105,6 @@ CAPABILITIES = [
         "capability_id": "vercel.dns_records.update",
         "provider": "vercel",
         "description": "Change the name, value, TTL or type of an existing DNS record",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -2224,7 +2206,6 @@ CAPABILITIES = [
         "capability_id": "vercel.certs.issue",
         "provider": "vercel",
         "description": "Issue a new SSL certificate for one or more domains",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -2255,7 +2236,6 @@ CAPABILITIES = [
         "capability_id": "vercel.certs.upload",
         "provider": "vercel",
         "description": "Upload your own SSL certificate in PEM format",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -2302,7 +2282,6 @@ CAPABILITIES = [
         "capability_id": "vercel.teams.create",
         "provider": "vercel",
         "description": "Create a new team",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -2339,7 +2318,6 @@ CAPABILITIES = [
         "capability_id": "vercel.teams.update",
         "provider": "vercel",
         "description": "Update team settings such as name, slug, or description",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -2417,7 +2395,6 @@ CAPABILITIES = [
         "capability_id": "vercel.teams.request_access",
         "provider": "vercel",
         "description": "Request to join a team",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -2480,7 +2457,6 @@ CAPABILITIES = [
         "capability_id": "vercel.teams.join",
         "provider": "vercel",
         "description": "Join a team with an invite code",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -2582,7 +2558,6 @@ CAPABILITIES = [
         "capability_id": "vercel.team_members.invite",
         "provider": "vercel",
         "description": "Invite a user to a team by email",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -2614,7 +2589,6 @@ CAPABILITIES = [
         "capability_id": "vercel.team_members.update",
         "provider": "vercel",
         "description": "Change a team member's role, confirm a join request, or set project access",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -2720,7 +2694,6 @@ CAPABILITIES = [
         "capability_id": "vercel.webhooks.create",
         "provider": "vercel",
         "description": "Create a webhook that posts selected events to a URL",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -2817,7 +2790,6 @@ CAPABILITIES = [
         "capability_id": "vercel.drains.create",
         "provider": "vercel",
         "description": "Create a drain that forwards telemetry to an HTTP, OTLP, or S3 endpoint",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -2875,7 +2847,6 @@ CAPABILITIES = [
         "capability_id": "vercel.drains.update",
         "provider": "vercel",
         "description": "Update a drain or enable and disable it",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -2942,7 +2913,6 @@ CAPABILITIES = [
         "capability_id": "vercel.drains.test",
         "provider": "vercel",
         "description": "Send a test payload to validate a drain delivery configuration",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -3030,7 +3000,6 @@ CAPABILITIES = [
         "capability_id": "vercel.edge_cache.invalidate_by_tags",
         "provider": "vercel",
         "description": "Mark cached responses with the given tags as stale so they revalidate",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -3108,7 +3077,6 @@ CAPABILITIES = [
         "capability_id": "vercel.edge_cache.invalidate_by_src_images",
         "provider": "vercel",
         "description": "Mark optimized images built from the given source images as stale",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -3232,7 +3200,6 @@ CAPABILITIES = [
         "capability_id": "vercel.access_groups.create",
         "provider": "vercel",
         "description": "Create an access group that grants members roles on chosen projects",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -3284,7 +3251,6 @@ CAPABILITIES = [
         "capability_id": "vercel.access_groups.update",
         "provider": "vercel",
         "description": "Update an access group's name, projects or members",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -3408,7 +3374,6 @@ CAPABILITIES = [
         "capability_id": "vercel.access_groups.add_project",
         "provider": "vercel",
         "description": "Grant an access group a role on a project",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -3458,7 +3423,6 @@ CAPABILITIES = [
         "capability_id": "vercel.access_groups.update_project",
         "provider": "vercel",
         "description": "Change an access group's role on a project",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -3556,7 +3520,6 @@ CAPABILITIES = [
         "capability_id": "vercel.ai_gateway.upsert_budget",
         "provider": "vercel",
         "description": "Create or update an AI Gateway spend budget",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -3624,7 +3587,6 @@ CAPABILITIES = [
         "capability_id": "vercel.ai_gateway.archive_budget",
         "provider": "vercel",
         "description": "Archive a team, project or user AI Gateway budget so it stops applying",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -3658,7 +3620,6 @@ CAPABILITIES = [
         "capability_id": "vercel.ai_gateway.upsert_budget_default",
         "provider": "vercel",
         "description": "Create or update a default budget for a scope",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -3690,7 +3651,6 @@ CAPABILITIES = [
         "capability_id": "vercel.ai_gateway.archive_budget_default",
         "provider": "vercel",
         "description": "Remove the default budget for a scope",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -3755,7 +3715,6 @@ CAPABILITIES = [
         "capability_id": "vercel.ai_gateway.create_byok_credential",
         "provider": "vercel",
         "description": "Store a provider API credential for AI Gateway to use",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -3799,7 +3758,6 @@ CAPABILITIES = [
         "capability_id": "vercel.ai_gateway.update_byok_credential",
         "provider": "vercel",
         "description": "Rename, enable or disable a BYOK credential",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -3898,7 +3856,6 @@ CAPABILITIES = [
         "capability_id": "vercel.ai_gateway.create_virtual_model_config",
         "provider": "vercel",
         "description": "Define a virtual model slug that routes requests to chosen providers",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -3915,7 +3872,6 @@ CAPABILITIES = [
         "capability_id": "vercel.ai_gateway.update_virtual_model_config",
         "provider": "vercel",
         "description": "Change the routing or fallbacks of a virtual model config by slug",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -3988,7 +3944,6 @@ CAPABILITIES = [
         "capability_id": "vercel.ai_gateway.create_rule",
         "provider": "vercel",
         "description": "Add an AI Gateway routing rule that matches requests and applies an action",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -4005,7 +3960,6 @@ CAPABILITIES = [
         "capability_id": "vercel.ai_gateway.update_rule",
         "provider": "vercel",
         "description": "Enable, disable or change the action or description of a routing rule",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -4039,7 +3993,6 @@ CAPABILITIES = [
         "capability_id": "vercel.ai_gateway.update_api_key_quota",
         "provider": "vercel",
         "description": "Set the spend quota on an AI Gateway API key",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -4118,7 +4071,6 @@ CAPABILITIES = [
         "capability_id": "vercel.remote_cache.record_events",
         "provider": "vercel",
         "description": "Record Remote Cache hit and miss events",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -4598,7 +4550,6 @@ CAPABILITIES = [
         "capability_id": "vercel.checks.create",
         "provider": "vercel",
         "description": "Define a check that runs on a project's deployments and can block them",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -4661,7 +4612,6 @@ CAPABILITIES = [
         "capability_id": "vercel.checks.update",
         "provider": "vercel",
         "description": "Change a project check's name, targets, blocking stage or timeout",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -4791,7 +4741,6 @@ CAPABILITIES = [
         "capability_id": "vercel.checks.create_deployment_run",
         "provider": "vercel",
         "description": "Start a check run on a deployment",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -4813,7 +4762,6 @@ CAPABILITIES = [
         "capability_id": "vercel.checks.update_deployment_run",
         "provider": "vercel",
         "description": "Report status or result for a deployment check run",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -4946,7 +4894,6 @@ CAPABILITIES = [
         "capability_id": "vercel.connectors.create",
         "provider": "vercel",
         "description": "Create a Connect connector to a service, optionally linked to a project",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -5019,7 +4966,6 @@ CAPABILITIES = [
         "capability_id": "vercel.connectors.update",
         "provider": "vercel",
         "description": "Rename a Connect connector or change its triggers and events",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -5098,7 +5044,6 @@ CAPABILITIES = [
         "capability_id": "vercel.connectors.eject",
         "provider": "vercel",
         "description": "Eject a managed connector so the team owns its config",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -5164,7 +5109,6 @@ CAPABILITIES = [
         "capability_id": "vercel.connectors.connect_project",
         "provider": "vercel",
         "description": "Connect a connector to a project or change its environments",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -5284,7 +5228,6 @@ CAPABILITIES = [
         "capability_id": "vercel.daemons.set_instances",
         "provider": "vercel",
         "description": "Override a daemon's instance count per region",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -5326,7 +5269,6 @@ CAPABILITIES = [
         "capability_id": "vercel.daemons.restart_instance",
         "provider": "vercel",
         "description": "Force restart a daemon instance",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -5392,7 +5334,6 @@ CAPABILITIES = [
         "capability_id": "vercel.apex_domains.claim",
         "provider": "vercel",
         "description": "Claim ownership of a domain already verified by DNS",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -5771,7 +5712,6 @@ CAPABILITIES = [
         "capability_id": "vercel.registrar.update_auto_renew",
         "provider": "vercel",
         "description": "Turn auto-renew on or off for a domain",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -5792,7 +5732,6 @@ CAPABILITIES = [
         "capability_id": "vercel.registrar.update_nameservers",
         "provider": "vercel",
         "description": "Set the nameservers of a domain",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -6001,7 +5940,6 @@ CAPABILITIES = [
         "capability_id": "vercel.feature_flags.create",
         "provider": "vercel",
         "description": "Add a boolean, string, number or JSON flag with a unique slug to a project",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -6076,7 +6014,6 @@ CAPABILITIES = [
         "capability_id": "vercel.feature_flags.update",
         "provider": "vercel",
         "description": "Change a flag's variants, environments or state without resending all of it",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -6219,7 +6156,6 @@ CAPABILITIES = [
         "capability_id": "vercel.feature_flags.update_settings",
         "provider": "vercel",
         "description": "Update a project's feature flag settings",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -6413,7 +6349,6 @@ CAPABILITIES = [
         "capability_id": "vercel.feature_flags.create_segment",
         "provider": "vercel",
         "description": "Define a reusable audience segment for flag targeting rules",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -6445,7 +6380,6 @@ CAPABILITIES = [
         "capability_id": "vercel.feature_flags.update_segment",
         "provider": "vercel",
         "description": "Change a flag segment's label, description or targeting data",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -6606,7 +6540,6 @@ CAPABILITIES = [
         "capability_id": "vercel.edge_configs.create",
         "provider": "vercel",
         "description": "Create an Edge Config store, optionally seeded with items",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -6641,7 +6574,6 @@ CAPABILITIES = [
         "capability_id": "vercel.edge_configs.update",
         "provider": "vercel",
         "description": "Rename an Edge Config",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -6768,7 +6700,6 @@ CAPABILITIES = [
         "capability_id": "vercel.edge_configs.update_schema",
         "provider": "vercel",
         "description": "Set an Edge Config's JSON schema",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -7148,7 +7079,6 @@ CAPABILITIES = [
         "capability_id": "vercel.integrations.connect_resource",
         "provider": "vercel",
         "description": "Link a provisioned integration resource, such as a database, to a project",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -7276,7 +7206,6 @@ CAPABILITIES = [
         "capability_id": "vercel.kms.create_issuer",
         "provider": "vercel",
         "description": "Create a KMS token issuer",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -7337,7 +7266,6 @@ CAPABILITIES = [
         "capability_id": "vercel.kms.update_issuer",
         "provider": "vercel",
         "description": "Rename an issuer or change its claims schema",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -7461,7 +7389,6 @@ CAPABILITIES = [
         "capability_id": "vercel.kms.create_policy",
         "provider": "vercel",
         "description": "Grant a project permission to sign with an issuer",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -7498,7 +7425,6 @@ CAPABILITIES = [
         "capability_id": "vercel.kms.update_policy",
         "provider": "vercel",
         "description": "Update an issuer policy",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -7561,7 +7487,6 @@ CAPABILITIES = [
         "capability_id": "vercel.kms.sign_message",
         "provider": "vercel",
         "description": "Sign a base64 message with an issuer's active key",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -7655,7 +7580,6 @@ CAPABILITIES = [
         "capability_id": "vercel.microfrontends.create_group",
         "provider": "vercel",
         "description": "Create a microfrontends group from projects",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -7694,7 +7618,6 @@ CAPABILITIES = [
         "capability_id": "vercel.microfrontends.update_group",
         "provider": "vercel",
         "description": "Rename a microfrontends group or set its fallback environment and branch routing",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -7749,7 +7672,6 @@ CAPABILITIES = [
         "capability_id": "vercel.microfrontends.update_project",
         "provider": "vercel",
         "description": "Change a project's microfrontends settings",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -7849,7 +7771,6 @@ CAPABILITIES = [
         "capability_id": "vercel.networking.create_network",
         "provider": "vercel",
         "description": "Create a Secure Compute network",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -7892,7 +7813,6 @@ CAPABILITIES = [
         "capability_id": "vercel.networking.update_network",
         "provider": "vercel",
         "description": "Rename a Secure Compute network",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -7967,7 +7887,6 @@ CAPABILITIES = [
         "capability_id": "vercel.networking.create_privatelink_endpoint",
         "provider": "vercel",
         "description": "Create a PrivateLink endpoint to an AWS service",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -7998,7 +7917,6 @@ CAPABILITIES = [
         "capability_id": "vercel.networking.update_privatelink_endpoint",
         "provider": "vercel",
         "description": "Rename a PrivateLink endpoint or turn its private DNS on or off",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -8047,7 +7965,6 @@ CAPABILITIES = [
         "capability_id": "vercel.networking.update_static_ips",
         "provider": "vercel",
         "description": "Configure static egress IPs for a project",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -8177,7 +8094,6 @@ CAPABILITIES = [
         "capability_id": "vercel.observability.set_project_disabled",
         "provider": "vercel",
         "description": "Enable or disable Observability Plus for a project",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -8244,7 +8160,6 @@ CAPABILITIES = [
         "capability_id": "vercel.organizations.create",
         "provider": "vercel",
         "description": "Create an organization that groups several teams (private beta)",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -8275,7 +8190,6 @@ CAPABILITIES = [
         "capability_id": "vercel.organizations.update",
         "provider": "vercel",
         "description": "Change an organization's slug, name or avatar (private beta)",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -8324,7 +8238,6 @@ CAPABILITIES = [
         "capability_id": "vercel.organizations.add_team",
         "provider": "vercel",
         "description": "Create a team in an organization or link an existing one",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -8468,7 +8381,6 @@ CAPABILITIES = [
         "capability_id": "vercel.routes.add",
         "provider": "vercel",
         "description": "Add one routing rule",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -8654,7 +8566,6 @@ CAPABILITIES = [
         "capability_id": "vercel.teams.update_dsync_roles",
         "provider": "vercel",
         "description": "Map directory sync groups to team roles or access groups",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -8799,7 +8710,6 @@ CAPABILITIES = [
         "capability_id": "vercel.rolling_release.start",
         "provider": "vercel",
         "description": "Start a rolling release with a canary deployment",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -8822,7 +8732,6 @@ CAPABILITIES = [
         "capability_id": "vercel.rolling_release.approve_stage",
         "provider": "vercel",
         "description": "Advance the active rolling release to a stage",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -8848,7 +8757,6 @@ CAPABILITIES = [
         "capability_id": "vercel.rolling_release.complete",
         "provider": "vercel",
         "description": "Send all traffic to the canary and finish the release",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -8982,7 +8890,6 @@ CAPABILITIES = [
         "capability_id": "vercel.firewall.update_config",
         "provider": "vercel",
         "description": "Apply one change to a project's firewall config",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -9031,7 +8938,6 @@ CAPABILITIES = [
         "capability_id": "vercel.firewall.activate_config",
         "provider": "vercel",
         "description": "Activate a firewall config version",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -9071,7 +8977,6 @@ CAPABILITIES = [
         "capability_id": "vercel.firewall.update_attack_mode",
         "provider": "vercel",
         "description": "Turn Attack Challenge Mode on or off",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -9156,7 +9061,6 @@ CAPABILITIES = [
         "capability_id": "vercel.firewall.add_bypass",
         "provider": "vercel",
         "description": "Let an IP bypass system firewall rules",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -9245,7 +9149,6 @@ CAPABILITIES = [
         "capability_id": "vercel.firewall.create_conditional_bypass",
         "provider": "vercel",
         "description": "Add a rule that lets requests matching conditions skip the firewall on a domain",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -9569,7 +9472,6 @@ CAPABILITIES = [
         "capability_id": "vercel.analytics.toggle_web_analytics",
         "provider": "vercel",
         "description": "Turn Web Analytics on or off for a project",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -9599,7 +9501,6 @@ CAPABILITIES = [
         "capability_id": "vercel.analytics.toggle_speed_insights",
         "provider": "vercel",
         "description": "Turn Speed Insights on or off for a project",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -9651,7 +9552,6 @@ CAPABILITIES = [
         "capability_id": "vercel.storage.create_blob_store",
         "provider": "vercel",
         "description": "Create a Vercel Blob object store for files and media",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -9885,7 +9785,6 @@ CAPABILITIES = [
         "capability_id": "vercel.ci.retry_attempt",
         "provider": "vercel",
         "description": "Retry a finished CI invocation attempt",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -10309,7 +10208,6 @@ CAPABILITIES = [
         "capability_id": "vercel.ci.update_repository_settings",
         "provider": "vercel",
         "description": "Enable or disable Vercel CI for a repository",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -10345,7 +10243,6 @@ CAPABILITIES = [
         "capability_id": "vercel.ci.create_task_analysis",
         "provider": "vercel",
         "description": "Start analysing a repository's CI tasks",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -10397,7 +10294,6 @@ CAPABILITIES = [
         "capability_id": "vercel.ci.create_task_pull_request",
         "provider": "vercel",
         "description": "Open a GitHub pull request adding Vercel CI task tags",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -10625,7 +10521,6 @@ CAPABILITIES = [
         "capability_id": "vercel.sandboxes.extend_session_timeout",
         "provider": "vercel",
         "description": "Add time to a running sandbox session before it stops on its own",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -10932,7 +10827,6 @@ CAPABILITIES = [
         "capability_id": "vercel.container_registry.create_repository",
         "provider": "vercel",
         "description": "Create a container registry repository in a project to push images to",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -11178,7 +11072,6 @@ CAPABILITIES = [
         "capability_id": "vercel.container_registry.add_permission",
         "provider": "vercel",
         "description": "Share a container registry repository with another team by ID or slug",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -11260,3 +11153,5 @@ CAPABILITIES = [
         "required_scopes": ["container_registry:write"],
     },
 ]
+
+CAPABILITIES = _annotations.apply(CAPABILITIES, ANNOTATIONS)

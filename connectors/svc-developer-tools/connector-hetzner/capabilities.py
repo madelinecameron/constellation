@@ -335,7 +335,6 @@ CAPABILITIES = [
         "capability_id": "hetzner.create_server",
         "provider": "hetzner",
         "description": "Provision a new server.",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "required": ["name", "server_type", "image"],
@@ -423,7 +422,6 @@ CAPABILITIES = [
         "capability_id": "hetzner.power_on_server",
         "provider": "hetzner",
         "description": "Power on a server.",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "required": ["server_id"],
@@ -447,7 +445,6 @@ CAPABILITIES = [
         "capability_id": "hetzner.reboot_server",
         "provider": "hetzner",
         "description": "Soft reboot (ACPI).",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "required": ["server_id"],
@@ -471,7 +468,6 @@ CAPABILITIES = [
         "capability_id": "hetzner.shutdown_server",
         "provider": "hetzner",
         "description": "Graceful ACPI shutdown.",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "required": ["server_id"],
@@ -483,7 +479,6 @@ CAPABILITIES = [
         "capability_id": "hetzner.resize_server",
         "provider": "hetzner",
         "description": "Change server type. The server must already be powered off.",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "required": ["server_id", "server_type"],
@@ -632,7 +627,6 @@ CAPABILITIES = [
         "capability_id": "hetzner.create_ssh_key",
         "provider": "hetzner",
         "description": "Upload an SSH public key.",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "required": ["name", "public_key"],
@@ -687,7 +681,6 @@ CAPABILITIES = [
         "capability_id": "hetzner.create_volume",
         "provider": "hetzner",
         "description": "Create a block-storage volume.",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "required": ["name", "size"],
@@ -726,7 +719,6 @@ CAPABILITIES = [
         "capability_id": "hetzner.attach_volume",
         "provider": "hetzner",
         "description": "Attach a volume to a server.",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "required": ["volume_id", "server"],
@@ -752,7 +744,6 @@ CAPABILITIES = [
         "capability_id": "hetzner.detach_volume",
         "provider": "hetzner",
         "description": "Detach a volume from its server.",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "required": ["volume_id"],
@@ -795,7 +786,6 @@ CAPABILITIES = [
         "capability_id": "hetzner.create_network",
         "provider": "hetzner",
         "description": "Create a private network with one or more subnets.",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "required": ["name", "ip_range"],
@@ -869,7 +859,6 @@ CAPABILITIES = [
         "capability_id": "hetzner.create_firewall",
         "provider": "hetzner",
         "description": "Create a firewall with rules.",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "required": ["name"],
@@ -936,7 +925,6 @@ CAPABILITIES = [
         "capability_id": "hetzner.apply_firewall_to_resources",
         "provider": "hetzner",
         "description": "Attach a firewall to servers or label selectors.",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "required": ["firewall_id", "apply_to"],
@@ -1025,7 +1013,6 @@ CAPABILITIES = [
         "capability_id": "hetzner.create_floating_ip",
         "provider": "hetzner",
         "description": "Allocate a floating IPv4 or IPv6.",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "required": ["type"],
@@ -1060,7 +1047,6 @@ CAPABILITIES = [
         "capability_id": "hetzner.assign_floating_ip",
         "provider": "hetzner",
         "description": "Move a floating IP to a server.",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "required": ["floating_ip_id", "server"],
@@ -1081,7 +1067,6 @@ CAPABILITIES = [
         "capability_id": "hetzner.unassign_floating_ip",
         "provider": "hetzner",
         "description": "Detach a floating IP from its current server.",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "required": ["floating_ip_id"],
@@ -1110,7 +1095,6 @@ CAPABILITIES = [
         "capability_id": "hetzner.create_load_balancer",
         "provider": "hetzner",
         "description": "Create a load balancer with services and targets.",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "required": ["name", "load_balancer_type"],
@@ -1219,7 +1203,6 @@ CAPABILITIES += [
             },
         },
         ("server_id",),
-        destructive=True,
     ),
     _action_list_cap(
         "list_server_actions",
@@ -1232,7 +1215,6 @@ CAPABILITIES += [
         "Add a powered-off server to a placement group.",
         {"server_id": _SERVER_ID, "placement_group": _PLACEMENT_GROUP_REF},
         ("server_id", "placement_group"),
-        destructive=True,
     ),
     _cap(
         "remove_server_from_placement_group",
@@ -1253,14 +1235,12 @@ CAPABILITIES += [
             },
         },
         ("server_id", "iso"),
-        destructive=True,
     ),
     _cap(
         "detach_iso_from_server",
         "Eject the ISO from the virtual CD drive of a server.",
         {"server_id": _SERVER_ID},
         ("server_id",),
-        destructive=True,
     ),
     _cap(
         "attach_server_to_network",
@@ -1283,14 +1263,12 @@ CAPABILITIES += [
             },
         },
         ("server_id", "network"),
-        destructive=True,
     ),
     _cap(
         "detach_server_from_network",
         "Remove the server's interface on the network; its private IP is released.",
         {"server_id": _SERVER_ID, "network": _NETWORK_REF},
         ("server_id", "network"),
-        destructive=True,
     ),
     _cap(
         "change_server_alias_ips",
@@ -1312,7 +1290,6 @@ CAPABILITIES += [
         "Set the reverse DNS entry for a public IP of a server.",
         {"server_id": _SERVER_ID, "ip": _DNS_PTR_IP, "dns_ptr": _DNS_PTR},
         ("server_id", "ip", "dns_ptr"),
-        destructive=True,
     ),
     _cap(
         "change_server_protection",
@@ -1326,7 +1303,6 @@ CAPABILITIES += [
             },
         },
         ("server_id",),
-        destructive=True,
     ),
     _cap(
         "create_server_image",
@@ -1346,14 +1322,12 @@ CAPABILITIES += [
             "labels": _LABELS,
         },
         ("server_id",),
-        destructive=True,
     ),
     _cap(
         "enable_server_backup",
         "Enable daily backups for a server (adds 20% to the server price).",
         {"server_id": _SERVER_ID},
         ("server_id",),
-        destructive=True,
     ),
     _cap(
         "disable_server_backup",
@@ -1380,14 +1354,12 @@ CAPABILITIES += [
             },
         },
         ("server_id",),
-        destructive=True,
     ),
     _cap(
         "disable_server_rescue",
         "Turn off rescue mode for a server.",
         {"server_id": _SERVER_ID},
         ("server_id",),
-        destructive=True,
     ),
     _cap(
         "get_server_metrics",
@@ -1438,7 +1410,6 @@ CAPABILITIES += [
             },
         },
         ("image_id",),
-        destructive=True,
     ),
     _cap(
         "delete_image",
@@ -1452,7 +1423,6 @@ CAPABILITIES += [
         "Turn delete protection on or off for an image.",
         {"image_id": _IMAGE_ID, "delete": _DELETE_PROTECTION},
         ("image_id", "delete"),
-        destructive=True,
     ),
     _action_list_cap(
         "list_image_actions",
@@ -1495,7 +1465,6 @@ CAPABILITIES += [
             },
         },
         ("ssh_key_id",),
-        destructive=True,
     ),
 ]
 
@@ -1530,7 +1499,6 @@ CAPABILITIES += [
         "Rename a volume or replace its labels.",
         {"volume_id": _VOLUME_ID, "name": _RENAME_LABELS, "labels": _REPLACE_LABELS},
         ("volume_id",),
-        destructive=True,
     ),
     _cap(
         "resize_volume",
@@ -1545,14 +1513,12 @@ CAPABILITIES += [
             },
         },
         ("volume_id", "size"),
-        destructive=True,
     ),
     _cap(
         "change_volume_protection",
         "Turn delete protection on or off for a volume.",
         {"volume_id": _VOLUME_ID, "delete": _DELETE_PROTECTION},
         ("volume_id", "delete"),
-        destructive=True,
     ),
     _action_list_cap(
         "list_volume_actions",
@@ -1580,7 +1546,6 @@ CAPABILITIES += [
             },
         },
         ("network_id",),
-        destructive=True,
     ),
     _cap(
         "add_network_route",
@@ -1591,7 +1556,6 @@ CAPABILITIES += [
             "gateway": _ROUTE_GATEWAY,
         },
         ("network_id", "destination", "gateway"),
-        destructive=True,
     ),
     _cap(
         "delete_network_route",
@@ -1625,7 +1589,6 @@ CAPABILITIES += [
             },
         },
         ("network_id", "type", "network_zone"),
-        destructive=True,
     ),
     _cap(
         "delete_network_subnet",
@@ -1651,14 +1614,12 @@ CAPABILITIES += [
             },
         },
         ("network_id", "ip_range"),
-        destructive=True,
     ),
     _cap(
         "change_network_protection",
         "Turn delete protection on or off for a network.",
         {"network_id": _NETWORK_ID, "delete": _DELETE_PROTECTION},
         ("network_id", "delete"),
-        destructive=True,
     ),
     _cap(
         "list_network_members",
@@ -1724,7 +1685,6 @@ CAPABILITIES += [
             "labels": _REPLACE_LABELS,
         },
         ("firewall_id",),
-        destructive=True,
     ),
     _cap(
         "delete_firewall",
@@ -1759,7 +1719,6 @@ CAPABILITIES += [
             "labels": _REPLACE_LABELS,
         },
         ("floating_ip_id",),
-        destructive=True,
     ),
     _cap(
         "delete_floating_ip",
@@ -1773,14 +1732,12 @@ CAPABILITIES += [
         "Set the reverse DNS entry for a floating IP.",
         {"floating_ip_id": _FLOATING_IP_ID, "ip": _DNS_PTR_IP, "dns_ptr": _DNS_PTR},
         ("floating_ip_id", "ip", "dns_ptr"),
-        destructive=True,
     ),
     _cap(
         "change_floating_ip_protection",
         "Turn delete protection on or off for a floating IP.",
         {"floating_ip_id": _FLOATING_IP_ID, "delete": _DELETE_PROTECTION},
         ("floating_ip_id", "delete"),
-        destructive=True,
     ),
     _action_list_cap(
         "list_floating_ip_actions",
@@ -1853,7 +1810,6 @@ CAPABILITIES += [
             "labels": _LABELS,
         },
         ("name", "type"),
-        destructive=True,
     ),
     _cap(
         "update_primary_ip",
@@ -1868,7 +1824,6 @@ CAPABILITIES += [
             "labels": _REPLACE_LABELS,
         },
         ("primary_ip_id",),
-        destructive=True,
     ),
     _cap(
         "delete_primary_ip",
@@ -1897,28 +1852,24 @@ CAPABILITIES += [
             },
         },
         ("primary_ip_id", "assignee_id"),
-        destructive=True,
     ),
     _cap(
         "unassign_primary_ip",
         "Unassign a primary IP from its powered-off server.",
         {"primary_ip_id": _PRIMARY_IP_ID},
         ("primary_ip_id",),
-        destructive=True,
     ),
     _cap(
         "change_primary_ip_dns_ptr",
         "Set the reverse DNS entry for a primary IP.",
         {"primary_ip_id": _PRIMARY_IP_ID, "ip": _DNS_PTR_IP, "dns_ptr": _DNS_PTR},
         ("primary_ip_id", "ip", "dns_ptr"),
-        destructive=True,
     ),
     _cap(
         "change_primary_ip_protection",
         "Turn delete protection on or off for a primary IP.",
         {"primary_ip_id": _PRIMARY_IP_ID, "delete": _DELETE_PROTECTION},
         ("primary_ip_id", "delete"),
-        destructive=True,
     ),
     _action_list_cap(
         "list_primary_ip_actions",
@@ -1963,7 +1914,6 @@ CAPABILITIES += [
             "labels": _LABELS,
         },
         ("name",),
-        destructive=True,
     ),
     _cap(
         "update_placement_group",
@@ -1974,7 +1924,6 @@ CAPABILITIES += [
             "labels": _REPLACE_LABELS,
         },
         ("placement_group_id",),
-        destructive=True,
     ),
     _cap(
         "delete_placement_group",
@@ -2095,7 +2044,6 @@ CAPABILITIES += [
             "labels": _REPLACE_LABELS,
         },
         ("load_balancer_id",),
-        destructive=True,
     ),
     _cap(
         "delete_load_balancer",
@@ -2117,7 +2065,6 @@ CAPABILITIES += [
             "http": _LB_HTTP,
         },
         ("load_balancer_id", "protocol"),
-        destructive=True,
     ),
     _cap(
         "update_load_balancer_service",
@@ -2132,7 +2079,6 @@ CAPABILITIES += [
             "http": _LB_HTTP,
         },
         ("load_balancer_id", "listen_port"),
-        destructive=True,
     ),
     _cap(
         "delete_load_balancer_service",
@@ -2156,7 +2102,6 @@ CAPABILITIES += [
             },
         },
         ("load_balancer_id", "type"),
-        destructive=True,
     ),
     _cap(
         "remove_load_balancer_target",
@@ -2187,14 +2132,12 @@ CAPABILITIES += [
             },
         },
         ("load_balancer_id", "network"),
-        destructive=True,
     ),
     _cap(
         "detach_load_balancer_from_network",
         "Remove the load balancer's private IP on the network; returns the action to poll.",
         {"load_balancer_id": _LOAD_BALANCER_ID, "network": _NETWORK_REF},
         ("load_balancer_id", "network"),
-        destructive=True,
     ),
     _cap(
         "change_load_balancer_algorithm",
@@ -2208,21 +2151,18 @@ CAPABILITIES += [
             },
         },
         ("load_balancer_id", "type"),
-        destructive=True,
     ),
     _cap(
         "change_load_balancer_dns_ptr",
         "Set the reverse DNS entry for a public IP of a load balancer.",
         {"load_balancer_id": _LOAD_BALANCER_ID, "ip": _DNS_PTR_IP, "dns_ptr": _DNS_PTR},
         ("load_balancer_id", "ip", "dns_ptr"),
-        destructive=True,
     ),
     _cap(
         "change_load_balancer_protection",
         "Turn delete protection on or off for a load balancer.",
         {"load_balancer_id": _LOAD_BALANCER_ID, "delete": _DELETE_PROTECTION},
         ("load_balancer_id", "delete"),
-        destructive=True,
     ),
     _cap(
         "change_load_balancer_type",
@@ -2232,21 +2172,18 @@ CAPABILITIES += [
             "load_balancer_type": _LOAD_BALANCER_TYPE_NAME,
         },
         ("load_balancer_id", "load_balancer_type"),
-        destructive=True,
     ),
     _cap(
         "enable_load_balancer_public_interface",
         "Turn on the public interface of a load balancer.",
         {"load_balancer_id": _LOAD_BALANCER_ID},
         ("load_balancer_id",),
-        destructive=True,
     ),
     _cap(
         "disable_load_balancer_public_interface",
         "Turn off the public interface so the load balancer is reachable only privately.",
         {"load_balancer_id": _LOAD_BALANCER_ID},
         ("load_balancer_id",),
-        destructive=True,
     ),
     _cap(
         "get_load_balancer_metrics",
@@ -2346,7 +2283,6 @@ CAPABILITIES += [
             "labels": _LABELS,
         },
         ("name",),
-        destructive=True,
     ),
     _cap(
         "update_certificate",
@@ -2357,7 +2293,6 @@ CAPABILITIES += [
             "labels": _REPLACE_LABELS,
         },
         ("certificate_id",),
-        destructive=True,
     ),
     _cap(
         "delete_certificate",
@@ -2371,7 +2306,6 @@ CAPABILITIES += [
         "Retry issuing a managed certificate after a failed attempt.",
         {"certificate_id": _CERTIFICATE_ID},
         ("certificate_id",),
-        destructive=True,
     ),
     _action_list_cap(
         "list_certificate_actions",
@@ -2501,14 +2435,12 @@ CAPABILITIES += [
             },
         },
         ("name",),
-        destructive=True,
     ),
     _cap(
         "update_zone",
         "Replace the labels of a DNS zone.",
         {"zone_id": _ZONE_ID, "labels": _REPLACE_LABELS},
         ("zone_id",),
-        destructive=True,
     ),
     _cap(
         "delete_zone",
@@ -2545,7 +2477,6 @@ CAPABILITIES += [
         "Turn delete protection on or off for a DNS zone.",
         {"zone_id": _ZONE_ID, "delete": _DELETE_PROTECTION},
         ("zone_id", "delete"),
-        destructive=True,
     ),
     _cap(
         "change_zone_ttl",
@@ -2559,7 +2490,6 @@ CAPABILITIES += [
             },
         },
         ("zone_id", "ttl"),
-        destructive=True,
     ),
     _action_list_cap(
         "list_zone_actions",
@@ -2610,14 +2540,12 @@ CAPABILITIES += [
             "labels": _LABELS,
         },
         ("zone_id", "name", "type", "records"),
-        destructive=True,
     ),
     _cap(
         "update_zone_rrset",
         "Replace the labels of a record set.",
         {**_RRSET_PATH, "labels": _REPLACE_LABELS},
         _RRSET_REQUIRED,
-        destructive=True,
     ),
     _cap(
         "delete_zone_rrset",
@@ -2637,14 +2565,12 @@ CAPABILITIES += [
             },
         },
         (*_RRSET_REQUIRED, "change"),
-        destructive=True,
     ),
     _cap(
         "change_zone_rrset_ttl",
         "Change the TTL of a record set.",
         {**_RRSET_PATH, "ttl": _TTL},
         (*_RRSET_REQUIRED, "ttl"),
-        destructive=True,
     ),
     _cap(
         "set_zone_rrset_records",
@@ -2658,7 +2584,6 @@ CAPABILITIES += [
         "Add records to a record set, creating it if needed.",
         {**_RRSET_PATH, "records": _RECORDS, "ttl": _TTL},
         (*_RRSET_REQUIRED, "records"),
-        destructive=True,
     ),
     _cap(
         "remove_zone_rrset_records",
@@ -2672,7 +2597,6 @@ CAPABILITIES += [
         "Update the comments of existing records, matched by value.",
         {**_RRSET_PATH, "records": _RECORDS},
         (*_RRSET_REQUIRED, "records"),
-        destructive=True,
     ),
 ]
 
@@ -2777,7 +2701,6 @@ CAPABILITIES += [
             "labels": _LABELS,
         },
         ("name", "storage_box_type", "location", "password"),
-        destructive=True,
     ),
     _cap(
         "update_storage_box",
@@ -2788,7 +2711,6 @@ CAPABILITIES += [
             "labels": _REPLACE_LABELS,
         },
         ("storage_box_id",),
-        destructive=True,
     ),
     _cap(
         "delete_storage_box",
@@ -2831,7 +2753,6 @@ CAPABILITIES += [
         "Turn delete protection on or off for a Storage Box.",
         {"storage_box_id": _STORAGE_BOX_ID, "delete": _DELETE_PROTECTION},
         ("storage_box_id", "delete"),
-        destructive=True,
     ),
     _cap(
         "change_storage_box_type",
@@ -2841,7 +2762,6 @@ CAPABILITIES += [
             "storage_box_type": _STORAGE_BOX_TYPE_NAME,
         },
         ("storage_box_id", "storage_box_type"),
-        destructive=True,
     ),
     _cap(
         "reset_storage_box_password",
@@ -2862,7 +2782,6 @@ CAPABILITIES += [
             },
         },
         ("storage_box_id",),
-        destructive=True,
     ),
     _cap(
         "rollback_storage_box_snapshot",
@@ -2913,14 +2832,12 @@ CAPABILITIES += [
             },
         },
         ("storage_box_id", "max_snapshots", "minute", "hour"),
-        destructive=True,
     ),
     _cap(
         "disable_storage_box_snapshot_plan",
         "Stop automatic snapshots for a Storage Box.",
         {"storage_box_id": _STORAGE_BOX_ID},
         ("storage_box_id",),
-        destructive=True,
     ),
     # ---- storage box subaccounts -----------------------------------------
     _cap(
@@ -2964,7 +2881,6 @@ CAPABILITIES += [
             "labels": _LABELS,
         },
         ("storage_box_id", "home_directory", "password"),
-        destructive=True,
     ),
     _cap(
         "update_storage_box_subaccount",
@@ -2977,7 +2893,6 @@ CAPABILITIES += [
             "labels": _REPLACE_LABELS,
         },
         ("storage_box_id", "subaccount_id"),
-        destructive=True,
     ),
     _cap(
         "delete_storage_box_subaccount",
@@ -2995,7 +2910,6 @@ CAPABILITIES += [
             "home_directory": _HOME_DIRECTORY,
         },
         ("storage_box_id", "subaccount_id", "home_directory"),
-        destructive=True,
     ),
     _cap(
         "reset_storage_box_subaccount_password",
@@ -3021,7 +2935,6 @@ CAPABILITIES += [
             },
         },
         ("storage_box_id", "subaccount_id"),
-        destructive=True,
     ),
     # ---- storage box snapshots -------------------------------------------
     _cap(
@@ -3057,7 +2970,6 @@ CAPABILITIES += [
             "labels": _LABELS,
         },
         ("storage_box_id",),
-        destructive=True,
     ),
     _cap(
         "update_storage_box_snapshot",
@@ -3069,7 +2981,6 @@ CAPABILITIES += [
             "labels": _REPLACE_LABELS,
         },
         ("storage_box_id", "snapshot_id"),
-        destructive=True,
     ),
     _cap(
         "delete_storage_box_snapshot",
@@ -3098,3 +3009,8 @@ CAPABILITIES += [
         ("storage_box_type_id",),
     ),
 ]
+
+from annotations import ANNOTATIONS
+from clawband_connector import annotations as _annotations
+
+CAPABILITIES = _annotations.apply(CAPABILITIES, ANNOTATIONS)

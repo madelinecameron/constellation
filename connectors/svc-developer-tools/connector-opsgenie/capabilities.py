@@ -80,7 +80,6 @@ CAPABILITIES = [
     {
         "capability_id": "opsgenie.alerts.create",
         "provider": "opsgenie",
-        "destructive": True,
         "description": "Create a new alert",
         "parameter_schema": {
             "type": "object",
@@ -138,7 +137,6 @@ CAPABILITIES = [
     {
         "capability_id": "opsgenie.alerts.acknowledge",
         "provider": "opsgenie",
-        "destructive": True,
         "description": "Acknowledge an alert",
         "parameter_schema": {
             "type": "object",
@@ -165,7 +163,6 @@ CAPABILITIES = [
     {
         "capability_id": "opsgenie.alerts.close",
         "provider": "opsgenie",
-        "destructive": True,
         "description": "Close an alert",
         "parameter_schema": {
             "type": "object",
@@ -189,7 +186,6 @@ CAPABILITIES = [
     {
         "capability_id": "opsgenie.alerts.add_note",
         "provider": "opsgenie",
-        "destructive": True,
         "description": "Add a note to an alert",
         "parameter_schema": {
             "type": "object",
@@ -257,7 +253,6 @@ CAPABILITIES = [
     {
         "capability_id": "opsgenie.incidents.create",
         "provider": "opsgenie",
-        "destructive": True,
         "description": "Create a new incident",
         "parameter_schema": {
             "type": "object",
@@ -295,7 +290,6 @@ CAPABILITIES = [
     {
         "capability_id": "opsgenie.incidents.close",
         "provider": "opsgenie",
-        "destructive": True,
         "description": "Close an incident",
         "parameter_schema": {
             "type": "object",
@@ -380,7 +374,6 @@ CAPABILITIES = [
     {
         "capability_id": "opsgenie.heartbeats.create",
         "provider": "opsgenie",
-        "destructive": True,
         "description": "Create a new heartbeat monitor",
         "parameter_schema": {
             "type": "object",
@@ -424,7 +417,6 @@ CAPABILITIES = [
     {
         "capability_id": "opsgenie.heartbeats.ping",
         "provider": "opsgenie",
-        "destructive": True,
         "description": "Send a heartbeat ping to indicate service is alive",
         "parameter_schema": {
             "type": "object",
@@ -560,7 +552,6 @@ CAPABILITIES = [
         "capability_id": "opsgenie.alerts.snooze",
         "provider": "opsgenie",
         "description": "Snooze an alert until a timestamp. Destructive.",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -588,7 +579,6 @@ CAPABILITIES = [
         "capability_id": "opsgenie.alerts.assign",
         "provider": "opsgenie",
         "description": "Assign an alert to a user. Destructive.",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -616,7 +606,6 @@ CAPABILITIES = [
         "capability_id": "opsgenie.alerts.add_responder",
         "provider": "opsgenie",
         "description": "Add a responder (user/team) to an alert. Destructive.",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -691,7 +680,14 @@ CAPABILITIES = [
 ]
 
 
-def _cap(capability_id, description, properties=None, required=(), scope="read"):
+def _cap(
+    capability_id,
+    description,
+    properties=None,
+    required=(),
+    scope="read",
+    destructive=False,
+):
     cap = {
         "capability_id": capability_id,
         "provider": "opsgenie",
@@ -701,7 +697,7 @@ def _cap(capability_id, description, properties=None, required=(), scope="read")
     }
     if required:
         cap["parameter_schema"]["required"] = list(required)
-    if scope != "read":
+    if destructive:
         cap["destructive"] = True
     return cap
 
@@ -855,6 +851,7 @@ _ALERT_CAPS = [
             {**_ALERT, "user": _ACTOR["user"], "source": _ACTOR["source"]},
             ("alert_id",),
             scope="delete",
+            destructive=True,
         ),
         "scope_options": [
             {
@@ -929,6 +926,7 @@ _ALERT_CAPS = [
         {**_ALERT, "tags": _strs("Tags to remove from the alert"), **_ACTOR},
         ("alert_id", "tags"),
         scope="create",
+        destructive=True,
     ),
     _cap(
         "opsgenie.alerts.add_details",
@@ -947,6 +945,7 @@ _ALERT_CAPS = [
         {**_ALERT, "keys": _strs("Detail keys to remove from the alert"), **_ACTOR},
         ("alert_id", "keys"),
         scope="create",
+        destructive=True,
     ),
     _cap(
         "opsgenie.alerts.update_priority",
@@ -1008,6 +1007,7 @@ _ALERT_CAPS = [
         },
         ("alert_id", "attachment_id"),
         scope="delete",
+        destructive=True,
     ),
     _cap(
         "opsgenie.alerts.list_saved_searches",
@@ -1072,6 +1072,7 @@ _ALERT_CAPS = [
         },
         ("search_id",),
         scope="delete",
+        destructive=True,
     ),
 ]
 
@@ -1082,6 +1083,7 @@ _INCIDENT_CAPS = [
         _INCIDENT,
         ("incident_id",),
         scope="delete",
+        destructive=True,
     ),
     _cap(
         "opsgenie.incidents.get_request_status",
@@ -1158,6 +1160,7 @@ _INCIDENT_CAPS = [
         },
         ("incident_id", "tags"),
         scope="create",
+        destructive=True,
     ),
     _cap(
         "opsgenie.incidents.add_details",
@@ -1180,6 +1183,7 @@ _INCIDENT_CAPS = [
         },
         ("incident_id", "keys"),
         scope="create",
+        destructive=True,
     ),
     _cap(
         "opsgenie.incidents.update_priority",
@@ -1229,6 +1233,7 @@ _HEARTBEAT_CAPS = [
         _HEARTBEAT,
         ("heartbeat_name",),
         scope="configuration",
+        destructive=True,
     ),
     _cap(
         "opsgenie.heartbeats.enable",
@@ -1279,6 +1284,7 @@ _TEAM_CAPS = [
         },
         ("team_id",),
         scope="configuration",
+        destructive=True,
     ),
     _cap(
         "opsgenie.teams.delete",
@@ -1286,6 +1292,7 @@ _TEAM_CAPS = [
         _TEAM,
         ("team_id",),
         scope="configuration",
+        destructive=True,
     ),
     _cap(
         "opsgenie.teams.list_logs",
@@ -1318,6 +1325,7 @@ _TEAM_CAPS = [
         },
         ("team_id", "member_id"),
         scope="configuration",
+        destructive=True,
     ),
     _cap(
         "opsgenie.teams.list_roles",
@@ -1361,6 +1369,7 @@ _TEAM_CAPS = [
         {**_TEAM_SCOPED, **_TEAM_ROLE, "identifier_type": _BY_ID_OR_NAME},
         ("team_id", "role_id"),
         scope="configuration",
+        destructive=True,
     ),
     _cap(
         "opsgenie.teams.list_routing_rules",
@@ -1394,6 +1403,7 @@ _TEAM_CAPS = [
         {**_TEAM_SCOPED, **_ROUTING_RULE},
         ("team_id", "rule_id"),
         scope="configuration",
+        destructive=True,
     ),
     _cap(
         "opsgenie.teams.change_routing_rule_order",
@@ -1474,6 +1484,7 @@ _USER_CAPS = [
         _USER,
         ("user_id",),
         scope="configuration",
+        destructive=True,
     ),
     _cap(
         "opsgenie.users.list_escalations",
@@ -1532,6 +1543,7 @@ _USER_CAPS = [
         {**_USER, **_CONTACT},
         ("user_id", "contact_id"),
         scope="configuration",
+        destructive=True,
     ),
     _cap(
         "opsgenie.users.enable_contact",
@@ -1579,6 +1591,7 @@ _USER_CAPS = [
         {**_USER, **_NOTIFICATION_RULE},
         ("user_id", "rule_id"),
         scope="configuration",
+        destructive=True,
     ),
     _cap(
         "opsgenie.users.enable_notification_rule",
@@ -1637,6 +1650,7 @@ _ROLE_CAPS = [
         {**_ROLE, **_ROLE_PROPS},
         ("role_id",),
         scope="configuration",
+        destructive=True,
     ),
     _cap(
         "opsgenie.roles.delete",
@@ -1644,6 +1658,7 @@ _ROLE_CAPS = [
         _ROLE,
         ("role_id",),
         scope="configuration",
+        destructive=True,
     ),
 ]
 
@@ -1708,6 +1723,7 @@ _SCHEDULE_CAPS = [
         _SCHEDULE,
         ("schedule_id",),
         scope="configuration",
+        destructive=True,
     ),
     _cap(
         "opsgenie.schedules.get_timeline",
@@ -1764,6 +1780,7 @@ _SCHEDULE_CAPS = [
         {**_SCHEDULE_SCOPED, **_ROTATION},
         ("schedule_id", "rotation_id"),
         scope="configuration",
+        destructive=True,
     ),
     _cap(
         "opsgenie.schedules.list_overrides",
@@ -1801,6 +1818,7 @@ _SCHEDULE_CAPS = [
         {**_SCHEDULE_SCOPED, **_OVERRIDE},
         ("schedule_id", "alias"),
         scope="configuration",
+        destructive=True,
     ),
 ]
 
@@ -1833,6 +1851,7 @@ _ESCALATION_CAPS = [
         _ESCALATION,
         ("escalation_id",),
         scope="configuration",
+        destructive=True,
     ),
 ]
 
@@ -1881,6 +1900,7 @@ _FORWARDING_CAPS = [
         _FORWARDING,
         ("rule_id",),
         scope="configuration",
+        destructive=True,
     ),
 ]
 
@@ -1927,6 +1947,7 @@ _INTEGRATION_CAPS = [
         {**_INTEGRATION, **_INTEGRATION_PROPS},
         ("integration_id", "type", "name"),
         scope="configuration",
+        destructive=True,
     ),
     _cap(
         "opsgenie.integrations.delete",
@@ -1934,6 +1955,7 @@ _INTEGRATION_CAPS = [
         _INTEGRATION,
         ("integration_id",),
         scope="configuration",
+        destructive=True,
     ),
     _cap(
         "opsgenie.integrations.enable",
@@ -2000,6 +2022,7 @@ _INTEGRATION_CAPS = [
         },
         ("integration_id",),
         scope="configuration",
+        destructive=True,
     ),
 ]
 
@@ -2068,6 +2091,7 @@ _POLICY_CAPS = [
         {**_POLICY, **_POLICY_PROPS},
         ("policy_id", "type", "name"),
         scope="configuration",
+        destructive=True,
     ),
     _cap(
         "opsgenie.policies.delete",
@@ -2075,6 +2099,7 @@ _POLICY_CAPS = [
         _POLICY,
         ("policy_id",),
         scope="configuration",
+        destructive=True,
     ),
     _cap(
         "opsgenie.policies.enable",
@@ -2142,6 +2167,7 @@ _MAINTENANCE_CAPS = [
         _MAINTENANCE,
         ("maintenance_id",),
         scope="configuration",
+        destructive=True,
     ),
     _cap(
         "opsgenie.maintenance.cancel",
@@ -2149,6 +2175,7 @@ _MAINTENANCE_CAPS = [
         _MAINTENANCE,
         ("maintenance_id",),
         scope="configuration",
+        destructive=True,
     ),
 ]
 
@@ -2209,6 +2236,7 @@ _SERVICE_CAPS = [
         _SERVICE,
         ("service_id",),
         scope="configuration",
+        destructive=True,
     ),
     _cap(
         "opsgenie.services.list_incident_rules",
@@ -2229,6 +2257,7 @@ _SERVICE_CAPS = [
         {**_SERVICE, **_INCIDENT_RULE, **_INCIDENT_RULE_PROPS},
         ("service_id", "rule_id", "incident_properties"),
         scope="configuration",
+        destructive=True,
     ),
     _cap(
         "opsgenie.services.delete_incident_rule",
@@ -2236,6 +2265,7 @@ _SERVICE_CAPS = [
         {**_SERVICE, **_INCIDENT_RULE},
         ("service_id", "rule_id"),
         scope="configuration",
+        destructive=True,
     ),
     _cap(
         "opsgenie.services.get_audience_template",
@@ -2298,6 +2328,7 @@ _INCIDENT_TEMPLATE_CAPS = [
         {**_TEMPLATE, **_TEMPLATE_PROPS},
         ("template_id", "name", "message", "priority", "stakeholder_properties"),
         scope="configuration",
+        destructive=True,
     ),
     _cap(
         "opsgenie.incident_templates.delete",
@@ -2305,6 +2336,7 @@ _INCIDENT_TEMPLATE_CAPS = [
         _TEMPLATE,
         ("template_id",),
         scope="configuration",
+        destructive=True,
     ),
 ]
 
@@ -2372,6 +2404,7 @@ _USER_EXTRA_CAPS = [
         },
         ("user_id", "to_users", "rule_types"),
         scope="configuration",
+        destructive=True,
     ),
     _cap(
         "opsgenie.users.list_notification_rule_steps",
@@ -2405,6 +2438,7 @@ _USER_EXTRA_CAPS = [
         {**_USER, **_NOTIFICATION_RULE, **_STEP},
         ("user_id", "rule_id", "step_id"),
         scope="configuration",
+        destructive=True,
     ),
     _cap(
         "opsgenie.users.enable_notification_rule_step",
@@ -2436,6 +2470,7 @@ _USER_EXTRA_CAPS = [
         _USER_SAVED_SEARCH,
         ("search_id",),
         scope="delete",
+        destructive=True,
     ),
 ]
 
@@ -2509,6 +2544,7 @@ _TIMELINE_CAPS = [
         {**_TIMELINE_INCIDENT, **_TIMELINE_ENTRY},
         ("incident_id", "entry_id"),
         scope="create",
+        destructive=True,
     ),
     _cap(
         "opsgenie.incidents.hide_timeline_entry",
@@ -2563,6 +2599,7 @@ _SERVICE_TEMPLATE_CAPS = [
         {**_SERVICE, **_SERVICE_TEMPLATE},
         ("service_id", "template_id"),
         scope="configuration",
+        destructive=True,
     ),
 ]
 
@@ -2677,3 +2714,8 @@ for _cap_decl in CAPABILITIES:
             for c in CAPABILITIES
             if _option["scope"] in c.get("required_scopes", [])
         ]
+
+from annotations import ANNOTATIONS
+from clawband_connector import annotations as _annotations
+
+CAPABILITIES = _annotations.apply(CAPABILITIES, ANNOTATIONS)

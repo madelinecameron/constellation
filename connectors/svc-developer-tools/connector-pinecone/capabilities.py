@@ -9,8 +9,7 @@ and Nexus data. Viewer roles only allow the read capabilities; destructive
 ones need an Editor role. The key's role cannot be read through the API, so
 ``required_scopes`` stays empty and a key missing the role fails at call time
 with INVALID_TOKEN. Capability-level deny is the permissioning lever here.
-Destructive capabilities (create/delete/upsert/update) are flagged with
-``destructive: True`` so the operator UI can surface them.
+Effects and scope arguments come from ``annotations.py``.
 """
 
 _INDEX_NAME = {
@@ -262,7 +261,6 @@ CAPABILITIES = [
         "capability_id": "pinecone.create_index",
         "provider": "pinecone",
         "description": "Create a serverless or pod-based index.",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "required": ["name", "spec"],
@@ -298,7 +296,6 @@ CAPABILITIES = [
         "capability_id": "pinecone.create_index_for_model",
         "provider": "pinecone",
         "description": "Create a serverless index with built-in embeddings (no manual dimension).",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "required": ["name", "cloud", "region", "embed"],
@@ -342,7 +339,6 @@ CAPABILITIES = [
         "capability_id": "pinecone.configure_index",
         "provider": "pinecone",
         "description": "Patch an index (resize pods, toggle deletion protection, edit tags).",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "required": ["index_name"],
@@ -392,7 +388,6 @@ CAPABILITIES = [
         "capability_id": "pinecone.create_collection",
         "provider": "pinecone",
         "description": "Snapshot a pod-based index into a collection.",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "required": ["name", "source"],
@@ -914,7 +909,6 @@ CAPABILITIES = [
         "capability_id": "pinecone.create_backup",
         "provider": "pinecone",
         "description": "Back up a serverless index.",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "required": ["index_name"],
@@ -960,7 +954,6 @@ CAPABILITIES = [
         "capability_id": "pinecone.create_index_from_backup",
         "provider": "pinecone",
         "description": "Restore a backup into a new serverless index.",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "required": ["backup_id", "name"],
@@ -1029,7 +1022,6 @@ CAPABILITIES = [
         "capability_id": "pinecone.create_backup_schedule",
         "provider": "pinecone",
         "description": "Create a time-based automatic backup schedule on an index.",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "required": ["index_name", "name", "frequency", "expire_after_days"],
@@ -1060,7 +1052,6 @@ CAPABILITIES = [
         "capability_id": "pinecone.update_backup_schedule",
         "provider": "pinecone",
         "description": "Change a backup schedule's frequency, retention, or enabled state.",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "required": ["schedule_id"],
@@ -1131,7 +1122,6 @@ CAPABILITIES = [
         "capability_id": "pinecone.create_namespace",
         "provider": "pinecone",
         "description": "Create an empty namespace, optionally with a metadata index schema.",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "required": ["index_name", "name"],
@@ -1200,7 +1190,6 @@ CAPABILITIES = [
         "capability_id": "pinecone.create_namespace_alias",
         "provider": "pinecone",
         "description": "Create an alias that resolves to an existing namespace.",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "required": ["index_name", "name", "target_namespace"],
@@ -1234,7 +1223,6 @@ CAPABILITIES = [
         "capability_id": "pinecone.repoint_namespace_alias",
         "provider": "pinecone",
         "description": "Point an existing alias at a different namespace.",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "required": ["index_name", "alias_name", "target_namespace"],
@@ -1442,7 +1430,6 @@ CAPABILITIES = [
         "capability_id": "pinecone.start_import",
         "provider": "pinecone",
         "description": "Start a bulk import of Parquet files from object storage.",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "required": ["index_name", "uri"],
@@ -1582,7 +1569,6 @@ CAPABILITIES = [
         "capability_id": "pinecone.create_assistant",
         "provider": "pinecone",
         "description": "Create a Pinecone Assistant.",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "required": ["name"],
@@ -1619,7 +1605,6 @@ CAPABILITIES = [
         "capability_id": "pinecone.update_assistant",
         "provider": "pinecone",
         "description": "Change an assistant's instructions or metadata.",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "required": ["assistant_name"],
@@ -1695,7 +1680,6 @@ CAPABILITIES = [
         "capability_id": "pinecone.upload_assistant_file",
         "provider": "pinecone",
         "description": "Upload a file to an assistant. Returns the async operation.",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "required": ["assistant_name", "file_name", "content"],
@@ -2082,7 +2066,6 @@ CAPABILITIES += [
         "capability_id": "pinecone.create_workspace",
         "provider": "pinecone",
         "description": "Create a Nexus workspace in a BYOC environment.",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "required": ["name", "byoc_environment"],
@@ -2172,7 +2155,6 @@ CAPABILITIES += [
             },
         },
         ("provider",),
-        destructive=True,
     ),
     _nexus_cap(
         "create_nexus_connector",
@@ -2192,7 +2174,6 @@ CAPABILITIES += [
             },
         },
         ("provider", "provider_api_key"),
-        destructive=True,
     ),
     _nexus_cap(
         "list_nexus_connector_items",
@@ -2224,7 +2205,6 @@ CAPABILITIES += [
             },
         },
         ("context", "connector_id", "enabled"),
-        destructive=True,
     ),
     # ---- nexus: contexts --------------------------------------------------
     _nexus_cap("list_contexts", "List Nexus contexts, newest first, with stats."),
@@ -2263,7 +2243,6 @@ CAPABILITIES += [
             },
         },
         ("slug", "name"),
-        destructive=True,
     ),
     _nexus_cap(
         "describe_context",
@@ -2292,7 +2271,6 @@ CAPABILITIES += [
             "manifest": _NEXUS_MANIFEST,
         },
         ("context",),
-        destructive=True,
     ),
     _nexus_cap(
         "delete_context",
@@ -2353,7 +2331,6 @@ CAPABILITIES += [
             },
         },
         ("context",),
-        destructive=True,
     ),
     _nexus_cap(
         "delete_curated_sources",
@@ -2416,7 +2393,6 @@ CAPABILITIES += [
             },
         },
         ("context",),
-        destructive=True,
     ),
     _nexus_cap(
         "explore_context",
@@ -2463,7 +2439,6 @@ CAPABILITIES += [
             },
         },
         ("context", "connector_id"),
-        destructive=True,
     ),
     _nexus_cap(
         "upload_context_source",
@@ -2482,7 +2457,6 @@ CAPABILITIES += [
             },
         },
         ("context", "file_name", "content"),
-        destructive=True,
     ),
     # ---- nexus: source and knowledge files --------------------------------
     _nexus_cap(
@@ -2680,7 +2654,6 @@ CAPABILITIES += [
             },
         },
         ("query_id", "rating"),
-        destructive=True,
     ),
     _nexus_cap("list_nexus_models", "List the models Nexus queries can use."),
     _nexus_cap(
@@ -2819,3 +2792,8 @@ CAPABILITIES += [
         destructive=True,
     ),
 ]
+
+from annotations import ANNOTATIONS
+from clawband_connector import annotations as _annotations
+
+CAPABILITIES = _annotations.apply(CAPABILITIES, ANNOTATIONS)

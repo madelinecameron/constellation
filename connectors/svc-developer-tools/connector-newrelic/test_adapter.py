@@ -1113,12 +1113,12 @@ class TestCapabilityDeclarations:
                     assert prop["x-enum-from"] in ids, (cap["capability_id"], name)
                     assert prop.get("x-enum-value-path", "$.").startswith("$."), name
 
-    def test_writes_are_destructive(self):
+    def test_writes_are_not_reads(self):
         from capabilities import CAPABILITIES
 
         for cap in CAPABILITIES:
             if "nerdgraph:write" in cap["required_scopes"]:
-                assert cap.get("destructive") is True, cap["capability_id"]
+                assert cap["effect"] != "read", cap["capability_id"]
 
     def test_param_descriptions_are_short_and_dash_free(self):
         from capabilities import CAPABILITIES

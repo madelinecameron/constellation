@@ -87,7 +87,6 @@ CAPABILITIES = [
     {
         "capability_id": "doppler.create_project",
         "provider": "doppler",
-        "destructive": True,
         "description": "Create a new project.",
         "parameter_schema": {
             "type": "object",
@@ -166,7 +165,6 @@ CAPABILITIES = [
     {
         "capability_id": "doppler.create_config",
         "provider": "doppler",
-        "destructive": True,
         "description": "Create a branch config (a child of a root environment).",
         "parameter_schema": {
             "type": "object",
@@ -188,7 +186,6 @@ CAPABILITIES = [
     {
         "capability_id": "doppler.clone_config",
         "provider": "doppler",
-        "destructive": True,
         "description": "Clone an existing config (copy all its secrets to a new config).",
         "parameter_schema": {
             "type": "object",
@@ -766,7 +763,6 @@ CAPABILITIES += [
             "billing_email": _str("Email address that receives billing notices"),
             "security_email": _str("Email address that receives security notices"),
         },
-        destructive=True,
     ),
     _cap(
         "doppler.get_me",
@@ -801,7 +797,6 @@ CAPABILITIES += [
             "description": _str("New project description"),
         },
         ["project", "name"],
-        destructive=True,
     ),
     _cap(
         "doppler.list_project_members",
@@ -830,7 +825,6 @@ CAPABILITIES += [
             "environments": _ENVIRONMENTS_PROP,
         },
         ["project", "member_type", "member_slug"],
-        destructive=True,
     ),
     _cap(
         "doppler.update_project_member",
@@ -843,7 +837,6 @@ CAPABILITIES += [
             "environments": _ENVIRONMENTS_PROP,
         },
         ["project", "member_type", "member_slug"],
-        destructive=True,
     ),
     _cap(
         "doppler.remove_project_member",
@@ -874,7 +867,6 @@ CAPABILITIES += [
         "Create a custom project role from a set of permissions. Returns the role identifier.",
         {"name": _str("Role name"), "permissions": _PERMISSIONS_PROP},
         ["name", "permissions"],
-        destructive=True,
     ),
     _cap(
         "doppler.update_project_role",
@@ -885,7 +877,6 @@ CAPABILITIES += [
             "permissions": _PERMISSIONS_PROP,
         },
         ["role"],
-        destructive=True,
     ),
     _cap(
         "doppler.delete_project_role",
@@ -906,7 +897,6 @@ CAPABILITIES += [
         "Assign an existing workplace tag to a project.",
         {"project": _PROJECT_PROP, "tag": _TAG_PROP},
         ["project", "tag"],
-        destructive=True,
     ),
     _cap(
         "doppler.unassign_project_tag",
@@ -934,14 +924,12 @@ CAPABILITIES += [
             ),
         },
         ["name"],
-        destructive=True,
     ),
     _cap(
         "doppler.update_tag",
         "Rename a workplace tag or change its color.",
         {"tag": _TAG_PROP, "name": _str("New tag name"), "color": _TAG_COLOR_PROP},
         ["tag"],
-        destructive=True,
     ),
     _cap(
         "doppler.delete_tag",
@@ -967,7 +955,6 @@ CAPABILITIES += [
             "personal_configs": _bool("Enable personal configs for this environment"),
         },
         ["project", "name", "slug"],
-        destructive=True,
     ),
     _cap(
         "doppler.update_environment",
@@ -980,7 +967,6 @@ CAPABILITIES += [
             "personal_configs": _bool("Enable personal configs for this environment"),
         },
         ["project", "environment"],
-        destructive=True,
     ),
     _cap(
         "doppler.delete_environment",
@@ -995,28 +981,24 @@ CAPABILITIES += [
         "Rename a branch config.",
         {**_PC, "name": _str("New config name, including the environment prefix")},
         ["project", "config", "name"],
-        destructive=True,
     ),
     _cap(
         "doppler.lock_config",
         "Lock a config so it cannot be renamed or deleted.",
         _PC,
         ["project", "config"],
-        destructive=True,
     ),
     _cap(
         "doppler.unlock_config",
         "Unlock a config so it can be renamed or deleted.",
         _PC,
         ["project", "config"],
-        destructive=True,
     ),
     _cap(
         "doppler.set_config_inheritable",
         "Allow or stop other configs inheriting secrets from this config.",
         {**_PC, "inheritable": _bool("True to make the config inheritable")},
         ["project", "config", "inheritable"],
-        destructive=True,
     ),
     _cap(
         "doppler.set_config_inherits",
@@ -1050,7 +1032,6 @@ CAPABILITIES += [
         "Add an IP address or CIDR range to a config's trusted list.",
         {**_PC, "ip": _str("IP address or CIDR range, e.g. 203.0.113.0/24")},
         ["project", "config", "ip"],
-        destructive=True,
     ),
     _cap(
         "doppler.delete_trusted_ip",
@@ -1092,7 +1073,6 @@ CAPABILITIES += [
             "note": _str("Note text. Use an empty string to clear it."),
         },
         ["project", "secret", "note"],
-        destructive=True,
     ),
     _cap(
         "doppler.change_secrets",
@@ -1195,7 +1175,6 @@ CAPABILITIES += [
             },
         },
         ["secret"],
-        destructive=True,
     ),
     _cap(
         "doppler.revoke_dynamic_secret_lease",
@@ -1246,7 +1225,6 @@ CAPABILITIES += [
             ),
         },
         ["project", "url"],
-        destructive=True,
     ),
     _cap(
         "doppler.update_webhook",
@@ -1267,7 +1245,6 @@ CAPABILITIES += [
             ),
         },
         ["project", "webhook"],
-        destructive=True,
     ),
     _cap(
         "doppler.delete_webhook",
@@ -1281,14 +1258,12 @@ CAPABILITIES += [
         "Turn a project webhook on.",
         {"project": _PROJECT_PROP, "webhook": _WEBHOOK_PROP},
         ["project", "webhook"],
-        destructive=True,
     ),
     _cap(
         "doppler.disable_webhook",
         "Turn a project webhook off without deleting it.",
         {"project": _PROJECT_PROP, "webhook": _WEBHOOK_PROP},
         ["project", "webhook"],
-        destructive=True,
     ),
     # --- Integrations & syncs ---
     _cap(
@@ -1320,7 +1295,6 @@ CAPABILITIES += [
             },
         },
         ["type", "name"],
-        destructive=True,
     ),
     _cap(
         "doppler.update_integration",
@@ -1366,7 +1340,6 @@ CAPABILITIES += [
             "role": _str("Integration role identifier, e.g. viewer or admin"),
         },
         ["integration", "member_type", "member_slug", "role"],
-        destructive=True,
     ),
     _cap(
         "doppler.update_integration_member",
@@ -1378,7 +1351,6 @@ CAPABILITIES += [
             "role": _str("Integration role identifier, e.g. viewer or admin"),
         },
         ["integration", "member_type", "member_slug", "role"],
-        destructive=True,
     ),
     _cap(
         "doppler.remove_integration_member",
@@ -1452,7 +1424,6 @@ CAPABILITIES += [
         "Change a workplace user's workplace role.",
         {"user": _USER_PROP, "access": _WORKPLACE_ROLE_PROP},
         ["user", "access"],
-        destructive=True,
     ),
     _cap(
         "doppler.list_invites",
@@ -1476,7 +1447,6 @@ CAPABILITIES += [
         "Create a user group. It has no members or project access until you add them.",
         {"name": _str("Group name"), "default_project_role": _PROJECT_ROLE_PROP},
         ["name"],
-        destructive=True,
     ),
     _cap(
         "doppler.update_group",
@@ -1487,7 +1457,6 @@ CAPABILITIES += [
             "default_project_role": _PROJECT_ROLE_PROP,
         },
         ["group"],
-        destructive=True,
     ),
     _cap(
         "doppler.delete_group",
@@ -1507,7 +1476,6 @@ CAPABILITIES += [
         "Add a workplace user to a group.",
         {"group": _GROUP_PROP, "user": _USER_PROP},
         ["group", "user"],
-        destructive=True,
     ),
     _cap(
         "doppler.remove_group_member",
@@ -1534,7 +1502,6 @@ CAPABILITIES += [
         "Create a custom workplace role from a set of permissions. Returns the role identifier.",
         {"name": _str("Role name"), "permissions": _PERMISSIONS_PROP},
         ["name", "permissions"],
-        destructive=True,
     ),
     _cap(
         "doppler.update_workplace_role",
@@ -1545,7 +1512,6 @@ CAPABILITIES += [
             "permissions": _PERMISSIONS_PROP,
         },
         ["role"],
-        destructive=True,
     ),
     _cap(
         "doppler.delete_workplace_role",
@@ -1577,7 +1543,6 @@ CAPABILITIES += [
             ),
         },
         ["name"],
-        destructive=True,
     ),
     _cap(
         "doppler.update_service_account",
@@ -1591,7 +1556,6 @@ CAPABILITIES += [
             ),
         },
         ["service_account"],
-        destructive=True,
     ),
     _cap(
         "doppler.delete_service_account",
@@ -1653,7 +1617,6 @@ CAPABILITIES += [
             },
         },
         ["service_account", "name", "oidc", "ttl_seconds"],
-        destructive=True,
     ),
     _cap(
         "doppler.update_service_account_identity",
@@ -1670,7 +1633,6 @@ CAPABILITIES += [
             },
         },
         ["service_account", "identity", "name", "oidc", "ttl_seconds"],
-        destructive=True,
     ),
     _cap(
         "doppler.delete_service_account_identity",
@@ -1713,7 +1675,6 @@ CAPABILITIES += [
             "units": _UNITS_PROP,
         },
         ["title", "assigned", "units"],
-        destructive=True,
     ),
     _cap(
         "doppler.update_change_request",
@@ -1726,7 +1687,6 @@ CAPABILITIES += [
             "units": _UNIT_EDITS_PROP,
         },
         ["change_request"],
-        destructive=True,
     ),
     _cap(
         "doppler.close_change_request",
@@ -1757,14 +1717,12 @@ CAPABILITIES += [
         "Approve one unit of a change request as the connector's identity.",
         {"change_request": _CHANGE_REQUEST_PROP, "unit": _UNIT_PROP},
         ["change_request", "unit"],
-        destructive=True,
     ),
     _cap(
         "doppler.rescind_change_request_review",
         "Withdraw the connector identity's approval of a change request unit.",
         {"change_request": _CHANGE_REQUEST_PROP, "unit": _UNIT_PROP},
         ["change_request", "unit"],
-        destructive=True,
     ),
     _cap(
         "doppler.update_change_request_unit_status",
@@ -1779,7 +1737,6 @@ CAPABILITIES += [
             },
         },
         ["change_request", "unit", "status"],
-        destructive=True,
     ),
     _cap(
         "doppler.apply_change_request_unit",
@@ -1805,14 +1762,12 @@ CAPABILITIES += [
         "Create a policy requiring reviews for secret changes on chosen configs.",
         _POLICY_PROPS,
         ["name", "rules", "targets"],
-        destructive=True,
     ),
     _cap(
         "doppler.update_change_request_policy",
         "Replace a change request policy's name, rules and targets.",
         {"policy": _POLICY_PROP, **_POLICY_PROPS},
         ["policy", "name", "rules", "targets"],
-        destructive=True,
     ),
     _cap(
         "doppler.delete_change_request_policy",
@@ -1822,3 +1777,8 @@ CAPABILITIES += [
         destructive=True,
     ),
 ]
+
+from annotations import ANNOTATIONS
+from clawband_connector import annotations as _annotations
+
+CAPABILITIES = _annotations.apply(CAPABILITIES, ANNOTATIONS)

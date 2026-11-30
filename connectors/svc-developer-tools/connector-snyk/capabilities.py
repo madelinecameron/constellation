@@ -1096,7 +1096,6 @@ CAPABILITIES = [
             "required": ["org_id", "project_id", "issue_id", "reasonType"],
         },
         "required_scopes": [],
-        "destructive": True,
     },
     {
         "capability_id": "snyk.delete_ignore",
@@ -1182,7 +1181,6 @@ CAPABILITIES = [
         "Rename an org.",
         {"org_id": _org(), "name": _str("New org name.", maxLength=60)},
         ["org_id", "name"],
-        destructive=True,
     ),
     _cap(
         "snyk.list_groups",
@@ -1222,7 +1220,6 @@ CAPABILITIES = [
         "Rename a tenant.",
         {"tenant_id": _tenant(), "name": _str("New tenant name.")},
         ["tenant_id", "name"],
-        destructive=True,
     ),
     # --- Memberships and invites -------------------------------------------
     _cap(
@@ -1242,7 +1239,6 @@ CAPABILITIES = [
             ),
         },
         ["org_id", "user_id", "role_id"],
-        destructive=True,
     ),
     _cap(
         "snyk.update_org_membership",
@@ -1259,7 +1255,6 @@ CAPABILITIES = [
             ),
         },
         ["org_id", "membership_id", "role_id"],
-        destructive=True,
     ),
     _cap(
         "snyk.delete_org_membership",
@@ -1299,7 +1294,6 @@ CAPABILITIES = [
             ),
         },
         ["group_id", "user_id", "role_id"],
-        destructive=True,
     ),
     _cap(
         "snyk.update_group_membership",
@@ -1316,7 +1310,6 @@ CAPABILITIES = [
             ),
         },
         ["group_id", "membership_id", "role_id"],
-        destructive=True,
     ),
     _cap(
         "snyk.delete_group_membership",
@@ -1364,7 +1357,6 @@ CAPABILITIES = [
             ),
         },
         ["org_id", "email", "role_id"],
-        destructive=True,
     ),
     _cap(
         "snyk.delete_org_invite",
@@ -1430,7 +1422,6 @@ CAPABILITIES = [
             },
         },
         ["org_id", "project_id"],
-        destructive=True,
     ),
     _cap(
         "snyk.bulk_delete_projects",
@@ -1553,7 +1544,6 @@ CAPABILITIES = [
         "Create a project collection.",
         {"org_id": _org(), "name": _str("Collection name.", maxLength=255)},
         ["org_id", "name"],
-        destructive=True,
     ),
     _cap(
         "snyk.update_collection",
@@ -1566,7 +1556,6 @@ CAPABILITIES = [
             "name": _str("New collection name.", maxLength=255),
         },
         ["org_id", "collection_id", "name"],
-        destructive=True,
     ),
     _cap(
         "snyk.delete_collection",
@@ -1607,7 +1596,6 @@ CAPABILITIES = [
             "project_ids": _ids("Project UUIDs to add, from snyk.list_projects."),
         },
         ["org_id", "collection_id", "project_ids"],
-        destructive=True,
     ),
     _cap(
         "snyk.remove_collection_projects",
@@ -1726,7 +1714,6 @@ CAPABILITIES = [
             "expires": _str("When the ignore stops applying.", format="date-time"),
         },
         ["org_id", "name", "finding_key", "ignore_type"],
-        destructive=True,
     ),
     _cap(
         "snyk.update_policy",
@@ -1752,7 +1739,6 @@ CAPABILITIES = [
             },
         },
         ["org_id", "policy_id"],
-        destructive=True,
     ),
     _cap(
         "snyk.delete_policy",
@@ -1792,7 +1778,6 @@ CAPABILITIES = [
         "Start a CSV export job of org issues or usage.",
         {"org_id": _org(), **_export_props()},
         ["org_id", "dataset"],
-        destructive=True,
     ),
     _cap(
         "snyk.get_org_export_status",
@@ -1817,7 +1802,6 @@ CAPABILITIES = [
         "Start a CSV export job of group issues or usage.",
         {"group_id": _group(), **_export_props(group=True)},
         ["group_id", "dataset"],
-        destructive=True,
     ),
     _cap(
         "snyk.get_group_export_status",
@@ -1861,7 +1845,6 @@ CAPABILITIES = [
         "Create an org service account. The generated credential is not returned.",
         {"org_id": _org(), **_service_account_create_props()},
         ["org_id", "name", "role_id", "auth_type"],
-        destructive=True,
     ),
     _cap(
         "snyk.update_org_service_account",
@@ -1875,7 +1858,6 @@ CAPABILITIES = [
             "name": _str("New service account name."),
         },
         ["org_id", "service_account_id", "name"],
-        destructive=True,
     ),
     _cap(
         "snyk.delete_org_service_account",
@@ -1913,7 +1895,6 @@ CAPABILITIES = [
         "Create a group service account. The generated credential is not returned.",
         {"group_id": _group(), **_service_account_create_props()},
         ["group_id", "name", "role_id", "auth_type"],
-        destructive=True,
     ),
     _cap(
         "snyk.update_group_service_account",
@@ -1927,7 +1908,6 @@ CAPABILITIES = [
             "name": _str("New service account name."),
         },
         ["group_id", "service_account_id", "name"],
-        destructive=True,
     ),
     _cap(
         "snyk.delete_group_service_account",
@@ -1962,7 +1942,6 @@ CAPABILITIES = [
             },
         },
         ["org_id"],
-        destructive=True,
     ),
     _cap(
         "snyk.get_group_iac_settings",
@@ -1975,7 +1954,6 @@ CAPABILITIES = [
         "Change the Infrastructure as Code custom rules settings of a group.",
         {"group_id": _group(), **_iac_props()},
         ["group_id"],
-        destructive=True,
     ),
     _cap(
         "snyk.get_org_sast_settings",
@@ -1991,7 +1969,6 @@ CAPABILITIES = [
             "sast_enabled": _bool("True turns Snyk Code on, false turns it off."),
         },
         ["org_id", "sast_enabled"],
-        destructive=True,
     ),
     _cap(
         "snyk.get_pr_template",
@@ -2009,7 +1986,6 @@ CAPABILITIES = [
             "commit_message": _str("Commit message template."),
         },
         ["group_id"],
-        destructive=True,
     ),
     _cap(
         "snyk.delete_pr_template",
@@ -2073,7 +2049,6 @@ CAPABILITIES = [
             "versioning_schema": _versioning_schema(),
         },
         ["project_id", "include_in_recommendations"],
-        destructive=True,
     ),
     _cap(
         "snyk.update_custom_base_image",
@@ -2089,7 +2064,6 @@ CAPABILITIES = [
             "versioning_schema": _versioning_schema(),
         },
         ["custom_base_image_id"],
-        destructive=True,
     ),
     _cap(
         "snyk.delete_custom_base_image",
@@ -2206,7 +2180,6 @@ CAPABILITIES = [
         "Set the default Slack channel and severity for org notifications.",
         {"org_id": _org(), **_slack_props()},
         ["org_id", "bot_id", "severity_threshold", "target_channel_id"],
-        destructive=True,
     ),
     _cap(
         "snyk.delete_slack_settings",
@@ -2226,7 +2199,6 @@ CAPABILITIES = [
         "Add a Slack notification override for one project.",
         {"org_id": _org(), "project_id": _project(), **_slack_props()},
         ["org_id", "bot_id", "project_id", "severity_threshold", "target_channel_id"],
-        destructive=True,
     ),
     _cap(
         "snyk.update_slack_project_settings",
@@ -2238,7 +2210,6 @@ CAPABILITIES = [
             "is_active": _bool("Turn the override on or off."),
         },
         ["org_id", "bot_id", "project_id"],
-        destructive=True,
     ),
     _cap(
         "snyk.delete_slack_project_settings",
@@ -2307,7 +2278,6 @@ CAPABILITIES = [
             },
         },
         ["org_id", "settings"],
-        destructive=True,
     ),
     _cap(
         "snyk.get_org_notification_settings",
@@ -2320,7 +2290,6 @@ CAPABILITIES = [
         "Change the default notification settings of an org.",
         {"org_id": _org(), "settings": _notification_settings()},
         ["org_id", "settings"],
-        destructive=True,
     ),
     # --- v1: groups ------------------------------------------------------------
     _cap(
@@ -2340,7 +2309,6 @@ CAPABILITIES = [
             "session_length": _int("Session length in minutes.", minimum=1),
         },
         ["group_id"],
-        destructive=True,
     ),
     _cap(
         "snyk.list_group_members",
@@ -2362,7 +2330,6 @@ CAPABILITIES = [
             },
         },
         ["group_id", "org_id", "user_id", "role"],
-        destructive=True,
     ),
     _cap(
         "snyk.list_group_tags",
@@ -2402,7 +2369,6 @@ CAPABILITIES = [
             ),
         },
         ["name"],
-        destructive=True,
     ),
     _cap(
         "snyk.delete_org",
@@ -2434,7 +2400,6 @@ CAPABILITIES = [
             "request_access_enabled": _bool("Let users request access to the org."),
         },
         ["org_id", "request_access_enabled"],
-        destructive=True,
     ),
     _cap(
         "snyk.update_org_member_role",
@@ -2445,7 +2410,6 @@ CAPABILITIES = [
             "role_id": _str("Role UUID, from snyk.list_group_roles."),
         },
         ["org_id", "user_id", "role_id"],
-        destructive=True,
     ),
     _cap(
         "snyk.remove_org_member",
@@ -2468,7 +2432,6 @@ CAPABILITIES = [
             },
         },
         ["org_id", "email"],
-        destructive=True,
     ),
     _cap(
         "snyk.list_org_provisions",
@@ -2554,7 +2517,6 @@ CAPABILITIES = [
             "settings": _pr_settings(True),
         },
         ["org_id", "integration_id", "settings"],
-        destructive=True,
     ),
     _cap(
         "snyk.import_targets",
@@ -2581,7 +2543,6 @@ CAPABILITIES = [
             "exclusion_globs": _str("Comma separated globs of folders to skip."),
         },
         ["org_id", "integration_id", "target"],
-        destructive=True,
     ),
     _cap(
         "snyk.get_import_job",
@@ -2599,14 +2560,12 @@ CAPABILITIES = [
         "Reactivate a deactivated project so it is tested again.",
         {"org_id": _org(), "project_id": _project()},
         ["org_id", "project_id"],
-        destructive=True,
     ),
     _cap(
         "snyk.deactivate_project",
         "Deactivate a project so it stops being tested.",
         {"org_id": _org(), "project_id": _project()},
         ["org_id", "project_id"],
-        destructive=True,
     ),
     _cap(
         "snyk.move_project",
@@ -2631,7 +2590,6 @@ CAPABILITIES = [
             "value": _str("Tag value.", maxLength=256),
         },
         ["org_id", "project_id", "key", "value"],
-        destructive=True,
     ),
     _cap(
         "snyk.remove_project_tag",
@@ -2668,7 +2626,6 @@ CAPABILITIES = [
             },
         },
         ["org_id", "project_id"],
-        destructive=True,
     ),
     _cap(
         "snyk.get_project_settings",
@@ -2681,7 +2638,6 @@ CAPABILITIES = [
         "Change the PR and upgrade settings of a project.",
         {"org_id": _org(), "project_id": _project(), "settings": _pr_settings(False)},
         ["org_id", "project_id", "settings"],
-        destructive=True,
     ),
     _cap(
         "snyk.delete_project_settings",
@@ -2781,7 +2737,6 @@ CAPABILITIES = [
             "issue_type_id",
             "summary",
         ],
-        destructive=True,
     ),
     # --- v1: dependencies and licenses -----------------------------------------
     _cap(
@@ -2920,7 +2875,6 @@ CAPABILITIES = [
             "prune_dep_graph": _bool("Prune repeated subtrees before saving."),
         },
         ["dep_graph"],
-        destructive=True,
     ),
     # --- v1: reporting ---------------------------------------------------------
     _cap(
@@ -3020,7 +2974,6 @@ CAPABILITIES = [
             ),
         },
         ["org_id", "url", "secret"],
-        destructive=True,
     ),
     _cap(
         "snyk.delete_webhook",
@@ -3034,7 +2987,6 @@ CAPABILITIES = [
         "Send a test ping event to an org webhook.",
         {"org_id": _org(), "webhook_id": _webhook_id()},
         ["org_id", "webhook_id"],
-        destructive=True,
     ),
 ]
 
@@ -3314,7 +3266,6 @@ CAPABILITIES += [
             ),
         },
         ["group_id"],
-        destructive=True,
     ),
     _cap(
         "snyk.update_sast_rule_extension",
@@ -3325,7 +3276,6 @@ CAPABILITIES += [
             **_sast_rule_props(),
         },
         ["group_id", "rule_extension_id"],
-        destructive=True,
     ),
     _cap(
         "snyk.delete_sast_rule_extension",
@@ -3406,7 +3356,6 @@ CAPABILITIES += [
             ),
         },
         ["group_id"],
-        destructive=True,
     ),
     _cap(
         "snyk.update_secrets_rule_extension",
@@ -3417,7 +3366,6 @@ CAPABILITIES += [
             **_secrets_rule_props(),
         },
         ["group_id", "rule_extension_id"],
-        destructive=True,
     ),
     _cap(
         "snyk.delete_secrets_rule_extension",
@@ -3465,7 +3413,6 @@ CAPABILITIES += [
             },
         },
         ["group_id", "assignments"],
-        destructive=True,
     ),
     _cap(
         "snyk.delete_rule_extension_assignments",
@@ -3518,7 +3465,6 @@ CAPABILITIES += [
             ),
         },
         ["org_id", "name", "context", "redirect_uris", "scopes"],
-        destructive=True,
     ),
     _cap(
         "snyk.update_org_app",
@@ -3537,7 +3483,6 @@ CAPABILITIES += [
             ),
         },
         ["org_id", "app_id"],
-        destructive=True,
     ),
     _cap(
         "snyk.delete_org_app",
@@ -3568,7 +3513,6 @@ CAPABILITIES += [
             "app_id": _str("App UUID to install, from the app's owner.", format="uuid"),
         },
         ["org_id", "app_id"],
-        destructive=True,
     ),
     _cap(
         "snyk.delete_org_app_install",
@@ -3599,7 +3543,6 @@ CAPABILITIES += [
             "app_id": _str("App UUID to install, from the app's owner.", format="uuid"),
         },
         ["group_id", "app_id"],
-        destructive=True,
     ),
     _cap(
         "snyk.delete_group_app_install",
@@ -3620,7 +3563,6 @@ CAPABILITIES += [
         "Route an org's open source scans through Snyk Broker.",
         {"org_id": _org()},
         ["org_id"],
-        destructive=True,
     ),
     _cap(
         "snyk.delete_org_opensource_broker",
@@ -3640,7 +3582,6 @@ CAPABILITIES += [
         "Route a group's open source scans through Snyk Broker.",
         {"group_id": _group()},
         ["group_id"],
-        destructive=True,
     ),
     _cap(
         "snyk.delete_group_opensource_broker",
@@ -3664,7 +3605,6 @@ CAPABILITIES += [
             "integrations": _ecosystem_integrations(),
         },
         ["org_id", "ecosystem", "integrations"],
-        destructive=True,
     ),
     _cap(
         "snyk.get_org_private_registry_settings",
@@ -3681,7 +3621,6 @@ CAPABILITIES += [
             "integrations": _ecosystem_integrations(),
         },
         ["org_id", "ecosystem", "integrations"],
-        destructive=True,
     ),
     # --- Universal Broker ----------------------------------------------------
     _cap(
@@ -3705,14 +3644,12 @@ CAPABILITIES += [
         "Create a Universal Broker deployment.",
         {"tenant_id": _tenant(), "install_id": _install_id(), **_deployment_props()},
         ["tenant_id", "install_id", "broker_app_installed_in_org_id"],
-        destructive=True,
     ),
     _cap(
         "snyk.update_broker_deployment",
         "Change a Universal Broker deployment's metadata.",
         {**_deployment_path(), **_deployment_props()},
         ["tenant_id", "install_id", "deployment_id", "broker_app_installed_in_org_id"],
-        destructive=True,
     ),
     _cap(
         "snyk.delete_broker_deployment",
@@ -3738,7 +3675,6 @@ CAPABILITIES += [
         "Create a Broker connection on a deployment.",
         {**_deployment_path(), **_connection_props()},
         ["tenant_id", "install_id", "deployment_id", "name", "connection_type"],
-        destructive=True,
     ),
     _cap(
         "snyk.update_broker_connection",
@@ -3752,7 +3688,6 @@ CAPABILITIES += [
             "name",
             "connection_type",
         ],
-        destructive=True,
     ),
     _cap(
         "snyk.delete_broker_connection",
@@ -3803,7 +3738,6 @@ CAPABILITIES += [
             ),
         },
         ["tenant_id", "connection_id", "org_id", "integration_type"],
-        destructive=True,
     ),
     _cap(
         "snyk.delete_broker_connection_integration",
@@ -3885,7 +3819,6 @@ CAPABILITIES += [
             },
         },
         ["tenant_id", "install_id", "deployment_id", "connection_id", "context"],
-        destructive=True,
     ),
     _cap(
         "snyk.update_broker_context",
@@ -3903,7 +3836,6 @@ CAPABILITIES += [
             },
         },
         ["tenant_id", "install_id", "context_id", "context"],
-        destructive=True,
     ),
     _cap(
         "snyk.delete_broker_context",
@@ -3935,7 +3867,6 @@ CAPABILITIES += [
             "org_id": _org(),
         },
         ["tenant_id", "install_id", "context_id", "integration_id", "org_id"],
-        destructive=True,
     ),
     _cap(
         "snyk.delete_broker_context_integration",
@@ -3988,7 +3919,6 @@ CAPABILITIES += [
             },
         },
         ["tenant_id", "install_id", "deployment_id", "credentials"],
-        destructive=True,
     ),
     _cap(
         "snyk.update_broker_credential",
@@ -4006,7 +3936,6 @@ CAPABILITIES += [
             "environment_variable_name",
             "type",
         ],
-        destructive=True,
     ),
     _cap(
         "snyk.delete_broker_credential",
@@ -4031,7 +3960,6 @@ CAPABILITIES += [
             "policy": _import_policy(),
         },
         ["org_id", "integration_id", "policy"],
-        destructive=True,
     ),
     _cap(
         "snyk.update_container_import_policy",
@@ -4042,7 +3970,6 @@ CAPABILITIES += [
             "policy": _import_policy(),
         },
         ["org_id", "integration_id", "policy"],
-        destructive=True,
     ),
     _cap(
         "snyk.delete_container_import_policy",
@@ -4080,7 +4007,6 @@ CAPABILITIES += [
         "Connect an SCM or container registry integration to an org. Broker tokens are removed.",
         {"org_id": _org(), **_v1_integration_props()},
         ["org_id", "integration_type"],
-        destructive=True,
     ),
     _cap(
         "snyk.update_integration",
@@ -4124,7 +4050,6 @@ CAPABILITIES += [
             ),
         },
         ["org_id", "integration_id", "destination_org_id"],
-        destructive=True,
     ),
 ]
 
@@ -4301,7 +4226,6 @@ def _inventory_caps(scope):
                 },
             },
             [sid, "assets"],
-            destructive=True,
         ),
         _cap(
             f"snyk.list_{scope}_inventory_filters",
@@ -4436,7 +4360,6 @@ def _inventory_caps(scope):
                 **_asset_change_props(),
             },
             [sid, "asset_id", "asset_type"],
-            destructive=True,
         ),
         _cap(
             f"snyk.list_{scope}_inventory_asset_projects",
@@ -4507,7 +4430,6 @@ CAPABILITIES += [
             "role": _str("Role name, from snyk.list_group_roles."),
         },
         ["group_id", "user_id", "role"],
-        destructive=True,
     ),
     _cap(
         "snyk.list_group_sso_connections",
@@ -4568,7 +4490,6 @@ CAPABILITIES += [
             "permissions": _str_list("Permission names, for example tenant.read."),
         },
         ["tenant_id", "name", "description", "permissions"],
-        destructive=True,
     ),
     _cap(
         "snyk.update_tenant_role",
@@ -4582,7 +4503,6 @@ CAPABILITIES += [
             "force": _bool("Apply even when users hold the role."),
         },
         ["tenant_id", "role_id"],
-        destructive=True,
     ),
     _cap(
         "snyk.delete_tenant_role",
@@ -4642,7 +4562,6 @@ CAPABILITIES += [
             "role_id": _tenant_role(),
         },
         ["tenant_id", "membership_id", "role_id"],
-        destructive=True,
     ),
     _cap(
         "snyk.delete_tenant_membership",
@@ -4713,7 +4632,6 @@ CAPABILITIES += [
             },
         },
         ["group_id", "name", "action_type", "action", "conditions"],
-        destructive=True,
     ),
     _cap(
         "snyk.update_group_policy",
@@ -4739,7 +4657,6 @@ CAPABILITIES += [
             },
         },
         ["group_id", "policy_id"],
-        destructive=True,
     ),
     _cap(
         "snyk.delete_group_policy",
@@ -4812,7 +4729,6 @@ CAPABILITIES += [
             },
         },
         ["org_id", "language", "package_managers"],
-        destructive=True,
     ),
     _cap(
         "snyk.get_org_opensource_settings",
@@ -4831,7 +4747,6 @@ CAPABILITIES += [
         "Turn Snyk Secrets scanning on or off for an org.",
         {"org_id": _org(), "secrets_enabled": _bool("Scan for secrets when true.")},
         ["org_id", "secrets_enabled"],
-        destructive=True,
     ),
     _cap(
         "snyk.list_risk_db_models",
@@ -4877,7 +4792,6 @@ CAPABILITIES += [
             "enriched": _bool("Run slower enrichment steps."),
         },
         ["org_id"],
-        destructive=True,
     ),
     _cap(
         "snyk.upload_ai_bom",
@@ -4890,7 +4804,6 @@ CAPABILITIES += [
             "enriched": _bool("Run slower enrichment steps."),
         },
         ["org_id", "repo_name"],
-        destructive=True,
     ),
     _cap(
         "snyk.get_ai_bom_job",
@@ -4955,7 +4868,6 @@ CAPABILITIES += [
             ),
         },
         ["org_id", "kind", "options"],
-        destructive=True,
     ),
     _cap(
         "snyk.update_cloud_environment",
@@ -4967,7 +4879,6 @@ CAPABILITIES += [
             "options": _cloud_options("Provider options, same shape as on create."),
         },
         ["org_id", "environment_id", "options"],
-        destructive=True,
     ),
     _cap(
         "snyk.delete_cloud_environment",
@@ -5024,7 +4935,6 @@ CAPABILITIES += [
         "Start a scan of a cloud environment.",
         {"org_id": _org(), "environment_id": _cloud_environment()},
         ["org_id", "environment_id"],
-        destructive=True,
     ),
     _cap(
         "snyk.get_cloud_scan",
@@ -5057,7 +4967,6 @@ CAPABILITIES += [
             },
         },
         ["org_id", "resources"],
-        destructive=True,
     ),
     _cap(
         "snyk.get_test_job",
@@ -5105,7 +5014,6 @@ CAPABILITIES += [
             },
         },
         ["org_id", "test_id", "format"],
-        destructive=True,
     ),
     _cap(
         "snyk.get_findings_document_job",
@@ -5184,7 +5092,6 @@ CAPABILITIES += [
             **_asset_change_props(),
         },
         ["group_id", "asset_id", "asset_type"],
-        destructive=True,
     ),
     _cap(
         "snyk.list_group_asset_related_assets",
@@ -5222,7 +5129,6 @@ CAPABILITIES += [
         "Add alias URLs to repository assets in an org.",
         {"org_id": _org(), "aliases": _aliases(False)},
         ["org_id", "aliases"],
-        destructive=True,
     ),
     _cap(
         "snyk.remove_org_repository_aliases",
@@ -5246,7 +5152,6 @@ CAPABILITIES += [
         "Add alias URLs to repository assets in a group.",
         {"group_id": _group(), "aliases": _aliases(False)},
         ["group_id", "aliases"],
-        destructive=True,
     ),
     _cap(
         "snyk.remove_group_repository_aliases",
@@ -5260,3 +5165,8 @@ CAPABILITIES += [
     *_inventory_caps("group"),
     *_inventory_caps("tenant"),
 ]
+
+from annotations import ANNOTATIONS
+from clawband_connector import annotations as _annotations
+
+CAPABILITIES = _annotations.apply(CAPABILITIES, ANNOTATIONS)

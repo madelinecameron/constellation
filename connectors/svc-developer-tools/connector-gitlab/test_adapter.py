@@ -1129,15 +1129,16 @@ class TestCapabilityDeclarations:
             ]
             assert not all(w in name for w in words), cap["capability_id"]
 
-    def test_extended_writes_are_destructive(self):
-        from capabilities import _EXTENDED
+    def test_extended_writes_are_not_reads(self):
+        from capabilities import _EXTENDED, CAPABILITIES
 
+        effects = {cap["capability_id"]: cap["effect"] for cap in CAPABILITIES}
         read_only_writes = {"gitlab.render_markdown", "gitlab.lint_ci_config"}
         for cap in _EXTENDED:
             if cap["capability_id"] in read_only_writes:
                 continue
             if cap["required_scopes"] == ["api"]:
-                assert cap.get("destructive") is True, cap["capability_id"]
+                assert effects[cap["capability_id"]] != "read", cap["capability_id"]
 
 
 # --- Branches and tags ---

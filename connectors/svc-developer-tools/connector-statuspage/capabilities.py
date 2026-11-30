@@ -377,7 +377,6 @@ CAPABILITIES = [
             "required": ["page_id", "component_id"],
         },
         "required_scopes": [],
-        "destructive": True,
     },
     # --- Incidents ---
     {
@@ -482,7 +481,6 @@ CAPABILITIES = [
             "required": ["page_id", "name", "status"],
         },
         "required_scopes": [],
-        "destructive": True,
     },
     {
         "capability_id": "statuspage.update_incident",
@@ -543,7 +541,6 @@ CAPABILITIES = [
             "required": ["page_id", "incident_id"],
         },
         "required_scopes": [],
-        "destructive": True,
     },
     {
         "capability_id": "statuspage.delete_incident",
@@ -643,7 +640,6 @@ CAPABILITIES = [
             ],
         },
         "required_scopes": [],
-        "destructive": True,
     },
     # --- Subscribers (read-only) ---
     {
@@ -902,7 +898,6 @@ CAPABILITIES = [
             },
         },
         ["page_id"],
-        destructive=True,
     ),
     _cap(
         "statuspage.get_status_embed_config",
@@ -937,7 +932,6 @@ CAPABILITIES = [
             },
         },
         ["page_id"],
-        destructive=True,
     ),
     # --- Components (writes / uptime) ---
     _cap(
@@ -977,7 +971,6 @@ CAPABILITIES = [
             },
         },
         ["page_id", "name"],
-        destructive=True,
     ),
     _cap(
         "statuspage.delete_component",
@@ -1008,7 +1001,6 @@ CAPABILITIES = [
             ),
         },
         ["page_id", "component_id", "page_access_user_ids"],
-        destructive=True,
     ),
     # --- Component groups (CRUD / uptime) ---
     _cap(
@@ -1037,7 +1029,6 @@ CAPABILITIES = [
             },
         },
         ["page_id", "name", "components"],
-        destructive=True,
     ),
     _cap(
         "statuspage.update_component_group",
@@ -1060,7 +1051,6 @@ CAPABILITIES = [
             },
         },
         ["page_id", "component_group_id", "name", "components"],
-        destructive=True,
     ),
     _cap(
         "statuspage.delete_component_group",
@@ -1123,7 +1113,6 @@ CAPABILITIES = [
             },
         },
         ["page_id", "incident_id", "incident_update_id"],
-        destructive=True,
     ),
     # --- Incident subscribers ---
     _cap(
@@ -1168,7 +1157,6 @@ CAPABILITIES = [
             },
         },
         ["page_id", "incident_id"],
-        destructive=True,
     ),
     _cap(
         "statuspage.delete_incident_subscriber",
@@ -1190,7 +1178,6 @@ CAPABILITIES = [
             "subscriber_id": _incident_subscriber_id_prop(),
         },
         ["page_id", "incident_id", "subscriber_id"],
-        destructive=True,
     ),
     # --- Postmortems (writes) ---
     _cap(
@@ -1228,14 +1215,12 @@ CAPABILITIES = [
             },
         },
         ["page_id", "incident_id"],
-        destructive=True,
     ),
     _cap(
         "statuspage.revert_postmortem",
         "Unpublish a postmortem and return it to draft.",
         {"page_id": _page_id_prop(), "incident_id": _incident_id_prop()},
         ["page_id", "incident_id"],
-        destructive=True,
     ),
     _cap(
         "statuspage.delete_postmortem",
@@ -1287,7 +1272,6 @@ CAPABILITIES = [
             },
         },
         ["page_id"],
-        destructive=True,
     ),
     _cap(
         "statuspage.update_subscriber",
@@ -1323,7 +1307,6 @@ CAPABILITIES = [
         "Resend the confirmation message to one page subscriber.",
         {"page_id": _page_id_prop(), "subscriber_id": _subscriber_id_prop()},
         ["page_id", "subscriber_id"],
-        destructive=True,
     ),
     _cap(
         "statuspage.list_unsubscribed_subscribers",
@@ -1375,7 +1358,6 @@ CAPABILITIES = [
             },
         },
         ["page_id", "subscribers"],
-        destructive=True,
     ),
     _cap(
         "statuspage.unsubscribe_subscribers",
@@ -1415,7 +1397,6 @@ CAPABILITIES = [
             ),
         },
         ["page_id", "subscribers"],
-        destructive=True,
     ),
     # --- Templates (writes) ---
     _cap(
@@ -1462,7 +1443,6 @@ CAPABILITIES = [
             },
         },
         ["page_id", "name", "title", "body"],
-        destructive=True,
     ),
     # --- Metrics (extras) ---
     _cap(
@@ -1484,7 +1464,6 @@ CAPABILITIES = [
             },
         },
         ["page_id", "metric_id"],
-        destructive=True,
     ),
     _cap(
         "statuspage.delete_metric",
@@ -1506,7 +1485,6 @@ CAPABILITIES = [
             "value": {"type": "number", "description": "Value of the data point"},
         },
         ["page_id", "metric_id", "timestamp", "value"],
-        destructive=True,
     ),
     _cap(
         "statuspage.add_metrics_data",
@@ -1537,7 +1515,6 @@ CAPABILITIES = [
             },
         },
         ["page_id", "data"],
-        destructive=True,
     ),
     _cap(
         "statuspage.reset_metric_data",
@@ -1592,7 +1569,6 @@ CAPABILITIES = [
             },
         },
         ["page_id", "type"],
-        destructive=True,
     ),
     _cap(
         "statuspage.update_metrics_provider",
@@ -1611,7 +1587,6 @@ CAPABILITIES = [
             },
         },
         ["page_id", "metrics_provider_id"],
-        destructive=True,
     ),
     _cap(
         "statuspage.delete_metrics_provider",
@@ -1686,7 +1661,6 @@ CAPABILITIES = [
             },
         },
         ["page_id", "metrics_provider_id", "name"],
-        destructive=True,
     ),
     # --- Page access users ---
     _cap(
@@ -1723,7 +1697,6 @@ CAPABILITIES = [
             },
         },
         ["page_id", "email"],
-        destructive=True,
     ),
     _cap(
         "statuspage.update_page_access_user",
@@ -1777,7 +1750,6 @@ CAPABILITIES = [
             ),
         },
         ["page_id", "page_access_user_id", "component_ids"],
-        destructive=True,
     ),
     _cap(
         "statuspage.replace_page_access_user_components",
@@ -1825,7 +1797,6 @@ CAPABILITIES = [
             ),
         },
         ["page_id", "page_access_user_id", "metric_ids"],
-        destructive=True,
     ),
     _cap(
         "statuspage.replace_page_access_user_metrics",
@@ -1876,7 +1847,6 @@ CAPABILITIES = [
         "Create a page access group that controls which components and metrics members see.",
         {"page_id": _page_id_prop(), **_PAGE_ACCESS_GROUP_FIELDS},
         ["page_id", "name"],
-        destructive=True,
     ),
     _cap(
         "statuspage.update_page_access_group",
@@ -1921,7 +1891,6 @@ CAPABILITIES = [
             ),
         },
         ["page_id", "page_access_group_id", "component_ids"],
-        destructive=True,
     ),
     _cap(
         "statuspage.replace_page_access_group_components",
@@ -1966,7 +1935,6 @@ CAPABILITIES = [
             "last_name": {"type": "string", "description": "Team member last name"},
         },
         ["organization_id", "email"],
-        destructive=True,
     ),
     _cap(
         "statuspage.delete_user",
@@ -2014,3 +1982,8 @@ CAPABILITIES = [
         destructive=True,
     ),
 ]
+
+from annotations import ANNOTATIONS
+from clawband_connector import annotations as _annotations
+
+CAPABILITIES = _annotations.apply(CAPABILITIES, ANNOTATIONS)

@@ -875,7 +875,7 @@ class TestCatalog:
                     result = _make_adapter().execute(source, args, CREDS)
                 assert key in result, (source, key)
 
-    def test_write_capabilities_are_destructive(self):
+    def test_write_capabilities_are_not_read(self):
         from capabilities import CAPABILITIES
 
         prefixes = (
@@ -891,7 +891,7 @@ class TestCatalog:
         for cap in CAPABILITIES:
             action = cap["capability_id"].split(".", 1)[1]
             if action.startswith(prefixes):
-                assert cap.get("destructive") is True, cap["capability_id"]
+                assert cap["effect"] != "read", cap["capability_id"]
 
     def test_new_param_descriptions_are_ui_copy(self):
         from capabilities import CAPABILITIES

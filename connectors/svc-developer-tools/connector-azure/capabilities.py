@@ -582,7 +582,6 @@ CAPABILITIES = [
         "capability_id": "azure.virtual_machines.start",
         "provider": "azure",
         "description": "Start a virtual machine",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -604,7 +603,6 @@ CAPABILITIES = [
         "capability_id": "azure.virtual_machines.deallocate",
         "provider": "azure",
         "description": "Deallocate (stop and release compute resources) a virtual machine",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -750,7 +748,6 @@ CAPABILITIES = [
         "capability_id": "azure.virtual_machines.restart",
         "provider": "azure",
         "description": "Restart a virtual machine. Destructive.",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -769,7 +766,6 @@ CAPABILITIES = [
         "capability_id": "azure.virtual_machines.power_off",
         "provider": "azure",
         "description": "Power off a virtual machine (compute billing retained). Destructive.",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -821,7 +817,6 @@ CAPABILITIES = [
         "capability_id": "azure.function_apps.restart",
         "provider": "azure",
         "description": "Restart a Function App. Destructive.",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -855,7 +850,6 @@ CAPABILITIES = [
         "capability_id": "azure.web_apps.start",
         "provider": "azure",
         "description": "Start an App Service web app. Destructive.",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -871,7 +865,6 @@ CAPABILITIES = [
         "capability_id": "azure.web_apps.stop",
         "provider": "azure",
         "description": "Stop an App Service web app. Destructive.",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -887,7 +880,6 @@ CAPABILITIES = [
         "capability_id": "azure.web_apps.restart",
         "provider": "azure",
         "description": "Restart an App Service web app. Destructive.",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -992,7 +984,6 @@ CAPABILITIES = [
         "capability_id": "azure.rbac.create_role_assignment",
         "provider": "azure",
         "description": "Grant a role to a principal at a scope. Destructive.",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -1051,7 +1042,6 @@ CAPABILITIES = [
             "tags": TAGS,
         },
         ["subscription_id", "name", "location"],
-        destructive=True,
     ),
     _cap(
         "azure.resource_groups.update_tags",
@@ -1161,7 +1151,6 @@ CAPABILITIES = [
             "namespace": _str("Provider namespace, e.g. Microsoft.ContainerService"),
         },
         ["subscription_id", "namespace"],
-        destructive=True,
     ),
     _cap(
         "azure.providers.unregister",
@@ -1295,7 +1284,6 @@ CAPABILITIES = [
             "notes": _str("Why the lock exists"),
         },
         ["subscription_id", "lock_name", "level"],
-        destructive=True,
     ),
     _cap(
         "azure.locks.delete",
@@ -1400,14 +1388,12 @@ CAPABILITIES = [
             ),
         },
         ["subscription_id", "resource_group", "vm_name", "vm_size"],
-        destructive=True,
     ),
     _cap(
         "azure.virtual_machines.redeploy",
         "Move a virtual machine to a new host node and power it back on",
         {**SUB_RG, "vm_name": VM_NAME},
         ["subscription_id", "resource_group", "vm_name"],
-        destructive=True,
     ),
     _cap(
         "azure.virtual_machines.get_instance_view",
@@ -1468,28 +1454,24 @@ CAPABILITIES = [
         "Start all or selected instances in a scale set",
         {**SUB_RG, "scale_set_name": SCALE_SET_NAME, "instance_ids": INSTANCE_IDS},
         ["subscription_id", "resource_group", "scale_set_name"],
-        destructive=True,
     ),
     _cap(
         "azure.vm_scale_sets.power_off",
         "Power off all or selected instances in a scale set; compute is still billed",
         {**SUB_RG, "scale_set_name": SCALE_SET_NAME, "instance_ids": INSTANCE_IDS},
         ["subscription_id", "resource_group", "scale_set_name"],
-        destructive=True,
     ),
     _cap(
         "azure.vm_scale_sets.restart",
         "Restart all or selected instances in a scale set",
         {**SUB_RG, "scale_set_name": SCALE_SET_NAME, "instance_ids": INSTANCE_IDS},
         ["subscription_id", "resource_group", "scale_set_name"],
-        destructive=True,
     ),
     _cap(
         "azure.vm_scale_sets.deallocate",
         "Deallocate all or selected instances in a scale set",
         {**SUB_RG, "scale_set_name": SCALE_SET_NAME, "instance_ids": INSTANCE_IDS},
         ["subscription_id", "resource_group", "scale_set_name"],
-        destructive=True,
     ),
     _cap(
         "azure.vm_scale_sets.scale",
@@ -1504,7 +1486,6 @@ CAPABILITIES = [
             },
         },
         ["subscription_id", "resource_group", "scale_set_name", "capacity"],
-        destructive=True,
     ),
     _cap(
         "azure.vm_scale_sets.delete",
@@ -1595,7 +1576,6 @@ CAPABILITIES = [
             "source_disk_id",
             "location",
         ],
-        destructive=True,
     ),
     _cap(
         "azure.snapshots.delete",
@@ -1704,7 +1684,6 @@ CAPABILITIES = [
             "access",
             "protocol",
         ],
-        destructive=True,
     ),
     _cap(
         "azure.network_security_groups.delete_rule",
@@ -1791,7 +1770,6 @@ CAPABILITIES = [
             "record_name",
             "values",
         ],
-        destructive=True,
     ),
     _cap(
         "azure.dns.delete_record_set",
@@ -1867,7 +1845,6 @@ CAPABILITIES = [
             "tags": TAGS,
         },
         ["subscription_id", "resource_group", "account_name", "location"],
-        destructive=True,
     ),
     _cap(
         "azure.storage_accounts.delete",
@@ -1913,7 +1890,6 @@ CAPABILITIES = [
             "metadata": TAGS,
         },
         ["subscription_id", "resource_group", "account_name", "container_name"],
-        destructive=True,
     ),
     _cap(
         "azure.storage.delete_container",
@@ -2008,7 +1984,6 @@ CAPABILITIES = [
             },
         },
         ["subscription_id", "resource_group", "name", "slot"],
-        destructive=True,
     ),
     _cap(
         "azure.web_apps.list_deployments",
@@ -2033,14 +2008,12 @@ CAPABILITIES = [
         "Start a stopped function app",
         {**SUB_RG, "name": FUNCTION_APP_NAME},
         ["subscription_id", "resource_group", "name"],
-        destructive=True,
     ),
     _cap(
         "azure.function_apps.stop",
         "Stop a function app; triggers stop firing",
         {**SUB_RG, "name": FUNCTION_APP_NAME},
         ["subscription_id", "resource_group", "name"],
-        destructive=True,
     ),
     _cap(
         "azure.function_apps.list_functions",
@@ -2053,7 +2026,6 @@ CAPABILITIES = [
         "Resync a function app's triggers with the scale controller",
         {**SUB_RG, "name": FUNCTION_APP_NAME},
         ["subscription_id", "resource_group", "name"],
-        destructive=True,
     ),
     # --- Key Vault ---
     _cap(
@@ -2084,7 +2056,6 @@ CAPABILITIES = [
             **SECRET_ATTRIBUTES,
         },
         ["vault_uri", "secret_name", "value"],
-        destructive=True,
         scope=SCOPE_KEYVAULT_USER_IMPERSONATION,
     ),
     _cap(
@@ -2100,7 +2071,6 @@ CAPABILITIES = [
             **SECRET_ATTRIBUTES,
         },
         ["vault_uri", "secret_name", "version"],
-        destructive=True,
         scope=SCOPE_KEYVAULT_USER_IMPERSONATION,
     ),
     _cap(
@@ -2140,7 +2110,6 @@ CAPABILITIES = [
             ),
         },
         ["vault_uri", "secret_name"],
-        destructive=True,
         scope=SCOPE_KEYVAULT_USER_IMPERSONATION,
     ),
     _cap(
@@ -2224,7 +2193,6 @@ CAPABILITIES = [
             "comment": _str("Note recorded in the alert history"),
         },
         ["subscription_id", "alert_id", "new_state"],
-        destructive=True,
     ),
     _cap(
         "azure.monitor.list_metric_definitions",
@@ -2346,7 +2314,6 @@ CAPABILITIES = [
             },
         },
         ["scope", "budget_name", "amount", "start_date"],
-        destructive=True,
     ),
     _cap(
         "azure.cost.delete_budget",
@@ -2378,14 +2345,12 @@ CAPABILITIES = [
         "Start a stopped AKS cluster",
         {**SUB_RG, "cluster_name": AKS_CLUSTER},
         ["subscription_id", "resource_group", "cluster_name"],
-        destructive=True,
     ),
     _cap(
         "azure.aks.stop_cluster",
         "Stop an AKS cluster; workloads go down until it is started",
         {**SUB_RG, "cluster_name": AKS_CLUSTER},
         ["subscription_id", "resource_group", "cluster_name"],
-        destructive=True,
     ),
     _cap(
         "azure.aks.list_agent_pools",
@@ -2410,7 +2375,6 @@ CAPABILITIES = [
             },
         },
         ["subscription_id", "resource_group", "cluster_name", "pool_name", "count"],
-        destructive=True,
     ),
     _cap(
         "azure.aks.get_upgrade_profile",
@@ -2435,21 +2399,18 @@ CAPABILITIES = [
         "Start a stopped container group",
         {**SUB_RG, "group_name": CONTAINER_GROUP},
         ["subscription_id", "resource_group", "group_name"],
-        destructive=True,
     ),
     _cap(
         "azure.container_instances.stop",
         "Stop all containers in a container group",
         {**SUB_RG, "group_name": CONTAINER_GROUP},
         ["subscription_id", "resource_group", "group_name"],
-        destructive=True,
     ),
     _cap(
         "azure.container_instances.restart",
         "Restart all containers in a container group",
         {**SUB_RG, "group_name": CONTAINER_GROUP},
         ["subscription_id", "resource_group", "group_name"],
-        destructive=True,
     ),
     _cap(
         "azure.container_instances.delete",
@@ -2501,14 +2462,12 @@ CAPABILITIES = [
         "Start a stopped Container App",
         {**SUB_RG, "app_name": CONTAINER_APP},
         ["subscription_id", "resource_group", "app_name"],
-        destructive=True,
     ),
     _cap(
         "azure.container_apps.stop",
         "Stop a Container App; all replicas shut down",
         {**SUB_RG, "app_name": CONTAINER_APP},
         ["subscription_id", "resource_group", "app_name"],
-        destructive=True,
     ),
     _cap(
         "azure.container_apps.list_revisions",
@@ -2574,7 +2533,6 @@ CAPABILITIES = [
             "start_ip_address",
             "end_ip_address",
         ],
-        destructive=True,
     ),
     _cap(
         "azure.sql.delete_firewall_rule",
@@ -2607,21 +2565,18 @@ CAPABILITIES = [
         "Start a stopped PostgreSQL flexible server",
         {**SUB_RG, "server_name": POSTGRES_SERVER},
         ["subscription_id", "resource_group", "server_name"],
-        destructive=True,
     ),
     _cap(
         "azure.postgresql.stop_server",
         "Stop a PostgreSQL flexible server; Azure restarts it after seven days",
         {**SUB_RG, "server_name": POSTGRES_SERVER},
         ["subscription_id", "resource_group", "server_name"],
-        destructive=True,
     ),
     _cap(
         "azure.postgresql.restart_server",
         "Restart a PostgreSQL flexible server",
         {**SUB_RG, "server_name": POSTGRES_SERVER},
         ["subscription_id", "resource_group", "server_name"],
-        destructive=True,
     ),
     _cap(
         "azure.mysql.list_servers",
@@ -2634,21 +2589,18 @@ CAPABILITIES = [
         "Start a stopped MySQL flexible server",
         {**SUB_RG, "server_name": MYSQL_SERVER},
         ["subscription_id", "resource_group", "server_name"],
-        destructive=True,
     ),
     _cap(
         "azure.mysql.stop_server",
         "Stop a MySQL flexible server; Azure restarts it after 30 days",
         {**SUB_RG, "server_name": MYSQL_SERVER},
         ["subscription_id", "resource_group", "server_name"],
-        destructive=True,
     ),
     _cap(
         "azure.mysql.restart_server",
         "Restart a MySQL flexible server",
         {**SUB_RG, "server_name": MYSQL_SERVER},
         ["subscription_id", "resource_group", "server_name"],
-        destructive=True,
     ),
     _cap(
         "azure.redis.list",
@@ -2826,7 +2778,6 @@ CAPABILITIES = [
             },
         },
         ["scope", "assignment_name", "policy_definition_id"],
-        destructive=True,
     ),
     _cap(
         "azure.policy.delete_assignment",
@@ -2869,7 +2820,6 @@ CAPABILITIES = [
         "Start an on-demand policy compliance scan",
         SUB_RG_OPTIONAL,
         ["subscription_id"],
-        destructive=True,
     ),
     _cap(
         "azure.policy.summarize_states",
@@ -2912,7 +2862,6 @@ CAPABILITIES = [
             "tags": TAGS,
         },
         ["subscription_id", "resource_group", "identity_name", "location"],
-        destructive=True,
     ),
     _cap(
         "azure.managed_identities.delete",
@@ -2953,7 +2902,6 @@ CAPABILITIES = [
             "issuer",
             "subject",
         ],
-        destructive=True,
     ),
     _cap(
         "azure.managed_identities.delete_federated_credential",
@@ -3018,7 +2966,6 @@ CAPABILITIES = [
             "network_interface_id",
             "admin_username",
         ],
-        destructive=True,
     ),
     _cap(
         "azure.virtual_machines.generalize",
@@ -3046,7 +2993,6 @@ CAPABILITIES = [
         "Reapply a VM's last known good state to clear a failed state",
         {**SUB_RG, "vm_name": VM_NAME},
         ["subscription_id", "resource_group", "vm_name"],
-        destructive=True,
     ),
     _cap(
         "azure.virtual_machines.list_run_commands",
@@ -3130,7 +3076,6 @@ CAPABILITIES = [
             },
         },
         ["subscription_id", "resource_group", "scale_set_name", "instance_ids"],
-        destructive=True,
     ),
     _cap(
         "azure.disks.create",
@@ -3164,7 +3109,6 @@ CAPABILITIES = [
             "tags": TAGS,
         },
         ["subscription_id", "resource_group", "disk_name", "location"],
-        destructive=True,
     ),
     _cap(
         "azure.galleries.list",
@@ -3234,7 +3178,6 @@ CAPABILITIES = [
             "location",
             "address_prefixes",
         ],
-        destructive=True,
     ),
     _cap(
         "azure.virtual_networks.delete",
@@ -3289,7 +3232,6 @@ CAPABILITIES = [
             "subnet_name",
             "address_prefix",
         ],
-        destructive=True,
     ),
     _cap(
         "azure.subnets.delete",
@@ -3339,7 +3281,6 @@ CAPABILITIES = [
             "peering_name",
             "remote_vnet_id",
         ],
-        destructive=True,
     ),
     _cap(
         "azure.virtual_networks.delete_peering",
@@ -3377,7 +3318,6 @@ CAPABILITIES = [
             "tags": TAGS,
         },
         ["subscription_id", "resource_group", "ip_name", "location"],
-        destructive=True,
     ),
     _cap(
         "azure.public_ips.delete",
@@ -3412,7 +3352,6 @@ CAPABILITIES = [
             "tags": TAGS,
         },
         ["subscription_id", "resource_group", "nic_name", "location", "subnet_id"],
-        destructive=True,
     ),
     _cap(
         "azure.network_interfaces.delete",
@@ -3431,7 +3370,6 @@ CAPABILITIES = [
             "tags": TAGS,
         },
         ["subscription_id", "resource_group", "nsg_name", "location"],
-        destructive=True,
     ),
     _cap(
         "azure.network_security_groups.delete",
@@ -3456,7 +3394,6 @@ CAPABILITIES = [
             "tags": TAGS,
         },
         ["subscription_id", "resource_group", "route_table_name", "location"],
-        destructive=True,
     ),
     _cap(
         "azure.route_tables.delete",
@@ -3495,7 +3432,6 @@ CAPABILITIES = [
             "address_prefix",
             "next_hop_type",
         ],
-        destructive=True,
     ),
     _cap(
         "azure.route_tables.delete_route",
@@ -3537,14 +3473,12 @@ CAPABILITIES = [
         "Start a stopped application gateway",
         {**SUB_RG, "gateway_name": APP_GATEWAY_NAME},
         ["subscription_id", "resource_group", "gateway_name"],
-        destructive=True,
     ),
     _cap(
         "azure.application_gateways.stop",
         "Stop an application gateway; it stops serving traffic",
         {**SUB_RG, "gateway_name": APP_GATEWAY_NAME},
         ["subscription_id", "resource_group", "gateway_name"],
-        destructive=True,
     ),
     _cap(
         "azure.firewalls.list",
@@ -3585,7 +3519,6 @@ CAPABILITIES = [
             "tags": TAGS,
         },
         ["subscription_id", "resource_group", "zone_name"],
-        destructive=True,
     ),
     _cap(
         "azure.dns.delete_zone",
@@ -3603,7 +3536,6 @@ CAPABILITIES = [
             "tags": TAGS,
         },
         ["subscription_id", "resource_group", "zone_name"],
-        destructive=True,
     ),
     _cap(
         "azure.private_dns.delete_zone",
@@ -3645,7 +3577,6 @@ CAPABILITIES = [
             "record_name",
             "values",
         ],
-        destructive=True,
     ),
     _cap(
         "azure.private_dns.delete_record_set",
@@ -3698,7 +3629,6 @@ CAPABILITIES = [
             "link_name",
             "virtual_network_id",
         ],
-        destructive=True,
     ),
     _cap(
         "azure.private_dns.delete_virtual_network_link",
@@ -3754,7 +3684,6 @@ CAPABILITIES = [
             "tags": TAGS,
         },
         ["subscription_id", "resource_group", "account_name"],
-        destructive=True,
     ),
     _cap(
         "azure.storage.create_file_share",
@@ -3778,7 +3707,6 @@ CAPABILITIES = [
             "metadata": TAGS,
         },
         ["subscription_id", "resource_group", "account_name", "share_name"],
-        destructive=True,
     ),
     _cap(
         "azure.storage.delete_file_share",
@@ -3808,7 +3736,6 @@ CAPABILITIES = [
             "metadata": TAGS,
         },
         ["subscription_id", "resource_group", "account_name", "queue_name"],
-        destructive=True,
     ),
     _cap(
         "azure.storage.delete_queue",
@@ -3834,7 +3761,6 @@ CAPABILITIES = [
             ),
         },
         ["subscription_id", "resource_group", "account_name", "table_name"],
-        destructive=True,
     ),
     _cap(
         "azure.storage.delete_table",
@@ -3883,7 +3809,6 @@ CAPABILITIES = [
             },
         },
         ["subscription_id", "resource_group", "account_name"],
-        destructive=True,
     ),
     _cap(
         "azure.storage.get_lifecycle_policy",
@@ -3934,7 +3859,6 @@ CAPABILITIES = [
             "tags": TAGS,
         },
         ["subscription_id", "resource_group", "vault_name", "location", "tenant_id"],
-        destructive=True,
     ),
     _cap(
         "azure.key_vault.update_vault",
@@ -3956,7 +3880,6 @@ CAPABILITIES = [
             "tags": TAGS,
         },
         ["subscription_id", "resource_group", "vault_name"],
-        destructive=True,
     ),
     _cap(
         "azure.key_vault.delete_vault",
@@ -4035,7 +3958,6 @@ CAPABILITIES = [
             **KEY_ATTRIBUTES,
         },
         ["vault_uri", "key_name"],
-        destructive=True,
         scope=SCOPE_KEYVAULT_USER_IMPERSONATION,
     ),
     _cap(
@@ -4043,7 +3965,6 @@ CAPABILITIES = [
         "Create a new version of a key using its rotation policy",
         {"vault_uri": VAULT_URI, "key_name": KEY_NAME},
         ["vault_uri", "key_name"],
-        destructive=True,
         scope=SCOPE_KEYVAULT_USER_IMPERSONATION,
     ),
     _cap(
@@ -4060,7 +3981,6 @@ CAPABILITIES = [
             **KEY_ATTRIBUTES,
         },
         ["vault_uri", "key_name", "version"],
-        destructive=True,
         scope=SCOPE_KEYVAULT_USER_IMPERSONATION,
     ),
     _cap(
@@ -4090,7 +4010,6 @@ CAPABILITIES = [
         "Restore a soft-deleted key",
         {"vault_uri": VAULT_URI, "key_name": DELETED_KEY_NAME},
         ["vault_uri", "key_name"],
-        destructive=True,
         scope=SCOPE_KEYVAULT_USER_IMPERSONATION,
     ),
     _cap(
@@ -4233,7 +4152,6 @@ CAPABILITIES = [
             "tags": TAGS,
         },
         ["vault_uri", "certificate_name", "subject"],
-        destructive=True,
         scope=SCOPE_KEYVAULT_USER_IMPERSONATION,
     ),
     _cap(
@@ -4281,7 +4199,6 @@ CAPABILITIES = [
         "Restore a soft-deleted certificate",
         {"vault_uri": VAULT_URI, "certificate_name": DELETED_CERTIFICATE_NAME},
         ["vault_uri", "certificate_name"],
-        destructive=True,
         scope=SCOPE_KEYVAULT_USER_IMPERSONATION,
     ),
     _cap(
@@ -4317,7 +4234,6 @@ CAPABILITIES = [
             "tags": TAGS,
         },
         ["subscription_id", "resource_group", "group_name", "short_name"],
-        destructive=True,
     ),
     _cap(
         "azure.monitor.delete_action_group",
@@ -4390,7 +4306,6 @@ CAPABILITIES = [
             "operator",
             "threshold",
         ],
-        destructive=True,
     ),
     _cap(
         "azure.monitor.set_metric_alert_rule_enabled",
@@ -4404,7 +4319,6 @@ CAPABILITIES = [
             "enabled": RULE_ENABLED,
         },
         ["subscription_id", "resource_group", "rule_name", "enabled"],
-        destructive=True,
     ),
     _cap(
         "azure.monitor.delete_metric_alert_rule",
@@ -4431,7 +4345,6 @@ CAPABILITIES = [
             "enabled": RULE_ENABLED,
         },
         ["subscription_id", "resource_group", "rule_name", "enabled"],
-        destructive=True,
     ),
     _cap(
         "azure.monitor.delete_log_alert_rule",
@@ -4458,7 +4371,6 @@ CAPABILITIES = [
             "enabled": RULE_ENABLED,
         },
         ["subscription_id", "resource_group", "rule_name", "enabled"],
-        destructive=True,
     ),
     _cap(
         "azure.monitor.delete_activity_log_alert_rule",
@@ -4507,7 +4419,6 @@ CAPABILITIES = [
             },
         },
         ["resource_uri", "setting_name"],
-        destructive=True,
     ),
     _cap(
         "azure.monitor.delete_diagnostic_setting",
@@ -4581,7 +4492,6 @@ CAPABILITIES = [
             "tags": TAGS,
         },
         ["subscription_id", "resource_group", "workspace_name", "location"],
-        destructive=True,
     ),
     _cap(
         "azure.log_analytics.delete_workspace",
@@ -4612,7 +4522,6 @@ CAPABILITIES = [
             "tags": TAGS,
         },
         ["subscription_id", "resource_group", "name"],
-        destructive=True,
     ),
     _cap(
         "azure.web_apps.update_config",
@@ -4650,7 +4559,6 @@ CAPABILITIES = [
             },
         },
         ["subscription_id", "resource_group", "name"],
-        destructive=True,
     ),
     _cap(
         "azure.web_apps.list_connection_strings",
@@ -4669,21 +4577,18 @@ CAPABILITIES = [
         "Start a deployment slot",
         {**SUB_RG, "name": WEB_APP_NAME, "slot": SLOT_NAME},
         ["subscription_id", "resource_group", "name", "slot"],
-        destructive=True,
     ),
     _cap(
         "azure.web_apps.stop_slot",
         "Stop a deployment slot",
         {**SUB_RG, "name": WEB_APP_NAME, "slot": SLOT_NAME},
         ["subscription_id", "resource_group", "name", "slot"],
-        destructive=True,
     ),
     _cap(
         "azure.web_apps.restart_slot",
         "Restart a deployment slot",
         {**SUB_RG, "name": WEB_APP_NAME, "slot": SLOT_NAME},
         ["subscription_id", "resource_group", "name", "slot"],
-        destructive=True,
     ),
     _cap(
         "azure.web_apps.list_hostnames",
@@ -4705,7 +4610,6 @@ CAPABILITIES = [
             ),
         },
         ["subscription_id", "resource_group", "name", "hostname"],
-        destructive=True,
     ),
     _cap(
         "azure.web_apps.delete_hostname",
@@ -4816,7 +4720,6 @@ CAPABILITIES = [
             },
         },
         ["subscription_id", "resource_group", "cluster_name", "pool_name", "vm_size"],
-        destructive=True,
     ),
     _cap(
         "azure.aks.upgrade_agent_pool",
@@ -4872,21 +4775,18 @@ CAPABILITIES = [
         "Activate a Container App revision so it can receive traffic",
         {**SUB_RG, "app_name": CONTAINER_APP, "revision_name": REVISION_NAME},
         ["subscription_id", "resource_group", "app_name", "revision_name"],
-        destructive=True,
     ),
     _cap(
         "azure.container_apps.deactivate_revision",
         "Deactivate a Container App revision and stop its replicas",
         {**SUB_RG, "app_name": CONTAINER_APP, "revision_name": REVISION_NAME},
         ["subscription_id", "resource_group", "app_name", "revision_name"],
-        destructive=True,
     ),
     _cap(
         "azure.container_apps.restart_revision",
         "Restart the replicas of a Container App revision",
         {**SUB_RG, "app_name": CONTAINER_APP, "revision_name": REVISION_NAME},
         ["subscription_id", "resource_group", "app_name", "revision_name"],
-        destructive=True,
     ),
     _cap(
         "azure.container_apps.list_jobs",
@@ -4899,7 +4799,6 @@ CAPABILITIES = [
         "Start a run of a Container Apps job",
         {**SUB_RG, "job_name": JOB_NAME},
         ["subscription_id", "resource_group", "job_name"],
-        destructive=True,
     ),
     _cap(
         "azure.container_apps.list_job_executions",
@@ -4944,7 +4843,6 @@ CAPABILITIES = [
             "database_name",
             "location",
         ],
-        destructive=True,
     ),
     _cap(
         "azure.sql.update_database",
@@ -4962,7 +4860,6 @@ CAPABILITIES = [
             "tags": TAGS,
         },
         ["subscription_id", "resource_group", "server_name", "database_name"],
-        destructive=True,
     ),
     _cap(
         "azure.sql.delete_database",
@@ -5007,7 +4904,6 @@ CAPABILITIES = [
             "start_ip_address",
             "end_ip_address",
         ],
-        destructive=True,
     ),
     _cap(
         "azure.postgresql.delete_firewall_rule",
@@ -5047,7 +4943,6 @@ CAPABILITIES = [
             "start_ip_address",
             "end_ip_address",
         ],
-        destructive=True,
     ),
     _cap(
         "azure.mysql.delete_firewall_rule",
@@ -5131,7 +5026,6 @@ CAPABILITIES = [
             ),
         },
         ["scope", "export_name"],
-        destructive=True,
     ),
     _cap(
         "azure.cost.list_usage_details",
@@ -5158,7 +5052,6 @@ CAPABILITIES = [
             ),
         },
         ["alert_id", "state"],
-        destructive=True,
     ),
     _cap(
         "azure.security.list_pricings",
@@ -5182,7 +5075,6 @@ CAPABILITIES = [
             "sub_plan": _str("Plan variant, e.g. P1 or P2 for servers"),
         },
         ["subscription_id", "pricing_name", "pricing_tier"],
-        destructive=True,
     ),
     _cap(
         "azure.advisor.list_suppressions",
@@ -5207,7 +5099,6 @@ CAPABILITIES = [
             },
         },
         ["recommendation_id", "suppression_name"],
-        destructive=True,
     ),
     _cap(
         "azure.advisor.delete_suppression",
@@ -5265,7 +5156,6 @@ CAPABILITIES = [
             },
         },
         ["subscription_id", "resource_group", "namespace_name", "hub_name"],
-        destructive=True,
     ),
     _cap(
         "azure.event_hubs.delete_hub",
@@ -5299,7 +5189,6 @@ CAPABILITIES = [
             "hub_name",
             "consumer_group_name",
         ],
-        destructive=True,
     ),
     _cap(
         "azure.event_hubs.delete_consumer_group",
@@ -5374,7 +5263,6 @@ CAPABILITIES = [
             },
         },
         ["subscription_id", "resource_group", "namespace_name", "queue_name"],
-        destructive=True,
     ),
     _cap(
         "azure.service_bus.delete_queue",
@@ -5403,7 +5291,6 @@ CAPABILITIES = [
             **SB_ENTITY_PROPS,
         },
         ["subscription_id", "resource_group", "namespace_name", "topic_name"],
-        destructive=True,
     ),
     _cap(
         "azure.service_bus.delete_topic",
@@ -5456,7 +5343,6 @@ CAPABILITIES = [
             "topic_name",
             "subscription_name",
         ],
-        destructive=True,
     ),
     _cap(
         "azure.service_bus.delete_subscription",
@@ -5534,14 +5420,12 @@ CAPABILITIES = [
         "Enable a Logic Apps workflow so its triggers fire again",
         {**SUB_RG, "workflow_name": LOGIC_WORKFLOW},
         ["subscription_id", "resource_group", "workflow_name"],
-        destructive=True,
     ),
     _cap(
         "azure.logic_apps.disable_workflow",
         "Disable a Logic Apps workflow so its triggers stop firing",
         {**SUB_RG, "workflow_name": LOGIC_WORKFLOW},
         ["subscription_id", "resource_group", "workflow_name"],
-        destructive=True,
     ),
     _cap(
         "azure.logic_apps.list_runs",
@@ -5588,7 +5472,6 @@ CAPABILITIES = [
             ),
         },
         ["subscription_id", "resource_group", "workflow_name", "trigger_name"],
-        destructive=True,
     ),
     _cap(
         "azure.data_factory.list_factories",
@@ -5615,7 +5498,6 @@ CAPABILITIES = [
             },
         },
         ["subscription_id", "resource_group", "factory_name", "pipeline_name"],
-        destructive=True,
     ),
     _cap(
         "azure.data_factory.get_pipeline_run",
@@ -5678,14 +5560,12 @@ CAPABILITIES = [
         "Start a Data Factory trigger so it schedules pipeline runs",
         {**SUB_RG, "factory_name": DATA_FACTORY, "trigger_name": ADF_TRIGGER},
         ["subscription_id", "resource_group", "factory_name", "trigger_name"],
-        destructive=True,
     ),
     _cap(
         "azure.data_factory.stop_trigger",
         "Stop a Data Factory trigger",
         {**SUB_RG, "factory_name": DATA_FACTORY, "trigger_name": ADF_TRIGGER},
         ["subscription_id", "resource_group", "factory_name", "trigger_name"],
-        destructive=True,
     ),
     _cap(
         "azure.api_management.list_services",
@@ -5783,7 +5663,6 @@ CAPABILITIES = [
             ),
         },
         ["subscription_id", "resource_group", "account_name", "runbook_name"],
-        destructive=True,
     ),
     _cap(
         "azure.automation.list_jobs",
@@ -5906,7 +5785,6 @@ CAPABILITIES = [
             ),
         },
         ["protected_item_id"],
-        destructive=True,
     ),
     _cap(
         "azure.backup.list_jobs",
@@ -6027,14 +5905,12 @@ CAPABILITIES = [
         "Pause a dedicated SQL pool to stop compute billing",
         {**SUB_RG, "workspace_name": SYNAPSE_WORKSPACE, "sql_pool_name": SQL_POOL},
         ["subscription_id", "resource_group", "workspace_name", "sql_pool_name"],
-        destructive=True,
     ),
     _cap(
         "azure.synapse.resume_sql_pool",
         "Resume a paused dedicated SQL pool (billed)",
         {**SUB_RG, "workspace_name": SYNAPSE_WORKSPACE, "sql_pool_name": SQL_POOL},
         ["subscription_id", "resource_group", "workspace_name", "sql_pool_name"],
-        destructive=True,
     ),
     _cap(
         "azure.databricks.list_workspaces",
@@ -6107,7 +5983,6 @@ CAPABILITIES = [
             ),
         },
         ["role_name", "assignable_scopes"],
-        destructive=True,
     ),
     _cap(
         "azure.rbac.delete_role_definition",
@@ -6172,7 +6047,6 @@ CAPABILITIES = [
             "request_name": GUID_NAME,
         },
         ["scope", "role_definition_id", "principal_id", "justification"],
-        destructive=True,
     ),
     _cap(
         "azure.monitor.create_log_alert_rule",
@@ -6229,7 +6103,6 @@ CAPABILITIES = [
             "scope_resource_id",
             "query",
         ],
-        destructive=True,
     ),
     _cap(
         "azure.monitor.create_activity_log_alert_rule",
@@ -6274,7 +6147,6 @@ CAPABILITIES = [
             "category",
             "action_group_ids",
         ],
-        destructive=True,
     ),
     _cap(
         "azure.cost.create_export",
@@ -6319,7 +6191,6 @@ CAPABILITIES = [
             "storage_account_id",
             "container",
         ],
-        destructive=True,
     ),
     _cap(
         "azure.cost.delete_export",
@@ -6370,7 +6241,6 @@ CAPABILITIES = [
             "tags": TAGS,
         },
         ["subscription_id", "resource_group", "scale_set_name"],
-        destructive=True,
     ),
     _cap(
         "azure.galleries.create_image_version",
@@ -6414,7 +6284,6 @@ CAPABILITIES = [
             "location",
             "source_id",
         ],
-        destructive=True,
     ),
     _cap(
         "azure.virtual_network_gateways.list",
@@ -6427,7 +6296,6 @@ CAPABILITIES = [
         "Reset a VPN gateway, briefly dropping its tunnels",
         {**SUB_RG, "gateway_name": VNET_GATEWAY_NAME},
         ["subscription_id", "resource_group", "gateway_name"],
-        destructive=True,
     ),
     _cap(
         "azure.virtual_network_gateways.list_connections",
@@ -6486,7 +6354,6 @@ CAPABILITIES = [
             },
         },
         ["subscription_id", "resource_group", "plan_name"],
-        destructive=True,
     ),
     _cap(
         "azure.web_apps.delete",
@@ -6517,7 +6384,6 @@ CAPABILITIES = [
             },
         },
         ["subscription_id", "resource_group", "name", "slot"],
-        destructive=True,
     ),
     _cap(
         "azure.web_apps.delete_slot",
@@ -6565,7 +6431,6 @@ CAPABILITIES = [
             ),
         },
         ["subscription_id", "resource_group", "registry_name", "task_name"],
-        destructive=True,
     ),
     _cap(
         "azure.aks.list_maintenance_configurations",
@@ -6595,7 +6460,6 @@ CAPABILITIES = [
             },
         },
         ["subscription_id", "resource_group", "app_name"],
-        destructive=True,
     ),
     _cap(
         "azure.container_instances.create",
@@ -6650,7 +6514,6 @@ CAPABILITIES = [
             "tags": TAGS,
         },
         ["subscription_id", "resource_group", "group_name", "location", "image"],
-        destructive=True,
     ),
     # --- SQL HA and security, Cosmos throughput, Redis, flexible server writes ---
     _cap(
@@ -6735,7 +6598,6 @@ CAPABILITIES = [
             },
         },
         ["subscription_id", "resource_group", "account_name", "database_name"],
-        destructive=True,
     ),
     _cap(
         "azure.redis.update",
@@ -6766,7 +6628,6 @@ CAPABILITIES = [
             "tags": TAGS,
         },
         ["subscription_id", "resource_group", "cache_name"],
-        destructive=True,
     ),
     _cap(
         "azure.redis.list_firewall_rules",
@@ -6786,7 +6647,6 @@ CAPABILITIES = [
             "start_ip_address",
             "end_ip_address",
         ],
-        destructive=True,
     ),
     _cap(
         "azure.redis.delete_firewall_rule",
@@ -6841,7 +6701,6 @@ CAPABILITIES = [
             "administrator_login",
             "administrator_password",
         ],
-        destructive=True,
     ),
     _cap(
         "azure.postgresql.update_server",
@@ -6867,7 +6726,6 @@ CAPABILITIES = [
             "tags": TAGS,
         },
         ["subscription_id", "resource_group", "server_name"],
-        destructive=True,
     ),
     _cap(
         "azure.mysql.create_server",
@@ -6908,7 +6766,6 @@ CAPABILITIES = [
             "administrator_login",
             "administrator_password",
         ],
-        destructive=True,
     ),
     _cap(
         "azure.mysql.update_server",
@@ -6934,7 +6791,6 @@ CAPABILITIES = [
             "tags": TAGS,
         },
         ["subscription_id", "resource_group", "server_name"],
-        destructive=True,
     ),
 ]
 
@@ -6958,3 +6814,8 @@ _SCOPE_OPTIONS.append(
         "default": False,
     }
 )
+
+from annotations import ANNOTATIONS
+from clawband_connector import annotations as _annotations
+
+CAPABILITIES = _annotations.apply(CAPABILITIES, ANNOTATIONS)

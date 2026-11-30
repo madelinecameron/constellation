@@ -504,7 +504,6 @@ CAPABILITIES = [
         "capability_id": "supabase.insert_rows",
         "provider": "supabase",
         "description": "Insert one or many rows into a table.",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "required": ["table", "rows"],
@@ -680,7 +679,6 @@ CAPABILITIES = [
         "capability_id": "supabase.create_auth_user",
         "provider": "supabase",
         "description": "Create an auth user with email or phone, plus optional metadata.",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -761,7 +759,6 @@ CAPABILITIES = [
         "capability_id": "supabase.invite_user_by_email",
         "provider": "supabase",
         "description": "Send a passwordless invite email to onboard a user.",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "required": ["email"],
@@ -825,7 +822,6 @@ CAPABILITIES = [
         "capability_id": "supabase.update_auth_user_factor",
         "provider": "supabase",
         "description": "Rename a user's MFA factor or change a phone factor's number.",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "required": ["user_id", "factor_id"],
@@ -954,7 +950,6 @@ CAPABILITIES = [
         "capability_id": "supabase.create_sso_provider",
         "provider": "supabase",
         "description": "Register a SAML 2.0 identity provider for SSO sign-in.",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": _SSO_PROPS,
@@ -965,7 +960,6 @@ CAPABILITIES = [
         "capability_id": "supabase.update_sso_provider",
         "provider": "supabase",
         "description": "Update a SAML SSO provider's metadata, domains, or mapping.",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "required": ["provider_id"],
@@ -1007,7 +1001,6 @@ CAPABILITIES = [
         "capability_id": "supabase.create_oauth_client",
         "provider": "supabase",
         "description": "Register an OAuth client. Secrets are withheld; copy a confidential client's from the dashboard.",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "required": ["redirect_uris"],
@@ -1042,7 +1035,6 @@ CAPABILITIES = [
         "capability_id": "supabase.update_oauth_client",
         "provider": "supabase",
         "description": "Update an OAuth client's name, URIs, or grant types.",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "required": ["client_id"],
@@ -1112,7 +1104,6 @@ CAPABILITIES = [
         "capability_id": "supabase.create_custom_oauth_provider",
         "provider": "supabase",
         "description": "Add a custom OAuth2 or OIDC sign-in provider.",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "required": [
@@ -1142,7 +1133,6 @@ CAPABILITIES = [
         "capability_id": "supabase.update_custom_oauth_provider",
         "provider": "supabase",
         "description": "Update a custom OAuth2 or OIDC provider's settings.",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "required": ["identifier"],
@@ -1180,7 +1170,6 @@ CAPABILITIES = [
         "capability_id": "supabase.send_magic_link",
         "provider": "supabase",
         "description": "Email a user a magic sign-in link (or OTP code, per the email template).",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "required": ["email"],
@@ -1208,7 +1197,6 @@ CAPABILITIES = [
         "capability_id": "supabase.send_password_recovery",
         "provider": "supabase",
         "description": "Email a user a password reset link.",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "required": ["email"],
@@ -1227,7 +1215,6 @@ CAPABILITIES = [
         "capability_id": "supabase.resend_auth_email",
         "provider": "supabase",
         "description": "Resend a signup confirmation, email change, or phone OTP message.",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "required": ["type"],
@@ -1291,7 +1278,6 @@ CAPABILITIES = [
         "capability_id": "supabase.create_bucket",
         "provider": "supabase",
         "description": "Create a Storage bucket.",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "required": ["name"],
@@ -1368,7 +1354,6 @@ CAPABILITIES = [
         "capability_id": "supabase.upload_storage_object",
         "provider": "supabase",
         "description": "Upload a text or base64-encoded binary object to Storage.",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "required": ["bucket", "path", "content"],
@@ -1480,7 +1465,6 @@ CAPABILITIES = [
         "capability_id": "supabase.update_bucket",
         "provider": "supabase",
         "description": "Change a bucket's public flag, file size limit, or allowed MIME types.",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "required": ["bucket"],
@@ -1604,7 +1588,6 @@ CAPABILITIES = [
         "capability_id": "supabase.move_storage_object",
         "provider": "supabase",
         "description": "Move or rename an object, optionally into another bucket.",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "required": ["bucket", "source_path", "destination_path"],
@@ -1616,7 +1599,6 @@ CAPABILITIES = [
         "capability_id": "supabase.copy_storage_object",
         "provider": "supabase",
         "description": "Copy an object to a new key, optionally in another bucket.",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "required": ["bucket", "source_path", "destination_path"],
@@ -1655,7 +1637,6 @@ CAPABILITIES = [
         "capability_id": "supabase.create_signed_upload_url",
         "provider": "supabase",
         "description": "Create a full signed URL and token a client can upload one object to (valid 2 hours).",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "required": ["bucket", "path"],
@@ -1843,7 +1824,6 @@ CAPABILITIES = [
         "capability_id": "supabase.create_analytics_bucket",
         "provider": "supabase",
         "description": "Create an analytics bucket backed by an Iceberg catalog.",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "required": ["name"],
@@ -1901,7 +1881,6 @@ CAPABILITIES = [
         "capability_id": "supabase.create_iceberg_namespace",
         "provider": "supabase",
         "description": "Create an Iceberg namespace in an analytics bucket.",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "required": ["bucket", "namespace"],
@@ -1970,7 +1949,6 @@ CAPABILITIES = [
         "capability_id": "supabase.create_iceberg_table",
         "provider": "supabase",
         "description": "Create an Iceberg table with a schema in a namespace.",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "required": ["bucket", "namespace", "name", "schema"],
@@ -2167,7 +2145,6 @@ CAPABILITIES = [
         "capability_id": "supabase.create_vector_bucket",
         "provider": "supabase",
         "description": "Create a vector bucket to hold vector indexes.",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "required": ["name"],
@@ -2225,7 +2202,6 @@ CAPABILITIES = [
         "capability_id": "supabase.create_vector_index",
         "provider": "supabase",
         "description": "Create a vector index with a fixed dimension and distance metric.",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "required": ["bucket", "index", "dimension", "distance_metric"],
@@ -2294,7 +2270,6 @@ CAPABILITIES = [
         "capability_id": "supabase.put_vectors",
         "provider": "supabase",
         "description": "Insert or replace vectors in an index by key.",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "required": ["bucket", "index", "vectors"],
@@ -2475,7 +2450,6 @@ CAPABILITIES = [
         "capability_id": "supabase.broadcast_realtime_message",
         "provider": "supabase",
         "description": "Send Realtime Broadcast messages to channel subscribers over REST.",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "required": ["messages"],
@@ -2514,3 +2488,8 @@ CAPABILITIES = [
         "required_scopes": [],
     },
 ]
+
+from annotations import ANNOTATIONS
+from clawband_connector import annotations as _annotations
+
+CAPABILITIES = _annotations.apply(CAPABILITIES, ANNOTATIONS)

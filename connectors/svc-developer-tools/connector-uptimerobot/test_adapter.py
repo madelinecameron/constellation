@@ -2133,10 +2133,10 @@ class TestCapabilityDeclarations:
             assert "string" in prop["type"], cap["capability_id"]
             assert re.match(prop["pattern"], "0993765"), cap["capability_id"]
 
-    def test_mutating_capabilities_are_destructive(self):
+    def test_mutating_capabilities_are_not_read(self):
         from capabilities import CAPABILITIES
 
         read_prefixes = ("uptimerobot.get_",)
         for cap in CAPABILITIES:
             is_read = cap["capability_id"].startswith(read_prefixes)
-            assert bool(cap.get("destructive")) is not is_read, cap["capability_id"]
+            assert (cap["effect"] == "read") is is_read, cap["capability_id"]

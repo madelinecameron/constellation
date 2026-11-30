@@ -156,7 +156,6 @@ CAPABILITIES = [
         "capability_id": "upstash.create_database",
         "provider": "upstash",
         "description": "Create a global Redis database. Returns the password once.",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "required": ["name", "platform", "primary_region"],
@@ -232,7 +231,6 @@ CAPABILITIES = [
         "capability_id": "upstash.rename_database",
         "provider": "upstash",
         "description": "Rename a Redis database.",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "required": ["database_id", "name"],
@@ -251,7 +249,6 @@ CAPABILITIES = [
         "capability_id": "upstash.enable_eviction",
         "provider": "upstash",
         "description": "Enable key eviction on a Redis database.",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "required": ["database_id"],
@@ -263,7 +260,6 @@ CAPABILITIES = [
         "capability_id": "upstash.disable_eviction",
         "provider": "upstash",
         "description": "Disable key eviction on a Redis database.",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "required": ["database_id"],
@@ -301,19 +297,19 @@ CAPABILITIES = [
     _db_only(
         "upstash.enable_auto_upgrade",
         "Enable automatic plan upgrades on a Redis database.",
-        True,
+        False,
     ),
     _db_only(
         "upstash.disable_auto_upgrade",
         "Disable automatic plan upgrades on a Redis database.",
-        True,
+        False,
     ),
     _by_id(
         "upstash.change_database_plan",
         "Change the plan of a Redis database. May change billing.",
         "database_id",
         _DB_ID,
-        True,
+        False,
         extra={
             "plan_name": {
                 "type": "string",
@@ -336,7 +332,7 @@ CAPABILITIES = [
         "Set the monthly budget of a pay as you go Redis database.",
         "database_id",
         _DB_ID,
-        True,
+        False,
         extra={
             "budget": {
                 "type": "integer",
@@ -393,7 +389,7 @@ CAPABILITIES = [
         "Create a manual backup of a Redis database.",
         "database_id",
         _DB_ID,
-        True,
+        False,
         extra={
             "name": {
                 "type": "string",
@@ -424,19 +420,19 @@ CAPABILITIES = [
     _db_only(
         "upstash.enable_daily_backup",
         "Turn on daily automatic backups for a Redis database.",
-        True,
+        False,
     ),
     _db_only(
         "upstash.disable_daily_backup",
         "Turn off daily automatic backups for a Redis database.",
-        True,
+        False,
     ),
     _by_id(
         "upstash.analyze_database_backup",
         "Start offline analysis of a completed backup (Pro or Production Pack only).",
         "database_id",
         _DB_ID,
-        True,
+        False,
         extra={"backup_id": _BACKUP_ID},
         extra_required=("backup_id",),
     ),
@@ -476,7 +472,7 @@ CAPABILITIES = [
         "Change the plan of a QStash instance. May change billing.",
         "qstash_id",
         _QSTASH_ID,
-        True,
+        False,
         extra={
             "plan_name": {
                 "type": "string",
@@ -520,7 +516,7 @@ CAPABILITIES = [
         "Set the monthly budget of a QStash instance.",
         "qstash_id",
         _QSTASH_ID,
-        True,
+        False,
         extra={
             "budget": {
                 "type": "integer",
@@ -535,14 +531,14 @@ CAPABILITIES = [
         "Turn on the Production Pack add-on for a QStash instance. Adds cost.",
         "qstash_id",
         _QSTASH_ID,
-        True,
+        False,
     ),
     _by_id(
         "upstash.disable_qstash_prod_pack",
         "Turn off the Production Pack add-on for a QStash instance.",
         "qstash_id",
         _QSTASH_ID,
-        True,
+        False,
     ),
     # ---- vector --------------------------------------------------------
     {
@@ -567,7 +563,6 @@ CAPABILITIES = [
         "capability_id": "upstash.create_vector_index",
         "provider": "upstash",
         "description": "Create a Vector index. Returns the REST tokens once.",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "required": [
@@ -647,7 +642,7 @@ CAPABILITIES = [
         "Rename a Vector index.",
         "index_id",
         _VECTOR_INDEX_ID,
-        True,
+        False,
         extra={
             "name": {
                 "type": "string",
@@ -669,7 +664,7 @@ CAPABILITIES = [
         "Change the plan of a Vector index. May change billing.",
         "index_id",
         _VECTOR_INDEX_ID,
-        True,
+        False,
         extra={
             "target_plan": {
                 "type": "string",
@@ -722,7 +717,6 @@ CAPABILITIES = [
         "capability_id": "upstash.create_search_index",
         "provider": "upstash",
         "description": "Create a Search index. Returns the REST tokens once.",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "required": ["name", "region", "type"],
@@ -758,7 +752,7 @@ CAPABILITIES = [
         "Rename a Search index.",
         "index_id",
         _SEARCH_INDEX_ID,
-        True,
+        False,
         extra={
             "name": {
                 "type": "string",
@@ -811,7 +805,6 @@ CAPABILITIES = [
         "capability_id": "upstash.create_team",
         "provider": "upstash",
         "description": "Create a team.",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "required": ["team_name"],
@@ -849,7 +842,7 @@ CAPABILITIES = [
         "Add a member to a team by email.",
         "team_id",
         _TEAM_ID,
-        True,
+        False,
         extra={
             "member_email": {
                 "type": "string",
@@ -887,3 +880,8 @@ CAPABILITIES = [
         "required_scopes": [],
     },
 ]
+
+from annotations import ANNOTATIONS
+from clawband_connector import annotations as _annotations
+
+CAPABILITIES = _annotations.apply(CAPABILITIES, ANNOTATIONS)
