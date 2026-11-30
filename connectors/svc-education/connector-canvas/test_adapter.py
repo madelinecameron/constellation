@@ -510,7 +510,7 @@ def test_every_capability_has_a_handler_and_scope_option():
         with pytest.raises(ExecutionError) as exc:
             adapter.execute(cap_id, {}, {})
         assert "unknown capability" not in exc.value.message
-        if c.get("destructive"):
+        if c["effect"] != "read":
             assert cap_id in write_option["capabilities"]
             assert c["required_scopes"] == [write_option["scope"]]
         else:
