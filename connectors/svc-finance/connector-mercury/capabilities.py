@@ -779,7 +779,6 @@ CAPABILITIES = [
         "capability_id": "mercury.request_send_money",
         "provider": "mercury",
         "description": "Request a payment to a saved recipient that needs approval in Mercury",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -876,7 +875,6 @@ CAPABILITIES = [
         "capability_id": "mercury.request_transfer",
         "provider": "mercury",
         "description": "Request a transfer between your accounts that needs approval",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": _transfer_props(),
@@ -1029,7 +1027,6 @@ CAPABILITIES = [
         "capability_id": "mercury.update_transaction",
         "provider": "mercury",
         "description": "Set or clear a transaction's note and custom category",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -1063,7 +1060,6 @@ CAPABILITIES = [
         "capability_id": "mercury.create_category",
         "provider": "mercury",
         "description": "Create a custom expense category",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -1079,7 +1075,6 @@ CAPABILITIES = [
         "capability_id": "mercury.update_category",
         "provider": "mercury",
         "description": "Rename a custom expense category or change where it applies",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -1131,7 +1126,6 @@ CAPABILITIES = [
         "capability_id": "mercury.create_recipient",
         "provider": "mercury",
         "description": "Add a payment recipient",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": _recipient_props(),
@@ -1144,7 +1138,6 @@ CAPABILITIES = [
         "capability_id": "mercury.update_recipient",
         "provider": "mercury",
         "description": "Edit a payment recipient's details",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -1221,7 +1214,6 @@ CAPABILITIES = [
         "capability_id": "mercury.create_recipient_invite",
         "provider": "mercury",
         "description": "Invite a new or existing recipient to submit payment details",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -1455,7 +1447,6 @@ CAPABILITIES = [
         "capability_id": "mercury.create_card",
         "provider": "mercury",
         "description": "Issue a new virtual debit or credit card",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -1481,7 +1472,6 @@ CAPABILITIES = [
         "capability_id": "mercury.update_card",
         "provider": "mercury",
         "description": "Change a card's nickname or spending limit",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -1498,7 +1488,6 @@ CAPABILITIES = [
         "capability_id": "mercury.freeze_card",
         "provider": "mercury",
         "description": "Temporarily freeze an active card",
-        "destructive": True,
         "parameter_schema": _card_action_schema(),
         "required_scopes": [],
         "scope_options": _SCOPE_OPTIONS,
@@ -1507,7 +1496,6 @@ CAPABILITIES = [
         "capability_id": "mercury.unfreeze_card",
         "provider": "mercury",
         "description": "Unfreeze a frozen card",
-        "destructive": True,
         "parameter_schema": _card_action_schema(),
         "required_scopes": [],
         "scope_options": _SCOPE_OPTIONS,
@@ -1558,7 +1546,6 @@ CAPABILITIES = [
         "capability_id": "mercury.create_webhook",
         "provider": "mercury",
         "description": "Register a webhook endpoint for Mercury events",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -1574,7 +1561,6 @@ CAPABILITIES = [
         "capability_id": "mercury.update_webhook",
         "provider": "mercury",
         "description": "Change a webhook's URL, filters or status",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -1598,7 +1584,6 @@ CAPABILITIES = [
         "capability_id": "mercury.verify_webhook",
         "provider": "mercury",
         "description": "Send a test event to a webhook endpoint",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -1650,7 +1635,6 @@ CAPABILITIES = [
         "capability_id": "mercury.create_customer",
         "provider": "mercury",
         "description": "Add an invoicing customer",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": _customer_props(),
@@ -1663,7 +1647,6 @@ CAPABILITIES = [
         "capability_id": "mercury.update_customer",
         "provider": "mercury",
         "description": "Replace an invoicing customer's name, email and address",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -1716,7 +1699,6 @@ CAPABILITIES = [
         "capability_id": "mercury.create_invoice",
         "provider": "mercury",
         "description": "Create an invoice and optionally email it to the customer",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -1834,7 +1816,6 @@ CAPABILITIES = [
         "capability_id": "mercury.create_budget",
         "provider": "mercury",
         "description": "Create a draft budget; publish it from the Mercury dashboard",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -1852,7 +1833,6 @@ CAPABILITIES = [
         "capability_id": "mercury.update_budget",
         "provider": "mercury",
         "description": "Edit a budget; a published budget gets a new version",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -1885,7 +1865,6 @@ CAPABILITIES = [
         "capability_id": "mercury.assign_transaction_to_budget",
         "provider": "mercury",
         "description": "Count a transaction against a budget",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -1935,3 +1914,8 @@ CAPABILITIES = [
         "scope_options": _SCOPE_OPTIONS,
     },
 ]
+
+from annotations import ANNOTATIONS
+from clawband_connector import annotations as _annotations
+
+CAPABILITIES = _annotations.apply(CAPABILITIES, ANNOTATIONS)

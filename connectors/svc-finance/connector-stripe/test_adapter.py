@@ -5073,7 +5073,7 @@ class TestTestHelpers:
         assert uuid.UUID(call.kwargs["headers"]["Idempotency-Key"]).version == 4
         cap = next(c for c in CAPABILITIES if c["capability_id"] == capability)
         assert "idempotency_key" in cap["parameter_schema"]["required"]
-        assert cap.get("destructive") is True
+        assert cap["effect"] != "read"
 
 
 PLANS_CASES = [
@@ -5370,7 +5370,7 @@ class TestPaymentRecords:
         assert uuid.UUID(call.kwargs["headers"]["Idempotency-Key"]).version == 4
         cap = next(c for c in CAPABILITIES if c["capability_id"] == capability)
         assert "idempotency_key" in cap["parameter_schema"]["required"]
-        assert cap.get("destructive") is True
+        assert cap["effect"] != "read"
 
     def test_attempt_list_requires_payment_record(self):
         adapter = _adapter_with(fake_session([]))

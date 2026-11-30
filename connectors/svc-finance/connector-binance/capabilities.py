@@ -112,7 +112,6 @@ CAPABILITIES = [
         "capability_id": "binance.create_order",
         "provider": "binance",
         "description": "Place a spot order",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -190,7 +189,6 @@ CAPABILITIES = [
         "capability_id": "binance.cancel_order",
         "provider": "binance",
         "description": "Cancel an open order",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -617,7 +615,6 @@ def _cap(
     scope: str,
     properties: dict | None = None,
     required: list | None = None,
-    destructive: bool = False,
     env: bool = True,
 ) -> dict:
     props = dict(properties or {})
@@ -635,8 +632,6 @@ def _cap(
         "required_scopes": [],
         "scope_options": _SCOPE_OPTIONS,
     }
-    if destructive:
-        cap["destructive"] = True
     return cap
 
 
@@ -999,7 +994,6 @@ CAPABILITIES += [
         "binance_trade",
         {"symbol": _SYMBOL},
         ["symbol"],
-        destructive=True,
     ),
     _cap(
         "binance.cancel_replace_order",
@@ -1029,7 +1023,6 @@ CAPABILITIES += [
             ),
         },
         ["symbol", "side", "type", "cancel_replace_mode", "new_client_order_id"],
-        destructive=True,
     ),
     _cap(
         "binance.amend_order",
@@ -1047,7 +1040,6 @@ CAPABILITIES += [
             ),
         },
         ["symbol", "new_qty"],
-        destructive=True,
     ),
     _cap(
         "binance.create_oco_order_list",
@@ -1068,7 +1060,6 @@ CAPABILITIES += [
             "below_type",
             "list_client_order_id",
         ],
-        destructive=True,
     ),
     _cap(
         "binance.create_oto_order_list",
@@ -1087,7 +1078,6 @@ CAPABILITIES += [
             "pending_quantity",
             "list_client_order_id",
         ],
-        destructive=True,
     ),
     _cap(
         "binance.create_otoco_order_list",
@@ -1109,7 +1099,6 @@ CAPABILITIES += [
             "pending_above_type",
             "list_client_order_id",
         ],
-        destructive=True,
     ),
     _cap(
         "binance.create_opo_order_list",
@@ -1130,7 +1119,6 @@ CAPABILITIES += [
             "pending_side",
             "list_client_order_id",
         ],
-        destructive=True,
     ),
     _cap(
         "binance.create_opoco_order_list",
@@ -1150,7 +1138,6 @@ CAPABILITIES += [
             "pending_above_type",
             "list_client_order_id",
         ],
-        destructive=True,
     ),
     _cap(
         "binance.cancel_order_list",
@@ -1167,7 +1154,6 @@ CAPABILITIES += [
             ),
         },
         ["symbol"],
-        destructive=True,
     ),
     _cap(
         "binance.create_sor_order",
@@ -1188,7 +1174,6 @@ CAPABILITIES += [
             "self_trade_prevention_mode": _STP,
         },
         ["symbol", "side", "type", "quantity", "new_client_order_id"],
-        destructive=True,
     ),
     _cap(
         "binance.test_create_sor_order",
@@ -1496,21 +1481,18 @@ CAPABILITIES += [
             "wallet_type": _int("Wallet to pay from: 0 spot, 1 funding.", enum=[0, 1]),
         },
         ["coin", "address", "amount", "withdraw_order_id"],
-        destructive=True,
         env=False,
     ),
     _cap(
         "binance.enable_fast_withdraw",
         "Turn on fast withdrawals to Binance addresses without on chain fees",
         "binance_withdraw",
-        destructive=True,
         env=False,
     ),
     _cap(
         "binance.disable_fast_withdraw",
         "Turn off fast withdrawals",
         "binance_withdraw",
-        destructive=True,
         env=False,
     ),
     _cap(
@@ -1525,7 +1507,6 @@ CAPABILITIES += [
             "to_symbol": _TO_SYMBOL,
         },
         ["type", "asset", "amount"],
-        destructive=True,
         env=False,
     ),
     _cap(
@@ -1542,7 +1523,6 @@ CAPABILITIES += [
             "account_type": _ACCOUNT_TYPE,
         },
         ["asset"],
-        destructive=True,
         env=False,
     ),
     _cap(
@@ -1567,7 +1547,6 @@ CAPABILITIES += [
             ),
         },
         ["asset", "client_id"],
-        destructive=True,
         env=False,
     ),
     _cap(
@@ -1578,7 +1557,6 @@ CAPABILITIES += [
             "spot_bnb_burn": _bool("Pay spot trading fees with BNB."),
             "interest_bnb_burn": _bool("Pay margin loan interest with BNB."),
         },
-        destructive=True,
         env=False,
     ),
     _cap(
@@ -1595,7 +1573,6 @@ CAPABILITIES += [
                 "Sub user id, when the deposit belongs to a sub account."
             ),
         },
-        destructive=True,
         env=False,
     ),
 ]
@@ -1645,7 +1622,6 @@ CAPABILITIES += [
             ),
         },
         ["from_asset", "to_asset"],
-        destructive=True,
         env=False,
     ),
     _cap(
@@ -1658,7 +1634,6 @@ CAPABILITIES += [
             )
         },
         ["quote_id"],
-        destructive=True,
         env=False,
     ),
     _cap(
@@ -1679,7 +1654,6 @@ CAPABILITIES += [
             "wallet_type": _CONVERT_WALLET,
         },
         ["base_asset", "quote_asset", "limit_price", "side", "expired_type"],
-        destructive=True,
         env=False,
     ),
     _cap(
@@ -1693,7 +1667,6 @@ CAPABILITIES += [
             )
         },
         ["order_id"],
-        destructive=True,
         env=False,
     ),
 ]
@@ -1710,7 +1683,6 @@ def _earn(capability_id, description, properties=None, required=None):
         "binance_earn",
         properties,
         required,
-        destructive=True,
         env=False,
     )
 
@@ -2043,7 +2015,6 @@ def _sapi(capability_id, description, scope, properties=None, required=None):
         scope,
         properties,
         required,
-        destructive=True,
         env=False,
     )
 
@@ -4605,3 +4576,8 @@ CAPABILITIES += [
         ["coin", "address", "amount", "questionnaire", "withdraw_order_id"],
     ),
 ]
+
+from annotations import ANNOTATIONS
+from clawband_connector import annotations as _annotations
+
+CAPABILITIES = _annotations.apply(CAPABILITIES, ANNOTATIONS)

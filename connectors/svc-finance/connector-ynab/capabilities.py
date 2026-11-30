@@ -333,7 +333,6 @@ CAPABILITIES = [
         "capability_id": "ynab.create_account",
         "provider": "ynab",
         "description": "Create an unlinked account with a starting balance in milliunits",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -395,7 +394,6 @@ CAPABILITIES = [
         "capability_id": "ynab.create_category",
         "provider": "ynab",
         "description": "Create a category in a category group, optionally with a target",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -412,7 +410,6 @@ CAPABILITIES = [
         "capability_id": "ynab.update_category",
         "provider": "ynab",
         "description": "Rename, move, or change the note or target of a category",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -453,7 +450,6 @@ CAPABILITIES = [
         "capability_id": "ynab.update_month_category",
         "provider": "ynab",
         "description": "Set the amount assigned to a category for a month (milliunits)",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -474,7 +470,6 @@ CAPABILITIES = [
         "capability_id": "ynab.create_category_group",
         "provider": "ynab",
         "description": "Add a group to hold categories, up to 50 characters",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -494,7 +489,6 @@ CAPABILITIES = [
         "capability_id": "ynab.update_category_group",
         "provider": "ynab",
         "description": "Rename a category group",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -542,7 +536,6 @@ CAPABILITIES = [
         "capability_id": "ynab.create_payee",
         "provider": "ynab",
         "description": "Add a payee by name for use on transactions",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -562,7 +555,6 @@ CAPABILITIES = [
         "capability_id": "ynab.update_payee",
         "provider": "ynab",
         "description": "Rename a payee",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -725,7 +717,6 @@ CAPABILITIES = [
         "capability_id": "ynab.create_transaction",
         "provider": "ynab",
         "description": "Create a transaction (amount in milliunits, e.g. -$12.34 = -12340)",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -765,7 +756,6 @@ CAPABILITIES = [
         "capability_id": "ynab.create_transactions",
         "provider": "ynab",
         "description": "Create several transactions in one call (amounts in milliunits)",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -798,7 +788,6 @@ CAPABILITIES = [
         "capability_id": "ynab.update_transactions",
         "provider": "ynab",
         "description": "Update several transactions in one call, matched by id or import_id",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -832,7 +821,6 @@ CAPABILITIES = [
         "capability_id": "ynab.import_transactions",
         "provider": "ynab",
         "description": "Import new transactions from all bank-linked accounts in a budget",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {"budget_id": _budget_id_prop()},
@@ -845,7 +833,6 @@ CAPABILITIES = [
         "capability_id": "ynab.update_transaction",
         "provider": "ynab",
         "description": "Update fields on a transaction",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -932,7 +919,6 @@ CAPABILITIES = [
         "capability_id": "ynab.create_scheduled_transaction",
         "provider": "ynab",
         "description": "Create a scheduled transaction (amount in milliunits; splits not supported)",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {"budget_id": _budget_id_prop(), **_scheduled_write_props()},
@@ -945,7 +931,6 @@ CAPABILITIES = [
         "capability_id": "ynab.update_scheduled_transaction",
         "provider": "ynab",
         "description": "Update a scheduled transaction (account_id and date are always required)",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -975,3 +960,8 @@ CAPABILITIES = [
         "scope_options": _SCOPE_OPTIONS,
     },
 ]
+
+from annotations import ANNOTATIONS
+from clawband_connector import annotations as _annotations
+
+CAPABILITIES = _annotations.apply(CAPABILITIES, ANNOTATIONS)

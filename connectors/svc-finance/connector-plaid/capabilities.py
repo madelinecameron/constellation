@@ -482,7 +482,6 @@ CAPABILITIES = [
         "capability_id": "plaid.transfer_authorization_create",
         "provider": "plaid",
         "description": "Create a transfer authorization (Plaid Transfer)",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -886,7 +885,6 @@ CAPABILITIES += [
         "item_management",
         {"webhook": _str("HTTPS URL that should receive this Item's webhooks.")},
         ("webhook",),
-        destructive=True,
     ),
     _cap(
         "plaid.terminate_item_products",
@@ -999,7 +997,6 @@ CAPABILITIES += [
             ),
         },
         ("client_name", "client_user_id", "country_codes"),
-        destructive=True,
     ),
     _cap(
         "plaid.get_link_token",
@@ -1020,13 +1017,11 @@ CAPABILITIES += [
             "options": _obj("Item options: webhook, override_username, transactions."),
         },
         ("institution_id", "initial_products"),
-        destructive=True,
     ),
     _cap(
         "plaid.sandbox_reset_login",
         "Force the Sandbox Item into ITEM_LOGIN_REQUIRED",
         "sandbox",
-        destructive=True,
     ),
     _cap(
         "plaid.sandbox_fire_webhook",
@@ -1049,7 +1044,6 @@ CAPABILITIES += [
             ),
         },
         ("webhook_code",),
-        destructive=True,
     ),
     _cap(
         "plaid.sandbox_set_verification_status",
@@ -1063,7 +1057,6 @@ CAPABILITIES += [
             ),
         },
         ("account_id", "verification_status"),
-        destructive=True,
     ),
     _cap(
         "plaid.get_transactions_recurring",
@@ -1075,7 +1068,6 @@ CAPABILITIES += [
         "plaid.refresh_transactions",
         "Ask Plaid to fetch new transactions for the Item now",
         "transactions_manage",
-        destructive=True,
     ),
     _cap(
         "plaid.enrich_transactions",
@@ -1107,7 +1099,6 @@ CAPABILITIES += [
             }
         },
         ("transactions",),
-        destructive=True,
     ),
     _cap(
         "plaid.get_auth",
@@ -1147,7 +1138,6 @@ CAPABILITIES += [
         "plaid.refresh_identity",
         "Ask Plaid to fetch fresh identity data for the Item",
         "identity",
-        destructive=True,
     ),
     _cap(
         "plaid.get_identity_document_uploads",
@@ -1190,7 +1180,6 @@ CAPABILITIES += [
         "plaid.refresh_investments",
         "Ask Plaid to fetch fresh investment data for the Item",
         "investments",
-        destructive=True,
     ),
     _cap(
         "plaid.get_investments_auth",
@@ -1218,7 +1207,6 @@ CAPABILITIES += [
             "end_date": _date("Latest statement date, up to two years after start"),
         },
         ("start_date", "end_date"),
-        destructive=True,
     ),
     _cap(
         "plaid.signal_decision_report",
@@ -1255,7 +1243,6 @@ CAPABILITIES += [
             "submitted_at": _rfc3339("When the debit was submitted"),
         },
         ("client_transaction_id", "initiated"),
-        destructive=True,
     ),
     _cap(
         "plaid.signal_return_report",
@@ -1269,13 +1256,11 @@ CAPABILITIES += [
             "returned_at": _rfc3339("When you received the return"),
         },
         ("client_transaction_id", "return_code"),
-        destructive=True,
     ),
     _cap(
         "plaid.signal_prepare",
         "Opt the Item into Signal so later scores are more accurate",
         "signal",
-        destructive=True,
     ),
     _cap(
         "plaid.signal_schedule",
@@ -1586,7 +1571,6 @@ CAPABILITIES += [
             "require_guarantee": _bool("true to require a Guarantee decision."),
         },
         ("mode", "amount", "description", "user"),
-        destructive=True,
     ),
     _cap(
         "plaid.transfer_intent_get",
@@ -1635,14 +1619,12 @@ CAPABILITIES += [
             "webhook": _SIM_WEBHOOK,
         },
         ("transfer_id", "event_type"),
-        destructive=True,
     ),
     _cap(
         "plaid.sandbox_transfer_sweep_simulate",
         "Simulate creating a sweep in Sandbox",
         "transfer",
         {"test_clock_id": _TEST_CLOCK, "webhook": _SIM_WEBHOOK},
-        destructive=True,
     ),
     _cap(
         "plaid.sandbox_transfer_refund_simulate",
@@ -1664,7 +1646,6 @@ CAPABILITIES += [
             "webhook": _SIM_WEBHOOK,
         },
         ("refund_id", "event_type"),
-        destructive=True,
     ),
     _cap(
         "plaid.sandbox_transfer_fire_webhook",
@@ -1672,7 +1653,6 @@ CAPABILITIES += [
         "transfer",
         {"webhook": _str("URL that should receive the webhook.")},
         ("webhook",),
-        destructive=True,
     ),
     _cap(
         "plaid.sandbox_transfer_ledger_simulate_available",
@@ -1683,7 +1663,6 @@ CAPABILITIES += [
             "test_clock_id": _TEST_CLOCK,
             "webhook": _SIM_WEBHOOK,
         },
-        destructive=True,
     ),
     _cap(
         "plaid.sandbox_transfer_ledger_deposit_simulate",
@@ -1695,7 +1674,6 @@ CAPABILITIES += [
             "failure_reason": _FAILURE_REASON,
         },
         ("sweep_id", "event_type"),
-        destructive=True,
     ),
     _cap(
         "plaid.sandbox_transfer_ledger_withdraw_simulate",
@@ -1707,14 +1685,12 @@ CAPABILITIES += [
             "failure_reason": _FAILURE_REASON,
         },
         ("sweep_id", "event_type"),
-        destructive=True,
     ),
     _cap(
         "plaid.sandbox_transfer_test_clock_create",
         "Create a Sandbox test clock for recurring transfers",
         "transfer",
         {"virtual_time": _rfc3339("Starting virtual time; defaults to now")},
-        destructive=True,
     ),
     _cap(
         "plaid.sandbox_transfer_test_clock_advance",
@@ -1727,7 +1703,6 @@ CAPABILITIES += [
             ),
         },
         ("test_clock_id", "new_virtual_time"),
-        destructive=True,
     ),
     _cap(
         "plaid.sandbox_transfer_test_clock_get",
@@ -1758,7 +1733,6 @@ CAPABILITIES += [
             "address": _obj("Recipient address: street[], city, postal_code, country."),
         },
         ("name",),
-        destructive=True,
     ),
     _cap(
         "plaid.payment_initiation_recipient_get",
@@ -1807,7 +1781,6 @@ CAPABILITIES += [
             "payer_details": _obj("Payer name, account numbers and address."),
         },
         ("recipient_id", "reference", "constraints"),
-        destructive=True,
     ),
     _cap(
         "plaid.payment_initiation_consent_get",
@@ -1853,7 +1826,6 @@ CAPABILITIES += [
             "webhook": _str("URL that should receive the status webhook."),
         },
         ("payment_id", "status", "webhook"),
-        destructive=True,
     ),
     _cap(
         "plaid.wallet_create",
@@ -1861,7 +1833,6 @@ CAPABILITIES += [
         "wallet",
         {"iso_currency_code": _str("Wallet currency.", enum=["GBP", "EUR"])},
         ("iso_currency_code",),
-        destructive=True,
     ),
     _cap(
         "plaid.wallet_get",
@@ -2020,7 +1991,6 @@ def _screening_caps(kind: str) -> list:
             "monitor",
             {"search_terms": terms, "client_user_id": _CLIENT_USER_ID},
             ("search_terms",),
-            destructive=True,
         ),
         _cap(
             f"{prefix}_get",
@@ -2042,7 +2012,6 @@ def _screening_caps(kind: str) -> list:
                 "reset_fields": _RESET_FIELDS,
             },
             (id_key,),
-            destructive=True,
         ),
         _cap(
             f"{prefix}_list",
@@ -2082,7 +2051,6 @@ def _screening_caps(kind: str) -> list:
                 "comment": _str("Reviewer comment to store with the review."),
             },
             (id_key,),
-            destructive=True,
         ),
         _cap(
             f"{prefix}_review_list",
@@ -2143,7 +2111,6 @@ CAPABILITIES += [
             )
         },
         ("application_id",),
-        destructive=True,
     ),
     _cap(
         "plaid.exchange_link_correlation_id",
@@ -2167,7 +2134,6 @@ CAPABILITIES += [
             ),
         },
         ("oauth_state_id", "accounts"),
-        destructive=True,
     ),
     _cap(
         "plaid.issues_search",
@@ -2195,7 +2161,6 @@ CAPABILITIES += [
             "webhook": _ISSUE_WEBHOOK,
         },
         ("issue_id", "webhook"),
-        destructive=True,
     ),
     _cap(
         "plaid.institution_issues_get",
@@ -2239,7 +2204,6 @@ CAPABILITIES += [
             "webhook": _ISSUE_WEBHOOK,
         },
         ("issue_id", "webhook"),
-        destructive=True,
     ),
     _cap(
         "plaid.institution_issues_unsubscribe",
@@ -2247,7 +2211,6 @@ CAPABILITIES += [
         "webhooks",
         {"issue_id": _str("KI- or INC- issue ID you subscribed to.")},
         ("issue_id",),
-        destructive=True,
     ),
     _cap(
         "plaid.get_network_status",
@@ -2303,7 +2266,6 @@ CAPABILITIES += [
         "transactions_manage",
         {"days_requested": _int("Days of history to cover.", minimum=1, maximum=730)},
         ("days_requested",),
-        destructive=True,
     ),
     _cap(
         "plaid.transactions_rules_create",
@@ -2325,7 +2287,6 @@ CAPABILITIES += [
             "pfc_detailed_category",
             "rule_details",
         ),
-        destructive=True,
     ),
     _cap(
         "plaid.transactions_rules_list",
@@ -2387,7 +2348,6 @@ CAPABILITIES += [
             ),
         },
         ("days_requested",),
-        destructive=True,
     ),
     _cap(
         "plaid.asset_report_get",
@@ -2421,7 +2381,6 @@ CAPABILITIES += [
             "user": _ASSETS_USER,
         },
         ("asset_report_token",),
-        destructive=True,
     ),
     _cap(
         "plaid.asset_report_filter",
@@ -2435,7 +2394,6 @@ CAPABILITIES += [
             },
         },
         ("asset_report_token", "account_ids_to_exclude"),
-        destructive=True,
     ),
     _cap(
         "plaid.asset_report_remove",
@@ -2476,7 +2434,6 @@ CAPABILITIES += [
             ),
         },
         ("client_user_id",),
-        destructive=True,
     ),
     _cap(
         "plaid.user_get",
@@ -2496,7 +2453,6 @@ CAPABILITIES += [
             ),
         },
         ("identity",),
-        destructive=True,
     ),
     _cap(
         "plaid.user_remove",
@@ -2539,7 +2495,6 @@ CAPABILITIES += [
         "users",
         {"user_id": _USER_ID, "item_ids": _ITEM_IDS},
         ("user_id", "item_ids"),
-        destructive=True,
     ),
     _cap(
         "plaid.user_items_remove",
@@ -2563,7 +2518,6 @@ CAPABILITIES += [
         "users",
         {"user_id": _USER_ID},
         ("user_id",),
-        destructive=True,
     ),
     _cap(
         "plaid.user_financial_data_refresh",
@@ -2571,7 +2525,6 @@ CAPABILITIES += [
         "users",
         {"user_id": _USER_ID},
         ("user_id",),
-        destructive=True,
     ),
     _cap(
         "plaid.credit_sessions_get",
@@ -2589,7 +2542,6 @@ CAPABILITIES += [
                 "Item IDs to reset; all of the user's Items when omitted."
             ),
         },
-        destructive=True,
     ),
     _cap(
         "plaid.sandbox_user_fire_webhook",
@@ -2610,7 +2562,6 @@ CAPABILITIES += [
             "webhook": _str("URL that should receive the test webhook."),
         },
         ("webhook", "webhook_code", "webhook_type"),
-        destructive=True,
     ),
     _cap(
         "plaid.credit_bank_income_get",
@@ -2639,7 +2590,6 @@ CAPABILITIES += [
             "item_ids": _strs("Only refresh these payroll Item IDs."),
             "webhook": _str("URL that should receive the refresh webhook."),
         },
-        destructive=True,
     ),
     _cap(
         "plaid.credit_payroll_income_parsing_config_update",
@@ -2651,7 +2601,6 @@ CAPABILITIES += [
             "parsing_config": _strs("Analyses to run.", enum=["ocr", "risk_signals"]),
         },
         ("parsing_config",),
-        destructive=True,
     ),
     _cap(
         "plaid.credit_bank_statements_uploads_get",
@@ -2699,7 +2648,6 @@ CAPABILITIES += [
             ),
         },
         ("item_id", "webhook", "webhook_code"),
-        destructive=True,
     ),
     _cap(
         "plaid.identity_verification_create",
@@ -2727,7 +2675,6 @@ CAPABILITIES += [
             ),
         },
         ("template_id", "gave_consent", "is_shareable"),
-        destructive=True,
     ),
     _cap(
         "plaid.identity_verification_get",
@@ -2772,7 +2719,6 @@ CAPABILITIES += [
             ),
         },
         ("client_user_id", "template_id", "strategy"),
-        destructive=True,
     ),
     _cap(
         "plaid.identity_verification_autofill_create",
@@ -2780,7 +2726,6 @@ CAPABILITIES += [
         "identity_verification",
         {"identity_verification_id": _IDV_ID},
         ("identity_verification_id",),
-        destructive=True,
     ),
     _cap(
         "plaid.business_verification_create",
@@ -2793,7 +2738,6 @@ CAPABILITIES += [
             ),
         },
         ("client_user_id",),
-        destructive=True,
     ),
     _cap(
         "plaid.business_verification_get",
@@ -2898,7 +2842,6 @@ CAPABILITIES += [
             "notes": _str("Extra context for the report; no personal data."),
         },
         ("report_type", "report_confidence", "report_source"),
-        destructive=True,
     ),
     _cap(
         "plaid.protect_cash_advance_decision_create",
@@ -2922,7 +2865,6 @@ CAPABILITIES += [
             ),
         },
         ("decision", "decision_time"),
-        destructive=True,
     ),
     _cap(
         "plaid.protect_cash_advance_repayment_create",
@@ -2939,7 +2881,6 @@ CAPABILITIES += [
             "repayment_time": _rfc3339("When the repayment happened"),
         },
         ("client_advance_id", "status", "repayment"),
-        destructive=True,
     ),
     _cap(
         "plaid.ewa_report_get",
@@ -2954,3 +2895,8 @@ CAPABILITIES += [
         ("user_id",),
     ),
 ]
+
+from annotations import ANNOTATIONS
+from clawband_connector import annotations as _annotations
+
+CAPABILITIES = _annotations.apply(CAPABILITIES, ANNOTATIONS)

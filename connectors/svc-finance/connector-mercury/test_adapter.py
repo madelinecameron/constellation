@@ -1435,14 +1435,14 @@ class TestCapabilityDeclarations:
             assert text and len(text) <= 100, text
             assert "—" not in text and "–" not in text, text
 
-    def test_write_scopes_are_destructive(self):
+    def test_write_scopes_are_not_read(self):
         from capabilities import SCOPE_MERCURY_READ, _SCOPE_OPTIONS
 
         by_id = {c["capability_id"]: c for c in CAPABILITIES}
         for opt in _SCOPE_OPTIONS:
             for cap in opt["capabilities"]:
                 expected = opt["scope"] != SCOPE_MERCURY_READ
-                assert bool(by_id[cap].get("destructive")) is expected, cap
+                assert (by_id[cap]["effect"] != "read") is expected, cap
 
 
 class TestRequestSendMoney:

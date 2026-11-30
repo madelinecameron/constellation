@@ -752,7 +752,6 @@ CAPABILITIES = [
         "capability_id": "stripe.create_customer",
         "provider": "stripe",
         "description": "Create a customer",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -773,7 +772,6 @@ CAPABILITIES = [
         "capability_id": "stripe.update_customer",
         "provider": "stripe",
         "description": "Update a customer",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -894,7 +892,6 @@ CAPABILITIES = [
         "capability_id": "stripe.create_invoice",
         "provider": "stripe",
         "description": "Create a draft invoice",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -1274,7 +1271,6 @@ CAPABILITIES = [
         "capability_id": "stripe.create_checkout_session",
         "provider": "stripe",
         "description": "Create a Checkout Session",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -1353,7 +1349,6 @@ CAPABILITIES = [
         "capability_id": "stripe.create_setup_intent",
         "provider": "stripe",
         "description": "Create a SetupIntent (save card off-session)",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -1478,7 +1473,6 @@ CAPABILITIES += [
             "transfer_group": _s("Groups the charge with related transfers."),
         },
         ("charge_id",),
-        destructive=True,
     ),
     _cap(
         "stripe.capture_charge",
@@ -1537,7 +1531,6 @@ CAPABILITIES += [
             ),
         },
         ("payment_intent_id",),
-        destructive=True,
     ),
     _cap(
         "stripe.capture_payment_intent",
@@ -1628,7 +1621,6 @@ CAPABILITIES += [
             ),
         },
         ("setup_intent_id",),
-        destructive=True,
     ),
     _cap(
         "stripe.confirm_setup_intent",
@@ -1642,7 +1634,6 @@ CAPABILITIES += [
             ),
         },
         ("setup_intent_id",),
-        destructive=True,
     ),
     _cap(
         "stripe.cancel_setup_intent",
@@ -1675,7 +1666,6 @@ CAPABILITIES += [
         "Attach a PaymentMethod to a customer",
         {"payment_method_id": _PM_ID, "customer": _CUSTOMER},
         ("payment_method_id", "customer"),
-        destructive=True,
     ),
     _cap(
         "stripe.detach_payment_method",
@@ -1698,7 +1688,6 @@ CAPABILITIES += [
             ),
         },
         ("payment_method_id",),
-        destructive=True,
     ),
     _cap(
         "stripe.get_customer_payment_method",
@@ -1716,7 +1705,6 @@ CAPABILITIES += [
             "metadata": _METADATA,
         },
         ("refund_id", "metadata"),
-        destructive=True,
     ),
     _cap(
         "stripe.cancel_refund",
@@ -1772,7 +1760,6 @@ CAPABILITIES += [
             "idempotency_key": _RETRY_KEY,
         },
         ("domain_name",),
-        destructive=True,
     ),
     _cap(
         "stripe.update_payment_method_domain",
@@ -1782,14 +1769,12 @@ CAPABILITIES += [
             "enabled": _b("Whether the domain is enabled for payment methods."),
         },
         ("payment_method_domain_id", "enabled"),
-        destructive=True,
     ),
     _cap(
         "stripe.validate_payment_method_domain",
         "Re-run domain verification for wallet payment methods",
         {"payment_method_domain_id": _PMD_ID},
         ("payment_method_domain_id",),
-        destructive=True,
     ),
 ]
 
@@ -1852,7 +1837,6 @@ CAPABILITIES += [
             "idempotency_key": _IDEMPOTENCY_KEY,
         },
         ("customer_id", "amount", "currency", "idempotency_key"),
-        destructive=True,
     ),
     _cap(
         "stripe.update_customer_balance_transaction",
@@ -1864,7 +1848,6 @@ CAPABILITIES += [
             "metadata": _METADATA,
         },
         ("customer_id", "transaction_id"),
-        destructive=True,
     ),
     _cap(
         "stripe.get_customer_cash_balance",
@@ -1882,7 +1865,6 @@ CAPABILITIES += [
             ),
         },
         ("customer_id", "settings"),
-        destructive=True,
     ),
     _list_cap(
         "stripe.list_customer_cash_balance_transactions",
@@ -1910,7 +1892,6 @@ CAPABILITIES += [
             ),
         },
         ("customer_id", "bank_transfer", "currency", "funding_type"),
-        destructive=True,
     ),
     _list_cap(
         "stripe.list_customer_tax_ids",
@@ -1933,7 +1914,6 @@ CAPABILITIES += [
             "value": _s("The tax ID value, e.g. DE123456789."),
         },
         ("customer_id", "type", "value"),
-        destructive=True,
     ),
     _cap(
         "stripe.delete_customer_tax_id",
@@ -2045,7 +2025,6 @@ CAPABILITIES += [
             "idempotency_key": _RETRY_KEY,
         },
         ("subscription_id",),
-        destructive=True,
     ),
     _cap(
         "stripe.resume_subscription",
@@ -2060,7 +2039,6 @@ CAPABILITIES += [
             "idempotency_key": _IDEMPOTENCY_KEY,
         },
         ("subscription_id", "idempotency_key"),
-        destructive=True,
     ),
     _search_cap(
         "stripe.search_subscriptions",
@@ -2091,7 +2069,6 @@ CAPABILITIES += [
         "Add a price to an existing subscription",
         {"subscription": _SUB_ID, **_ITEM_PROPS, "idempotency_key": _RETRY_KEY},
         ("subscription",),
-        destructive=True,
     ),
     _cap(
         "stripe.update_subscription_item",
@@ -2104,7 +2081,6 @@ CAPABILITIES += [
             ),
         },
         ("subscription_item_id",),
-        destructive=True,
     ),
     _cap(
         "stripe.delete_subscription_item",
@@ -2152,7 +2128,6 @@ CAPABILITIES += [
             "idempotency_key": _IDEMPOTENCY_KEY,
         },
         ("idempotency_key",),
-        destructive=True,
     ),
     _cap(
         "stripe.update_subscription_schedule",
@@ -2173,7 +2148,6 @@ CAPABILITIES += [
             "proration_behavior": _PRORATION,
         },
         ("schedule_id",),
-        destructive=True,
     ),
     _cap(
         "stripe.cancel_subscription_schedule",
@@ -2306,7 +2280,6 @@ CAPABILITIES += [
             ),
         },
         ("invoice_id",),
-        destructive=True,
     ),
     _cap(
         "stripe.delete_invoice",
@@ -2341,7 +2314,6 @@ CAPABILITIES += [
         "Email a finalized invoice to the customer",
         {"invoice_id": _INVOICE_ID},
         ("invoice_id",),
-        destructive=True,
     ),
     _cap(
         "stripe.void_invoice",
@@ -2392,7 +2364,6 @@ CAPABILITIES += [
             "invoice_metadata": _o("Metadata to set on the invoice itself."),
         },
         ("invoice_id", "lines"),
-        destructive=True,
     ),
     _cap(
         "stripe.update_invoice_lines",
@@ -2403,7 +2374,6 @@ CAPABILITIES += [
             "invoice_metadata": _o("Metadata to set on the invoice itself."),
         },
         ("invoice_id", "lines"),
-        destructive=True,
     ),
     _cap(
         "stripe.remove_invoice_lines",
@@ -2469,14 +2439,12 @@ CAPABILITIES += [
             "idempotency_key": _RETRY_KEY,
         },
         ("customer",),
-        destructive=True,
     ),
     _cap(
         "stripe.update_invoice_item",
         "Update a pending invoice item",
         {"invoice_item_id": _INVOICE_ITEM_ID, **_INVOICE_ITEM_PROPS},
         ("invoice_item_id",),
-        destructive=True,
     ),
     _cap(
         "stripe.delete_invoice_item",
@@ -2530,7 +2498,6 @@ CAPABILITIES += [
             "metadata": _METADATA,
         },
         ("credit_note_id",),
-        destructive=True,
     ),
     _cap(
         "stripe.void_credit_note",
@@ -2572,14 +2539,12 @@ CAPABILITIES += [
             ),
             "idempotency_key": _RETRY_KEY,
         },
-        destructive=True,
     ),
     _cap(
         "stripe.update_quote",
         "Update a draft quote",
         {"quote_id": _QUOTE_ID, **_QUOTE_PROPS},
         ("quote_id",),
-        destructive=True,
     ),
     _cap(
         "stripe.finalize_quote",
@@ -2591,7 +2556,6 @@ CAPABILITIES += [
             ),
         },
         ("quote_id",),
-        destructive=True,
     ),
     _cap(
         "stripe.accept_quote",
@@ -2668,7 +2632,6 @@ CAPABILITIES += [
             "idempotency_key": _RETRY_KEY,
         },
         ("name",),
-        destructive=True,
     ),
     _cap(
         "stripe.update_product",
@@ -2680,7 +2643,6 @@ CAPABILITIES += [
             **_PRODUCT_PROPS,
         },
         ("product_id",),
-        destructive=True,
     ),
     _cap(
         "stripe.delete_product",
@@ -2714,7 +2676,6 @@ CAPABILITIES += [
             "entitlement_feature": _s("Entitlement feature ID (feat_...) to attach."),
         },
         ("product_id", "entitlement_feature"),
-        destructive=True,
     ),
     _cap(
         "stripe.delete_product_feature",
@@ -2764,7 +2725,6 @@ CAPABILITIES += [
             "idempotency_key": _RETRY_KEY,
         },
         ("currency",),
-        destructive=True,
     ),
     _cap(
         "stripe.update_price",
@@ -2784,7 +2744,6 @@ CAPABILITIES += [
             "metadata": _METADATA,
         },
         ("price_id",),
-        destructive=True,
     ),
     _search_cap(
         "stripe.search_prices",
@@ -2826,7 +2785,6 @@ CAPABILITIES += [
             "metadata": _METADATA,
             "idempotency_key": _RETRY_KEY,
         },
-        destructive=True,
     ),
     _cap(
         "stripe.update_coupon",
@@ -2840,7 +2798,6 @@ CAPABILITIES += [
             "metadata": _METADATA,
         },
         ("coupon_id",),
-        destructive=True,
     ),
     _cap(
         "stripe.delete_coupon",
@@ -2885,7 +2842,6 @@ CAPABILITIES += [
             "idempotency_key": _RETRY_KEY,
         },
         ("coupon",),
-        destructive=True,
     ),
     _cap(
         "stripe.update_promotion_code",
@@ -2897,7 +2853,6 @@ CAPABILITIES += [
             "metadata": _METADATA,
         },
         ("promotion_code_id",),
-        destructive=True,
     ),
     _list_cap(
         "stripe.list_tax_rates",
@@ -2927,14 +2882,12 @@ CAPABILITIES += [
             "idempotency_key": _RETRY_KEY,
         },
         ("display_name", "inclusive", "percentage"),
-        destructive=True,
     ),
     _cap(
         "stripe.update_tax_rate",
         "Update or archive a tax rate",
         {"tax_rate_id": _TAX_RATE_ID, **_TAX_RATE_PROPS},
         ("tax_rate_id",),
-        destructive=True,
     ),
     _list_cap("stripe.list_tax_codes", "List Stripe product tax codes"),
     _cap(
@@ -2980,7 +2933,6 @@ CAPABILITIES += [
             "idempotency_key": _RETRY_KEY,
         },
         ("display_name",),
-        destructive=True,
     ),
     _cap(
         "stripe.update_shipping_rate",
@@ -2993,7 +2945,6 @@ CAPABILITIES += [
             "metadata": _METADATA,
         },
         ("shipping_rate_id",),
-        destructive=True,
     ),
 ]
 
@@ -3093,7 +3044,6 @@ CAPABILITIES += [
             ),
         },
         ("checkout_session_id",),
-        destructive=True,
     ),
     _cap(
         "stripe.expire_checkout_session",
@@ -3132,7 +3082,6 @@ CAPABILITIES += [
             "idempotency_key": _RETRY_KEY,
         },
         ("line_items",),
-        destructive=True,
     ),
     _cap(
         "stripe.update_payment_link",
@@ -3144,7 +3093,6 @@ CAPABILITIES += [
             **_PAYMENT_LINK_PROPS,
         },
         ("payment_link_id",),
-        destructive=True,
     ),
     _cap(
         "stripe.create_billing_portal_session",
@@ -3157,7 +3105,6 @@ CAPABILITIES += [
             "locale": _s("IETF language tag for the portal, e.g. en or auto."),
         },
         ("customer",),
-        destructive=True,
     ),
     _list_cap(
         "stripe.list_billing_portal_configurations",
@@ -3184,7 +3131,6 @@ CAPABILITIES += [
             "idempotency_key": _RETRY_KEY,
         },
         ("features",),
-        destructive=True,
     ),
     _cap(
         "stripe.update_billing_portal_configuration",
@@ -3198,7 +3144,6 @@ CAPABILITIES += [
             **_PORTAL_PROPS,
         },
         ("configuration_id",),
-        destructive=True,
     ),
     _list_cap(
         "stripe.list_billing_feedback_options",
@@ -3219,14 +3164,12 @@ CAPABILITIES += [
             "idempotency_key": _RETRY_KEY,
         },
         ("description",),
-        destructive=True,
     ),
     _cap(
         "stripe.update_billing_feedback_option",
         "Change the text of a portal cancellation feedback option",
         {"feedback_option_id": _FEEDBACK_OPTION_ID, "description": _FEEDBACK_TEXT},
         ("feedback_option_id", "description"),
-        destructive=True,
     ),
     _cap(
         "stripe.deactivate_billing_feedback_option",
@@ -3261,7 +3204,6 @@ CAPABILITIES += [
         "Update a payout's metadata",
         {"payout_id": _PAYOUT_ID, "metadata": _METADATA},
         ("payout_id", "metadata"),
-        destructive=True,
     ),
     _cap(
         "stripe.cancel_payout",
@@ -3316,7 +3258,6 @@ CAPABILITIES += [
             "metadata": _METADATA,
         },
         ("transfer_id",),
-        destructive=True,
     ),
     _list_cap(
         "stripe.list_transfer_reversals",
@@ -3357,7 +3298,6 @@ CAPABILITIES += [
             "metadata": _METADATA,
         },
         ("transfer_id", "reversal_id", "metadata"),
-        destructive=True,
     ),
     _list_cap(
         "stripe.list_application_fees",
@@ -3410,7 +3350,6 @@ CAPABILITIES += [
             "metadata": _METADATA,
         },
         ("application_fee_id", "refund_id", "metadata"),
-        destructive=True,
     ),
     _list_cap(
         "stripe.list_topups",
@@ -3451,7 +3390,6 @@ CAPABILITIES += [
             "metadata": _METADATA,
         },
         ("topup_id",),
-        destructive=True,
     ),
     _cap(
         "stripe.cancel_topup",
@@ -3596,7 +3534,6 @@ CAPABILITIES += [
             "metadata": _METADATA,
         },
         ("alias", "name"),
-        destructive=True,
     ),
     _cap(
         "stripe.update_value_list",
@@ -3608,7 +3545,6 @@ CAPABILITIES += [
             "metadata": _METADATA,
         },
         ("value_list_id",),
-        destructive=True,
     ),
     _cap(
         "stripe.delete_value_list",
@@ -3641,7 +3577,6 @@ CAPABILITIES += [
             "value": _s("Value to add, matching the list's item_type."),
         },
         ("value", "value_list"),
-        destructive=True,
     ),
     _cap(
         "stripe.delete_value_list_item",
@@ -3674,7 +3609,6 @@ CAPABILITIES += [
             "metadata": _METADATA,
         },
         ("url", "enabled_events"),
-        destructive=True,
     ),
     _cap(
         "stripe.update_webhook_endpoint",
@@ -3688,7 +3622,6 @@ CAPABILITIES += [
             "metadata": _METADATA,
         },
         ("webhook_endpoint_id",),
-        destructive=True,
     ),
     _cap(
         "stripe.delete_webhook_endpoint",
@@ -3735,7 +3668,6 @@ CAPABILITIES += [
             "metadata": _METADATA,
         },
         ("file",),
-        destructive=True,
     ),
     _cap(
         "stripe.update_file_link",
@@ -3748,7 +3680,6 @@ CAPABILITIES += [
             "metadata": _METADATA,
         },
         ("file_link_id",),
-        destructive=True,
     ),
 ]
 
@@ -3803,28 +3734,24 @@ CAPABILITIES += [
             "idempotency_key": _RETRY_KEY,
         },
         ("display_name", "event_name", "default_aggregation"),
-        destructive=True,
     ),
     _cap(
         "stripe.update_billing_meter",
         "Rename a usage meter",
         {"meter_id": _METER_ID, "display_name": _s("Name shown in the Dashboard.")},
         ("meter_id", "display_name"),
-        destructive=True,
     ),
     _cap(
         "stripe.deactivate_billing_meter",
         "Deactivate a usage meter so it stops accepting events",
         {"meter_id": _METER_ID},
         ("meter_id",),
-        destructive=True,
     ),
     _cap(
         "stripe.reactivate_billing_meter",
         "Reactivate a deactivated usage meter",
         {"meter_id": _METER_ID},
         ("meter_id",),
-        destructive=True,
     ),
     _list_cap(
         "stripe.list_billing_meter_event_summaries",
@@ -3915,7 +3842,6 @@ CAPABILITIES += [
             "metadata": _METADATA,
         },
         ("credit_grant_id",),
-        destructive=True,
     ),
     _cap(
         "stripe.expire_billing_credit_grant",
@@ -3977,21 +3903,18 @@ CAPABILITIES += [
             "idempotency_key": _RETRY_KEY,
         },
         ("alert_type", "title", "usage_threshold"),
-        destructive=True,
     ),
     _cap(
         "stripe.activate_billing_alert",
         "Activate a billing alert",
         {"alert_id": _ALERT_ID},
         ("alert_id",),
-        destructive=True,
     ),
     _cap(
         "stripe.deactivate_billing_alert",
         "Pause a billing alert",
         {"alert_id": _ALERT_ID},
         ("alert_id",),
-        destructive=True,
     ),
     _cap(
         "stripe.archive_billing_alert",
@@ -4037,7 +3960,6 @@ CAPABILITIES += [
             "name": _s("Label for the clock."),
         },
         ("frozen_time",),
-        destructive=True,
     ),
     _cap(
         "stripe.advance_test_clock",
@@ -4082,7 +4004,6 @@ CAPABILITIES += [
             "idempotency_key": _RETRY_KEY,
         },
         ("lookup_key", "name"),
-        destructive=True,
     ),
     _cap(
         "stripe.update_entitlement_feature",
@@ -4094,7 +4015,6 @@ CAPABILITIES += [
             "name": _s("Name shown to customers."),
         },
         ("feature_id",),
-        destructive=True,
     ),
     _list_cap(
         "stripe.list_active_entitlements",
@@ -4127,14 +4047,12 @@ CAPABILITIES += [
         "Archive an invoice rendering template",
         {"template_id": _TEMPLATE_ID},
         ("template_id",),
-        destructive=True,
     ),
     _cap(
         "stripe.unarchive_invoice_rendering_template",
         "Restore an archived invoice rendering template",
         {"template_id": _TEMPLATE_ID},
         ("template_id",),
-        destructive=True,
     ),
     _cap(
         "stripe.update_invoice_line",
@@ -4157,7 +4075,6 @@ CAPABILITIES += [
             "tax_rates": _a("Tax rate IDs from list_tax_rates.", "string"),
         },
         ("invoice_id", "line_item_id"),
-        destructive=True,
     ),
     _cap(
         "stripe.attach_invoice_payment",
@@ -4210,7 +4127,6 @@ CAPABILITIES += [
             "payment_methods": _PMC_METHODS,
             "idempotency_key": _RETRY_KEY,
         },
-        destructive=True,
     ),
     _cap(
         "stripe.update_payment_method_configuration",
@@ -4222,7 +4138,6 @@ CAPABILITIES += [
             "payment_methods": _PMC_METHODS,
         },
         ("payment_method_configuration_id",),
-        destructive=True,
     ),
     _list_cap(
         "stripe.list_payment_intent_amount_details_line_items",
@@ -4276,7 +4191,6 @@ CAPABILITIES += [
             "idempotency_key": _RETRY_KEY,
         },
         ("currency", "line_items"),
-        destructive=True,
     ),
     _cap(
         "stripe.get_tax_calculation",
@@ -4303,7 +4217,6 @@ CAPABILITIES += [
             "idempotency_key": _RETRY_KEY,
         },
         ("calculation", "reference"),
-        destructive=True,
     ),
     _cap(
         "stripe.create_tax_transaction_reversal",
@@ -4323,7 +4236,6 @@ CAPABILITIES += [
             "idempotency_key": _RETRY_KEY,
         },
         ("mode", "original_transaction", "reference"),
-        destructive=True,
     ),
     _cap(
         "stripe.get_tax_transaction",
@@ -4367,7 +4279,6 @@ CAPABILITIES += [
             "idempotency_key": _RETRY_KEY,
         },
         ("active_from", "country", "country_options"),
-        destructive=True,
     ),
     _cap(
         "stripe.update_tax_registration",
@@ -4382,7 +4293,6 @@ CAPABILITIES += [
             ),
         },
         ("registration_id",),
-        destructive=True,
     ),
     _list_cap(
         "stripe.list_tax_locations",
@@ -4409,7 +4319,6 @@ CAPABILITIES += [
             "idempotency_key": _RETRY_KEY,
         },
         ("address",),
-        destructive=True,
     ),
     _cap("stripe.get_tax_settings", "Fetch the account's Stripe Tax settings", {}),
     _cap(
@@ -4419,7 +4328,6 @@ CAPABILITIES += [
             "defaults": _o("Default tax_behavior and tax_code for products."),
             "head_office": _o("Head office location, as an object with an address."),
         },
-        destructive=True,
     ),
     _list_cap(
         "stripe.list_tax_ids",
@@ -4445,7 +4353,6 @@ CAPABILITIES += [
             "idempotency_key": _RETRY_KEY,
         },
         ("type", "value"),
-        destructive=True,
     ),
     _cap(
         "stripe.delete_tax_id",
@@ -4511,7 +4418,6 @@ CAPABILITIES += [
             "return_url": _s("URL the person returns to after the hosted flow."),
             "idempotency_key": _RETRY_KEY,
         },
-        destructive=True,
     ),
     _cap(
         "stripe.update_identity_verification_session",
@@ -4526,7 +4432,6 @@ CAPABILITIES += [
             "provided_details": _o("Email and phone to prefill and verify."),
         },
         ("verification_session_id",),
-        destructive=True,
     ),
     _cap(
         "stripe.cancel_identity_verification_session",
@@ -4611,7 +4516,6 @@ CAPABILITIES += [
             "idempotency_key": _RETRY_KEY,
         },
         ("report_type",),
-        destructive=True,
     ),
     _list_cap(
         "stripe.list_scheduled_query_runs", "List Sigma scheduled query runs", {}
@@ -4674,7 +4578,6 @@ CAPABILITIES += [
             "idempotency_key": _RETRY_KEY,
         },
         ("display_name", "address"),
-        destructive=True,
     ),
     _cap(
         "stripe.update_terminal_location",
@@ -4689,7 +4592,6 @@ CAPABILITIES += [
             "metadata": _METADATA,
         },
         ("location_id",),
-        destructive=True,
     ),
     _cap(
         "stripe.delete_terminal_location",
@@ -4725,7 +4627,6 @@ CAPABILITIES += [
             "idempotency_key": _RETRY_KEY,
         },
         ("registration_code",),
-        destructive=True,
     ),
     _cap(
         "stripe.update_terminal_reader",
@@ -4736,7 +4637,6 @@ CAPABILITIES += [
             "metadata": _METADATA,
         },
         ("reader_id",),
-        destructive=True,
     ),
     _cap(
         "stripe.delete_terminal_reader",
@@ -4773,7 +4673,6 @@ CAPABILITIES += [
             "idempotency_key": _RETRY_KEY,
         },
         ("reader_id", "setup_intent", "allow_redisplay"),
-        destructive=True,
     ),
     _cap(
         "stripe.collect_terminal_payment_method",
@@ -4785,7 +4684,6 @@ CAPABILITIES += [
             "idempotency_key": _RETRY_KEY,
         },
         ("reader_id", "payment_intent"),
-        destructive=True,
     ),
     _cap(
         "stripe.confirm_terminal_payment_intent",
@@ -4831,7 +4729,6 @@ CAPABILITIES += [
             "cart": _o("Cart with currency, line_items, tax and total."),
         },
         ("reader_id", "type", "cart"),
-        destructive=True,
     ),
     _cap(
         "stripe.collect_terminal_inputs",
@@ -4842,7 +4739,6 @@ CAPABILITIES += [
             "metadata": _METADATA,
         },
         ("reader_id", "inputs"),
-        destructive=True,
     ),
     _cap(
         "stripe.cancel_terminal_reader_action",
@@ -4869,7 +4765,6 @@ CAPABILITIES += [
             **_TERMINAL_CONFIG_PROPS,
             "idempotency_key": _RETRY_KEY,
         },
-        destructive=True,
     ),
     _cap(
         "stripe.update_terminal_configuration",
@@ -4879,7 +4774,6 @@ CAPABILITIES += [
             **_TERMINAL_CONFIG_PROPS,
         },
         ("configuration_id",),
-        destructive=True,
     ),
     _cap(
         "stripe.delete_terminal_configuration",
@@ -4929,7 +4823,6 @@ CAPABILITIES += [
         "Ask the bank for fresh balance, ownership or transaction data",
         {"account_id": _FC_ACCOUNT_ID, "features": _FC_FEATURES},
         ("account_id", "features"),
-        destructive=True,
     ),
     _cap(
         "stripe.subscribe_financial_connections_account",
@@ -4941,7 +4834,6 @@ CAPABILITIES += [
             ),
         },
         ("account_id", "features"),
-        destructive=True,
     ),
     _cap(
         "stripe.unsubscribe_financial_connections_account",
@@ -4953,7 +4845,6 @@ CAPABILITIES += [
             ),
         },
         ("account_id", "features"),
-        destructive=True,
     ),
     _list_cap(
         "stripe.list_financial_connections_account_owners",
@@ -5044,7 +4935,6 @@ CAPABILITIES += [
             "metadata": _METADATA,
         },
         ("order_id",),
-        destructive=True,
     ),
     _cap(
         "stripe.cancel_climate_order",
@@ -5133,7 +5023,6 @@ CAPABILITIES += [
             **_ACCOUNT_PROPS,
             "idempotency_key": _RETRY_KEY,
         },
-        destructive=True,
     ),
     _cap(
         "stripe.update_connected_account",
@@ -5143,7 +5032,6 @@ CAPABILITIES += [
             **_ACCOUNT_PROPS,
         },
         ("account_id",),
-        destructive=True,
     ),
     _cap(
         "stripe.delete_connected_account",
@@ -5178,7 +5066,6 @@ CAPABILITIES += [
         "Reverse a rejection your platform made so the account can be used again",
         {"account_id": _ACCOUNT_ID},
         ("account_id",),
-        destructive=True,
     ),
     _cap(
         "stripe.list_account_capabilities",
@@ -5227,7 +5114,6 @@ CAPABILITIES += [
             "idempotency_key": _RETRY_KEY,
         },
         ("account_id",),
-        destructive=True,
     ),
     _cap(
         "stripe.update_account_person",
@@ -5238,7 +5124,6 @@ CAPABILITIES += [
             **_PERSON_PROPS,
         },
         ("account_id", "person_id"),
-        destructive=True,
     ),
     _cap(
         "stripe.delete_account_person",
@@ -5277,7 +5162,6 @@ CAPABILITIES += [
             "idempotency_key": _RETRY_KEY,
         },
         ("account_id", "external_account"),
-        destructive=True,
     ),
     _cap(
         "stripe.update_external_account",
@@ -5293,7 +5177,6 @@ CAPABILITIES += [
             "metadata": _METADATA,
         },
         ("account_id", "external_account_id"),
-        destructive=True,
     ),
     _cap(
         "stripe.delete_external_account",
@@ -5315,14 +5198,12 @@ CAPABILITIES += [
             ),
         },
         ("account", "type"),
-        destructive=True,
     ),
     _cap(
         "stripe.create_login_link",
         "Create a single-use Express Dashboard login link for a connected account",
         {"account_id": _ACCOUNT_ID},
         ("account_id",),
-        destructive=True,
     ),
     _cap(
         "stripe.get_balance_settings",
@@ -5338,7 +5219,6 @@ CAPABILITIES += [
             )
         },
         ("payments",),
-        destructive=True,
     ),
 ]
 
@@ -5428,7 +5308,6 @@ CAPABILITIES += [
             ),
         },
         ("name", "type", "event_payload", "enabled_events"),
-        destructive=True,
     ),
     _cap(
         "stripe.update_event_destination",
@@ -5445,7 +5324,6 @@ CAPABILITIES += [
             "metadata": _METADATA,
         },
         ("event_destination_id",),
-        destructive=True,
     ),
     _cap(
         "stripe.delete_event_destination",
@@ -5459,21 +5337,18 @@ CAPABILITIES += [
         "Stop delivering events to a destination",
         {"event_destination_id": _EVENT_DESTINATION_ID},
         ("event_destination_id",),
-        destructive=True,
     ),
     _cap(
         "stripe.enable_event_destination",
         "Resume delivering events to a destination",
         {"event_destination_id": _EVENT_DESTINATION_ID},
         ("event_destination_id",),
-        destructive=True,
     ),
     _cap(
         "stripe.ping_event_destination",
         "Send a test ping event to a destination to check delivery",
         {"event_destination_id": _EVENT_DESTINATION_ID},
         ("event_destination_id",),
-        destructive=True,
     ),
 ]
 
@@ -5491,7 +5366,6 @@ CAPABILITIES += [
             "idempotency_key": _IDEMPOTENCY_KEY,
         },
         ("customer_id", "amount", "currency", "idempotency_key"),
-        destructive=True,
     ),
     _cap(
         "stripe.expire_test_refund",
@@ -5517,7 +5391,6 @@ CAPABILITIES += [
             ),
         },
         ("reader_id",),
-        destructive=True,
     ),
     _cap(
         "stripe.create_test_confirmation_token",
@@ -5534,7 +5407,6 @@ CAPABILITIES += [
             "shipping": _o("Shipping name and address."),
         },
         ("payment_method",),
-        destructive=True,
     ),
 ]
 
@@ -5591,7 +5463,6 @@ CAPABILITIES += [
             "idempotency_key": _RETRY_KEY,
         },
         ("currency", "interval", "product"),
-        destructive=True,
     ),
     _cap(
         "stripe.update_plan",
@@ -5605,7 +5476,6 @@ CAPABILITIES += [
             "metadata": _METADATA,
         },
         ("plan_id",),
-        destructive=True,
     ),
     _cap(
         "stripe.delete_plan",
@@ -5633,7 +5503,6 @@ CAPABILITIES += [
             "idempotency_key": _RETRY_KEY,
         },
         ("subscription_id",),
-        destructive=True,
     ),
     _cap(
         "stripe.migrate_subscription",
@@ -5667,7 +5536,6 @@ CAPABILITIES += [
             "on_behalf_of": _ON_BEHALF_OF,
         },
         ("link_options", "link_type"),
-        destructive=True,
     ),
     _cap(
         "stripe.succeed_test_terminal_input_collection",
@@ -5679,14 +5547,12 @@ CAPABILITIES += [
             ),
         },
         ("reader_id",),
-        destructive=True,
     ),
     _cap(
         "stripe.timeout_test_terminal_input_collection",
         "Simulate collect_inputs timing out on a simulated reader (test mode)",
         {"reader_id": _TERMINAL_READER_ID},
         ("reader_id",),
-        destructive=True,
     ),
 ]
 
@@ -5765,7 +5631,6 @@ CAPABILITIES += [
             "processor_details",
             "idempotency_key",
         ),
-        destructive=True,
     ),
     _cap(
         "stripe.report_payment_attempt",
@@ -5784,7 +5649,6 @@ CAPABILITIES += [
             "idempotency_key": _IDEMPOTENCY_KEY,
         },
         ("payment_record_id", "initiated_at", "idempotency_key"),
-        destructive=True,
     ),
     _cap(
         "stripe.report_payment_attempt_canceled",
@@ -5796,7 +5660,6 @@ CAPABILITIES += [
             "idempotency_key": _RETRY_KEY,
         },
         ("payment_record_id", "canceled_at"),
-        destructive=True,
     ),
     _cap(
         "stripe.report_payment_attempt_failed",
@@ -5808,7 +5671,6 @@ CAPABILITIES += [
             "idempotency_key": _RETRY_KEY,
         },
         ("payment_record_id", "failed_at"),
-        destructive=True,
     ),
     _cap(
         "stripe.report_payment_attempt_guaranteed",
@@ -5822,7 +5684,6 @@ CAPABILITIES += [
             "idempotency_key": _RETRY_KEY,
         },
         ("payment_record_id", "guaranteed_at"),
-        destructive=True,
     ),
     _cap(
         "stripe.report_payment_attempt_informational",
@@ -5836,7 +5697,6 @@ CAPABILITIES += [
             "idempotency_key": _RETRY_KEY,
         },
         ("payment_record_id",),
-        destructive=True,
     ),
     _cap(
         "stripe.report_payment_refund",
@@ -5858,7 +5718,6 @@ CAPABILITIES += [
             "idempotency_key": _IDEMPOTENCY_KEY,
         },
         ("payment_record_id", "outcome", "processor_details", "idempotency_key"),
-        destructive=True,
     ),
     _cap(
         "stripe.list_payment_attempt_records",
@@ -5975,7 +5834,6 @@ CAPABILITIES += [
             "metadata": _V2_ACCOUNT_PROPS["metadata"],
             "idempotency_key": _RETRY_KEY,
         },
-        destructive=True,
     ),
     _cap(
         "stripe.update_v2_account",
@@ -5994,7 +5852,6 @@ CAPABILITIES += [
             "metadata": _V2_ACCOUNT_PROPS["metadata"],
         },
         ("account_id",),
-        destructive=True,
     ),
     _cap(
         "stripe.close_v2_account",
@@ -6049,7 +5906,6 @@ CAPABILITIES += [
             "idempotency_key": _RETRY_KEY,
         },
         ("account_id",),
-        destructive=True,
     ),
     _cap(
         "stripe.update_v2_account_person",
@@ -6080,7 +5936,6 @@ CAPABILITIES += [
             "surname": _V2_PERSON_PROPS["surname"],
         },
         ("account_id", "person_id"),
-        destructive=True,
     ),
     _cap(
         "stripe.delete_v2_account_person",
@@ -6099,7 +5954,6 @@ CAPABILITIES += [
             ),
         },
         ("account", "use_case"),
-        destructive=True,
     ),
 ]
 
@@ -6140,3 +5994,8 @@ CAPABILITIES += [
         destructive=True,
     ),
 ]
+
+from annotations import ANNOTATIONS
+from clawband_connector import annotations as _annotations
+
+CAPABILITIES = _annotations.apply(CAPABILITIES, ANNOTATIONS)

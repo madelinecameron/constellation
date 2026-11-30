@@ -2098,7 +2098,7 @@ class TestCapabilityDeclarations:
                 assert options, cap["capability_id"]
                 assert cap["capability_id"] in options[0]["capabilities"]
 
-    def test_mutating_capabilities_are_destructive(self):
+    def test_mutating_capabilities_are_not_read(self):
         mutating = {
             "kraken.add_export",
             "kraken.remove_export",
@@ -2123,7 +2123,7 @@ class TestCapabilityDeclarations:
         }
         by_id = {c["capability_id"]: c for c in _declared()}
         for cap_id in mutating:
-            assert by_id[cap_id].get("destructive") is True, cap_id
+            assert by_id[cap_id]["effect"] != "read", cap_id
 
 
 class TestErrorHandling:

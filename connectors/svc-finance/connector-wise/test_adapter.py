@@ -707,7 +707,7 @@ class TestCapabilitySchemas:
             props = cap["parameter_schema"]["properties"]
             if "idempotency_key" in props:
                 assert "idempotency_key" in cap["parameter_schema"]["required"]
-                assert cap.get("destructive") is True
+                assert cap["effect"] != "read"
 
 
 class TestQuoteAndRecipientExtras:

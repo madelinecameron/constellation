@@ -5,6 +5,10 @@ access to the user's data. We expose a single virtual scope
 ``splitwise:full`` so the consent / permissioning UX still has a knob.
 """
 
+from clawband_connector import annotations as _annotations
+
+from annotations import ANNOTATIONS
+
 SCOPE_FULL = "splitwise:full"
 
 _SCOPE_OPTIONS = [
@@ -142,7 +146,6 @@ CAPABILITIES = [
         "capability_id": "splitwise.update_user",
         "provider": "splitwise",
         "description": "Update your profile, or that of a friend who has not signed up yet",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -197,7 +200,6 @@ CAPABILITIES = [
         "capability_id": "splitwise.create_group",
         "provider": "splitwise",
         "description": "Create a new Splitwise group",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -238,7 +240,6 @@ CAPABILITIES = [
         "capability_id": "splitwise.undelete_group",
         "provider": "splitwise",
         "description": "Restore a deleted group",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -256,7 +257,6 @@ CAPABILITIES = [
         "capability_id": "splitwise.add_user_to_group",
         "provider": "splitwise",
         "description": "Invite a user to a group (by user_id or email)",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -312,7 +312,6 @@ CAPABILITIES = [
         "capability_id": "splitwise.create_friend",
         "provider": "splitwise",
         "description": "Add a friend by email, inviting them if they have no Splitwise account",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -336,7 +335,6 @@ CAPABILITIES = [
         "capability_id": "splitwise.create_friends",
         "provider": "splitwise",
         "description": "Add several friends at once by email",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -428,7 +426,6 @@ CAPABILITIES = [
             "Create an expense — either equal-split (split_equally=true with "
             "group_id) or custom (users[] with paid_share/owed_share that sum to cost)"
         ),
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -473,7 +470,6 @@ CAPABILITIES = [
         "capability_id": "splitwise.update_expense",
         "provider": "splitwise",
         "description": "Edit an existing expense (any subset of the create fields)",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -528,7 +524,6 @@ CAPABILITIES = [
         "capability_id": "splitwise.undelete_expense",
         "provider": "splitwise",
         "description": "Restore a deleted expense",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -546,7 +541,6 @@ CAPABILITIES = [
             "Record a settle-up payment between two users. Wraps create_expense "
             "with payment=true so the agent doesn't have to construct the split."
         ),
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -589,7 +583,6 @@ CAPABILITIES = [
         "capability_id": "splitwise.create_comment",
         "provider": "splitwise",
         "description": "Add a comment to an expense",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -660,3 +653,5 @@ CAPABILITIES = [
         "scope_options": _SCOPE_OPTIONS,
     },
 ]
+
+CAPABILITIES = _annotations.apply(CAPABILITIES, ANNOTATIONS)

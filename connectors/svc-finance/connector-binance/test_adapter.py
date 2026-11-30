@@ -4211,7 +4211,7 @@ class TestRoutes:
         }
         assert {c["capability_id"] for c in CAPABILITIES} <= scoped
 
-    def test_writes_are_destructive(self):
+    def test_writes_are_not_read(self):
         reads = {
             "binance.test_create_order",
             "binance.test_create_sor_order",
@@ -4220,11 +4220,11 @@ class TestRoutes:
         for option in CAPABILITIES[0]["scope_options"]:
             if option["scope"] == "binance_read":
                 for cap_id in option["capabilities"]:
-                    assert not caps[cap_id].get("destructive"), cap_id
+                    assert caps[cap_id]["effect"] == "read", cap_id
             else:
                 for cap_id in option["capabilities"]:
                     if cap_id not in reads:
-                        assert caps[cap_id].get("destructive"), cap_id
+                        assert caps[cap_id]["effect"] != "read", cap_id
 
     def test_unknown_capability(self):
         adapter = _adapter_with(fake_session([]))
@@ -4974,7 +4974,7 @@ class TestAlgoRoutes:
 
 
 class TestStakingRoutes:
-    def test_soft_staking_toggle_is_a_destructive_get(self):
+    def test_soft_staking_toggle_is_a_write_get(self):
         session = fake_session([FakeResponse(200, json_body={"success": True})])
         result = _adapter_with(session).execute(
             "binance.set_soft_staking", {"soft_staking": False}, _credentials()
@@ -4985,7 +4985,7 @@ class TestStakingRoutes:
         cap = next(
             c for c in CAPABILITIES if c["capability_id"] == "binance.set_soft_staking"
         )
-        assert cap["destructive"] is True
+        assert cap["effect"] == "write"
 
     def test_onchain_subscribe_forwards_options(self):
         session = fake_session([FakeResponse(200, json_body={"purchaseId": 3})])

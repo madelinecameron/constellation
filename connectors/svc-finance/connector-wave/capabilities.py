@@ -671,7 +671,6 @@ CAPABILITIES = [
         "capability_id": "wave.create_customer",
         "provider": "wave",
         "description": "Create a customer and return its contact details",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -717,7 +716,6 @@ CAPABILITIES = [
         "capability_id": "wave.create_invoice",
         "provider": "wave",
         "description": "Create a DRAFT or SAVED invoice and return its number and totals",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -836,7 +834,6 @@ CAPABILITIES = [
         },
         ["customer_id"],
         _W_CUSTOMER,
-        destructive=True,
     ),
     _cap(
         "wave.delete_customer",
@@ -897,7 +894,6 @@ CAPABILITIES = [
         },
         ["business_id", "name", "subtype"],
         _W_ACCOUNT,
-        destructive=True,
     ),
     _cap(
         "wave.update_account",
@@ -914,7 +910,6 @@ CAPABILITIES = [
         },
         ["account_id", "sequence"],
         _W_ACCOUNT,
-        destructive=True,
     ),
     _cap(
         "wave.archive_account",
@@ -922,7 +917,6 @@ CAPABILITIES = [
         {"account_id": _ref(*_ACCOUNT_ID)},
         ["account_id"],
         _W_ACCOUNT,
-        destructive=True,
     ),
     # -- Products -----------------------------------------------------------
     _cap(
@@ -969,7 +963,6 @@ CAPABILITIES = [
         },
         ["business_id", "name", "unit_price"],
         _W_PRODUCT,
-        destructive=True,
     ),
     _cap(
         "wave.update_product",
@@ -993,7 +986,6 @@ CAPABILITIES = [
         },
         ["product_id"],
         _W_PRODUCT,
-        destructive=True,
     ),
     _cap(
         "wave.archive_product",
@@ -1001,7 +993,6 @@ CAPABILITIES = [
         {"product_id": _ref(*_PRODUCT_ID)},
         ["product_id"],
         _W_PRODUCT,
-        destructive=True,
     ),
     # -- Sales taxes --------------------------------------------------------
     _cap(
@@ -1039,7 +1030,6 @@ CAPABILITIES = [
         },
         ["business_id", "name", "abbreviation", "rate"],
         _W_SALES_TAX,
-        destructive=True,
     ),
     _cap(
         "wave.update_sales_tax",
@@ -1066,7 +1056,6 @@ CAPABILITIES = [
         },
         ["sales_tax_id"],
         _W_SALES_TAX,
-        destructive=True,
     ),
     _cap(
         "wave.archive_sales_tax",
@@ -1074,7 +1063,6 @@ CAPABILITIES = [
         {"sales_tax_id": _ref(*_SALES_TAX_ID)},
         ["sales_tax_id"],
         _W_SALES_TAX,
-        destructive=True,
     ),
     # -- Vendors ------------------------------------------------------------
     _cap(
@@ -1134,7 +1122,6 @@ CAPABILITIES = [
         {"invoice_id": _ref(*_INVOICE_ID)},
         ["invoice_id"],
         _W_INVOICE,
-        destructive=True,
     ),
     _cap(
         "wave.delete_invoice",
@@ -1150,7 +1137,6 @@ CAPABILITIES = [
         {"invoice_id": _ref(*_INVOICE_ID)},
         ["invoice_id"],
         _W_INVOICE,
-        destructive=True,
     ),
     _cap(
         "wave.send_invoice",
@@ -1158,7 +1144,6 @@ CAPABILITIES = [
         {"invoice_id": _ref(*_INVOICE_ID), **_send_props("invoice")},
         ["invoice_id", "to"],
         _S_INVOICE,
-        destructive=True,
     ),
     _cap(
         "wave.mark_invoice_sent",
@@ -1174,7 +1159,6 @@ CAPABILITIES = [
         },
         ["invoice_id", "send_method"],
         _W_INVOICE,
-        destructive=True,
     ),
     # -- Invoice payments ---------------------------------------------------
     _biz_get(
@@ -1211,7 +1195,6 @@ CAPABILITIES = [
             "exchange_rate",
         ],
         _W_INVOICE,
-        destructive=True,
     ),
     _cap(
         "wave.update_invoice_payment",
@@ -1233,7 +1216,6 @@ CAPABILITIES = [
         },
         ["invoice_payment_id"],
         _W_INVOICE,
-        destructive=True,
     ),
     _cap(
         "wave.delete_invoice_payment",
@@ -1259,7 +1241,6 @@ CAPABILITIES = [
         },
         ["invoice_id", "invoice_payment_id", "to"],
         _S_INVOICE,
-        destructive=True,
     ),
     # -- Money transactions -------------------------------------------------
     _cap(
@@ -1275,7 +1256,6 @@ CAPABILITIES = [
             "line_items",
         ],
         [SCOPE_TRANSACTION_WRITE],
-        destructive=True,
     ),
     _cap(
         "wave.create_money_transactions",
@@ -1301,7 +1281,6 @@ CAPABILITIES = [
         },
         ["business_id", "transactions"],
         [SCOPE_TRANSACTION_WRITE],
-        destructive=True,
     ),
     # -- Estimates ----------------------------------------------------------
     _cap(
@@ -1372,7 +1351,6 @@ CAPABILITIES = [
         },
         ["business_id", "customer_id", "items"],
         _W_ESTIMATE,
-        destructive=True,
     ),
     _cap(
         "wave.update_estimate",
@@ -1430,7 +1408,6 @@ CAPABILITIES = [
         {"estimate_id": _ref(*_ESTIMATE_ID)},
         ["estimate_id"],
         _W_ESTIMATE,
-        destructive=True,
     ),
     _cap(
         "wave.approve_estimate",
@@ -1438,7 +1415,6 @@ CAPABILITIES = [
         {"estimate_id": _ref(*_ESTIMATE_ID)},
         ["estimate_id"],
         _W_ESTIMATE,
-        destructive=True,
     ),
     _cap(
         "wave.convert_estimate_to_invoice",
@@ -1446,7 +1422,6 @@ CAPABILITIES = [
         {"estimate_id": _ref(*_ESTIMATE_ID)},
         ["estimate_id"],
         [SCOPE_ESTIMATE_READ, SCOPE_INVOICE_WRITE, SCOPE_ESTIMATE_WRITE],
-        destructive=True,
     ),
     _cap(
         "wave.mark_estimate_sent",
@@ -1462,7 +1437,6 @@ CAPABILITIES = [
         },
         ["estimate_id", "send_method"],
         _W_ESTIMATE,
-        destructive=True,
     ),
     _cap(
         "wave.mark_estimate_accepted",
@@ -1470,7 +1444,6 @@ CAPABILITIES = [
         {"estimate_id": _ref(*_ESTIMATE_ID)},
         ["estimate_id"],
         _W_ESTIMATE,
-        destructive=True,
     ),
     _cap(
         "wave.reset_estimate_acceptance",
@@ -1478,7 +1451,6 @@ CAPABILITIES = [
         {"estimate_id": _ref(*_ESTIMATE_ID)},
         ["estimate_id"],
         _W_ESTIMATE,
-        destructive=True,
     ),
     _cap(
         "wave.send_estimate",
@@ -1491,7 +1463,6 @@ CAPABILITIES = [
         },
         ["estimate_id", "to"],
         _S_ESTIMATE,
-        destructive=True,
     ),
     _cap(
         "wave.generate_estimate_pdf",
@@ -1499,7 +1470,6 @@ CAPABILITIES = [
         {"estimate_id": _ref(*_ESTIMATE_ID)},
         ["estimate_id"],
         _W_ESTIMATE,
-        destructive=True,
     ),
     _cap(
         "wave.send_estimate_acceptance_email",
@@ -1507,7 +1477,6 @@ CAPABILITIES = [
         {"estimate_id": _ref(*_ESTIMATE_ID)},
         ["estimate_id"],
         _S_ESTIMATE,
-        destructive=True,
     ),
     _cap(
         "wave.record_estimate_deposit_payment",
@@ -1526,7 +1495,6 @@ CAPABILITIES = [
         },
         ["estimate_id", "amount", "payment_date", "payment_method"],
         _W_ESTIMATE,
-        destructive=True,
     ),
     _cap(
         "wave.update_estimate_deposit_payment",
@@ -1548,7 +1516,6 @@ CAPABILITIES = [
         },
         ["estimate_id", "estimate_payment_id"],
         _W_ESTIMATE,
-        destructive=True,
     ),
     _cap(
         "wave.delete_estimate_payment",
@@ -1574,7 +1541,6 @@ CAPABILITIES = [
         },
         ["estimate_id", "estimate_payment_id", "to"],
         _S_ESTIMATE,
-        destructive=True,
     ),
 ]
 
@@ -1592,3 +1558,8 @@ def _register_scope_options() -> None:
 
 
 _register_scope_options()
+
+from annotations import ANNOTATIONS
+from clawband_connector import annotations as _annotations
+
+CAPABILITIES = _annotations.apply(CAPABILITIES, ANNOTATIONS)

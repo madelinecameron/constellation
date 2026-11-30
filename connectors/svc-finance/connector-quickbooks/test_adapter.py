@@ -1091,7 +1091,7 @@ class TestIdempotency:
         for cap_id in MONEY_MOVERS:
             schema = _CAPS[cap_id]["parameter_schema"]
             assert "idempotency_key" in schema["required"], cap_id
-            assert _CAPS[cap_id]["destructive"] is True
+            assert _CAPS[cap_id]["effect"] != "read"
 
 
 # ---- company settings ------------------------------------------------------
@@ -2050,7 +2050,7 @@ class TestDeclarations:
             assert listed, cap["capability_id"]
             assert {o["scope"] for o in listed} <= set(cap["required_scopes"])
 
-    def test_writes_are_destructive(self):
+    def test_only_lookups_and_reports_are_reads(self):
         for cap_id, cap in _CAPS.items():
             verb = cap_id.split(".", 1)[1].split("_", 1)[0]
             if verb in (
@@ -2062,9 +2062,9 @@ class TestDeclarations:
                 "capture",
                 "refund",
             ):
-                assert cap.get("destructive") is True, cap_id
+                assert cap["effect"] in ("write", "destructive"), cap_id
             else:
-                assert not cap.get("destructive"), cap_id
+                assert cap["effect"] == "read", cap_id
 
     def test_enum_sources_exist(self):
         def walk(node):

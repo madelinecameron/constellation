@@ -500,9 +500,9 @@ class TestScopeCoverage:
         }
         assert scoped == {c["capability_id"] for c in CAPABILITIES}
 
-    def test_writes_are_destructive(self):
-        destructive = {c["capability_id"] for c in CAPABILITIES if c.get("destructive")}
-        assert destructive == {
+    def test_writes_are_not_read(self):
+        changing = {c["capability_id"] for c in CAPABILITIES if c["effect"] != "read"}
+        assert changing == {
             "privacy.create_card",
             "privacy.update_card",
             "privacy.share_card",

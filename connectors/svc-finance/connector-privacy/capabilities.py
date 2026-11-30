@@ -137,7 +137,6 @@ CAPABILITIES = [
         "capability_id": "privacy.create_card",
         "provider": "privacy",
         "description": "Create a virtual card",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -378,3 +377,8 @@ CAPABILITIES = [
         "scope_options": _SCOPE_OPTIONS,
     },
 ]
+
+from annotations import ANNOTATIONS
+from clawband_connector import annotations as _annotations
+
+CAPABILITIES = _annotations.apply(CAPABILITIES, ANNOTATIONS)
