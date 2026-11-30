@@ -432,21 +432,20 @@ class TestVerify:
 
 
 def test_capabilities_module_loads():
-    """Smoke-check destructive capabilities declare and the SDK flag."""
+    """Smoke-check that only reads are annotated read and the legacy flag means destructive."""
     from capabilities import CAPABILITIES
 
     ids = [c["capability_id"] for c in CAPABILITIES]
     assert len(ids) == len(set(ids))
     assert all(i.startswith("dropbox.") for i in ids)
 
-    non_destructive = {
+    read_only = {
         "dropbox.list_folder",
         "dropbox.get_metadata",
         "dropbox.search",
         "dropbox.download",
         "dropbox.download_zip",
         "dropbox.list_folder_longpoll",
-        "dropbox.copy",
         "dropbox.get_current_account",
         "dropbox.get_space_usage",
         "dropbox.get_features",
@@ -490,14 +489,14 @@ def test_capabilities_module_loads():
         "dropbox.check_sharing_job",
         "dropbox.check_remove_member_job",
     }
-    expected_destructive = set(ids) - non_destructive
     for cap in CAPABILITIES:
         cid = cap["capability_id"]
-        if cid in expected_destructive:
-            assert cap.get("destructive") is True, f"{cid} missing destructive flag"
-            assert "parameter_schema" in cap
+        assert "parameter_schema" in cap
+        if cid in read_only:
+            assert cap["effect"] == "read", f"{cid} should be read"
         else:
-            assert cap.get("destructive") is not True, f"{cid} unexpectedly destructive"
+            assert cap["effect"] in ("write", "destructive"), f"{cid} should change state"
+        assert cap.get("destructive", False) == (cap["effect"] == "destructive"), cid
 
     json.dumps(CAPABILITIES)
 

@@ -57,7 +57,6 @@ CAPABILITIES = [
         "capability_id": "dropbox.create_folder",
         "provider": "dropbox",
         "description": "Create a new folder in Dropbox.",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -150,7 +149,6 @@ CAPABILITIES = [
         "capability_id": "dropbox.move",
         "provider": "dropbox",
         "description": "Move a file or folder to a new location.",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -404,7 +402,6 @@ CAPABILITIES = [
         "capability_id": "dropbox.set_profile_photo",
         "provider": "dropbox",
         "description": "Set the connected user's profile photo (max 10 MB, at least 128x128).",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -560,7 +557,6 @@ CAPABILITIES = [
         "capability_id": "dropbox.restore",
         "provider": "dropbox",
         "description": "Restore a file to a previous revision.",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -610,7 +606,6 @@ CAPABILITIES = [
         "capability_id": "dropbox.create_folder_batch",
         "provider": "dropbox",
         "description": "Create several folders at once; may return a job ID to poll.",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -692,7 +687,6 @@ CAPABILITIES = [
         "capability_id": "dropbox.copy_batch",
         "provider": "dropbox",
         "description": "Copy several files or folders at once; may return a job ID to poll.",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -821,7 +815,6 @@ CAPABILITIES = [
         "capability_id": "dropbox.save_copy_reference",
         "provider": "dropbox",
         "description": "Save a copy reference from another account into this Dropbox.",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -893,7 +886,6 @@ CAPABILITIES = [
         "capability_id": "dropbox.save_url",
         "provider": "dropbox",
         "description": "Have Dropbox download a public URL into a file; returns a job ID.",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -1061,7 +1053,6 @@ CAPABILITIES = [
         "capability_id": "dropbox.lock_files",
         "provider": "dropbox",
         "description": "Lock files so other users cannot edit them.",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -1080,7 +1071,6 @@ CAPABILITIES = [
         "capability_id": "dropbox.unlock_files",
         "provider": "dropbox",
         "description": "Release edit locks on files.",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -1135,7 +1125,6 @@ CAPABILITIES = [
         "capability_id": "dropbox.add_tag",
         "provider": "dropbox",
         "description": "Add a tag to a file or folder.",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -1195,7 +1184,6 @@ CAPABILITIES = [
         "capability_id": "dropbox.create_paper_doc",
         "provider": "dropbox",
         "description": "Create a Paper document from HTML, Markdown, or plain text.",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -1277,7 +1265,6 @@ CAPABILITIES = [
         "capability_id": "dropbox.upload_session_start",
         "provider": "dropbox",
         "description": "Start a chunked upload session for files over 150 MB.",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -1304,7 +1291,6 @@ CAPABILITIES = [
         "capability_id": "dropbox.upload_session_append",
         "provider": "dropbox",
         "description": "Append a chunk to an upload session.",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -1335,7 +1321,6 @@ CAPABILITIES = [
         "capability_id": "dropbox.upload_session_append_batch",
         "provider": "dropbox",
         "description": "Append chunks to several upload sessions in one request.",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -1425,7 +1410,6 @@ CAPABILITIES = [
         "capability_id": "dropbox.upload_session_start_batch",
         "provider": "dropbox",
         "description": "Start several empty upload sessions to finish together later.",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -1558,7 +1542,6 @@ CAPABILITIES = [
         "capability_id": "dropbox.create_file_request",
         "provider": "dropbox",
         "description": "Create a file request so others can upload files into a folder.",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -1619,7 +1602,6 @@ CAPABILITIES = [
         "capability_id": "dropbox.update_file_request",
         "provider": "dropbox",
         "description": "Edit a file request's title, folder, deadline, or open state.",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -1730,7 +1712,6 @@ CAPABILITIES = [
         "capability_id": "dropbox.add_property_template",
         "provider": "dropbox",
         "description": "Create a custom file property template with string fields.",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -1771,7 +1752,6 @@ CAPABILITIES = [
         "capability_id": "dropbox.update_property_template",
         "provider": "dropbox",
         "description": "Rename a property template or add fields to it.",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -1835,7 +1815,6 @@ CAPABILITIES = [
         "capability_id": "dropbox.add_properties",
         "provider": "dropbox",
         "description": "Attach custom property values to a file or folder.",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -2360,7 +2339,6 @@ CAPABILITIES = [
         "capability_id": "dropbox.create_shared_link",
         "provider": "dropbox",
         "description": "Create a shared link to a file or folder.",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -2432,7 +2410,6 @@ CAPABILITIES = [
         "capability_id": "dropbox.modify_shared_link",
         "provider": "dropbox",
         "description": "Change who can open a shared link, its expiry, or password.",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -2500,7 +2477,6 @@ CAPABILITIES = [
         "capability_id": "dropbox.share_folder",
         "provider": "dropbox",
         "description": "Turn a folder into a shared folder; may return a job ID to poll.",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -2564,7 +2540,6 @@ CAPABILITIES = [
         "capability_id": "dropbox.add_folder_member",
         "provider": "dropbox",
         "description": "Invite people to a shared folder.",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -2635,7 +2610,6 @@ CAPABILITIES = [
         "capability_id": "dropbox.update_folder_member",
         "provider": "dropbox",
         "description": "Change a shared folder member's access level.",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -2665,7 +2639,6 @@ CAPABILITIES = [
         "capability_id": "dropbox.update_folder_policy",
         "provider": "dropbox",
         "description": "Change who can join, manage, or link to a shared folder.",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -2705,7 +2678,6 @@ CAPABILITIES = [
         "capability_id": "dropbox.set_access_inheritance",
         "provider": "dropbox",
         "description": "Set whether a shared folder inherits members from its parent.",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -2730,7 +2702,6 @@ CAPABILITIES = [
         "capability_id": "dropbox.mount_folder",
         "provider": "dropbox",
         "description": "Add a shared folder the user was invited to into their Dropbox.",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -2750,7 +2721,6 @@ CAPABILITIES = [
         "capability_id": "dropbox.unmount_folder",
         "provider": "dropbox",
         "description": "Remove a shared folder from the user's Dropbox without leaving it.",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -2876,7 +2846,6 @@ CAPABILITIES = [
         "capability_id": "dropbox.add_file_member",
         "provider": "dropbox",
         "description": "Share a single file with people.",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -2940,7 +2909,6 @@ CAPABILITIES = [
         "capability_id": "dropbox.update_file_member",
         "provider": "dropbox",
         "description": "Change a file member's access level.",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -2966,7 +2934,6 @@ CAPABILITIES = [
         "capability_id": "dropbox.update_file_policy",
         "provider": "dropbox",
         "description": "Change whether members of a shared file see who viewed it.",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -3019,3 +2986,8 @@ CAPABILITIES = [
         "required_scopes": ["sharing.write"],
     },
 ]
+
+from annotations import ANNOTATIONS
+from clawband_connector import annotations as _annotations
+
+CAPABILITIES = _annotations.apply(CAPABILITIES, ANNOTATIONS)
