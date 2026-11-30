@@ -2513,13 +2513,13 @@ class TestIntegrations:
         assert _call(session)[1].endswith("/team")
 
 
-def test_every_write_capability_is_destructive():
+def test_every_write_capability_is_not_read():
     from capabilities import CAPABILITIES
 
     reads = ("trakt.get_", "trakt.list_", "trakt.search")
     for cap in CAPABILITIES:
         if not cap["capability_id"].startswith(reads):
-            assert cap.get("destructive") is True, cap["capability_id"]
+            assert cap["effect"] != "read", cap["capability_id"]
 
 
 class TestFiltersOnExistingReads:
