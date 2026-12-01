@@ -80,3 +80,10 @@ def test_deletes_and_star_movements_are_destructive():
 
 def test_servicer_accepts_annotations_and_roles():
     ConnectorServicer(object(), CAPABILITIES, scope_roles=SCOPE_ROLES)
+
+
+def test_scoped_chat_ids_are_strings():
+    for cap in CAPABILITIES:
+        for name, prop in cap["parameter_schema"].get("properties", {}).items():
+            if "x-scope" in prop:
+                assert prop["type"] == "string", (cap["capability_id"], name)

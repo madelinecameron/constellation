@@ -6156,7 +6156,7 @@ CAPABILITIES = [
     },
 ]
 
-from annotations import ANNOTATIONS
+from annotations import ANNOTATIONS, string_scoped_chat_ids
 from constellation_connector import annotations as _annotations
 
-CAPABILITIES = _annotations.apply(CAPABILITIES, ANNOTATIONS)
+CAPABILITIES = _annotations.apply(string_scoped_chat_ids(CAPABILITIES), ANNOTATIONS)
