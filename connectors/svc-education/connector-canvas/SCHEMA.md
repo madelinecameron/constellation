@@ -11,8 +11,8 @@ in [`clawband/docs/capability-schema-conventions.md`](../../clawband/docs/capabi
 
 ## Design decisions (settled)
 
-1. **Writes are destructive and opt-in.** Grading, posting, roster and
-   curriculum changes, and messaging set `destructive: true` and sit under a
+1. **Writes are opt-in.** Effects live in `annotations.py`. Grading,
+   posting, roster and curriculum changes, and messaging sit under a
    separate `write` scope option with `default: False`, and require the
    `write` scope. Reads stay under the default-on `default` option. The two
    keys must differ, because the platform merges options that share one. The blast radius on student academic records is high
@@ -249,8 +249,7 @@ FERPA-relevant — academic records.
 The parameter schemas live in `capabilities.py`; they are built from these
 shared helpers so the same field has the same shape everywhere:
 
-- `_read(...)` / `_write(...)` build the declaration; `_write` adds
-  `destructive: True`. `_paged(...)` adds `per_page` and `page_url`.
+- `_read(...)` / `_write(...)` build the declaration. `_paged(...)` adds `per_page` and `page_url`.
 - ID props resolver-bind to their list capability:
   `section_id` -> `canvas.list_sections`, `enrollment_id` ->
   `canvas.list_enrollments`, `account_id` -> `canvas.list_accounts`,
