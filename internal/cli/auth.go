@@ -349,11 +349,17 @@ func (a *App) oauthClient(h home.Home, sat string, cfg *oauth.Config, redirectUR
 	switch {
 	case saved.ClientID != "" && (id == "" || id == saved.ClientID):
 		id, secret = saved.ClientID, firstNonEmpty(secret, saved.ClientSecret)
+		a.logf("using the %s OAuth client saved in %s (pass --client-id to use another)\n", p.ClientGroup, h.OAuthClientPath(p.ClientGroup))
 	case id == "" && !p.PerInstanceApp:
 		var err error
 		if id, secret, err = a.askOAuthClient(h, sat, p, redirectURI); err != nil {
 			return saved, err
 		}
+		saved = credstore.OAuthClient{ClientID: id, ClientSecret: secret}
+		if err := credstore.SaveOAuthClient(h, p.ClientGroup, saved); err != nil {
+			return saved, fmt.Errorf("saving the OAuth client: %w", err)
+		}
+		a.logf("saved the %s OAuth client to %s\n", p.ClientGroup, h.OAuthClientPath(p.ClientGroup))
 	}
 	cfg.ClientID, cfg.ClientSecret = id, secret
 	return saved, nil

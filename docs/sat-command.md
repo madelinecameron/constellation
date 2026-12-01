@@ -108,8 +108,9 @@ these, `sat auth` prints where to create an OAuth app and the redirect URI to
 register, then asks for the client ID and the secret (masked the same way; providers
 that take PKCE without a secret, such as GitLab and Microsoft, accept an
 empty one). Google services share one `google` client and Microsoft services
-one `microsoft` client. A client that signs in successfully replaces the saved
-one. Without a terminal, `sat auth` fails with the same steps and the flags to
+one `microsoft` client. `sat auth` saves a client it asked for right away, so
+running it again after a failed sign-in does not ask again; a client given
+with the flags or variables replaces the saved one once it signs in. Without a terminal, `sat auth` fails with the same steps and the flags to
 pass instead.
 
 A new sat's credentials go to the system keychain. When saving there fails,
