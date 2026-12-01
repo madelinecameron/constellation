@@ -137,7 +137,7 @@ moves them back. See
 | `sat rm <name>` | Delete a sat's credentials, then stop and delete the sat |
 | `sat version` | Print the version |
 
-Run `sat <command> -h` for flags.
+Run `sat <command> --help` for flags.
 
 ## More docs
 

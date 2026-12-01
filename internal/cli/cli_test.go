@@ -247,3 +247,29 @@ func TestInspectErrors(t *testing.T) {
 		})
 	}
 }
+
+func TestHelpSpellsFlagsWithTwoDashes(t *testing.T) {
+	ta := newTestApp(t)
+	if code := ta.run("init", "--help"); code != ExitOK {
+		t.Fatalf("exit = %d", code)
+	}
+	help := ta.stderr.String()
+	for _, want := range []string{"\n  --advanced\n", "\n  --name string\n", "\n  --rebuild\n"} {
+		if !strings.Contains(help, want) {
+			t.Errorf("help lacks %q:\n%s", want, help)
+		}
+	}
+	if strings.Contains(help, "\n  -advanced") {
+		t.Errorf("help has a single-dash flag:\n%s", help)
+	}
+}
+
+func TestHelpOmitsFlagsHeaderWithoutFlags(t *testing.T) {
+	ta := newTestApp(t)
+	if code := ta.run("ls", "--help"); code != ExitOK {
+		t.Fatalf("exit = %d", code)
+	}
+	if strings.Contains(ta.stderr.String(), "Flags:") {
+		t.Errorf("help = %q", ta.stderr)
+	}
+}
