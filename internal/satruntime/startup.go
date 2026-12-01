@@ -78,7 +78,7 @@ func checkCredentialKind(m *manifest.Manifest, f *credentials.File) error {
 // locked schema hash; everything else the connector offers is ignored.
 func checkCapabilities(m *manifest.Manifest, l *manifest.Lock, decls []*connectorv1.CapabilityDeclaration) (map[string]*tool, error) {
 	offered := make(map[string]*connectorv1.CapabilityDeclaration, len(decls))
-	var problems []string
+	var problems, changed []string
 	for _, d := range decls {
 		if _, dup := offered[d.GetCapabilityId()]; dup {
 			problems = append(problems, fmt.Sprintf("connector declares %s more than once", d.GetCapabilityId()))
@@ -99,7 +99,7 @@ func checkCapabilities(m *manifest.Manifest, l *manifest.Lock, decls []*connecto
 			continue
 		}
 		if got != locked {
-			problems = append(problems, fmt.Sprintf("%s: schema sha256 is %s, lock has %s", c.Name, got, locked))
+			changed = append(changed, c.Name)
 			continue
 		}
 		if err := c.CheckConnectorDescription(d.GetDescription()); err != nil {
@@ -117,9 +117,31 @@ func checkCapabilities(m *manifest.Manifest, l *manifest.Lock, decls []*connecto
 		}
 		tools[c.Name] = &tool{capability: c, description: toolDescription(c.Effect, d.GetDescription()), schema: schema}
 	}
+	if len(changed) > 0 {
+		slices.Sort(changed)
+		problems = append(problems, "the schema changed since sat.lock for "+summarize(changed))
+	}
 	if len(problems) > 0 {
 		slices.Sort(problems)
-		return nil, errors.New("connector does not match sat.lock: " + strings.Join(problems, "; "))
+		return nil, errors.New("connector does not match sat.lock: " + summarizeProblems(problems))
 	}
 	return tools, nil
+}
+
+const maxListed = 3
+
+// summarize lists the first few names and counts the rest.
+func summarize(names []string) string {
+	if len(names) <= maxListed {
+		return strings.Join(names, ", ")
+	}
+	return fmt.Sprintf("%s and %d more", strings.Join(names[:maxListed], ", "), len(names)-maxListed)
+}
+
+// summarizeProblems joins the first few problems and counts the rest.
+func summarizeProblems(problems []string) string {
+	if len(problems) <= maxListed {
+		return strings.Join(problems, "; ")
+	}
+	return fmt.Sprintf("%s; and %d more", strings.Join(problems[:maxListed], "; "), len(problems)-maxListed)
 }
