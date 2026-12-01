@@ -395,6 +395,20 @@ func TestAuthOAuthAsksForAMissingClientAndSavesIt(t *testing.T) {
 	ta.assertNoSentinel(t)
 }
 
+func TestAuthOAuthKeepsTheAskedClientWhenSignInFails(t *testing.T) {
+	ta := newTestApp(t)
+	ta.Prompter = &scriptedPrompter{t: t, answers: map[string]any{"OAuth client ID": "asked-id"}}
+	ta.ReadSecret = func(string) (string, error) { return "asked-secret", nil }
+	ta.OpenBrowser = func(string) error { return nil }
+	sat := ta.addSat(t, oauthSat)
+	if code := ta.run("auth", sat, "--no-verify", "--listen", "127.0.0.1:0", "--timeout", "10ms"); code == ExitOK {
+		t.Fatal("auth succeeded without a redirect")
+	}
+	if c := ta.savedClient(t, "github"); c.ClientID != "asked-id" || c.ClientSecret != "asked-secret" {
+		t.Fatalf("saved client = %s", c.ClientID)
+	}
+}
+
 func TestAuthOAuthReusesTheSavedClient(t *testing.T) {
 	ta := newTestApp(t)
 	endpoint := &tokenEndpoint{}

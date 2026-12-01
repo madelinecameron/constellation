@@ -236,7 +236,7 @@ func TestRunFailsStartupCheck(t *testing.T) {
 		ConnectorOutput:  io.Discard,
 	}
 	err := Run(t.Context(), cfg, make(chan os.Signal))
-	if err == nil || !strings.Contains(err.Error(), "demo.list_items: schema sha256 is") {
+	if err == nil || !strings.Contains(err.Error(), "the schema changed since sat.lock for demo.list_items") {
 		t.Fatalf("Run = %v, want a schema hash mismatch", err)
 	}
 	if got, _ := os.ReadFile(signalFile); string(got) != syscall.SIGTERM.String() {

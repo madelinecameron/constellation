@@ -119,7 +119,7 @@ func TestCheckCapabilitiesSchemaHashMismatch(t *testing.T) {
 	decls[0] = connectortest.Capability("demo.list_items", "List items.",
 		`{"type":"object","properties":{"query":{"type":"string"},"limit":{"type":"integer"}}}`)
 	err := checkDemo(t, decls)
-	if err == nil || !strings.Contains(err.Error(), "demo.list_items: schema sha256 is") {
+	if err == nil || !strings.Contains(err.Error(), "the schema changed since sat.lock for demo.list_items") {
 		t.Fatalf("err = %v, want a schema hash mismatch", err)
 	}
 }
@@ -137,7 +137,7 @@ func TestCheckCapabilitiesEffectChangesHash(t *testing.T) {
 	decls := demoCapabilities()
 	decls[0].Effect = connectorv1.Effect_EFFECT_READ
 	err := checkDemo(t, decls)
-	if err == nil || !strings.Contains(err.Error(), "demo.list_items: schema sha256 is") {
+	if err == nil || !strings.Contains(err.Error(), "the schema changed since sat.lock for demo.list_items") {
 		t.Fatalf("err = %v, want a hash mismatch from the new effect", err)
 	}
 }
@@ -333,4 +333,22 @@ func decodeArgs(t *testing.T, raw string) map[string]any {
 		t.Fatal(err)
 	}
 	return v
+}
+
+func TestSummarizeCountsWhatItDoesNotList(t *testing.T) {
+	for _, tc := range []struct {
+		names []string
+		want  string
+	}{
+		{[]string{"a"}, "a"},
+		{[]string{"a", "b", "c"}, "a, b, c"},
+		{[]string{"a", "b", "c", "d", "e"}, "a, b, c and 2 more"},
+	} {
+		if got := summarize(tc.names); got != tc.want {
+			t.Errorf("summarize(%v) = %q, want %q", tc.names, got, tc.want)
+		}
+	}
+	if got := summarizeProblems([]string{"p1", "p2", "p3", "p4"}); got != "p1; p2; p3; and 1 more" {
+		t.Errorf("summarizeProblems = %q", got)
+	}
 }
