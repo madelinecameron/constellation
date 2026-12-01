@@ -302,3 +302,18 @@ ANNOTATIONS = {
     "telegram.unpin_chat_message": {"effect": "write", "scopes": {"chat_id": "chat"}},
     "telegram.upgrade_gift": {"effect": "destructive"},
 }
+
+
+def string_scoped_chat_ids(capabilities):
+    """Narrow each scoped chat ID from string-or-integer to string.
+
+    Pins on the chat role compare strings, so a scoped argument must be one.
+    Telegram accepts a numeric chat ID sent as a string.
+    """
+    for cap in capabilities:
+        props = cap["parameter_schema"].get("properties", {})
+        for name in ANNOTATIONS[cap["capability_id"]].get("scopes", {}):
+            prop = props[name]
+            if isinstance(prop.get("type"), list) and "string" in prop["type"]:
+                prop["type"] = "string"
+    return capabilities
