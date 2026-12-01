@@ -1460,12 +1460,15 @@ class TestCapabilitiesCatalog:
         for cap in CAPABILITIES:
             walk(cap["parameter_schema"]["properties"], cap["capability_id"])
 
-    def test_writes_are_destructive(self):
-        write_prefixes = ("set_", "add_", "remove_", "delete_", "create_", "revoke_")
+    def test_writes_are_not_reads(self):
+        write_prefixes = ("set_", "add_", "create_", "update_")
+        removal_prefixes = ("remove_", "delete_", "revoke_")
         for cap in CAPABILITIES:
             action = cap["capability_id"].split(".", 1)[1]
-            if action.startswith(write_prefixes) or action.startswith("update_"):
-                assert cap.get("destructive") is True, cap["capability_id"]
+            if action.startswith(write_prefixes):
+                assert cap["effect"] != "read", cap["capability_id"]
+            if action.startswith(removal_prefixes):
+                assert cap["effect"] == "destructive", cap["capability_id"]
 
     def test_whoami_capability_is_exposed_for_verify(self):
         ids = {c["capability_id"] for c in CAPABILITIES}

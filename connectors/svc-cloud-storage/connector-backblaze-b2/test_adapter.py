@@ -1766,7 +1766,7 @@ def test_capabilities_module_loads():
     assert len(ids) == len(set(ids))
     # All start with the namespace.
     assert all(i.startswith("backblaze_b2.") for i in ids)
-    expected_destructive = {
+    expected_mutating = {
         "backblaze_b2.create_bucket",
         "backblaze_b2.update_bucket",
         "backblaze_b2.upload_file",
@@ -1786,8 +1786,8 @@ def test_capabilities_module_loads():
         "backblaze_b2.set_bucket_notification_rules",
     }
     for c in CAPABILITIES:
-        if c["capability_id"] in expected_destructive:
-            assert c.get("destructive") is True
+        if c["capability_id"] in expected_mutating:
+            assert c["effect"] != "read", c["capability_id"]
         else:
             assert c.get("destructive") is not True
     # Verify JSON-serializable.

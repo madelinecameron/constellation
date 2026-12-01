@@ -813,7 +813,6 @@ CAPABILITIES = [
             "Register a new sending domain. The operator still needs to "
             "publish the returned DNS records before sends will succeed. "
         ),
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -842,7 +841,6 @@ CAPABILITIES = [
             "Re-trigger DNS verification after the operator publishes "
             "SPF/DKIM/DMARC records."
         ),
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -861,7 +859,6 @@ CAPABILITIES = [
             "Send a single transactional email. The from-address's domain "
             "must be a verified sending domain (see list_domains). "
         ),
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -981,7 +978,6 @@ CAPABILITIES = [
         "capability_id": "resend.send_batch",
         "provider": "resend",
         "description": ("Send up to 100 emails in one call (transactional fan-out). "),
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -1084,7 +1080,6 @@ CAPABILITIES = [
             "Create a new audience (subscriber list). Resend now prefers "
             "segments; see create_segment."
         ),
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -1120,7 +1115,6 @@ CAPABILITIES = [
         "capability_id": "resend.create_contact",
         "provider": "resend",
         "description": "Create a contact, optionally inside a legacy audience.",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -1148,7 +1142,6 @@ CAPABILITIES = [
         "capability_id": "resend.update_contact",
         "provider": "resend",
         "description": ("Update or unsubscribe a contact."),
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -1216,7 +1209,6 @@ CAPABILITIES = [
             "Create a broadcast targeting a segment (or legacy audience). "
             "Set send to true to send it right away."
         ),
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -1273,7 +1265,6 @@ CAPABILITIES = [
         "capability_id": "resend.send_broadcast",
         "provider": "resend",
         "description": ("Send (or schedule) a draft broadcast."),
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -1308,7 +1299,6 @@ CAPABILITIES = [
         "capability_id": "resend.update_domain",
         "provider": "resend",
         "description": "Change tracking, TLS, or send/receive settings on a domain.",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {"domain_id": _DOMAIN_ID_PROP, **_DOMAIN_SETTINGS_PROPS},
@@ -1337,7 +1327,6 @@ CAPABILITIES = [
             "Start claiming a domain another Resend account verified. Returns "
             "a TXT record to publish."
         ),
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -1408,7 +1397,6 @@ CAPABILITIES = [
         "capability_id": "resend.update_email",
         "provider": "resend",
         "description": "Reschedule a scheduled email.",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -1430,7 +1418,6 @@ CAPABILITIES = [
             "Create a public link to view a sent or received email. Anyone "
             "with the link can read it until it expires."
         ),
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -1625,7 +1612,6 @@ CAPABILITIES = [
         "capability_id": "resend.add_contact_to_segment",
         "provider": "resend",
         "description": "Add a contact to a segment.",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -1669,7 +1655,6 @@ CAPABILITIES = [
         "capability_id": "resend.update_contact_topics",
         "provider": "resend",
         "description": "Opt a contact in or out of topics.",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -1766,7 +1751,6 @@ CAPABILITIES = [
         "capability_id": "resend.create_contact_property",
         "provider": "resend",
         "description": "Define a custom contact property usable in templates and segments.",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -1793,7 +1777,6 @@ CAPABILITIES = [
         "capability_id": "resend.update_contact_property",
         "provider": "resend",
         "description": "Change the fallback value of a custom contact property.",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -1846,7 +1829,6 @@ CAPABILITIES = [
         "capability_id": "resend.create_segment",
         "provider": "resend",
         "description": "Create a contact segment.",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -1872,7 +1854,6 @@ CAPABILITIES = [
         "capability_id": "resend.update_segment",
         "provider": "resend",
         "description": "Rename a segment.",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -1966,7 +1947,6 @@ CAPABILITIES = [
         "capability_id": "resend.create_topic",
         "provider": "resend",
         "description": "Create a subscription topic contacts can opt in or out of.",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -1998,7 +1978,6 @@ CAPABILITIES = [
         "capability_id": "resend.update_topic",
         "provider": "resend",
         "description": "Update a topic's name, description, or visibility.",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -2052,7 +2031,6 @@ CAPABILITIES = [
         "capability_id": "resend.update_broadcast",
         "provider": "resend",
         "description": "Edit a draft broadcast.",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -2133,7 +2111,6 @@ CAPABILITIES = [
         "capability_id": "resend.duplicate_broadcast",
         "provider": "resend",
         "description": "Copy a broadcast into a new draft.",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {"broadcast_id": _BROADCAST_ID_PROP},
@@ -2217,7 +2194,6 @@ CAPABILITIES = [
         "capability_id": "resend.create_template",
         "provider": "resend",
         "description": "Create a draft email template. Publish it before sending with it.",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {**_TEMPLATE_PROPS},
@@ -2230,7 +2206,6 @@ CAPABILITIES = [
         "capability_id": "resend.update_template",
         "provider": "resend",
         "description": "Edit a template. Changes stay as a draft until published.",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {"template_id": _TEMPLATE_ID_PROP, **_TEMPLATE_PROPS},
@@ -2256,7 +2231,6 @@ CAPABILITIES = [
         "capability_id": "resend.publish_template",
         "provider": "resend",
         "description": "Publish the current draft of a template so sends use it.",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {"template_id": _TEMPLATE_ID_PROP},
@@ -2269,7 +2243,6 @@ CAPABILITIES = [
         "capability_id": "resend.duplicate_template",
         "provider": "resend",
         "description": "Copy a template into a new draft.",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {"template_id": _TEMPLATE_ID_PROP},
@@ -2306,7 +2279,6 @@ CAPABILITIES = [
             "Register a webhook endpoint for email, contact, or domain events. "
             "Read the signing secret in the dashboard."
         ),
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -2331,7 +2303,6 @@ CAPABILITIES = [
         "capability_id": "resend.update_webhook",
         "provider": "resend",
         "description": "Change a webhook's URL or events, or enable or disable it.",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -2417,7 +2388,6 @@ CAPABILITIES = [
         "capability_id": "resend.replay_webhook_event",
         "provider": "resend",
         "description": "Deliver a webhook event to the endpoint again.",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -2480,7 +2450,6 @@ CAPABILITIES = [
         "capability_id": "resend.add_suppression",
         "provider": "resend",
         "description": "Suppress an address so Resend stops sending to it.",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -2512,7 +2481,6 @@ CAPABILITIES = [
         "capability_id": "resend.add_suppressions_batch",
         "provider": "resend",
         "description": "Suppress many addresses in one call.",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -2613,7 +2581,6 @@ CAPABILITIES = [
         "capability_id": "resend.create_automation",
         "provider": "resend",
         "description": "Create an automation workflow. It starts disabled unless status is enabled.",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -2678,7 +2645,6 @@ CAPABILITIES = [
         "capability_id": "resend.duplicate_automation",
         "provider": "resend",
         "description": "Copy an automation into a new disabled automation.",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {"automation_id": _AUTOMATION_ID_PROP},
@@ -2763,7 +2729,6 @@ CAPABILITIES = [
         "capability_id": "resend.create_event",
         "provider": "resend",
         "description": "Define a custom event that can trigger automations.",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -2817,7 +2782,6 @@ CAPABILITIES = [
         "capability_id": "resend.send_event",
         "provider": "resend",
         "description": "Record an event for a contact, which can start automations that email them.",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -2849,7 +2813,6 @@ CAPABILITIES = [
         "capability_id": "resend.update_api_key",
         "provider": "resend",
         "description": "Rename an API key.",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -2926,7 +2889,6 @@ CAPABILITIES = [
             "Create an inbox that sends and receives at an address on one of "
             "your domains."
         ),
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -2959,7 +2921,6 @@ CAPABILITIES = [
         "capability_id": "resend.update_inbox",
         "provider": "resend",
         "description": "Change an inbox's internal name or the sender name recipients see.",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -3012,7 +2973,6 @@ CAPABILITIES = [
         "description": (
             "Change the AI agent settings of an inbox. Omitted fields keep their value."
         ),
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -3071,7 +3031,6 @@ CAPABILITIES = [
         "capability_id": "resend.create_inbox_label",
         "provider": "resend",
         "description": "Create a colored label for tagging threads in an inbox.",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -3097,7 +3056,6 @@ CAPABILITIES = [
         "capability_id": "resend.update_inbox_label",
         "provider": "resend",
         "description": "Rename or recolor an inbox label.",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -3222,7 +3180,6 @@ CAPABILITIES = [
         "capability_id": "resend.update_inbox_thread",
         "provider": "resend",
         "description": "Mark a thread read or unread, or move it to another folder.",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -3265,7 +3222,6 @@ CAPABILITIES = [
         "capability_id": "resend.add_inbox_thread_labels",
         "provider": "resend",
         "description": "Apply labels to a thread. Labels already on it stay.",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -3357,7 +3313,6 @@ CAPABILITIES = [
             "Send a reply to an email in a thread right away, from the inbox "
             "address. Recipients come from the original."
         ),
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -3397,7 +3352,6 @@ CAPABILITIES = [
             "Forward an email in a thread right away, from the inbox address, "
             "with its original attachments."
         ),
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -3453,7 +3407,6 @@ CAPABILITIES = [
             "Save an unsent draft, either a new thread or a reply in an "
             "existing one. Nothing is sent."
         ),
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -3499,7 +3452,6 @@ CAPABILITIES = [
             "Edit an unsent draft. Setting html or text replaces the whole "
             "body; null clears a field."
         ),
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -3535,7 +3487,6 @@ CAPABILITIES = [
             "Send a draft from the inbox address. Needs a to recipient and an "
             "html or text body."
         ),
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -3550,3 +3501,8 @@ CAPABILITIES = [
         "scope_options": _SCOPE_OPTIONS,
     },
 ]
+
+from annotations import ANNOTATIONS
+from clawband_connector import annotations as _annotations
+
+CAPABILITIES = _annotations.apply(CAPABILITIES, ANNOTATIONS)

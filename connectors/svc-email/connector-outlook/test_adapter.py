@@ -418,7 +418,7 @@ class TestAuthErrors:
 
 
 def test_capabilities_module_loads():
-    """Destructive capabilities declare the SDK flag."""
+    """Capabilities that change the mailbox are not declared read-only."""
     import json
 
     from capabilities import CAPABILITIES
@@ -427,7 +427,8 @@ def test_capabilities_module_loads():
     assert len(ids) == len(set(ids))
     assert all(i.startswith("outlook.") for i in ids)
 
-    expected_destructive = {
+    expected_changes = {
+        "outlook.copy_message",
         "outlook.send_message",
         "outlook.reply_message",
         "outlook.forward_message",
@@ -487,10 +488,10 @@ def test_capabilities_module_loads():
     }
     for cap in CAPABILITIES:
         cid = cap["capability_id"]
-        if cid in expected_destructive:
-            assert cap.get("destructive") is True, f"{cid} missing destructive"
+        if cid in expected_changes:
+            assert cap["effect"] in ("write", "destructive"), cid
         else:
-            assert cap.get("destructive") is not True
+            assert cap["effect"] == "read", cid
     json.dumps(CAPABILITIES)
 
 

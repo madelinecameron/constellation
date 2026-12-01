@@ -885,7 +885,6 @@ CAPABILITIES = [
         "capability_id": "coinbase.create_portfolio",
         "provider": "coinbase",
         "description": "Create a new empty portfolio with a name",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -922,7 +921,6 @@ CAPABILITIES = [
         "capability_id": "coinbase.edit_portfolio",
         "provider": "coinbase",
         "description": "Rename a portfolio",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -1081,7 +1079,6 @@ CAPABILITIES = [
         "capability_id": "coinbase.set_intraday_margin_setting",
         "provider": "coinbase",
         "description": "Opt in or out of futures intraday margin",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -1156,7 +1153,6 @@ CAPABILITIES = [
         "capability_id": "coinbase.create_convert_quote",
         "provider": "coinbase",
         "description": "Get a quote to convert between two of your accounts",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -1355,7 +1351,6 @@ CAPABILITIES = [
         "capability_id": "coinbase.create_address",
         "provider": "coinbase",
         "description": "Create a crypto receive address for a wallet",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -1983,3 +1978,8 @@ CAPABILITIES = [
         "scope_options": _SCOPE_OPTIONS,
     },
 ]
+
+from annotations import ANNOTATIONS
+from clawband_connector import annotations as _annotations
+
+CAPABILITIES = _annotations.apply(CAPABILITIES, ANNOTATIONS)

@@ -2096,7 +2096,7 @@ class TestCapabilityDeclarations:
 
         _validate_enum_from_references(CAPABILITIES)
 
-    def test_mutating_capabilities_are_destructive(self):
+    def test_mutating_capabilities_are_not_read(self):
         from capabilities import CAPABILITIES
 
         verbs = (
@@ -2113,15 +2113,11 @@ class TestCapabilityDeclarations:
             "run_",
             "stop_",
             "redact_",
-            "validate_",
             "rotate_",
         )
-        legacy = {"anthropic.create_message", "anthropic.create_message_batch"}
         for cap in CAPABILITIES:
             name = cap["capability_id"].split(".", 1)[1]
-            if cap["capability_id"] in legacy:
-                continue
-            assert cap.get("destructive", False) == name.startswith(verbs), name
+            assert (cap["effect"] != "read") == name.startswith(verbs), name
 
     def test_existing_capabilities_unchanged(self):
         from capabilities import CAPABILITIES

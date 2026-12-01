@@ -160,7 +160,6 @@ def _cap(
     properties: dict = None,
     required: list = None,
     scope: str = "read",
-    destructive: bool = None,
 ) -> dict:
     schema = {"type": "object", "properties": properties or {}}
     if required:
@@ -172,8 +171,6 @@ def _cap(
         "parameter_schema": schema,
         "required_scopes": [scope],
     }
-    if destructive if destructive is not None else scope != "read":
-        cap["destructive"] = True
     return cap
 
 
@@ -543,7 +540,6 @@ CAPABILITIES = [
             "required": ["name"],
         },
         "required_scopes": ["write"],
-        "destructive": True,
     },
     {
         "capability_id": "trello.update_board",
@@ -565,7 +561,6 @@ CAPABILITIES = [
             "required": ["board_id"],
         },
         "required_scopes": ["write"],
-        "destructive": True,
     },
     {
         "capability_id": "trello.delete_board",
@@ -628,7 +623,6 @@ CAPABILITIES = [
             "required": ["board_id", "name"],
         },
         "required_scopes": ["write"],
-        "destructive": True,
     },
     {
         "capability_id": "trello.update_list",
@@ -647,7 +641,6 @@ CAPABILITIES = [
             "required": ["list_id"],
         },
         "required_scopes": ["write"],
-        "destructive": True,
     },
     {
         "capability_id": "trello.archive_all_cards_in_list",
@@ -661,7 +654,6 @@ CAPABILITIES = [
             "required": ["list_id"],
         },
         "required_scopes": ["write"],
-        "destructive": True,
     },
     {
         "capability_id": "trello.move_all_cards_in_list",
@@ -677,7 +669,6 @@ CAPABILITIES = [
             "required": ["list_id", "id_board", "id_list"],
         },
         "required_scopes": ["write"],
-        "destructive": True,
     },
     # ---- Cards -------------------------------------------------------------
     {
@@ -770,7 +761,6 @@ CAPABILITIES = [
             "required": ["list_id", "name"],
         },
         "required_scopes": ["write"],
-        "destructive": True,
     },
     {
         "capability_id": "trello.update_card",
@@ -801,7 +791,6 @@ CAPABILITIES = [
             "required": ["card_id"],
         },
         "required_scopes": ["write"],
-        "destructive": True,
     },
     {
         "capability_id": "trello.delete_card",
@@ -829,7 +818,6 @@ CAPABILITIES = [
             "required": ["card_id"],
         },
         "required_scopes": ["write"],
-        "destructive": True,
     },
     {
         "capability_id": "trello.move_card",
@@ -846,7 +834,6 @@ CAPABILITIES = [
             "required": ["card_id", "list_id"],
         },
         "required_scopes": ["write"],
-        "destructive": True,
     },
     {
         "capability_id": "trello.add_member_to_card",
@@ -861,7 +848,6 @@ CAPABILITIES = [
             "required": ["card_id", "member_id"],
         },
         "required_scopes": ["write"],
-        "destructive": True,
     },
     {
         "capability_id": "trello.remove_member_from_card",
@@ -891,7 +877,6 @@ CAPABILITIES = [
             "required": ["card_id", "label_id"],
         },
         "required_scopes": ["write"],
-        "destructive": True,
     },
     {
         "capability_id": "trello.remove_label_from_card",
@@ -959,7 +944,6 @@ CAPABILITIES = [
             "required": ["board_id", "name"],
         },
         "required_scopes": ["write"],
-        "destructive": True,
     },
     {
         "capability_id": "trello.update_board_label",
@@ -975,7 +959,6 @@ CAPABILITIES = [
             "required": ["label_id"],
         },
         "required_scopes": ["write"],
-        "destructive": True,
     },
     {
         "capability_id": "trello.delete_board_label",
@@ -1005,7 +988,6 @@ CAPABILITIES = [
             "required": ["card_id", "text"],
         },
         "required_scopes": ["write"],
-        "destructive": True,
     },
     {
         "capability_id": "trello.update_comment",
@@ -1021,7 +1003,6 @@ CAPABILITIES = [
             "required": ["card_id", "action_id", "text"],
         },
         "required_scopes": ["write"],
-        "destructive": True,
     },
     {
         "capability_id": "trello.delete_comment",
@@ -1065,7 +1046,6 @@ CAPABILITIES = [
             "required": ["card_id", "name"],
         },
         "required_scopes": ["write"],
-        "destructive": True,
     },
     {
         "capability_id": "trello.delete_checklist",
@@ -1099,7 +1079,6 @@ CAPABILITIES = [
             "required": ["checklist_id", "name"],
         },
         "required_scopes": ["write"],
-        "destructive": True,
     },
     {
         "capability_id": "trello.update_checklist_item",
@@ -1123,7 +1102,6 @@ CAPABILITIES = [
             "required": ["card_id", "checklist_item_id"],
         },
         "required_scopes": ["write"],
-        "destructive": True,
     },
     {
         "capability_id": "trello.delete_checklist_item",
@@ -1158,7 +1136,6 @@ CAPABILITIES = [
             "required": ["card_id"],
         },
         "required_scopes": ["write"],
-        "destructive": True,
     },
     {
         "capability_id": "trello.delete_card_attachment",
@@ -1217,7 +1194,6 @@ CAPABILITIES = [
             "required": ["idModel", "callbackURL"],
         },
         "required_scopes": ["write"],
-        "destructive": True,
     },
     {
         "capability_id": "trello.delete_webhook",
@@ -2395,3 +2371,8 @@ for _option in _SCOPE_OPTIONS:
         if cap["required_scopes"] == [_option["scope"]]
         and cap["capability_id"] not in _listed
     )
+
+from annotations import ANNOTATIONS
+from clawband_connector import annotations as _annotations
+
+CAPABILITIES = _annotations.apply(CAPABILITIES, ANNOTATIONS)

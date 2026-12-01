@@ -3,8 +3,7 @@
 Docker Hub PAT scopes are global action tiers (Read-only, Read & Write,
 Read+Write+Delete) applied across every repo the user owns. There's no
 per-repo OAuth scope, so capability-level deny is the operator's main
-permissioning lever. Destructive operations are flagged via
-``destructive: True``.
+permissioning lever. Effects and scope roles live in ``annotations.py``.
 """
 
 _NAMESPACE = {
@@ -184,7 +183,6 @@ CAPABILITIES = [
         "capability_id": "docker_hub.create_repository",
         "provider": "docker_hub",
         "description": "Create a new repository under a namespace.",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "required": ["namespace", "name"],
@@ -218,7 +216,6 @@ CAPABILITIES = [
         "capability_id": "docker_hub.update_repository",
         "provider": "docker_hub",
         "description": "Edit a repository's short and full descriptions.",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "required": ["namespace", "repository_name"],
@@ -242,7 +239,6 @@ CAPABILITIES = [
         "capability_id": "docker_hub.set_repository_visibility",
         "provider": "docker_hub",
         "description": "Toggle a repository between public and private.",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "required": ["namespace", "repository_name", "is_private"],
@@ -464,7 +460,6 @@ CAPABILITIES = [
         "capability_id": "docker_hub.create_repository_webhook",
         "provider": "docker_hub",
         "description": "Add a push webhook to a repository.",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "required": ["namespace", "repository_name", "name", "webhook_url"],
@@ -557,7 +552,6 @@ CAPABILITIES = [
         "capability_id": "docker_hub.update_personal_access_token",
         "provider": "docker_hub",
         "description": "Rename, activate or deactivate a personal access token.",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "required": ["uuid"],
@@ -636,7 +630,6 @@ CAPABILITIES = [
         "capability_id": "docker_hub.update_repository_immutable_tags",
         "provider": "docker_hub",
         "description": "Turn immutable tags on or off for a repository and set the tag rules.",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "required": ["namespace", "repository_name", "immutable_tags"],
@@ -679,7 +672,6 @@ CAPABILITIES = [
         "capability_id": "docker_hub.assign_repository_team",
         "provider": "docker_hub",
         "description": "Grant an organization team read, write or admin access to a repository.",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "required": ["namespace", "repository_name", "group_id", "permission"],
@@ -719,7 +711,6 @@ CAPABILITIES = [
         "capability_id": "docker_hub.create_org_team",
         "provider": "docker_hub",
         "description": "Create an empty team in an org. Add members and repo access separately.",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "required": ["org_name", "name"],
@@ -741,7 +732,6 @@ CAPABILITIES = [
         "capability_id": "docker_hub.update_org_team",
         "provider": "docker_hub",
         "description": "Rename a team or change its description or org role.",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "required": ["org_name", "team_name"],
@@ -774,7 +764,6 @@ CAPABILITIES = [
         "capability_id": "docker_hub.add_team_member",
         "provider": "docker_hub",
         "description": "Add an org member to a team, giving them the team's repo permissions.",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "required": ["org_name", "team_name", "member"],
@@ -853,7 +842,6 @@ CAPABILITIES = [
         "capability_id": "docker_hub.update_org_member_role",
         "provider": "docker_hub",
         "description": "Change an organization member's role.",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "required": ["org_name", "username", "role"],
@@ -895,7 +883,6 @@ CAPABILITIES = [
         "capability_id": "docker_hub.create_org_invites",
         "provider": "docker_hub",
         "description": "Invite users to an organization by Docker ID or email. Sends invite emails.",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "required": ["org_name", "invitees"],
@@ -924,7 +911,6 @@ CAPABILITIES = [
         "capability_id": "docker_hub.resend_org_invite",
         "provider": "docker_hub",
         "description": "Resend a pending organization invite email.",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "required": ["org_name", "invite_id"],
@@ -959,7 +945,6 @@ CAPABILITIES = [
         "capability_id": "docker_hub.update_org_settings",
         "provider": "docker_hub",
         "description": "Set which images organization members may pull (image access management).",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "required": [
@@ -1019,7 +1004,6 @@ CAPABILITIES = [
         "capability_id": "docker_hub.update_org_access_token",
         "provider": "docker_hub",
         "description": "Change an organization access token's label, resources or active state.",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "required": ["org_name", "access_token_id"],
@@ -1135,3 +1119,8 @@ CAPABILITIES = [
         "required_scopes": [],
     },
 ]
+
+from annotations import ANNOTATIONS
+from clawband_connector import annotations as _annotations
+
+CAPABILITIES = _annotations.apply(CAPABILITIES, ANNOTATIONS)

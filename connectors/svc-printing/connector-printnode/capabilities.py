@@ -228,7 +228,6 @@ CAPABILITIES = [
         "capability_id": "printnode.create_print_job",
         "provider": "printnode",
         "description": "Submit a print job to a printer. Every job is metered and billed against the account.",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -381,7 +380,6 @@ CAPABILITIES = [
         "capability_id": "printnode.create_webhook",
         "provider": "printnode",
         "description": "Create a webhook that posts computer or print job state events to a URL (max 5)",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -404,7 +402,6 @@ CAPABILITIES = [
         "capability_id": "printnode.update_webhook",
         "provider": "printnode",
         "description": "Change a webhook's URL, secret or events",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -472,7 +469,6 @@ CAPABILITIES = [
         "capability_id": "printnode.set_client_download_enabled",
         "provider": "printnode",
         "description": "Enable or disable a PrintNode client version for the account",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -517,7 +513,6 @@ CAPABILITIES = [
         "capability_id": "printnode.create_child_account",
         "provider": "printnode",
         "description": "Create a child account under an Integrator account. API keys in the result are scrubbed.",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -608,7 +603,6 @@ CAPABILITIES = [
         "capability_id": "printnode.set_child_account_state",
         "provider": "printnode",
         "description": "Suspend or reactivate a child account." + _CHILD_ONLY,
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -684,3 +678,8 @@ CAPABILITIES = [
         "required_scopes": [],
     },
 ]
+
+from annotations import ANNOTATIONS
+from clawband_connector import annotations as _annotations
+
+CAPABILITIES = _annotations.apply(CAPABILITIES, ANNOTATIONS)

@@ -392,15 +392,16 @@ class TestDeclarations:
         for cap in CAPABILITIES:
             walk(cap["parameter_schema"])
 
-    def test_writes_are_destructive(self):
+    def test_writes_are_not_read(self):
         reads = ("get_", "list_", "search_")
         read_only_posts = {"generate_invoice_qr_code", "verify_webhook_signature"}
         for cap in CAPABILITIES:
             action = cap["capability_id"].split(".", 1)[1]
-            if action in read_only_posts:
+            if action in read_only_posts or action.startswith(reads):
+                assert cap["effect"] == "read", cap["capability_id"]
                 assert not cap.get("destructive"), cap["capability_id"]
-            elif not action.startswith(reads):
-                assert cap.get("destructive") is True, cap["capability_id"]
+            else:
+                assert cap["effect"] in ("write", "destructive"), cap["capability_id"]
 
 
 # ---- orders (expanded) -----------------------------------------------------

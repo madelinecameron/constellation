@@ -1430,7 +1430,6 @@ CAPABILITIES = [
             "Restore deleted or overwritten assets from backup by public_id. "
             "Requires backups to be enabled."
         ),
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -1455,7 +1454,6 @@ CAPABILITIES = [
             "Restore deleted or overwritten assets from backup by asset_id. "
             "Requires backups to be enabled."
         ),
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -1475,7 +1473,6 @@ CAPABILITIES = [
         "capability_id": "cloudinary.add_related_assets",
         "provider": "cloudinary",
         "description": "Relate an asset (by public_id) to up to 10 other assets.",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -1523,7 +1520,6 @@ CAPABILITIES = [
         "capability_id": "cloudinary.add_related_assets_by_asset_id",
         "provider": "cloudinary",
         "description": "Relate an asset (by asset_id) to up to 10 other assets.",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -1677,7 +1673,6 @@ CAPABILITIES = [
         "capability_id": "cloudinary.rename_folder",
         "provider": "cloudinary",
         "description": "Rename or move a folder (dynamic folder mode only).",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -1736,7 +1731,6 @@ CAPABILITIES = [
         "capability_id": "cloudinary.create_metadata_field",
         "provider": "cloudinary",
         "description": "Create a metadata field. Needs type and label; enum and set fields need datasource_values.",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -1795,7 +1789,6 @@ CAPABILITIES = [
         "capability_id": "cloudinary.update_metadata_datasource",
         "provider": "cloudinary",
         "description": "Add or update list options of an enum or set metadata field.",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -1836,7 +1829,6 @@ CAPABILITIES = [
         "capability_id": "cloudinary.restore_metadata_datasource_entries",
         "provider": "cloudinary",
         "description": "Reactivate previously deleted list options of a metadata field.",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -1857,7 +1849,6 @@ CAPABILITIES = [
         "capability_id": "cloudinary.reorder_metadata_datasource",
         "provider": "cloudinary",
         "description": "Sort the list options of an enum or set metadata field by value.",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -1904,7 +1895,6 @@ CAPABILITIES = [
         "capability_id": "cloudinary.create_metadata_rule",
         "provider": "cloudinary",
         "description": "Create a conditional metadata rule linking two fields.",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -1934,7 +1924,6 @@ CAPABILITIES = [
         "capability_id": "cloudinary.update_metadata_rule",
         "provider": "cloudinary",
         "description": "Update or activate/deactivate a conditional metadata rule.",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -2006,7 +1995,6 @@ CAPABILITIES = [
         "capability_id": "cloudinary.create_upload_preset",
         "provider": "cloudinary",
         "description": "Create an upload preset that bundles upload options under a name.",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -2024,7 +2012,6 @@ CAPABILITIES = [
         "capability_id": "cloudinary.update_upload_preset",
         "provider": "cloudinary",
         "description": "Change an upload preset. Later uploads that name it use the new settings.",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -2079,7 +2066,6 @@ CAPABILITIES = [
         "capability_id": "cloudinary.create_upload_mapping",
         "provider": "cloudinary",
         "description": "Map a folder to a remote URL prefix for lazy auto-upload.",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -2101,7 +2087,6 @@ CAPABILITIES = [
         "capability_id": "cloudinary.update_upload_mapping",
         "provider": "cloudinary",
         "description": "Change the remote URL prefix of an auto-upload folder.",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -2167,7 +2152,6 @@ CAPABILITIES = [
         "capability_id": "cloudinary.create_transformation",
         "provider": "cloudinary",
         "description": "Create a named transformation usable as t_<name> in delivery URLs.",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -2194,7 +2178,6 @@ CAPABILITIES = [
         "capability_id": "cloudinary.update_transformation",
         "provider": "cloudinary",
         "description": "Change a named transformation's definition or strict flag. Derived assets are not regenerated.",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -2250,7 +2233,6 @@ CAPABILITIES = [
         "capability_id": "cloudinary.create_streaming_profile",
         "provider": "cloudinary",
         "description": "Create a custom adaptive streaming profile for HLS or MPEG-DASH.",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -2269,7 +2251,6 @@ CAPABILITIES = [
         "capability_id": "cloudinary.update_streaming_profile",
         "provider": "cloudinary",
         "description": "Replace the renditions of a streaming profile.",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -2315,7 +2296,6 @@ CAPABILITIES = [
         "capability_id": "cloudinary.create_trigger",
         "provider": "cloudinary",
         "description": "Register an https webhook that Cloudinary calls with asset details when an event happens.",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -2339,7 +2319,6 @@ CAPABILITIES = [
         "capability_id": "cloudinary.update_trigger",
         "provider": "cloudinary",
         "description": "Change a trigger's URL, filter, or signing scheme.",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -2477,7 +2456,6 @@ CAPABILITIES = [
         "capability_id": "cloudinary.explode",
         "provider": "cloudinary",
         "description": "Create a derived image for every page of a PDF or frame of an animation.",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -2501,7 +2479,6 @@ CAPABILITIES = [
         "capability_id": "cloudinary.create_multi",
         "provider": "cloudinary",
         "description": "Combine tagged images or image URLs into an animated GIF, video, or PDF.",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -2537,7 +2514,6 @@ CAPABILITIES = [
         "capability_id": "cloudinary.create_text_image",
         "provider": "cloudinary",
         "description": "Generate and store an image that renders a text string.",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -2594,7 +2570,6 @@ CAPABILITIES = [
         "capability_id": "cloudinary.update_metadata",
         "provider": "cloudinary",
         "description": "Set structured metadata values on one or many assets.",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -2644,7 +2619,6 @@ CAPABILITIES = [
         "capability_id": "cloudinary.create_last_access_report",
         "provider": "cloudinary",
         "description": "Start a report of assets by when they were last delivered. Enterprise plan, on request.",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -2973,7 +2947,6 @@ CAPABILITIES = [
         "capability_id": "cloudinary.update_person",
         "provider": "cloudinary",
         "description": "Rename, hide, or change the thumbnail of a People Search person.",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -3054,7 +3027,6 @@ CAPABILITIES = [
         "capability_id": "cloudinary.analyze_asset",
         "provider": "cloudinary",
         "description": "Run an Analyze API model, such as tagging, captioning or moderation, on an asset or URL.",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -3129,7 +3101,6 @@ CAPABILITIES = [
         "capability_id": "cloudinary.generate_image",
         "provider": "cloudinary",
         "description": "Generate an image from a text prompt and store it. Uses Image Generation add-on quota.",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": _GENERATION_PROPS,
@@ -3145,7 +3116,6 @@ CAPABILITIES = [
             "Generate an image from a prompt guided by up to 4 reference images "
             "and store it. Uses add-on quota."
         ),
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -3217,7 +3187,6 @@ CAPABILITIES = [
         "description": (
             "Create an idle live stream and return its ingest URL and stream key."
         ),
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -3236,7 +3205,6 @@ CAPABILITIES = [
         "capability_id": "cloudinary.update_live_stream",
         "provider": "cloudinary",
         "description": "Change a live stream's name or time limits.",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {"live_stream_id": _LIVE_STREAM_ID, **_LIVE_STREAM_PROPS},
@@ -3262,7 +3230,6 @@ CAPABILITIES = [
         "capability_id": "cloudinary.activate_live_stream",
         "provider": "cloudinary",
         "description": "Start a live stream so it accepts input and feeds its outputs.",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {"live_stream_id": _LIVE_STREAM_ID},
@@ -3275,7 +3242,6 @@ CAPABILITIES = [
         "capability_id": "cloudinary.idle_live_stream",
         "provider": "cloudinary",
         "description": "Stop a running live stream and return it to idle.",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {"live_stream_id": _LIVE_STREAM_ID},
@@ -3315,7 +3281,6 @@ CAPABILITIES = [
         "capability_id": "cloudinary.create_live_stream_output",
         "provider": "cloudinary",
         "description": "Add an HLS, archive, or simulcast output to a live stream. Simulcast pushes to another service.",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -3340,7 +3305,6 @@ CAPABILITIES = [
         "capability_id": "cloudinary.update_live_stream_output",
         "provider": "cloudinary",
         "description": "Change the name, destination, stream key, or public_id of an output.",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -3370,3 +3334,8 @@ CAPABILITIES = [
         "scope_options": [],
     },
 ]
+
+from annotations import ANNOTATIONS
+from clawband_connector import annotations as _annotations
+
+CAPABILITIES = _annotations.apply(CAPABILITIES, ANNOTATIONS)

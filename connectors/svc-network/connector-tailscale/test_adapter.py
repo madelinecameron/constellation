@@ -2070,10 +2070,10 @@ class TestCapabilities:
             except ExecutionError as exc:
                 assert "unknown capability" not in exc.message
 
-    def test_writes_are_destructive_and_reads_are_not(self):
+    def test_only_read_only_prefixes_have_read_effect(self):
         for cap in CAPABILITIES:
             read_only = cap["capability_id"].startswith(_READ_ONLY_PREFIXES)
-            assert bool(cap.get("destructive")) is not read_only, cap["capability_id"]
+            assert (cap["effect"] == "read") is read_only, cap["capability_id"]
 
     def test_param_descriptions_are_short_ui_copy(self):
         def walk(node, owner):

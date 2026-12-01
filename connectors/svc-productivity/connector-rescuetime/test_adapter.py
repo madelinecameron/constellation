@@ -615,7 +615,7 @@ class TestCapabilities:
             except ExecutionError as exc:
                 assert "unknown capability" not in exc.message
 
-    def test_writes_are_destructive(self):
+    def test_writes_are_not_read_only(self):
         from capabilities import CAPABILITIES
 
         by_id = {c["capability_id"]: c for c in CAPABILITIES}
@@ -625,5 +625,5 @@ class TestCapabilities:
             "rescuetime.start_focustime",
             "rescuetime.end_focustime",
         ):
-            assert by_id[cid].get("destructive") is True
+            assert by_id[cid]["effect"] == "write"
             assert "Destructive: " in by_id[cid]["description"]

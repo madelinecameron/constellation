@@ -403,7 +403,6 @@ CAPABILITIES = [
         "capability_id": "tailscale.authorize_device",
         "provider": "tailscale",
         "description": "Approve or revoke approval of a device (tailnets with device approval enabled).",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -433,7 +432,6 @@ CAPABILITIES = [
         "capability_id": "tailscale.set_device_name",
         "provider": "tailscale",
         "description": "Rename a device.",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -477,7 +475,6 @@ CAPABILITIES = [
         "capability_id": "tailscale.set_device_key_expiry",
         "provider": "tailscale",
         "description": "Disable or re-enable node key expiry for a device.",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -495,7 +492,6 @@ CAPABILITIES = [
         "capability_id": "tailscale.set_device_ip",
         "provider": "tailscale",
         "description": "Replace a device's Tailscale IPv4 address. Breaks existing connections to it.",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -525,7 +521,6 @@ CAPABILITIES = [
         "capability_id": "tailscale.set_device_posture_attribute",
         "provider": "tailscale",
         "description": "Create or update one custom posture attribute on a device.",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -689,7 +684,6 @@ CAPABILITIES = [
         "capability_id": "tailscale.create_auth_key",
         "provider": "tailscale",
         "description": "Mint a tailnet auth key. The secret is shown once in this response; the backend audit log redacts it.",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -771,7 +765,6 @@ CAPABILITIES = [
         "capability_id": "tailscale.update_user_role",
         "provider": "tailscale",
         "description": "Change a user's tailnet role. A token cannot change its own user's role.",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {"user_id": _USER_ID_PROP, "role": _ROLE_PROP},
@@ -783,7 +776,6 @@ CAPABILITIES = [
         "capability_id": "tailscale.approve_user",
         "provider": "tailscale",
         "description": "Approve a pending user (tailnets with user approval enabled).",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {"user_id": _USER_ID_PROP},
@@ -795,7 +787,6 @@ CAPABILITIES = [
         "capability_id": "tailscale.suspend_user",
         "provider": "tailscale",
         "description": "Suspend a user. Their devices lose tailnet access until restored.",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {"user_id": _USER_ID_PROP},
@@ -807,7 +798,6 @@ CAPABILITIES = [
         "capability_id": "tailscale.restore_user",
         "provider": "tailscale",
         "description": "Restore a suspended user's access.",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {"user_id": _USER_ID_PROP},
@@ -859,7 +849,6 @@ CAPABILITIES = [
         "capability_id": "tailscale.set_dns_preferences",
         "provider": "tailscale",
         "description": "Toggle MagicDNS for the tailnet.",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {"magicDNS": {"type": "boolean"}},
@@ -896,7 +885,6 @@ CAPABILITIES = [
         "capability_id": "tailscale.create_user_invites",
         "provider": "tailscale",
         "description": "Invite users to the tailnet. Returns invite links; emails them when an address is set.",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -948,7 +936,6 @@ CAPABILITIES = [
         "capability_id": "tailscale.resend_user_invite",
         "provider": "tailscale",
         "description": "Email a user invite again. Only for invites created with an email. Limited to once a minute.",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {"user_invite_id": _USER_INVITE_ID_PROP},
@@ -972,7 +959,6 @@ CAPABILITIES = [
         "capability_id": "tailscale.create_device_invites",
         "provider": "tailscale",
         "description": "Create invites to share a device with users outside the tailnet. Returns invite links.",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -1034,7 +1020,6 @@ CAPABILITIES = [
         "capability_id": "tailscale.resend_device_invite",
         "provider": "tailscale",
         "description": "Email a device share invite again. Only for invites created with an email.",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {"device_invite_id": _DEVICE_INVITE_ID_PROP},
@@ -1046,7 +1031,6 @@ CAPABILITIES = [
         "capability_id": "tailscale.accept_device_invite",
         "provider": "tailscale",
         "description": "Accept a device share invite as the token's user, adding the device to their tailnet.",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -1146,7 +1130,6 @@ CAPABILITIES = [
         "capability_id": "tailscale.create_oauth_client",
         "provider": "tailscale",
         "description": "Create an OAuth client trust credential. The client secret is not returned.",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -1162,7 +1145,6 @@ CAPABILITIES = [
         "capability_id": "tailscale.create_federated_identity",
         "provider": "tailscale",
         "description": "Create a workload identity federation credential that trusts an external OIDC issuer.",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -1286,7 +1268,6 @@ CAPABILITIES = [
         "capability_id": "tailscale.update_tailnet_settings",
         "provider": "tailscale",
         "description": "Change tailnet-wide settings. Only the fields you pass are changed.",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -1366,7 +1347,6 @@ CAPABILITIES = [
         "capability_id": "tailscale.update_contact",
         "provider": "tailscale",
         "description": "Change a tailnet contact email. Tailscale emails the new address to verify it.",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -1385,7 +1365,6 @@ CAPABILITIES = [
         "capability_id": "tailscale.resend_contact_verification",
         "provider": "tailscale",
         "description": "Resend the verification email for a tailnet contact.",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {"contact_type": _CONTACT_TYPE_PROP},
@@ -1416,7 +1395,6 @@ CAPABILITIES = [
         "capability_id": "tailscale.create_webhook",
         "provider": "tailscale",
         "description": "Create a webhook endpoint. The signing secret is not returned.",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -1467,7 +1445,6 @@ CAPABILITIES = [
         "capability_id": "tailscale.test_webhook",
         "provider": "tailscale",
         "description": "Send a test event to a webhook endpoint.",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {"endpoint_id": _WEBHOOK_ID_PROP},
@@ -1510,7 +1487,6 @@ CAPABILITIES = [
         "capability_id": "tailscale.create_posture_integration",
         "provider": "tailscale",
         "description": "Connect a device posture provider such as CrowdStrike, Intune or Kandji.",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": _POSTURE_PROPS,
@@ -1522,7 +1498,6 @@ CAPABILITIES = [
         "capability_id": "tailscale.update_posture_integration",
         "provider": "tailscale",
         "description": "Change a device posture integration's settings or credentials.",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -1652,7 +1627,6 @@ CAPABILITIES = [
         "capability_id": "tailscale.set_service_device_approval",
         "provider": "tailscale",
         "description": "Approve or revoke a device as a host of a Tailscale Service.",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -1733,7 +1707,6 @@ CAPABILITIES = [
         "capability_id": "tailscale.set_log_streaming_configuration",
         "provider": "tailscale",
         "description": "Stream configuration or network logs to a SIEM or bucket. Replaces any existing stream.",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -1840,7 +1813,6 @@ CAPABILITIES = [
         "capability_id": "tailscale.create_aws_external_id",
         "provider": "tailscale",
         "description": "Get an AWS external id for S3 role-based log streaming.",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -1896,7 +1868,6 @@ CAPABILITIES = [
         "capability_id": "tailscale.create_oauth_app",
         "provider": "tailscale",
         "description": "Create an OAuth app. The client secret is shown once in this response.",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": _OAUTH_APP_PROPS,
@@ -1956,7 +1927,6 @@ CAPABILITIES = [
         "capability_id": "tailscale.create_organization_tailnet",
         "provider": "tailscale",
         "description": "Create an API-only tailnet. Its OAuth client secret is not returned. Max 10 tailnets per org.",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -1971,3 +1941,8 @@ CAPABILITIES = [
         "required_scopes": [],
     },
 ]
+
+from annotations import ANNOTATIONS
+from clawband_connector import annotations as _annotations
+
+CAPABILITIES = _annotations.apply(CAPABILITIES, ANNOTATIONS)

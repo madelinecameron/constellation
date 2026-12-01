@@ -1695,13 +1695,13 @@ class TestCapabilityDeclarations:
             except ExecutionError as exc:
                 assert "unknown capability" not in exc.message
 
-    def test_routed_writes_are_destructive(self):
+    def test_routed_writes_are_not_read(self):
         from adapter import _ROUTES
         from capabilities import CAPABILITIES
 
         by_id = {c["capability_id"]: c for c in CAPABILITIES}
         for cap_id, route in _ROUTES.items():
-            assert bool(by_id[cap_id].get("destructive")) == (route.method != "GET")
+            assert (by_id[cap_id]["effect"] != "read") == (route.method != "GET")
 
     @pytest.mark.parametrize(
         "capability",
@@ -1729,10 +1729,10 @@ class TestCapabilityDeclarations:
             "aws_secret_access_key",
         }
 
-    def test_every_write_is_destructive(self):
+    def test_only_lists_and_gets_are_read(self):
         from capabilities import CAPABILITIES
 
         for cap in CAPABILITIES:
             verb = cap["capability_id"].split(".", 1)[1].split("_", 1)[0]
             is_read = verb in ("list", "get")
-            assert bool(cap.get("destructive")) != is_read, cap["capability_id"]
+            assert (cap["effect"] == "read") == is_read, cap["capability_id"]

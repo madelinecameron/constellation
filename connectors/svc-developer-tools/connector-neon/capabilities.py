@@ -2,9 +2,7 @@
 
 Neon uses an API-key auth flow with no granular OAuth scopes. Personal API
 keys span every project visible to the user; org-scoped keys scope to the
-owning org. Capability-level deny is the only permissioning lever, so
-destructive capabilities are flagged via ``destructive: True`` to surface
-in the operator UI.
+owning org. Effects and scope roles are in ``annotations.py``.
 """
 
 _PROJECT_ID = {
@@ -624,7 +622,6 @@ CAPABILITIES = [
         "capability_id": "neon.create_project",
         "provider": "neon",
         "description": "Create a Neon project (one Postgres instance with a default branch).",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -762,7 +759,6 @@ CAPABILITIES = [
         "capability_id": "neon.create_branch",
         "provider": "neon",
         "description": "Create a branch from a parent at a point in time (LSN or timestamp).",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "required": ["project_id"],
@@ -821,7 +817,6 @@ CAPABILITIES = [
         "capability_id": "neon.update_branch",
         "provider": "neon",
         "description": "Rename a branch, change its protection or set when it expires.",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "required": ["project_id", "branch_id"],
@@ -870,7 +865,6 @@ CAPABILITIES = [
         "capability_id": "neon.set_default_branch",
         "provider": "neon",
         "description": "Promote a branch to be the project's default.",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "required": ["project_id", "branch_id"],
@@ -885,7 +879,6 @@ CAPABILITIES = [
         "capability_id": "neon.set_branch_protected",
         "provider": "neon",
         "description": "Toggle branch protection (paid plans only; Neon returns tier_required otherwise).",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "required": ["project_id", "branch_id", "protected"],
@@ -950,7 +943,6 @@ CAPABILITIES = [
         "capability_id": "neon.create_database",
         "provider": "neon",
         "description": "Create a Postgres database on a branch.",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "required": ["project_id", "branch_id", "database"],
@@ -1010,7 +1002,6 @@ CAPABILITIES = [
         "capability_id": "neon.create_role",
         "provider": "neon",
         "description": "Create a Postgres role on a branch.",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "required": ["project_id", "branch_id", "role"],
@@ -1098,7 +1089,6 @@ CAPABILITIES = [
         "capability_id": "neon.start_endpoint",
         "provider": "neon",
         "description": "Wake a suspended compute endpoint.",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "required": ["project_id", "endpoint_id"],
@@ -1113,7 +1103,6 @@ CAPABILITIES = [
         "capability_id": "neon.suspend_endpoint",
         "provider": "neon",
         "description": "Suspend a running compute endpoint.",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "required": ["project_id", "endpoint_id"],
@@ -1130,16 +1119,13 @@ CAPABILITIES = [
         "description": "Compose a Postgres connection URI for a role and database on a branch.",
         "parameter_schema": {
             "type": "object",
-            "required": ["project_id", "database_name", "role_name"],
+            "required": ["project_id", "branch_id", "database_name", "role_name"],
             "properties": {
                 "project_id": _PROJECT_ID,
-                "branch_id": {
-                    **_BRANCH_ID,
-                    "description": "Branch id (defaults to the project's default branch).",
-                },
+                "branch_id": _BRANCH_ID,
                 "endpoint_id": {
                     **_ENDPOINT_ID,
-                    "description": "Specific endpoint id (defaults to the branch's primary read_write endpoint).",
+                    "description": "Endpoint id on that branch (defaults to the branch's primary read_write endpoint).",
                 },
                 "database_name": _DATABASE_NAME,
                 "role_name": _ROLE_NAME,
@@ -1300,7 +1286,6 @@ CAPABILITIES = [
         "capability_id": "neon.update_project",
         "provider": "neon",
         "description": "Update project name, retention window, default compute or security settings.",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "required": ["project_id", "project"],
@@ -1338,7 +1323,6 @@ CAPABILITIES = [
         "capability_id": "neon.recover_project",
         "provider": "neon",
         "description": "Recover a deleted project that is still inside its recovery window.",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "required": ["project_id"],
@@ -1366,7 +1350,6 @@ CAPABILITIES = [
         "capability_id": "neon.grant_project_permission",
         "provider": "neon",
         "description": "Share a project with a person by email.",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "required": ["project_id", "email"],
@@ -1423,7 +1406,6 @@ CAPABILITIES = [
         "capability_id": "neon.set_project_member_role",
         "provider": "neon",
         "description": "Set an org member's explicit role on a project.",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "required": ["project_id", "member_id", "role"],
@@ -1525,7 +1507,6 @@ CAPABILITIES = [
         "capability_id": "neon.add_jwks",
         "provider": "neon",
         "description": "Add a JWKS URL so Postgres can verify JWTs from an auth provider.",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "required": ["project_id", "jwks_url", "provider_name"],
@@ -1638,7 +1619,6 @@ CAPABILITIES = [
         "capability_id": "neon.set_project_vpc_endpoint",
         "provider": "neon",
         "description": "Restrict a project to a VPC endpoint, or update its label.",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "required": ["project_id", "vpc_endpoint_id", "label"],
@@ -1832,7 +1812,6 @@ CAPABILITIES = [
         "capability_id": "neon.update_database",
         "provider": "neon",
         "description": "Rename a database or change its owner.",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "required": ["project_id", "branch_id", "database_name", "database"],
@@ -1877,7 +1856,6 @@ CAPABILITIES = [
         "capability_id": "neon.create_anonymized_branch",
         "provider": "neon",
         "description": "Create a branch whose sensitive columns are masked with PostgreSQL Anonymizer.",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "required": ["project_id"],
@@ -1991,7 +1969,6 @@ CAPABILITIES = [
         "capability_id": "neon.create_endpoint",
         "provider": "neon",
         "description": "Create a read-write or read-only compute endpoint on a branch.",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "required": ["project_id", "endpoint"],
@@ -2026,7 +2003,6 @@ CAPABILITIES = [
         "capability_id": "neon.update_endpoint",
         "provider": "neon",
         "description": "Change compute size, suspend timeout, pooling or move it to another branch.",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "required": ["project_id", "endpoint_id", "endpoint"],
@@ -2067,7 +2043,6 @@ CAPABILITIES = [
         "capability_id": "neon.restart_endpoint",
         "provider": "neon",
         "description": "Restart a compute endpoint, dropping open connections.",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "required": ["project_id", "endpoint_id"],
@@ -2093,7 +2068,6 @@ CAPABILITIES = [
         "capability_id": "neon.create_snapshot",
         "provider": "neon",
         "description": "Take a snapshot of a branch now or at a past LSN or time.",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "required": ["project_id", "branch_id"],
@@ -2126,7 +2100,6 @@ CAPABILITIES = [
         "capability_id": "neon.update_snapshot",
         "provider": "neon",
         "description": "Rename a snapshot or change when it expires.",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "required": ["project_id", "snapshot_id"],
@@ -2215,7 +2188,6 @@ CAPABILITIES = [
         "capability_id": "neon.set_backup_schedule",
         "provider": "neon",
         "description": "Replace the automatic snapshot schedule for a branch.",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "required": ["project_id", "branch_id", "schedule"],
@@ -2324,7 +2296,6 @@ CAPABILITIES = [
         "capability_id": "neon.update_org_member",
         "provider": "neon",
         "description": "Change an organization member's role.",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "required": ["org_id", "member_id", "role"],
@@ -2366,7 +2337,6 @@ CAPABILITIES = [
         "capability_id": "neon.create_org_invitations",
         "provider": "neon",
         "description": "Email invitations to join an organization.",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "required": ["org_id", "invitations"],
@@ -2445,7 +2415,6 @@ CAPABILITIES = [
         "capability_id": "neon.set_spending_limit",
         "provider": "neon",
         "description": "Set the monthly spending limit on an organization.",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "required": ["org_id", "spending_limit_cents"],
@@ -2531,7 +2500,6 @@ CAPABILITIES = [
         "capability_id": "neon.set_org_vpc_endpoint",
         "provider": "neon",
         "description": "Register a VPC endpoint with an organization, or update its label.",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "required": ["org_id", "region_id", "vpc_endpoint_id", "label"],
@@ -2693,7 +2661,6 @@ CAPABILITIES = [
         "capability_id": "neon.create_data_api",
         "provider": "neon",
         "description": "Turn on the Neon Data API (REST over PostgREST) for a database.",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "required": ["project_id", "branch_id", "database_name"],
@@ -2734,7 +2701,6 @@ CAPABILITIES = [
         "capability_id": "neon.update_data_api",
         "provider": "neon",
         "description": "Change Data API settings for a database.",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "required": ["project_id", "branch_id", "database_name", "settings"],
@@ -2769,7 +2735,6 @@ CAPABILITIES = [
         "capability_id": "neon.enable_realtime",
         "provider": "neon",
         "description": "Turn on Realtime for a branch, or update its allowed origins.",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "required": ["project_id", "branch_id"],
@@ -2788,7 +2753,6 @@ CAPABILITIES = [
         "capability_id": "neon.disable_realtime",
         "provider": "neon",
         "description": "Turn off Realtime for a branch.",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "required": ["project_id", "branch_id"],
@@ -2964,7 +2928,6 @@ CAPABILITIES = [
         "capability_id": "neon.create_credential",
         "provider": "neon",
         "description": "Issue a scoped branch credential for storage, functions or AI Gateway. Secrets withheld.",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "required": ["project_id", "branch_id", "scopes"],
@@ -3044,7 +3007,6 @@ CAPABILITIES = [
         "capability_id": "neon.create_bucket",
         "provider": "neon",
         "description": "Create an object storage bucket on a branch.",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "required": ["project_id", "branch_id", "name"],
@@ -3150,7 +3112,6 @@ CAPABILITIES = [
         "capability_id": "neon.presign_bucket_object",
         "provider": "neon",
         "description": "Get a short-lived signed URL to upload or download one object in a bucket.",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "required": [
@@ -3218,7 +3179,6 @@ CAPABILITIES = [
         "capability_id": "neon.update_function",
         "provider": "neon",
         "description": "Rename a function.",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "required": ["project_id", "branch_id", "slug", "name"],
@@ -3250,7 +3210,6 @@ CAPABILITIES = [
         "capability_id": "neon.deploy_function",
         "provider": "neon",
         "description": "Redeploy a function's current code with new environment variables or runtime.",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "required": ["project_id", "branch_id", "slug"],
@@ -3297,7 +3256,6 @@ CAPABILITIES = [
         "capability_id": "neon.create_trigger",
         "provider": "neon",
         "description": "Run a function on a cron schedule or after uploads to a bucket.",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "required": ["project_id", "branch_id", "type", "function_slug", "name"],
@@ -3313,7 +3271,6 @@ CAPABILITIES = [
         "capability_id": "neon.update_trigger",
         "provider": "neon",
         "description": "Change, enable or disable a function trigger. Its type cannot change.",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "required": ["project_id", "branch_id", "trigger_id", "type"],
@@ -3365,7 +3322,6 @@ CAPABILITIES = [
         "capability_id": "neon.register_custom_domain",
         "provider": "neon",
         "description": "Point a domain you own at a function. Returns the CNAME target to set in DNS.",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "required": ["project_id", "branch_id", "domain", "function_slug"],
@@ -3409,7 +3365,6 @@ CAPABILITIES = [
         "capability_id": "neon.enable_neon_auth",
         "provider": "neon",
         "description": "Turn on Neon Auth for a branch. Creates the neon_auth schema in the database.",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "required": ["project_id", "branch_id", "auth_provider"],
@@ -3461,7 +3416,6 @@ CAPABILITIES = [
         "capability_id": "neon.add_neon_auth_domain",
         "provider": "neon",
         "description": "Trust a domain for Neon Auth redirect URIs on a branch.",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "required": ["project_id", "branch_id", "domain", "auth_provider"],
@@ -3501,7 +3455,6 @@ CAPABILITIES = [
         "capability_id": "neon.create_neon_auth_user",
         "provider": "neon",
         "description": "Add a user to the Neon Auth directory of a branch.",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "required": ["project_id", "branch_id", "email"],
@@ -3570,7 +3523,6 @@ CAPABILITIES = [
         "capability_id": "neon.add_neon_auth_oauth_provider",
         "provider": "neon",
         "description": "Set up a social sign-in provider such as Google or GitHub for Neon Auth.",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "required": ["project_id", "branch_id", "provider_id"],
@@ -3589,7 +3541,6 @@ CAPABILITIES = [
         "capability_id": "neon.update_neon_auth_oauth_provider",
         "provider": "neon",
         "description": "Change the credentials of a Neon Auth social sign-in provider.",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "required": ["project_id", "branch_id", "provider_id"],
@@ -3631,7 +3582,6 @@ CAPABILITIES = [
         "capability_id": "neon.update_neon_auth_email_password",
         "provider": "neon",
         "description": "Change Neon Auth email and password sign-in settings for a branch.",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "required": ["project_id", "branch_id"],
@@ -3654,7 +3604,6 @@ CAPABILITIES = [
         "capability_id": "neon.update_neon_auth_email_provider",
         "provider": "neon",
         "description": "Set the email server Neon Auth sends mail through: Neon's shared one or your SMTP.",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "required": ["project_id", "branch_id", "type"],
@@ -3700,7 +3649,6 @@ CAPABILITIES = [
         "capability_id": "neon.test_neon_auth_email_provider",
         "provider": "neon",
         "description": "Send a test email through the saved Neon Auth email server.",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "required": ["project_id", "branch_id", "recipient_email"],
@@ -3730,7 +3678,6 @@ CAPABILITIES = [
         "capability_id": "neon.set_neon_auth_allow_localhost",
         "provider": "neon",
         "description": "Allow or block Neon Auth sign-in requests from localhost on a branch.",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "required": ["project_id", "branch_id", "allow_localhost"],
@@ -3759,7 +3706,6 @@ CAPABILITIES = [
         "capability_id": "neon.update_neon_auth_organization_plugin",
         "provider": "neon",
         "description": "Change the Neon Auth organization plugin, which lets app users form teams.",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "required": ["project_id", "branch_id"],
@@ -3796,7 +3742,6 @@ CAPABILITIES = [
         "capability_id": "neon.update_neon_auth_magic_link_plugin",
         "provider": "neon",
         "description": "Change the Neon Auth magic link (passwordless email) plugin on a branch.",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "required": ["project_id", "branch_id"],
@@ -3835,7 +3780,6 @@ CAPABILITIES = [
         "capability_id": "neon.update_neon_auth_phone_number_plugin",
         "provider": "neon",
         "description": "Change the Neon Auth phone number sign-in plugin on a branch.",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "required": ["project_id", "branch_id"],
@@ -3870,7 +3814,6 @@ CAPABILITIES = [
         "capability_id": "neon.update_neon_auth_oauth_provider_plugin",
         "provider": "neon",
         "description": "Change the plugin that makes Neon Auth an OAuth server, including MCP settings.",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "required": ["project_id", "branch_id"],
@@ -3934,7 +3877,6 @@ CAPABILITIES = [
         "capability_id": "neon.create_neon_auth_oauth_client",
         "provider": "neon",
         "description": "Register an OAuth client with Neon Auth. Get its secret with rotate_neon_auth_oauth_client_secret.",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "required": [
@@ -3983,7 +3925,6 @@ CAPABILITIES = [
         "capability_id": "neon.update_neon_auth_oauth_client",
         "provider": "neon",
         "description": "Change, disable or re-enable an OAuth client registered with Neon Auth.",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "required": ["project_id", "branch_id", "client_id"],
@@ -4049,7 +3990,6 @@ CAPABILITIES = [
         "capability_id": "neon.set_neon_auth_webhooks",
         "provider": "neon",
         "description": "Set the URL and events Neon Auth sends webhooks for on a branch.",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "required": ["project_id", "branch_id", "enabled"],
@@ -4091,3 +4031,8 @@ CAPABILITIES = [
         "required_scopes": [],
     },
 ]
+
+from annotations import ANNOTATIONS
+from clawband_connector import annotations as _annotations
+
+CAPABILITIES = _annotations.apply(CAPABILITIES, ANNOTATIONS)

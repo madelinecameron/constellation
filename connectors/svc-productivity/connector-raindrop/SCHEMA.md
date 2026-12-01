@@ -266,10 +266,11 @@ rules applied to these capabilities:
   otherwise delete everything in the collection.
 - `export_raindrops` and `download_backup` return the CSV/HTML body as the
   `content` string. ZIP export is not exposed.
-- Everything that writes, deletes, invites, or sends email is
-  `destructive: True`, including the create/update capabilities,
-  `rename_tag`, `update_raindrops_bulk`, `update_user`, `create_backup` and
-  the highlight writes.
+- Effects live in `annotations.py`. Creates, updates, invites, highlight
+  writes and `create_backup` are `write`. Deletes, merges, `empty_trash`,
+  `sort_collections`, `update_raindrops_bulk` and `update_user` (it can
+  change the account email and replace sidebar groups) are `destructive`.
+  There are no scope roles: collection IDs are integers.
 
 ## Open questions deferred
 

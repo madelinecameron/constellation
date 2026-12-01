@@ -426,7 +426,6 @@ CAPABILITIES = [
             "then submits via EmailSubmission/set with onSuccessUpdateEmail "
             "moving it from drafts to sent."
         ),
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -500,7 +499,6 @@ CAPABILITIES = [
         "capability_id": "fastmail.move_email",
         "provider": "fastmail",
         "description": ("Replace an email's mailboxIds (Email/set update)."),
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -524,7 +522,6 @@ CAPABILITIES = [
         "capability_id": "fastmail.trash_email",
         "provider": "fastmail",
         "description": ("Move an email to the Trash role mailbox."),
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -605,7 +602,6 @@ CAPABILITIES = [
         "description": (
             "Set/clear JMAP keywords on an email ($flagged, $seen, $answered)."
         ),
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -676,7 +672,6 @@ CAPABILITIES += [
         },
         [JMAP_CORE],
         required=["content_base64"],
-        destructive=True,
     ),
     _cap(
         "fastmail.download_blob",
@@ -778,7 +773,6 @@ CAPABILITIES += [
         },
         _MAIL,
         required=["name"],
-        destructive=True,
     ),
     _cap(
         "fastmail.update_mailbox",
@@ -806,7 +800,6 @@ CAPABILITIES += [
         },
         _MAIL,
         required=["mailbox_id"],
-        destructive=True,
     ),
     _cap(
         "fastmail.get_thread",
@@ -935,7 +928,6 @@ CAPABILITIES += [
             },
         },
         _MAIL,
-        destructive=True,
     ),
     _cap(
         "fastmail.update_keywords",
@@ -955,7 +947,6 @@ CAPABILITIES += [
         },
         _MAIL,
         required=["email_id"],
-        destructive=True,
     ),
     _cap(
         "fastmail.update_email_mailboxes",
@@ -975,7 +966,6 @@ CAPABILITIES += [
         },
         _MAIL,
         required=["email_id"],
-        destructive=True,
     ),
     _cap(
         "fastmail.delete_email",
@@ -1043,7 +1033,6 @@ CAPABILITIES += [
         },
         _MAIL,
         required=["blob_id", "mailbox_ids"],
-        destructive=True,
     ),
     _cap(
         "fastmail.parse_email",
@@ -1103,7 +1092,6 @@ CAPABILITIES += [
         },
         [JMAP_CORE, JMAP_SUBMISSION],
         required=["email"],
-        destructive=True,
     ),
     _cap(
         "fastmail.update_identity",
@@ -1111,7 +1099,6 @@ CAPABILITIES += [
         {"identity_id": _IDENTITY_ID_PROP, **_SIGNATURE_PROPS},
         [JMAP_CORE, JMAP_SUBMISSION],
         required=["identity_id"],
-        destructive=True,
     ),
     _cap(
         "fastmail.send_draft",
@@ -1151,7 +1138,6 @@ CAPABILITIES += [
         },
         _SEND,
         required=["email_id", "identity_id"],
-        destructive=True,
     ),
     _cap(
         "fastmail.list_submissions",
@@ -1282,7 +1268,6 @@ CAPABILITIES += [
             },
         },
         _VACATION,
-        destructive=True,
     ),
     _cap(
         "fastmail.list_masked_emails",
@@ -1330,7 +1315,6 @@ CAPABILITIES += [
             },
         },
         _MASKED,
-        destructive=True,
     ),
     _cap(
         "fastmail.update_masked_email",
@@ -1383,7 +1367,6 @@ CAPABILITIES += [
         },
         _CONTACTS,
         required=["name"],
-        destructive=True,
     ),
     _cap(
         "fastmail.update_address_book",
@@ -1408,7 +1391,6 @@ CAPABILITIES += [
         },
         _CONTACTS,
         required=["address_book_id"],
-        destructive=True,
     ),
     _cap(
         "fastmail.list_contacts",
@@ -1481,7 +1463,6 @@ CAPABILITIES += [
         },
         _CONTACTS,
         required=["address_book_ids"],
-        destructive=True,
     ),
     _cap(
         "fastmail.update_contact",
@@ -1497,7 +1478,6 @@ CAPABILITIES += [
         },
         _CONTACTS,
         required=["contact_id"],
-        destructive=True,
     ),
     _cap(
         "fastmail.delete_contact",
@@ -1524,7 +1504,6 @@ CAPABILITIES += [
         },
         [JMAP_CORE],
         required=["from_account_id", "blob_ids"],
-        destructive=True,
     ),
     _cap(
         "fastmail.list_address_book_changes",
@@ -1567,3 +1546,8 @@ CAPABILITIES += [
         destructive=True,
     ),
 ]
+
+from annotations import ANNOTATIONS
+from clawband_connector import annotations as _annotations
+
+CAPABILITIES = _annotations.apply(CAPABILITIES, ANNOTATIONS)

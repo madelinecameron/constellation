@@ -4941,11 +4941,11 @@ class TestCapabilityDeclarations:
         for cap in CAPABILITIES:
             walk(cap["parameter_schema"])
 
-    def test_mutating_routes_are_destructive(self):
+    def test_mutating_routes_are_not_reads(self):
         caps = {c["capability_id"]: c for c in CAPABILITIES}
         for cid, route in _ROUTES.items():
             expected = _DESTRUCTIVE_OVERRIDES.get(cid, route.method != "GET")
-            assert bool(caps[cid].get("destructive")) is expected, cid
+            assert (caps[cid]["effect"] != "read") is expected, cid
 
     def test_parameter_descriptions_are_short_ui_copy(self):
         def walk(node):

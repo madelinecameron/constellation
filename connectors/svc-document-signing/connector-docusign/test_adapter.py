@@ -938,7 +938,7 @@ def _walk_properties(schema):
 
 
 class TestCapabilityDeclarations:
-    def test_destructive_flags(self):
+    def test_effects_match_read_only_actions(self):
         from capabilities import CAPABILITIES
 
         for cap in CAPABILITIES:
@@ -949,7 +949,7 @@ class TestCapabilityDeclarations:
                 or cid in READ_ONLY_VIEWS
                 or cid == "docusign.get_signing_url"
             )
-            assert (cap.get("destructive") is True) == (not read_only), cid
+            assert (cap["effect"] != "read") == (not read_only), cid
 
     def test_every_capability_has_a_handler(self):
         from capabilities import CAPABILITIES

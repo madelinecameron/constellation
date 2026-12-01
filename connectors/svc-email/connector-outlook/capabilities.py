@@ -578,7 +578,6 @@ CAPABILITIES = [
         "capability_id": "outlook.send_message",
         "provider": "outlook",
         "description": ("Send a new email as the signed-in user."),
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -603,7 +602,6 @@ CAPABILITIES = [
         "capability_id": "outlook.reply_message",
         "provider": "outlook",
         "description": ("Reply (or reply-all) to a message."),
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -620,7 +618,6 @@ CAPABILITIES = [
         "capability_id": "outlook.forward_message",
         "provider": "outlook",
         "description": "Forward a message to one or more recipients.",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -645,7 +642,6 @@ CAPABILITIES = [
         "capability_id": "outlook.create_draft",
         "provider": "outlook",
         "description": ("Create a draft message without sending it."),
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -674,7 +670,6 @@ CAPABILITIES = [
         "description": (
             "Patch mutable properties (isRead, flag, categories, body) on a message."
         ),
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -706,7 +701,6 @@ CAPABILITIES = [
         "capability_id": "outlook.send_draft",
         "provider": "outlook",
         "description": ("Send an existing draft message."),
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -751,7 +745,6 @@ CAPABILITIES = [
         "capability_id": "outlook.move_message",
         "provider": "outlook",
         "description": ("Move a message to another folder."),
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -803,7 +796,6 @@ CAPABILITIES = [
         "description": (
             "Create a mail folder, optionally as a child of another folder."
         ),
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -866,7 +858,6 @@ CAPABILITIES = [
         "capability_id": "outlook.add_attachment",
         "provider": "outlook",
         "description": ("Attach a file to a draft message."),
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -994,7 +985,6 @@ CAPABILITIES += [
         },
         ["message_id"],
         _RW_SCOPES,
-        destructive=True,
     ),
     _cap(
         "outlook.create_forward_draft",
@@ -1012,7 +1002,6 @@ CAPABILITIES += [
         },
         ["message_id"],
         _RW_SCOPES,
-        destructive=True,
     ),
     _cap(
         "outlook.purge_message",
@@ -1075,7 +1064,6 @@ CAPABILITIES += [
         },
         ["folder_id", "display_name"],
         _RW_SCOPES,
-        destructive=True,
     ),
     _cap(
         "outlook.move_folder",
@@ -1088,7 +1076,6 @@ CAPABILITIES += [
         },
         ["folder_id", "destination_folder_id"],
         _RW_SCOPES,
-        destructive=True,
     ),
     _cap(
         "outlook.copy_folder",
@@ -1101,7 +1088,6 @@ CAPABILITIES += [
         },
         ["folder_id", "destination_folder_id"],
         _RW_SCOPES,
-        destructive=True,
     ),
     _cap(
         "outlook.delta_folders",
@@ -1139,7 +1125,6 @@ CAPABILITIES += [
         },
         ["display_name", "filter_query", "source_folder_ids"],
         _RW_SCOPES,
-        destructive=True,
     ),
     _cap(
         "outlook.list_rules",
@@ -1161,7 +1146,6 @@ CAPABILITIES += [
         _rule_properties(),
         ["display_name", "actions"],
         _SETTINGS_RW_SCOPES,
-        destructive=True,
     ),
     _cap(
         "outlook.update_rule",
@@ -1169,7 +1153,6 @@ CAPABILITIES += [
         {"rule_id": _rule_id_prop(), **_rule_properties()},
         ["rule_id"],
         _SETTINGS_RW_SCOPES,
-        destructive=True,
     ),
     _cap(
         "outlook.delete_rule",
@@ -1210,7 +1193,6 @@ CAPABILITIES += [
         },
         ["display_name"],
         _SETTINGS_RW_SCOPES,
-        destructive=True,
     ),
     _cap(
         "outlook.update_category",
@@ -1225,7 +1207,6 @@ CAPABILITIES += [
         },
         ["category_id", "color"],
         _SETTINGS_RW_SCOPES,
-        destructive=True,
     ),
     _cap(
         "outlook.delete_category",
@@ -1255,7 +1236,6 @@ CAPABILITIES += [
         },
         ["sender_email", "classify_as"],
         _RW_SCOPES,
-        destructive=True,
     ),
     _cap(
         "outlook.update_focused_override",
@@ -1263,7 +1243,6 @@ CAPABILITIES += [
         {"override_id": _override_id_prop(), "classify_as": _CLASSIFY_AS},
         ["override_id", "classify_as"],
         _RW_SCOPES,
-        destructive=True,
     ),
     _cap(
         "outlook.delete_focused_override",
@@ -1357,7 +1336,6 @@ CAPABILITIES += [
         },
         [],
         _SETTINGS_RW_SCOPES,
-        destructive=True,
     ),
     _cap(
         "outlook.list_supported_languages",
@@ -1443,7 +1421,6 @@ CAPABILITIES += [
         },
         [],
         _SEND_SCOPES,
-        destructive=True,
     ),
     _cap(
         "outlook.create_mime_draft",
@@ -1460,7 +1437,6 @@ CAPABILITIES += [
         },
         [],
         _RW_SCOPES,
-        destructive=True,
     ),
     _cap(
         "outlook.add_item_attachment",
@@ -1516,7 +1492,6 @@ CAPABILITIES += [
         },
         ["message_id", "name", "item_type"],
         _RW_SCOPES,
-        destructive=True,
     ),
     _cap(
         "outlook.update_search_folder",
@@ -1541,7 +1516,6 @@ CAPABILITIES += [
         },
         ["folder_id"],
         _RW_SCOPES,
-        destructive=True,
     ),
     _cap(
         "outlook.get_message_extension",
@@ -1566,7 +1540,6 @@ CAPABILITIES += [
         },
         ["message_id", "extension_name", "data"],
         _RW_SCOPES,
-        destructive=True,
     ),
     _cap(
         "outlook.update_message_extension",
@@ -1578,7 +1551,6 @@ CAPABILITIES += [
         },
         ["message_id", "extension_name", "data"],
         _RW_SCOPES,
-        destructive=True,
     ),
     _cap(
         "outlook.delete_message_extension",
@@ -1629,7 +1601,6 @@ CAPABILITIES += [
         },
         ["message_id", "property_id"],
         _RW_SCOPES,
-        destructive=True,
     ),
     _cap(
         "outlook.purge_folder",
@@ -1677,7 +1648,6 @@ CAPABILITIES += [
         },
         ["folder_id", "property_id"],
         _RW_SCOPES,
-        destructive=True,
     ),
     _cap(
         "outlook.list_notes",
@@ -1725,7 +1695,6 @@ CAPABILITIES += [
         },
         ["body"],
         _NOTES_RW_SCOPES,
-        destructive=True,
     ),
     _cap(
         "outlook.update_note",
@@ -1747,7 +1716,6 @@ CAPABILITIES += [
         },
         ["note_id"],
         _NOTES_RW_SCOPES,
-        destructive=True,
     ),
     _cap(
         "outlook.delete_note",
@@ -1793,7 +1761,6 @@ CAPABILITIES += [
         },
         ["note_id", "name", "content_type", "content_bytes", "content_id"],
         _NOTES_RW_SCOPES,
-        destructive=True,
     ),
     _cap(
         "outlook.delete_note_attachment",
@@ -1987,7 +1954,6 @@ CAPABILITIES += [
         },
         ["mailbox"],
         _SHARED_RW_SCOPES,
-        destructive=True,
     ),
     _cap(
         "outlook.update_shared_message",
@@ -2019,7 +1985,6 @@ CAPABILITIES += [
         },
         ["mailbox", "message_id"],
         _SHARED_RW_SCOPES,
-        destructive=True,
     ),
     _cap(
         "outlook.move_shared_message",
@@ -2033,7 +1998,6 @@ CAPABILITIES += [
         },
         ["mailbox", "message_id", "destination_folder_id"],
         _SHARED_RW_SCOPES,
-        destructive=True,
     ),
     _cap(
         "outlook.copy_shared_message",
@@ -2047,7 +2011,6 @@ CAPABILITIES += [
         },
         ["mailbox", "message_id", "destination_folder_id"],
         _SHARED_RW_SCOPES,
-        destructive=True,
     ),
     _cap(
         "outlook.delete_shared_message",
@@ -2069,7 +2032,6 @@ CAPABILITIES += [
         },
         ["mailbox", "display_name"],
         _SHARED_RW_SCOPES,
-        destructive=True,
     ),
     _cap(
         "outlook.add_shared_attachment",
@@ -2091,7 +2053,6 @@ CAPABILITIES += [
         },
         ["mailbox", "message_id", "name", "content_bytes"],
         _SHARED_RW_SCOPES,
-        destructive=True,
     ),
     _cap(
         "outlook.send_shared_message",
@@ -2112,7 +2073,6 @@ CAPABILITIES += [
         },
         ["mailbox", "to", "subject", "body"],
         _SHARED_SEND_SCOPES,
-        destructive=True,
     ),
     _cap(
         "outlook.reply_shared_message",
@@ -2134,7 +2094,6 @@ CAPABILITIES += [
         },
         ["mailbox", "message_id"],
         _SHARED_SEND_SCOPES,
-        destructive=True,
     ),
     _cap(
         "outlook.forward_shared_message",
@@ -2152,7 +2111,6 @@ CAPABILITIES += [
         },
         ["mailbox", "message_id", "to"],
         _SHARED_SEND_SCOPES,
-        destructive=True,
     ),
     _cap(
         "outlook.send_shared_draft",
@@ -2165,6 +2123,10 @@ CAPABILITIES += [
         },
         ["mailbox", "message_id"],
         _SHARED_SEND_SCOPES,
-        destructive=True,
     ),
 ]
+
+from annotations import ANNOTATIONS
+from clawband_connector import annotations as _annotations
+
+CAPABILITIES = _annotations.apply(CAPABILITIES, ANNOTATIONS)

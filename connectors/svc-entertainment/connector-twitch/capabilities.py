@@ -470,7 +470,6 @@ CAPABILITIES = [
         "capability_id": "twitch.create_clip",
         "provider": "twitch",
         "description": "Create a clip of the current live moment on a channel. Clip is processed async; fetch via list_clips after a few seconds.",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -948,7 +947,6 @@ CAPABILITIES = [
         "capability_id": "twitch.start_raid",
         "provider": "twitch",
         "description": "Raid another channel from the signed-in broadcaster.",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -962,7 +960,6 @@ CAPABILITIES = [
         "capability_id": "twitch.cancel_raid",
         "provider": "twitch",
         "description": "Cancel a pending raid from the signed-in broadcaster.",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {},
@@ -974,7 +971,6 @@ CAPABILITIES = [
         "capability_id": "twitch.ban_user",
         "provider": "twitch",
         "description": "Ban or time-out a user from a channel's chat. Omit duration for permanent ban.",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -996,7 +992,6 @@ CAPABILITIES = [
         "capability_id": "twitch.unban_user",
         "provider": "twitch",
         "description": "Remove a chat ban or time-out.",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -1029,7 +1024,6 @@ CAPABILITIES = [
         "capability_id": "twitch.update_chat_settings",
         "provider": "twitch",
         "description": "Update chat slow/sub-only/follower-only/emote-only/unique-chat settings.",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -1124,7 +1118,6 @@ CAPABILITIES = [
         "capability_id": "twitch.update_automod_settings",
         "provider": "twitch",
         "description": "Replace a channel's AutoMod levels. Send overall_level or individual ones; omitted reset to 0.",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -1207,7 +1200,6 @@ CAPABILITIES = [
         "capability_id": "twitch.resolve_unban_request",
         "provider": "twitch",
         "description": "Approve or deny an unban request. Approving lifts the ban.",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -1250,7 +1242,6 @@ CAPABILITIES = [
         "capability_id": "twitch.add_blocked_term",
         "provider": "twitch",
         "description": "Block a word or phrase from a channel's chat. Adding an existing term returns it unchanged.",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -1312,7 +1303,6 @@ CAPABILITIES = [
         "capability_id": "twitch.add_moderator",
         "provider": "twitch",
         "description": "Make a user a moderator of the signed-in broadcaster's channel. VIPs must lose VIP first.",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {"user_id": _TARGET_USER_ID},
@@ -1359,7 +1349,6 @@ CAPABILITIES = [
         "capability_id": "twitch.add_vip",
         "provider": "twitch",
         "description": "Give a user VIP status in the signed-in broadcaster's channel.",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {"user_id": _TARGET_USER_ID},
@@ -1403,7 +1392,6 @@ CAPABILITIES = [
         "capability_id": "twitch.update_shield_mode_status",
         "provider": "twitch",
         "description": "Turn Shield Mode on or off for a channel.",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -1421,7 +1409,6 @@ CAPABILITIES = [
         "capability_id": "twitch.warn_chat_user",
         "provider": "twitch",
         "description": "Send a warning to a chat user. They must acknowledge it before chatting again.",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -1441,7 +1428,6 @@ CAPABILITIES = [
         "capability_id": "twitch.add_suspicious_user",
         "provider": "twitch",
         "description": "Mark a chat user as suspicious: monitored, or restricted so only mods see their messages.",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -1540,7 +1526,6 @@ CAPABILITIES = [
         "capability_id": "twitch.send_chat_announcement",
         "provider": "twitch",
         "description": "Post a highlighted announcement in a channel's chat. You must be the broadcaster or a mod.",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -1576,7 +1561,6 @@ CAPABILITIES = [
         "capability_id": "twitch.pin_chat_message",
         "provider": "twitch",
         "description": "Pin a chat message. Replaces any message already pinned by a moderator.",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -1600,7 +1584,6 @@ CAPABILITIES = [
         "capability_id": "twitch.update_pinned_chat_message",
         "provider": "twitch",
         "description": "Change how long the pinned chat message stays pinned, counted from now.",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -1624,7 +1607,6 @@ CAPABILITIES = [
         "capability_id": "twitch.unpin_chat_message",
         "provider": "twitch",
         "description": "Unpin the pinned chat message.",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -1661,7 +1643,6 @@ CAPABILITIES = [
         "capability_id": "twitch.update_chat_color",
         "provider": "twitch",
         "description": "Change the signed-in user's chat name color. Hex colors need Turbo or Prime.",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -1700,7 +1681,6 @@ CAPABILITIES = [
         "capability_id": "twitch.create_custom_reward",
         "provider": "twitch",
         "description": "Create a Channel Points custom reward on the signed-in broadcaster's channel.",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -1725,7 +1705,6 @@ CAPABILITIES = [
         "capability_id": "twitch.update_custom_reward",
         "provider": "twitch",
         "description": "Change a custom reward this app created. Send only the fields to change.",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -1842,7 +1821,6 @@ CAPABILITIES = [
         "capability_id": "twitch.start_commercial",
         "provider": "twitch",
         "description": "Run an ad break on the signed-in broadcaster's live stream. Partners and affiliates only.",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -1861,7 +1839,6 @@ CAPABILITIES = [
         "capability_id": "twitch.snooze_next_ad",
         "provider": "twitch",
         "description": "Push the next scheduled mid-roll ad back 5 minutes, if a snooze is available.",
-        "destructive": True,
         "parameter_schema": {"type": "object"},
         "required_scopes": ["channel:manage:ads"],
     },
@@ -1993,7 +1970,6 @@ CAPABILITIES = [
         "capability_id": "twitch.create_clip_from_vod",
         "provider": "twitch",
         "description": "Create a clip from a past broadcast (VOD). The signed-in user must be an editor of the channel.",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -2074,7 +2050,6 @@ CAPABILITIES = [
         "capability_id": "twitch.create_stream_marker",
         "provider": "twitch",
         "description": "Add a marker at the current moment of the signed-in broadcaster's live stream.",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -2120,7 +2095,6 @@ CAPABILITIES = [
         "capability_id": "twitch.create_schedule_segment",
         "provider": "twitch",
         "description": "Add a one-off or weekly recurring broadcast to the signed-in broadcaster's schedule.",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -2159,7 +2133,6 @@ CAPABILITIES = [
         "capability_id": "twitch.update_schedule_segment",
         "provider": "twitch",
         "description": "Change or cancel a broadcast on the signed-in broadcaster's schedule.",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -2259,7 +2232,6 @@ CAPABILITIES = [
         "capability_id": "twitch.update_user_description",
         "provider": "twitch",
         "description": "Change the signed-in user's channel description (About text).",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -2287,7 +2259,6 @@ CAPABILITIES = [
         "capability_id": "twitch.block_user",
         "provider": "twitch",
         "description": "Block a user for the signed-in user. Blocked users cannot whisper or chat to them.",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -2311,7 +2282,6 @@ CAPABILITIES = [
         "capability_id": "twitch.unblock_user",
         "provider": "twitch",
         "description": "Unblock a user the signed-in user blocked.",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -2354,7 +2324,6 @@ CAPABILITIES = [
         "capability_id": "twitch.update_user_extensions",
         "provider": "twitch",
         "description": "Activate, deactivate, or move installed extensions in the signed-in user's slots.",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -2369,7 +2338,6 @@ CAPABILITIES = [
         "capability_id": "twitch.send_whisper",
         "provider": "twitch",
         "description": "Send a private whisper from the signed-in user. Requires a verified phone number on the account.",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -2519,7 +2487,6 @@ CAPABILITIES = [
         "capability_id": "twitch.update_guest_star_settings",
         "provider": "twitch",
         "description": "Change the signed-in broadcaster's Guest Star settings. Beta.",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -2570,7 +2537,6 @@ CAPABILITIES = [
         "capability_id": "twitch.create_guest_star_session",
         "provider": "twitch",
         "description": "Start a Guest Star session on your channel. Host must be in the call UI. Beta.",
-        "destructive": True,
         "parameter_schema": {"type": "object", "properties": {}},
         "required_scopes": ["channel:manage:guest_star"],
     },
@@ -2604,7 +2570,6 @@ CAPABILITIES = [
         "capability_id": "twitch.send_guest_star_invite",
         "provider": "twitch",
         "description": "Invite a user to a Guest Star session in progress. Beta.",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -2639,7 +2604,6 @@ CAPABILITIES = [
         "capability_id": "twitch.assign_guest_star_slot",
         "provider": "twitch",
         "description": "Put an invited guest who is ready to join into a Guest Star slot. Beta.",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -2659,7 +2623,6 @@ CAPABILITIES = [
         "capability_id": "twitch.update_guest_star_slot",
         "provider": "twitch",
         "description": "Move a guest to another Guest Star slot. A guest already in that slot is swapped. Beta.",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -2703,7 +2666,6 @@ CAPABILITIES = [
         "capability_id": "twitch.update_guest_star_slot_settings",
         "provider": "twitch",
         "description": "Change a Guest Star slot's audio, video, live state, or volume. Beta.",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -2734,3 +2696,8 @@ CAPABILITIES = [
         "required_scopes": ["moderator:manage:guest_star"],
     },
 ]
+
+from annotations import ANNOTATIONS
+from clawband_connector import annotations as _annotations
+
+CAPABILITIES = _annotations.apply(CAPABILITIES, ANNOTATIONS)

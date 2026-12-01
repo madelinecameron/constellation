@@ -235,7 +235,6 @@ CAPABILITIES = [
     {
         "capability_id": "raindrop.create_collection",
         "provider": "raindrop",
-        "destructive": True,
         "description": "Create a new collection (optionally nested under parent_id).",
         "parameter_schema": {
             "type": "object",
@@ -262,7 +261,6 @@ CAPABILITIES = [
     {
         "capability_id": "raindrop.update_collection",
         "provider": "raindrop",
-        "destructive": True,
         "description": "Rename, move, or reconfigure a collection.",
         "parameter_schema": {
             "type": "object",
@@ -362,7 +360,6 @@ CAPABILITIES = [
     {
         "capability_id": "raindrop.create_raindrop",
         "provider": "raindrop",
-        "destructive": True,
         "description": "Save a new bookmark.",
         "parameter_schema": {
             "type": "object",
@@ -411,7 +408,6 @@ CAPABILITIES = [
     {
         "capability_id": "raindrop.create_raindrops_bulk",
         "provider": "raindrop",
-        "destructive": True,
         "description": "Create up to 100 bookmarks in one call.",
         "parameter_schema": {
             "type": "object",
@@ -450,7 +446,6 @@ CAPABILITIES = [
     {
         "capability_id": "raindrop.update_raindrop",
         "provider": "raindrop",
-        "destructive": True,
         "description": "Edit title, tags, collection, note, or excerpt on one bookmark.",
         "parameter_schema": {
             "type": "object",
@@ -590,7 +585,6 @@ CAPABILITIES = [
     {
         "capability_id": "raindrop.rename_tag",
         "provider": "raindrop",
-        "destructive": True,
         "description": "Rename a tag everywhere it's used.",
         "parameter_schema": {
             "type": "object",
@@ -780,7 +774,6 @@ CAPABILITIES = [
     {
         "capability_id": "raindrop.expand_collections",
         "provider": "raindrop",
-        "destructive": True,
         "description": "Expand or collapse every collection in the sidebar.",
         "parameter_schema": {
             "type": "object",
@@ -858,7 +851,6 @@ CAPABILITIES = [
     {
         "capability_id": "raindrop.share_collection",
         "provider": "raindrop",
-        "destructive": True,
         "description": "Invite people by email to collaborate on a collection.",
         "parameter_schema": {
             "type": "object",
@@ -917,7 +909,6 @@ CAPABILITIES = [
     {
         "capability_id": "raindrop.update_collaborator",
         "provider": "raindrop",
-        "destructive": True,
         "description": "Change a collaborator's access level on a shared collection.",
         "parameter_schema": {
             "type": "object",
@@ -956,7 +947,6 @@ CAPABILITIES = [
     {
         "capability_id": "raindrop.accept_collection_invite",
         "provider": "raindrop",
-        "destructive": True,
         "description": "Join a shared collection using the token from an invitation email.",
         "parameter_schema": {
             "type": "object",
@@ -1136,7 +1126,6 @@ CAPABILITIES = [
     {
         "capability_id": "raindrop.add_highlight",
         "provider": "raindrop",
-        "destructive": True,
         "description": "Add a text highlight to a bookmark.",
         "parameter_schema": {
             "type": "object",
@@ -1163,7 +1152,6 @@ CAPABILITIES = [
     {
         "capability_id": "raindrop.update_highlight",
         "provider": "raindrop",
-        "destructive": True,
         "description": "Change the note or color of an existing highlight.",
         "parameter_schema": {
             "type": "object",
@@ -1241,7 +1229,6 @@ CAPABILITIES = [
     {
         "capability_id": "raindrop.create_backup",
         "provider": "raindrop",
-        "destructive": True,
         "description": "Start a new backup. Raindrop emails the user when it is ready.",
         "parameter_schema": {"type": "object", "properties": {}},
         "required_scopes": [],
@@ -1271,3 +1258,8 @@ CAPABILITIES = [
         "required_scopes": [],
     },
 ]
+
+from annotations import ANNOTATIONS
+from clawband_connector import annotations as _annotations
+
+CAPABILITIES = _annotations.apply(CAPABILITIES, ANNOTATIONS)

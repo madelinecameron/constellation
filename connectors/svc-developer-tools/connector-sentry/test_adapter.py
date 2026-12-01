@@ -1108,7 +1108,7 @@ class TestCapabilityRegistry:
                     result = _make_adapter().execute(source, deps, CREDS)
                 assert key in result, (source, key)
 
-    def test_write_capabilities_are_destructive(self):
+    def test_write_capabilities_are_not_read_only(self):
         from capabilities import CAPABILITIES
 
         prefixes = (
@@ -1125,7 +1125,7 @@ class TestCapabilityRegistry:
         for cap in CAPABILITIES:
             action = cap["capability_id"].split(".", 1)[1]
             if action.startswith(prefixes):
-                assert cap.get("destructive") is True, cap["capability_id"]
+                assert cap["effect"] in ("write", "destructive"), cap["capability_id"]
 
 
 P = "/projects/my-org/web"
@@ -1768,10 +1768,15 @@ RELEASE_CASES = [
     },
     {
         "cap": "sentry.update_release_file",
-        "params": {"version": "web@2.3.4", "file_id": "f1", "name": "~/main.js"},
+        "params": {
+            "version": "web@2.3.4",
+            "file_id": "f1",
+            "name": "~/main.js",
+            "project_slug": "web",
+        },
         "response": {"id": "f1", "name": "~/main.js"},
         "method": "PUT",
-        "path": f"{R}/files/f1/",
+        "path": f"{P}/releases/web%402.3.4/files/f1/",
         "body": {"name": "~/main.js"},
         "result": {"file": {"id": "f1", "name": "~/main.js"}},
     },

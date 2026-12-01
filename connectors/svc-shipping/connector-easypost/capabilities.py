@@ -718,7 +718,6 @@ BATCH_CAPABILITIES = [
             },
         },
         required=["batch_id", "shipment_ids"],
-        destructive=True,
     ),
     _cap(
         "easypost.remove_batch_shipments",
@@ -1026,7 +1025,6 @@ CLAIM_CAPABILITIES = [
             ),
         },
         required=["tracking_code", "type", "amount", "description", "contact_email"],
-        destructive=True,
     ),
     _cap(
         "easypost.list_claims",
@@ -1073,7 +1071,6 @@ CLAIM_CAPABILITIES = [
             ),
         },
         required=["claim_id", "idempotency_key"],
-        destructive=True,
     ),
     _cap(
         "easypost.get_claim_payout_report",
@@ -1134,7 +1131,6 @@ USPS_CLAIM_CAPABILITIES = [
             "shipment_id": _shipment_id_prop(),
         },
         required=["tracking_code"],
-        destructive=True,
     ),
     _cap(
         "easypost.submit_usps_claim_evidence",
@@ -1241,7 +1237,6 @@ WEBHOOK_CAPABILITIES = [
             "custom_headers": _CUSTOM_HEADERS,
         },
         required=["url"],
-        destructive=True,
     ),
     _cap(
         "easypost.list_webhooks",
@@ -1263,7 +1258,6 @@ WEBHOOK_CAPABILITIES = [
             "custom_headers": _CUSTOM_HEADERS,
         },
         required=["webhook_id"],
-        destructive=True,
     ),
     _cap(
         "easypost.delete_webhook",
@@ -1357,7 +1351,6 @@ END_SHIPPER_CAPABILITIES = [
         "Replace an end shipper's address. All required fields must be sent.",
         {"end_shipper_id": _end_shipper_id_prop(), **_END_SHIPPER_FIELDS},
         required=["end_shipper_id", *_END_SHIPPER_REQUIRED],
-        destructive=True,
     ),
 ]
 
@@ -1404,7 +1397,6 @@ CARRIER_CAPABILITIES = [
             },
         },
         required=["type", "credentials"],
-        destructive=True,
     ),
     _cap(
         "easypost.update_carrier_account",
@@ -1424,7 +1416,6 @@ CARRIER_CAPABILITIES = [
             },
         },
         required=["carrier_account_id"],
-        destructive=True,
     ),
     _cap(
         "easypost.delete_carrier_account",
@@ -1503,7 +1494,6 @@ USER_CAPABILITIES = [
                 "Wallet balance in USD that triggers auto-recharge."
             ),
         },
-        destructive=True,
     ),
     _cap(
         "easypost.update_brand",
@@ -1519,14 +1509,12 @@ USER_CAPABILITIES = [
             "theme": _str("Theme template.", enum=["theme1", "theme2"]),
         },
         required=["user_id"],
-        destructive=True,
     ),
     _cap(
         "easypost.create_child_user",
         "Create a child user. API key values are masked in the response. "
         "Production key only.",
         {"name": _str("Child user name; generated when omitted.")},
-        destructive=True,
     ),
     _cap(
         "easypost.list_child_users",
@@ -1554,14 +1542,12 @@ USER_CAPABILITIES = [
         "Re-enable a disabled API key. Production key only.",
         {"api_key_id": _api_key_id_prop()},
         required=["api_key_id"],
-        destructive=True,
     ),
     _cap(
         "easypost.disable_api_key",
         "Disable an API key so requests made with it fail. Production key only.",
         {"api_key_id": _api_key_id_prop()},
         required=["api_key_id"],
-        destructive=True,
     ),
     _cap(
         "easypost.delete_api_key",
@@ -1628,3 +1614,8 @@ CAPABILITIES = [
     *USER_CAPABILITIES,
     *BILLING_CAPABILITIES,
 ]
+
+from annotations import ANNOTATIONS
+from clawband_connector import annotations as _annotations
+
+CAPABILITIES = _annotations.apply(CAPABILITIES, ANNOTATIONS)

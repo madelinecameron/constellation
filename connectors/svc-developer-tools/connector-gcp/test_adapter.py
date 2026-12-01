@@ -1171,7 +1171,7 @@ class TestCapabilityDeclarations:
                 assert len(desc) <= 100, (cap["capability_id"], name)
                 assert "—" not in desc and "–" not in desc
 
-    def test_writes_on_full_scope_are_flagged(self):
+    def test_writes_are_not_read(self):
         read_verbs = (
             "list",
             "get",
@@ -1186,8 +1186,8 @@ class TestCapabilityDeclarations:
             if cap["capability_id"] in _LEGACY_IDS:
                 continue
             verb = cap["capability_id"].split(".")[-1]
-            if not verb.startswith(read_verbs):
-                assert cap.get("destructive") is True, cap["capability_id"]
+            if not verb.startswith(read_verbs) and verb != "encrypt":
+                assert cap["effect"] != "read", cap["capability_id"]
 
     @patch("adapter.requests.Session.request")
     def test_every_capability_has_handler(self, mock_request):
@@ -1221,15 +1221,12 @@ class TestCapabilityDeclarations:
                     url,
                 )
 
-    def test_destructive_legacy_writes(self):
-        flagged = {c["capability_id"] for c in self.caps if c.get("destructive")}
-        for cap_id in (
-            "gcp.storage.delete_object",
-            "gcp.compute.start_instance",
-            "gcp.compute.stop_instance",
-            "gcp.bigquery.query",
-        ):
-            assert cap_id in flagged, cap_id
+    def test_legacy_write_effects(self):
+        effects = {c["capability_id"]: c["effect"] for c in self.caps}
+        assert effects["gcp.storage.delete_object"] == "destructive"
+        assert effects["gcp.bigquery.query"] == "destructive"
+        assert effects["gcp.compute.start_instance"] == "write"
+        assert effects["gcp.compute.stop_instance"] == "write"
 
 
 # APIs whose discovery docs accept cloud-platform.read-only, with the paths

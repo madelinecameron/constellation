@@ -786,7 +786,6 @@ CAPABILITIES = [
         "capability_id": "square.create_customer",
         "provider": "square",
         "description": "Create a customer profile",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -923,7 +922,6 @@ CAPABILITIES += [
         "capability_id": "square.create_location",
         "provider": "square",
         "description": "Create a new Square location for the merchant",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": _props(
@@ -941,7 +939,6 @@ CAPABILITIES += [
         "capability_id": "square.update_location",
         "provider": "square",
         "description": "Update fields on an existing Square location",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": _props(
@@ -1117,7 +1114,7 @@ CAPABILITIES += [
                 },
                 idempotency_key=_IDEMPOTENCY_KEY,
             ),
-            "required": ["source_id", "amount_money"],
+            "required": ["source_id", "amount_money", "location_id"],
         },
         "required_scopes": [SCOPE_PAYMENTS_WRITE],
         "scope_options": _SCOPE_OPTIONS,
@@ -1292,7 +1289,6 @@ CAPABILITIES += [
         "capability_id": "square.create_card",
         "provider": "square",
         "description": "Save a card on file for a customer from a payment token or payment id",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": _props(
@@ -1494,7 +1490,6 @@ CAPABILITIES += [
         "capability_id": "square.create_dispute_evidence_text",
         "provider": "square",
         "description": "Attach text evidence to a dispute",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": _props(
@@ -1594,16 +1589,24 @@ _PAYMENT_LINK_ID = {
 }
 
 
-def _write(capability_id: str, description: str, scopes: list[str], **schema) -> dict:
-    return {
+def _write(
+    capability_id: str,
+    description: str,
+    scopes: list[str],
+    destructive: bool = False,
+    **schema,
+) -> dict:
+    cap = {
         "capability_id": capability_id,
         "provider": "square",
         "description": description,
-        "destructive": True,
         "parameter_schema": {"type": "object", **schema},
         "required_scopes": scopes,
         "scope_options": _SCOPE_OPTIONS,
     }
+    if destructive:
+        cap["destructive"] = True
+    return cap
 
 
 CAPABILITIES += [
@@ -1686,6 +1689,7 @@ CAPABILITIES += [
         "square.pay_order",
         "Pay an order with approved payments, or close a zero-total order (money mover)",
         [SCOPE_ORDERS_WRITE, SCOPE_PAYMENTS_WRITE],
+        destructive=True,
         properties=_props(
             order_id=_ORDER_ID,
             order_version={
@@ -1761,6 +1765,7 @@ CAPABILITIES += [
         "square.delete_payment_link",
         "Delete a payment link and cancel its unpaid order",
         [SCOPE_ORDERS_WRITE, SCOPE_ORDERS_READ],
+        destructive=True,
         properties=_props(payment_link_id=_PAYMENT_LINK_ID),
         required=["payment_link_id"],
     ),
@@ -1904,6 +1909,7 @@ CAPABILITIES += [
         "square.delete_invoice",
         "Delete a draft invoice and close its order",
         [SCOPE_INVOICES_WRITE, SCOPE_ORDERS_WRITE],
+        destructive=True,
         properties=_props(invoice_id=_INVOICE_ID, version=_INVOICE_VERSION),
         required=["invoice_id"],
     ),
@@ -1911,6 +1917,7 @@ CAPABILITIES += [
         "square.cancel_invoice",
         "Cancel a published invoice so it can no longer be paid",
         [SCOPE_INVOICES_WRITE, SCOPE_ORDERS_WRITE],
+        destructive=True,
         properties=_props(invoice_id=_INVOICE_ID, version=_INVOICE_VERSION),
         required=["invoice_id", "version"],
     ),
@@ -1918,6 +1925,7 @@ CAPABILITIES += [
         "square.publish_invoice",
         "Publish a draft invoice; emails the customer or charges a card on file",
         [SCOPE_INVOICES_WRITE, SCOPE_ORDERS_WRITE],
+        destructive=True,
         properties=_props(
             invoice_id=_INVOICE_ID,
             version=_INVOICE_VERSION,
@@ -1929,6 +1937,7 @@ CAPABILITIES += [
         "square.delete_invoice_attachment",
         "Remove a file attachment from an invoice",
         [SCOPE_INVOICES_WRITE],
+        destructive=True,
         properties=_props(
             invoice_id=_INVOICE_ID,
             attachment_id={
@@ -1999,6 +2008,7 @@ CAPABILITIES += [
         "square.create_subscription",
         "Enroll a customer in a subscription plan (recurring money mover)",
         _SUBSCRIPTION_BILLING_SCOPES,
+        destructive=True,
         properties=_props(
             location_id=_LOCATION_ID,
             customer_id=_CUSTOMER_ID,
@@ -2061,6 +2071,7 @@ CAPABILITIES += [
         "square.cancel_subscription",
         "Schedule a subscription to cancel at the end of the current billing period",
         [SCOPE_SUBSCRIPTIONS_WRITE],
+        destructive=True,
         properties=_props(subscription_id=_SUBSCRIPTION_ID),
         required=["subscription_id"],
     ),
@@ -2153,6 +2164,7 @@ CAPABILITIES += [
         "square.delete_subscription_action",
         "Delete a scheduled action such as a pending pause or cancel",
         [SCOPE_SUBSCRIPTIONS_WRITE],
+        destructive=True,
         properties=_props(
             subscription_id=_SUBSCRIPTION_ID,
             action_id={
@@ -2251,6 +2263,7 @@ CAPABILITIES += [
         "square.delete_customer",
         "Delete a customer profile",
         [SCOPE_CUSTOMERS_WRITE],
+        destructive=True,
         properties=_props(
             customer_id=_CUSTOMER_ID,
             version={
@@ -2290,6 +2303,7 @@ CAPABILITIES += [
         "square.bulk_delete_customers",
         "Delete up to 100 customer profiles in one call",
         [SCOPE_CUSTOMERS_WRITE],
+        destructive=True,
         properties=_props(customer_ids=_CUSTOMER_IDS),
         required=["customer_ids"],
     ),
@@ -2338,6 +2352,7 @@ CAPABILITIES += [
         "square.delete_customer_group",
         "Delete a customer group; customers in it are kept",
         [SCOPE_CUSTOMERS_WRITE],
+        destructive=True,
         properties=_props(group_id=_GROUP_ID),
         required=["group_id"],
     ),
@@ -2522,6 +2537,7 @@ CAPABILITIES += [
         "square.delete_catalog_object",
         "Delete a catalog object and its children, such as an item's variations",
         [SCOPE_ITEMS_WRITE],
+        destructive=True,
         properties=_props(object_id=_CATALOG_OBJECT_ID),
         required=["object_id"],
     ),
@@ -2529,6 +2545,7 @@ CAPABILITIES += [
         "square.batch_delete_catalog_objects",
         "Delete several catalog objects and their children in one call",
         [SCOPE_ITEMS_WRITE],
+        destructive=True,
         properties=_props(object_ids=_CATALOG_OBJECT_IDS),
         required=["object_ids"],
     ),
@@ -2739,6 +2756,7 @@ CAPABILITIES += [
         "square.create_terminal_checkout",
         "Send a checkout to a paired Square Terminal to collect payment (money mover)",
         [SCOPE_PAYMENTS_WRITE],
+        destructive=True,
         properties=_props(
             checkout={
                 "type": "object",
@@ -2765,6 +2783,7 @@ CAPABILITIES += [
         "square.cancel_terminal_checkout",
         "Cancel a Terminal checkout request that has not completed",
         [SCOPE_PAYMENTS_WRITE],
+        destructive=True,
         properties=_props(checkout_id=_TERMINAL_CHECKOUT_ID),
         required=["checkout_id"],
     ),
@@ -2779,6 +2798,7 @@ CAPABILITIES += [
         "square.create_terminal_refund",
         "Send an Interac refund to a paired Square Terminal (money mover)",
         [SCOPE_PAYMENTS_WRITE],
+        destructive=True,
         properties=_props(
             refund={
                 "type": "object",
@@ -2805,6 +2825,7 @@ CAPABILITIES += [
         "square.cancel_terminal_refund",
         "Cancel a Terminal refund request that has not completed",
         [SCOPE_PAYMENTS_WRITE],
+        destructive=True,
         properties=_props(terminal_refund_id=_TERMINAL_REFUND_ID),
         required=["terminal_refund_id"],
     ),
@@ -2850,6 +2871,7 @@ CAPABILITIES += [
         "square.cancel_terminal_action",
         "Cancel a Terminal action that has not completed",
         [SCOPE_PAYMENTS_WRITE],
+        destructive=True,
         properties=_props(action_id=_TERMINAL_ACTION_ID),
         required=["action_id"],
     ),
@@ -3041,6 +3063,7 @@ CAPABILITIES += [
         "square.create_gift_card_activity",
         "Activate, load, redeem, adjust or block a gift card (money mover)",
         [SCOPE_GIFTCARDS_WRITE],
+        destructive=True,
         properties=_props(
             gift_card_activity={
                 "type": "object",
@@ -3226,6 +3249,7 @@ CAPABILITIES += [
         "square.cancel_loyalty_promotion",
         "Cancel an active or scheduled loyalty promotion",
         [SCOPE_LOYALTY_WRITE],
+        destructive=True,
         properties=_props(
             program_id=_LOYALTY_PROGRAM_ID, promotion_id=_LOYALTY_PROMOTION_ID
         ),
@@ -3271,6 +3295,7 @@ CAPABILITIES += [
         "square.delete_loyalty_reward",
         "Delete an issued reward and return its points to the account",
         [SCOPE_LOYALTY_WRITE],
+        destructive=True,
         properties=_props(reward_id=_LOYALTY_REWARD_ID),
         required=["reward_id"],
     ),
@@ -3450,6 +3475,7 @@ CAPABILITIES += [
         "square.update_wage_setting",
         "Replace a team member's job assignments and pay rates",
         [SCOPE_EMPLOYEES_WRITE],
+        destructive=True,
         properties=_props(
             team_member_id=_TEAM_MEMBER_ID,
             wage_setting={
@@ -3503,6 +3529,7 @@ CAPABILITIES += [
         "square.delete_break_type",
         "Delete a break type",
         [SCOPE_TIMECARDS_SETTINGS_WRITE],
+        destructive=True,
         properties=_props(break_type_id=_BREAK_TYPE_ID),
         required=["break_type_id"],
     ),
@@ -3600,6 +3627,7 @@ CAPABILITIES += [
         "square.delete_timecard",
         "Delete a timecard",
         [SCOPE_TIMECARDS_WRITE],
+        destructive=True,
         properties=_props(timecard_id=_TIMECARD_ID),
         required=["timecard_id"],
     ),
@@ -3774,6 +3802,7 @@ CAPABILITIES += [
         "square.cancel_booking",
         "Cancel a booking",
         _BOOKINGS_WRITE,
+        destructive=True,
         properties=_props(
             booking_id=_BOOKING_ID,
             booking_version={
@@ -4030,6 +4059,7 @@ CAPABILITIES += [
         "square.delete_transfer_order",
         "Delete a draft transfer order",
         [SCOPE_INVENTORY_WRITE],
+        destructive=True,
         properties=_props(
             transfer_order_id=_TRANSFER_ORDER_ID, version=_TRANSFER_ORDER_VERSION
         ),
@@ -4065,6 +4095,7 @@ CAPABILITIES += [
         "square.cancel_transfer_order",
         "Cancel a started transfer order and return unreceived stock",
         _TRANSFER_SCOPES,
+        destructive=True,
         properties=_props(
             transfer_order_id=_TRANSFER_ORDER_ID,
             version=_TRANSFER_ORDER_VERSION,
@@ -4131,6 +4162,7 @@ CAPABILITIES += [
         "square.delete_inventory_adjustment_reason",
         "Soft delete a custom inventory adjustment reason",
         [SCOPE_INVENTORY_WRITE],
+        destructive=True,
         properties=_props(custom_reason_id=_CUSTOM_REASON_ID),
         required=["custom_reason_id"],
     ),
@@ -4246,6 +4278,7 @@ CAPABILITIES += [
         "square.delete_snippet",
         "Remove this app's code snippet from a Square Online site",
         [SCOPE_ONLINE_STORE_SNIPPETS_WRITE],
+        destructive=True,
         properties=_props(site_id=_SITE_ID),
         required=["site_id"],
     ),
@@ -4319,6 +4352,7 @@ CAPABILITIES += [
         "square.disable_bank_account",
         "Disable a bank account on file so it can no longer be charged",
         [SCOPE_BANK_ACCOUNTS_WRITE],
+        destructive=True,
         properties=_props(
             bank_account_id={
                 "type": "string",
@@ -4463,6 +4497,7 @@ def _custom_attribute_capabilities(
             f"square.delete_{owner}_custom_attribute_definition",
             f"Delete a {noun} custom attribute definition and every value set for it",
             write,
+            destructive=True,
             properties=_props(key=_CUSTOM_ATTRIBUTE_KEY),
             required=["key"],
         ),
@@ -4519,6 +4554,7 @@ def _custom_attribute_capabilities(
             f"square.delete_{owner}_custom_attribute",
             f"Remove a custom attribute value from a {noun}",
             write,
+            destructive=True,
             properties=_props(**{owner_param: owner_id}, key=_CUSTOM_ATTRIBUTE_KEY),
             required=[owner_param, "key"],
         ),
@@ -4536,6 +4572,7 @@ def _custom_attribute_capabilities(
                 f"square.bulk_delete_{owner}_custom_attributes",
                 f"Remove custom attribute values from many {noun}s in one call",
                 write,
+                destructive=True,
                 properties=_props(
                     values={
                         "type": "object",
@@ -4562,3 +4599,8 @@ def _attach_scope_options() -> None:
 
 
 _attach_scope_options()
+
+from annotations import ANNOTATIONS
+from clawband_connector import annotations as _annotations
+
+CAPABILITIES = _annotations.apply(CAPABILITIES, ANNOTATIONS)

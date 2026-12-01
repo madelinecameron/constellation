@@ -177,7 +177,6 @@ CAPABILITIES = [
         "capability_id": "netlify.deploys.rollback",
         "provider": "netlify",
         "description": "Publish a previous deploy again; same call as netlify.deploys.restore",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -354,7 +353,6 @@ CAPABILITIES = [
         "capability_id": "netlify.sites.update",
         "provider": "netlify",
         "description": "Update site settings (build_settings, custom_domain, branch_deploy_custom_domain). Destructive.",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -395,7 +393,6 @@ CAPABILITIES = [
         "capability_id": "netlify.deploys.restore",
         "provider": "netlify",
         "description": "Restore (publish) a previous deploy. Destructive.",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -417,7 +414,6 @@ CAPABILITIES = [
         "capability_id": "netlify.deploys.cancel",
         "provider": "netlify",
         "description": "Cancel a pending/building deploy. Destructive.",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -532,7 +528,6 @@ CAPABILITIES = [
         "capability_id": "netlify.dns_zones.create_record",
         "provider": "netlify",
         "description": "Create a DNS record in a zone. Destructive.",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -630,7 +625,6 @@ CAPABILITIES = [
         "capability_id": "netlify.notifications.create",
         "provider": "netlify",
         "description": "Create an outgoing notification hook. Destructive.",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -858,7 +852,6 @@ CAPABILITIES = [
         "capability_id": "netlify.members.add",
         "provider": "netlify",
         "description": "Invite a person to a Netlify team by email",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -881,7 +874,6 @@ CAPABILITIES = [
         "capability_id": "netlify.members.update",
         "provider": "netlify",
         "description": "Change a team member's role or site access",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -935,7 +927,6 @@ CAPABILITIES = [
         "capability_id": "netlify.sites.create",
         "provider": "netlify",
         "description": "Create a new Netlify site, optionally inside a specific team",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -987,7 +978,6 @@ CAPABILITIES = [
         "capability_id": "netlify.sites.enable",
         "provider": "netlify",
         "description": "Re-enable a disabled site",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {"site_id": _site_id()},
@@ -999,7 +989,6 @@ CAPABILITIES = [
         "capability_id": "netlify.sites.disable",
         "provider": "netlify",
         "description": "Disable a site so it stops serving traffic",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -1029,7 +1018,6 @@ CAPABILITIES = [
         "capability_id": "netlify.sites.rollback",
         "provider": "netlify",
         "description": "Roll the production deploy back to the previous published deploy",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {"site_id": _site_id()},
@@ -1139,7 +1127,6 @@ CAPABILITIES = [
         "capability_id": "netlify.sites.configure_dns",
         "provider": "netlify",
         "description": "Set up Netlify DNS zones for a site's custom domains",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {"site_id": _site_id()},
@@ -1162,7 +1149,6 @@ CAPABILITIES = [
         "capability_id": "netlify.sites.provision_ssl",
         "provider": "netlify",
         "description": "Provision a Let's Encrypt certificate, or upload your own, for a site",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -1254,7 +1240,6 @@ CAPABILITIES = [
         "capability_id": "netlify.builds.start",
         "provider": "netlify",
         "description": "Start a new build of a site from its linked repository",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -1338,7 +1323,6 @@ CAPABILITIES = [
         "capability_id": "netlify.hooks.update_build_hook",
         "provider": "netlify",
         "description": "Rename a build hook or change the branch it builds",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -1433,7 +1417,6 @@ CAPABILITIES = [
         "capability_id": "netlify.notifications.update",
         "provider": "netlify",
         "description": "Update an outgoing notification hook's event, target or state",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -1467,7 +1450,6 @@ CAPABILITIES = [
         "capability_id": "netlify.notifications.enable",
         "provider": "netlify",
         "description": "Re-enable an outgoing notification hook that was disabled",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -1559,7 +1541,6 @@ CAPABILITIES = [
         "capability_id": "netlify.env.create_vars",
         "provider": "netlify",
         "description": "Create one or more team or site environment variables",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -1710,7 +1691,6 @@ CAPABILITIES = [
         "capability_id": "netlify.env.set_var_value",
         "provider": "netlify",
         "description": "Set an environment variable's value for one deploy context",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -1805,7 +1785,6 @@ CAPABILITIES = [
         "capability_id": "netlify.dns_zones.create",
         "provider": "netlify",
         "description": "Create a Netlify DNS zone for a domain",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -1955,7 +1934,6 @@ CAPABILITIES = [
         "capability_id": "netlify.snippets.create",
         "provider": "netlify",
         "description": "Add an HTML snippet that Netlify injects into a site's pages",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -1991,7 +1969,6 @@ CAPABILITIES = [
         "capability_id": "netlify.snippets.update",
         "provider": "netlify",
         "description": "Replace an injected HTML snippet",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -2076,7 +2053,6 @@ CAPABILITIES = [
         "capability_id": "netlify.deploy_keys.create",
         "provider": "netlify",
         "description": "Generate a new SSH deploy key and return its public key",
-        "destructive": True,
         "parameter_schema": {"type": "object", "properties": {}},
         "required_scopes": [],
     },
@@ -2132,7 +2108,6 @@ CAPABILITIES = [
         "capability_id": "netlify.split_tests.create",
         "provider": "netlify",
         "description": "Create a split test that divides traffic between deployed branches",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -2151,7 +2126,6 @@ CAPABILITIES = [
         "capability_id": "netlify.split_tests.update",
         "provider": "netlify",
         "description": "Change the branches or traffic percentages of a split test",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -2175,7 +2149,6 @@ CAPABILITIES = [
         "capability_id": "netlify.split_tests.publish",
         "provider": "netlify",
         "description": "Start a split test so live traffic is divided between branches",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -2194,7 +2167,6 @@ CAPABILITIES = [
         "capability_id": "netlify.split_tests.unpublish",
         "provider": "netlify",
         "description": "Stop a split test so all traffic goes to the production branch",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -2361,7 +2333,6 @@ CAPABILITIES = [
         "capability_id": "netlify.service_instances.create",
         "provider": "netlify",
         "description": "Install an add-on on a site",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -2383,7 +2354,6 @@ CAPABILITIES = [
         "capability_id": "netlify.service_instances.update",
         "provider": "netlify",
         "description": "Change the settings of an installed add-on",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -2467,7 +2437,6 @@ CAPABILITIES = [
         "capability_id": "netlify.dev_servers.start",
         "provider": "netlify",
         "description": "Start a hosted dev server for a site branch",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -2485,7 +2454,6 @@ CAPABILITIES = [
         "capability_id": "netlify.dev_servers.stop_branch",
         "provider": "netlify",
         "description": "Stop every hosted dev server running for a branch",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -2532,7 +2500,6 @@ CAPABILITIES = [
         "capability_id": "netlify.dev_server_hooks.create",
         "provider": "netlify",
         "description": "Create a hook URL that starts or refreshes a dev server",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -2556,7 +2523,6 @@ CAPABILITIES = [
         "capability_id": "netlify.dev_server_hooks.update",
         "provider": "netlify",
         "description": "Change a dev server hook's name, branch or type",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -2674,7 +2640,6 @@ CAPABILITIES = [
         "capability_id": "netlify.agent_runners.create",
         "provider": "netlify",
         "description": "Start an AI agent run that edits a site's code from a prompt; uses credits",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -2718,7 +2683,6 @@ CAPABILITIES = [
         "capability_id": "netlify.agent_runners.stop",
         "provider": "netlify",
         "description": "Stop an agent run that is in progress",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -2736,7 +2700,6 @@ CAPABILITIES = [
         "capability_id": "netlify.agent_runners.archive",
         "provider": "netlify",
         "description": "Archive a finished agent run",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -2835,7 +2798,6 @@ CAPABILITIES = [
         "capability_id": "netlify.agent_runners.create_session",
         "provider": "netlify",
         "description": "Send a follow-up prompt to an agent run; uses credits",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -2870,7 +2832,6 @@ CAPABILITIES = [
         "capability_id": "netlify.agent_runners.update_session",
         "provider": "netlify",
         "description": "Publish or unpublish an agent run session's deploy",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -2897,7 +2858,6 @@ CAPABILITIES = [
         "capability_id": "netlify.agent_runners.stop_session",
         "provider": "netlify",
         "description": "Stop an agent run session that is in progress",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -2920,7 +2880,6 @@ CAPABILITIES = [
         "capability_id": "netlify.agent_runners.answer_session",
         "provider": "netlify",
         "description": "Answer a question an agent run session is waiting on",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -2968,7 +2927,6 @@ CAPABILITIES = [
         "capability_id": "netlify.database.create",
         "provider": "netlify",
         "description": "Create a Netlify DB Postgres database for a site",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -3031,7 +2989,6 @@ CAPABILITIES = [
         "capability_id": "netlify.database.create_branch",
         "provider": "netlify",
         "description": "Create a database branch copied from a parent branch",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -3116,7 +3073,6 @@ CAPABILITIES = [
         "capability_id": "netlify.database.set_compute_settings",
         "provider": "netlify",
         "description": "Change the autoscaling compute settings of a site's database",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -3147,7 +3103,6 @@ CAPABILITIES = [
         "capability_id": "netlify.database.reset_compute_settings",
         "provider": "netlify",
         "description": "Reset a site's database compute settings to the defaults",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -3161,7 +3116,6 @@ CAPABILITIES = [
         "capability_id": "netlify.database.set_branch_compute_settings",
         "provider": "netlify",
         "description": "Change the autoscaling compute settings of one database branch",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -3270,7 +3224,6 @@ CAPABILITIES = [
         "capability_id": "netlify.database.create_snapshot",
         "provider": "netlify",
         "description": "Take a manual snapshot of a database branch",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -3334,3 +3287,8 @@ CAPABILITIES = [
 ]
 
 _NETLIFY_SCOPE["capabilities"] = [cap["capability_id"] for cap in CAPABILITIES]
+
+from annotations import ANNOTATIONS
+from clawband_connector import annotations as _annotations
+
+CAPABILITIES = _annotations.apply(CAPABILITIES, ANNOTATIONS)

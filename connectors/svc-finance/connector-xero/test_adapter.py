@@ -1833,7 +1833,7 @@ class TestCapabilityDeclarations:
         for option in CAPABILITIES[0]["scope_options"]:
             assert option["capabilities"], option["scope"]
 
-    def test_writes_are_destructive(self):
+    def test_writes_are_not_read(self):
         prefixes = (
             "xero.create_",
             "xero.update_",
@@ -1849,9 +1849,9 @@ class TestCapabilityDeclarations:
         )
         for cap in CAPABILITIES:
             if cap["capability_id"].startswith(prefixes):
-                assert cap.get("destructive") is True, cap["capability_id"]
+                assert cap["effect"] != "read", cap["capability_id"]
             else:
-                assert not cap.get("destructive"), cap["capability_id"]
+                assert cap["effect"] == "read", cap["capability_id"]
 
     def test_descriptions_are_short_ui_copy(self):
         def walk(node):
@@ -4588,13 +4588,13 @@ class TestPayrollRoutes:
         for value in _sent_values(params):
             assert json.dumps(value).strip('"') in sent, value
 
-    def test_every_write_is_destructive_and_scoped(self):
+    def test_every_write_is_not_read_and_scoped(self):
         for cap in CAPABILITIES:
             name = cap["capability_id"]
             if "_payroll_" not in name:
                 continue
             reads = name.startswith(("xero.list_", "xero.get_"))
-            assert bool(cap.get("destructive")) is not reads, name
+            assert (cap["effect"] == "read") is reads, name
             scope = cap["required_scopes"][1]
             assert scope.startswith("payroll.")
             assert scope.endswith(".read") is reads, name

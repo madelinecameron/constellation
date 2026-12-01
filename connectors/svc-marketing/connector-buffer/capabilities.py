@@ -189,7 +189,6 @@ CAPABILITIES = [
             "Schedule or publish to one or more channels; one post per channel. "
             "Reaches real audiences."
         ),
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -291,7 +290,6 @@ CAPABILITIES = [
             "Edit a scheduled or draft post's text, time, media or link. Sent "
             "posts cannot change."
         ),
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -339,7 +337,6 @@ CAPABILITIES = [
             "Publish a scheduled post now, skipping the queue. It goes out to "
             "the social network."
         ),
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {"post_id": _post_id_prop()},
@@ -351,7 +348,6 @@ CAPABILITIES = [
         "capability_id": "buffer.move_to_top",
         "provider": "buffer",
         "description": "Move a queued post to the top of its channel queue.",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {"post_id": _post_id_prop()},
@@ -366,7 +362,6 @@ CAPABILITIES = [
             "Not available: Buffer's API cannot approve posts. Approve it in "
             "the Buffer app."
         ),
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {"post_id": _post_id_prop()},
@@ -378,7 +373,6 @@ CAPABILITIES = [
         "capability_id": "buffer.request_approval",
         "provider": "buffer",
         "description": "Submit your own draft for team approval. Only for channels that require approval.",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -408,7 +402,6 @@ CAPABILITIES = [
             "Not available: Buffer's API cannot edit posting schedules. Use "
             "the Buffer app."
         ),
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -528,7 +521,6 @@ CAPABILITIES = [
         "capability_id": "buffer.create_idea",
         "provider": "buffer",
         "description": "Save an idea (pre-draft post) to the organization's Ideas board.",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -805,7 +797,6 @@ _GRAPHQL_CAPABILITIES = [
         },
         ["organization_id", "name", "color"],
         "posts:write",
-        destructive=True,
     ),
     _cap(
         "buffer.update_tag",
@@ -825,7 +816,6 @@ _GRAPHQL_CAPABILITIES = [
         },
         ["tag_id", "name", "color"],
         "posts:write",
-        destructive=True,
     ),
     _cap(
         "buffer.delete_tag",
@@ -859,7 +849,6 @@ _GRAPHQL_CAPABILITIES = [
         },
         ["organization_id", "name", "text"],
         "snippets:write",
-        destructive=True,
     ),
     _cap(
         "buffer.update_snippet",
@@ -875,7 +864,6 @@ _GRAPHQL_CAPABILITIES = [
         },
         ["organization_id", "snippet_id", "name", "text"],
         "snippets:write",
-        destructive=True,
     ),
     _cap(
         "buffer.delete_snippet",
@@ -952,7 +940,6 @@ _GRAPHQL_CAPABILITIES = [
         },
         ["organization_id", "posts"],
         "posts:write",
-        destructive=True,
     ),
     _cap(
         "buffer.create_content_item_draft",
@@ -976,7 +963,6 @@ _GRAPHQL_CAPABILITIES = [
         },
         ["organization_id"],
         "posts:write",
-        destructive=True,
     ),
     _cap(
         "buffer.update_content_item",
@@ -991,7 +977,6 @@ _GRAPHQL_CAPABILITIES = [
         },
         ["content_item_id"],
         "posts:write",
-        destructive=True,
     ),
     _cap(
         "buffer.update_content_item_draft",
@@ -1038,7 +1023,6 @@ _GRAPHQL_CAPABILITIES = [
         },
         ["content_item_id", "post_id"],
         "posts:write",
-        destructive=True,
     ),
     _cap(
         "buffer.remove_post_from_content_item",
@@ -1052,7 +1036,6 @@ _GRAPHQL_CAPABILITIES = [
         },
         ["content_item_id", "post_id"],
         "posts:write",
-        destructive=True,
     ),
     _cap(
         "buffer.delete_content_item",
@@ -1108,7 +1091,6 @@ _GRAPHQL_CAPABILITIES = [
         },
         ["organization_id", "title", "body", "description"],
         "posts:write",
-        destructive=True,
     ),
     _cap(
         "buffer.update_post_template",
@@ -1123,7 +1105,6 @@ _GRAPHQL_CAPABILITIES = [
         },
         ["template_id"],
         "posts:write",
-        destructive=True,
     ),
     _cap(
         "buffer.delete_post_template",
@@ -1160,7 +1141,6 @@ _GRAPHQL_CAPABILITIES.extend(
             {"post_id": _post_id_prop()},
             ["post_id"],
             "posts:write",
-            destructive=True,
         ),
         _cap(
             "buffer.revert_approval_request",
@@ -1172,7 +1152,6 @@ _GRAPHQL_CAPABILITIES.extend(
             },
             ["post_id"],
             "posts:write",
-            destructive=True,
         ),
         _cap(
             "buffer.get_instagram_audio",
@@ -1255,3 +1234,8 @@ CAPABILITIES[0]["scope_options"] = [_OFFLINE_ACCESS_OPTION] + [
     }
     for scope, label in _SCOPE_LABELS.items()
 ]
+
+from annotations import ANNOTATIONS
+from clawband_connector import annotations as _annotations
+
+CAPABILITIES = _annotations.apply(CAPABILITIES, ANNOTATIONS)

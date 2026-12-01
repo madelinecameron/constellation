@@ -3153,15 +3153,13 @@ class TestCapabilityDeclarations:
             unused = props - used - {"marketplace_id"}
             assert not unused, f"{cap_id}: schema props {unused} never sent"
 
-    def test_route_write_methods_are_destructive(self):
+    def test_route_write_methods_are_not_reads(self):
         caps = self._caps()
         for cap_id, route in ROUTES.items():
-            if route.method == "GET":
-                assert not caps[cap_id].get("destructive"), cap_id
-            elif cap_id in READ_ONLY_POSTS:
-                assert not caps[cap_id].get("destructive"), cap_id
+            if route.method == "GET" or cap_id in READ_ONLY_POSTS:
+                assert caps[cap_id]["effect"] == "read", cap_id
             else:
-                assert caps[cap_id].get("destructive"), cap_id
+                assert caps[cap_id]["effect"] != "read", cap_id
 
     def test_every_capability_has_a_scope_option(self):
         from capabilities import SCOPE_OPTIONS
@@ -3213,7 +3211,7 @@ class TestLegacyCapabilityFixes:
         cap = next(c for c in CAPABILITIES if c["capability_id"] == "ebay.issue_refund")
         assert cap["required_scopes"] == [SCOPE_FINANCES]
 
-    def test_legacy_write_capabilities_are_destructive(self):
+    def test_legacy_write_capabilities_are_not_reads(self):
         from capabilities import CAPABILITIES
 
         caps = {c["capability_id"]: c for c in CAPABILITIES}
@@ -3226,7 +3224,7 @@ class TestLegacyCapabilityFixes:
             "ebay.withdraw_offer",
             "ebay.issue_refund",
         ):
-            assert caps[cap_id].get("destructive") is True, cap_id
+            assert caps[cap_id]["effect"] != "read", cap_id
 
 
 class TestOrderAndOfferFilters:

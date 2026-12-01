@@ -17,11 +17,6 @@ from adapter import API_HOST, DEFAULT_API_VERSION, WhatsAppAdapter
 from capabilities import CAPABILITIES
 
 
-_WA_NON_DESTRUCTIVE_WRITES = {
-    "whatsapp.mark_read",
-    "whatsapp.upload_media",
-    "whatsapp.send_typing_indicator",
-}
 _READ_PREFIXES = ("whatsapp.get_", "whatsapp.list_", "whatsapp.compare_")
 _READ_EXTRA = {"whatsapp.preview_authentication_templates"}
 
@@ -31,13 +26,10 @@ def _is_read(capability_id: str) -> bool:
 
 
 class TestSpecAudit:
-    def test_destructive_flag_matches_spec(self):
+    def test_effect_matches_spec(self):
         for cap in CAPABILITIES:
             cid = cap["capability_id"]
-            expected = not _is_read(cid) and cid not in _WA_NON_DESTRUCTIVE_WRITES
-            assert bool(cap.get("destructive")) is expected, (
-                f"{cid}: destructive mismatch"
-            )
+            assert (cap["effect"] == "read") is _is_read(cid), f"{cid}: effect mismatch"
 
     def test_every_capability_has_a_handler(self):
         adapter = _adapter_with(fake_session([]))

@@ -65,11 +65,11 @@ per-capability quirks that the adapter applies on top of the published spec.
     folder paths go through `_path_id` (slashes kept, no empty or dot
     segments). Existing transformations are addressed by the
     `transformation` query or body param, never the path.
-12. **Destructive flag on extended capabilities.** Every new capability that
-    creates, updates, deletes, restores or sends is `destructive: True`.
-    `test_trigger` only evaluates the stored filter, so it is not. The original v1 write capabilities (`upload`,
-    `rename`, `update_tags`, `update_context`, `create_folder`,
-    `generate_archive`) keep their existing flag so grants are unchanged.
+12. **Effects.** Effects live in `annotations.py`. Deletes are
+    `destructive`, and so are the v1 `upload`, `rename`, `update_tags` and
+    `update_context`, which can overwrite an existing asset or its metadata.
+    Other creates, updates, restores and sends are `write`. `test_trigger`
+    only evaluates the stored filter, so it is `read`.
 13. **Caller-supplied URLs.** `notification_url` is still not exposed. Trigger
     URIs and upload mapping templates are accepted only as `https://` URLs;
     Cloudinary, not the connector, calls them, so the connector host never

@@ -19,7 +19,7 @@ from clawband_connector.testing import FakeResponse, fake_session
 from adapter import API_BASE, SlackAdapter
 from capabilities import CAPABILITIES
 
-_DESTRUCTIVE = {
+_MUTATING = {
     "slack.create_channel",
     "slack.add_reaction",
     "slack.send_message",
@@ -115,6 +115,7 @@ _DESTRUCTIVE = {
     "slack.present_work_object_details",
     "slack.present_work_object_comments",
     "slack.acknowledge_work_object_comment",
+    "slack.start_list_export",
 }
 _UPLOAD_URL = "https://files.slack.com/upload/v1/ABC123"
 
@@ -158,10 +159,10 @@ def _json_body(session, index: int = 0) -> dict:
 
 
 class TestDeclarations:
-    def test_destructive_flags(self):
+    def test_mutating_tools_are_not_read(self):
         for cap in CAPABILITIES:
-            expected = cap["capability_id"] in _DESTRUCTIVE
-            assert bool(cap.get("destructive")) is expected, cap["capability_id"]
+            expected = cap["capability_id"] in _MUTATING
+            assert (cap["effect"] != "read") is expected, cap["capability_id"]
 
     def test_ids_and_provider(self):
         ids = [c["capability_id"] for c in CAPABILITIES]

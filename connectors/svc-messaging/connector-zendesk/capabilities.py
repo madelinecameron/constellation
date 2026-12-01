@@ -244,7 +244,6 @@ TICKET_CAPABILITIES = [
             "required": ["ticket_ids"],
         },
         "required_scopes": [],
-        "destructive": True,
     },
     {
         "capability_id": "zendesk.merge_tickets",
@@ -522,7 +521,6 @@ TICKET_CAPABILITIES = [
             "required": ["ticket_id"],
         },
         "required_scopes": [],
-        "destructive": True,
     },
     {
         "capability_id": "zendesk.permanently_delete_ticket",
@@ -592,7 +590,6 @@ TICKET_CAPABILITIES = [
             "required": ["suspended_ticket_id"],
         },
         "required_scopes": [],
-        "destructive": True,
     },
     {
         "capability_id": "zendesk.delete_suspended_ticket",
@@ -821,7 +818,6 @@ TICKET_CONFIG_CAPABILITIES = [
             "required": ["type", "title"],
         },
         "required_scopes": [],
-        "destructive": True,
     },
     {
         "capability_id": "zendesk.update_ticket_field",
@@ -840,7 +836,6 @@ TICKET_CONFIG_CAPABILITIES = [
             "required": ["ticket_field_id"],
         },
         "required_scopes": [],
-        "destructive": True,
     },
     {
         "capability_id": "zendesk.delete_ticket_field",
@@ -908,7 +903,6 @@ TICKET_CONFIG_CAPABILITIES = [
             "required": ["name"],
         },
         "required_scopes": [],
-        "destructive": True,
     },
     {
         "capability_id": "zendesk.update_ticket_form",
@@ -924,7 +918,6 @@ TICKET_CONFIG_CAPABILITIES = [
             "required": ["ticket_form_id"],
         },
         "required_scopes": [],
-        "destructive": True,
     },
     {
         "capability_id": "zendesk.delete_ticket_form",
@@ -994,7 +987,6 @@ TICKET_CONFIG_CAPABILITIES = [
             "required": ["status_category", "agent_label"],
         },
         "required_scopes": [],
-        "destructive": True,
     },
     {
         "capability_id": "zendesk.update_custom_status",
@@ -1013,7 +1005,6 @@ TICKET_CONFIG_CAPABILITIES = [
             "required": ["custom_status_id"],
         },
         "required_scopes": [],
-        "destructive": True,
     },
 ]
 
@@ -1295,7 +1286,6 @@ USER_CAPABILITIES = [
             "required": ["user_id", "type", "value"],
         },
         "required_scopes": [],
-        "destructive": True,
     },
     {
         "capability_id": "zendesk.update_user_identity",
@@ -1318,7 +1308,6 @@ USER_CAPABILITIES = [
             "required": ["user_id", "identity_id"],
         },
         "required_scopes": [],
-        "destructive": True,
     },
     {
         "capability_id": "zendesk.make_user_identity_primary",
@@ -1330,7 +1319,6 @@ USER_CAPABILITIES = [
             "required": ["user_id", "identity_id"],
         },
         "required_scopes": [],
-        "destructive": True,
     },
     {
         "capability_id": "zendesk.verify_user_identity",
@@ -1342,7 +1330,6 @@ USER_CAPABILITIES = [
             "required": ["user_id", "identity_id"],
         },
         "required_scopes": [],
-        "destructive": True,
     },
     {
         "capability_id": "zendesk.request_user_verification",
@@ -1354,7 +1341,6 @@ USER_CAPABILITIES = [
             "required": ["user_id", "identity_id"],
         },
         "required_scopes": [],
-        "destructive": True,
     },
     {
         "capability_id": "zendesk.delete_user_identity",
@@ -1419,7 +1405,6 @@ USER_CAPABILITIES = [
             "required": ["type", "key", "title"],
         },
         "required_scopes": [],
-        "destructive": True,
     },
     {
         "capability_id": "zendesk.update_user_field",
@@ -1438,7 +1423,6 @@ USER_CAPABILITIES = [
             "required": ["user_field_id"],
         },
         "required_scopes": [],
-        "destructive": True,
     },
     {
         "capability_id": "zendesk.delete_user_field",
@@ -1538,7 +1522,6 @@ ORGANIZATION_CAPABILITIES = [
             "required": ["name"],
         },
         "required_scopes": [],
-        "destructive": True,
     },
     {
         "capability_id": "zendesk.update_organization",
@@ -1557,7 +1540,6 @@ ORGANIZATION_CAPABILITIES = [
             "required": ["organization_id"],
         },
         "required_scopes": [],
-        "destructive": True,
     },
     {
         "capability_id": "zendesk.delete_organization",
@@ -1679,7 +1661,6 @@ ORGANIZATION_CAPABILITIES = [
             "required": ["user_id", "organization_id"],
         },
         "required_scopes": [],
-        "destructive": True,
     },
     {
         "capability_id": "zendesk.delete_organization_membership",
@@ -1709,7 +1690,6 @@ ORGANIZATION_CAPABILITIES = [
             "required": ["user_id", "organization_membership_id"],
         },
         "required_scopes": [],
-        "destructive": True,
     },
     {
         "capability_id": "zendesk.list_organization_fields",
@@ -1757,7 +1737,6 @@ ORGANIZATION_CAPABILITIES = [
             "required": ["type", "key", "title"],
         },
         "required_scopes": [],
-        "destructive": True,
     },
     {
         "capability_id": "zendesk.update_organization_field",
@@ -1776,7 +1755,6 @@ ORGANIZATION_CAPABILITIES = [
             "required": ["organization_field_id"],
         },
         "required_scopes": [],
-        "destructive": True,
     },
     {
         "capability_id": "zendesk.delete_organization_field",
@@ -1858,7 +1836,6 @@ GROUP_CAPABILITIES = [
             "required": ["name"],
         },
         "required_scopes": [],
-        "destructive": True,
     },
     {
         "capability_id": "zendesk.update_group",
@@ -1877,7 +1854,6 @@ GROUP_CAPABILITIES = [
             "required": ["group_id"],
         },
         "required_scopes": [],
-        "destructive": True,
     },
     {
         "capability_id": "zendesk.delete_group",
@@ -1943,7 +1919,6 @@ GROUP_CAPABILITIES = [
             "required": ["user_id", "group_id"],
         },
         "required_scopes": [],
-        "destructive": True,
     },
     {
         "capability_id": "zendesk.delete_group_membership",
@@ -1976,7 +1951,6 @@ GROUP_CAPABILITIES = [
             "required": ["user_id", "group_membership_id"],
         },
         "required_scopes": [],
-        "destructive": True,
     },
 ]
 
@@ -2241,7 +2215,6 @@ def _rule_caps(
                 "required": create_required,
             },
             "required_scopes": [],
-            "destructive": True,
         },
         {
             "capability_id": f"zendesk.update_{noun}",
@@ -2253,7 +2226,6 @@ def _rule_caps(
                 "required": [id_name],
             },
             "required_scopes": [],
-            "destructive": True,
         },
         {
             "capability_id": f"zendesk.delete_{noun}",
@@ -2389,7 +2361,6 @@ BUSINESS_RULE_CAPABILITIES = [
             "required": ["name"],
         },
         "required_scopes": [],
-        "destructive": True,
     },
     {
         "capability_id": "zendesk.update_trigger_category",
@@ -2411,7 +2382,6 @@ BUSINESS_RULE_CAPABILITIES = [
             "required": ["trigger_category_id"],
         },
         "required_scopes": [],
-        "destructive": True,
     },
     {
         "capability_id": "zendesk.delete_trigger_category",
@@ -2901,7 +2871,6 @@ HELP_CENTER_CAPABILITIES = [
             "required": ["section_id", "title", "permission_group_id"],
         },
         "required_scopes": [],
-        "destructive": True,
     },
     {
         "capability_id": "zendesk.update_article",
@@ -2926,7 +2895,6 @@ HELP_CENTER_CAPABILITIES = [
             "required": ["article_id"],
         },
         "required_scopes": [],
-        "destructive": True,
     },
     {
         "capability_id": "zendesk.update_article_translation",
@@ -2957,7 +2925,6 @@ HELP_CENTER_CAPABILITIES = [
             "required": ["article_id", "locale"],
         },
         "required_scopes": [],
-        "destructive": True,
     },
     {
         "capability_id": "zendesk.list_article_translations",
@@ -2980,7 +2947,6 @@ HELP_CENTER_CAPABILITIES = [
             "required": ["article_id"],
         },
         "required_scopes": [],
-        "destructive": True,
     },
     {
         "capability_id": "zendesk.list_sections",
@@ -3042,7 +3008,6 @@ HELP_CENTER_CAPABILITIES = [
             "required": ["category_id", "name"],
         },
         "required_scopes": [],
-        "destructive": True,
     },
     {
         "capability_id": "zendesk.update_section",
@@ -3077,7 +3042,6 @@ HELP_CENTER_CAPABILITIES = [
             "required": ["section_id"],
         },
         "required_scopes": [],
-        "destructive": True,
     },
     {
         "capability_id": "zendesk.delete_section",
@@ -3142,7 +3106,6 @@ HELP_CENTER_CAPABILITIES = [
             "required": ["name"],
         },
         "required_scopes": [],
-        "destructive": True,
     },
     {
         "capability_id": "zendesk.update_category",
@@ -3169,7 +3132,6 @@ HELP_CENTER_CAPABILITIES = [
             "required": ["category_id"],
         },
         "required_scopes": [],
-        "destructive": True,
     },
     {
         "capability_id": "zendesk.delete_category",
@@ -3268,7 +3230,6 @@ def _crud_caps(
                 f"Create {article} {label}",
                 dict(props),
                 create_required,
-                destructive=True,
             )
         )
     if "update" in ops:
@@ -3278,7 +3239,6 @@ def _crud_caps(
                 f"Update {article} {label}; only the fields you send change",
                 {id_name: id_schema, **props},
                 (id_name,),
-                destructive=True,
             )
         )
     if "delete" in ops:
@@ -3457,7 +3417,6 @@ def _field_option_caps(
                 "option_id": {**option_id, "description": "Existing option to update."},
             },
             (id_name, "name", "value"),
-            destructive=True,
         ),
         _cap(
             f"delete_{noun}_field_option",
@@ -3483,7 +3442,6 @@ TICKET_EXTRA_CAPABILITIES = [
             }
         },
         ("tickets",),
-        destructive=True,
     ),
     _cap(
         "mark_many_tickets_spam",
@@ -3507,7 +3465,6 @@ TICKET_EXTRA_CAPABILITIES = [
         "Import a historical ticket with its original timestamps and comments (admin)",
         {**_IMPORT_TICKET_PROPS, "archive_immediately": _ARCHIVE_IMMEDIATELY},
         ("subject", "requester_id"),
-        destructive=True,
     ),
     _cap(
         "import_many_tickets",
@@ -3527,14 +3484,12 @@ TICKET_EXTRA_CAPABILITIES = [
             "archive_immediately": _ARCHIVE_IMMEDIATELY,
         },
         ("tickets",),
-        destructive=True,
     ),
     _cap(
         "restore_many_deleted_tickets",
         "Restore up to 100 soft-deleted tickets",
         {"ticket_ids": _ids_param("list_deleted_tickets")},
         ("ticket_ids",),
-        destructive=True,
     ),
     _cap(
         "permanently_delete_many_tickets",
@@ -3618,14 +3573,12 @@ TICKET_EXTRA_CAPABILITIES = [
             "reason": _str("Why the ticket was skipped."),
         },
         ("ticket_id", "reason"),
-        destructive=True,
     ),
     _cap(
         "recover_many_suspended_tickets",
         "Recover up to 100 suspended tickets into normal tickets",
         {"suspended_ticket_ids": _SUSPENDED_TICKET_IDS},
         ("suspended_ticket_ids",),
-        destructive=True,
     ),
     _cap(
         "delete_many_suspended_tickets",
@@ -3653,7 +3606,6 @@ TICKET_EXTRA_CAPABILITIES = [
             ),
         },
         ("filename", "content_base64"),
-        destructive=True,
     ),
     _cap(
         "delete_upload",
@@ -3681,7 +3633,6 @@ TICKET_EXTRA_CAPABILITIES = [
             ),
         },
         ("attachment_id", "malware_access_override"),
-        destructive=True,
     ),
     _cap(
         "redact_attachment",
@@ -3733,7 +3684,6 @@ TICKET_EXTRA_CAPABILITIES = [
             "prepend_clone_title": _bool("Prefix the copy's name with 'Clone of'."),
         },
         ("ticket_form_id",),
-        destructive=True,
     ),
     _cap(
         "reorder_ticket_forms",
@@ -3745,7 +3695,6 @@ TICKET_EXTRA_CAPABILITIES = [
             }
         },
         ("ticket_form_ids",),
-        destructive=True,
     ),
     _cap(
         "show_many_ticket_forms",
@@ -3778,7 +3727,6 @@ TICKET_EXTRA_CAPABILITIES = [
             ),
         },
         ("sharing_agreement_id", "status"),
-        destructive=True,
     ),
 ]
 _BRAND_ID = _resolver("list_brands", "brands", "name", "Brand ID from list_brands.")
@@ -3920,7 +3868,6 @@ ACCOUNT_CONFIG_CAPABILITIES = [
             "brand_id": _BRAND_ID,
         },
         ("user_id", "brand_id"),
-        destructive=True,
     ),
     _cap(
         "delete_brand_agent",
@@ -3957,7 +3904,6 @@ ACCOUNT_CONFIG_CAPABILITIES = [
             )
         },
         ("settings",),
-        destructive=True,
     ),
     _cap(
         "list_support_addresses",
@@ -3977,7 +3923,6 @@ ACCOUNT_CONFIG_CAPABILITIES = [
         "Ask Zendesk to recheck email forwarding for a support address",
         {"support_address_id": _SUPPORT_ADDRESS_ID},
         ("support_address_id",),
-        destructive=True,
     ),
     _cap("list_custom_roles", "List custom agent roles", {}),
     *_crud_caps(
@@ -4040,14 +3985,12 @@ ACCOUNT_CONFIG_CAPABILITIES = [
         "Add a holiday to a business hours schedule",
         {"schedule_id": _SCHEDULE_ID, **_HOLIDAY_PROPS},
         ("schedule_id", "name", "start_date", "end_date"),
-        destructive=True,
     ),
     _cap(
         "update_schedule_holiday",
         "Change a holiday's name or dates",
         {"schedule_id": _SCHEDULE_ID, "holiday_id": _HOLIDAY_ID, **_HOLIDAY_PROPS},
         ("schedule_id", "holiday_id"),
-        destructive=True,
     ),
     _cap(
         "delete_schedule_holiday",
@@ -4234,14 +4177,12 @@ INTEGRATION_CAPABILITIES = [
             },
         },
         ("name", "endpoint", "http_method", "request_format"),
-        destructive=True,
     ),
     _cap(
         "update_webhook",
         "Change a webhook; only the fields you send change",
         {"webhook_id": _WEBHOOK_ID, **_WEBHOOK_PROPS},
         ("webhook_id",),
-        destructive=True,
     ),
     _cap(
         "delete_webhook",
@@ -4271,7 +4212,6 @@ INTEGRATION_CAPABILITIES = [
             },
             "payload": _str("Request body to send, as text."),
         },
-        destructive=True,
     ),
     _cap(
         "list_webhook_invocations",
@@ -4319,7 +4259,6 @@ INTEGRATION_CAPABILITIES = [
             "to": _PARTICIPANTS,
         },
         ("ticket_id", "subject", "body", "to"),
-        destructive=True,
     ),
     _cap(
         "update_side_conversation",
@@ -4331,7 +4270,6 @@ INTEGRATION_CAPABILITIES = [
             "subject": _str("Subject line shown on the side conversation."),
         },
         ("ticket_id", "side_conversation_id"),
-        destructive=True,
     ),
     _cap(
         "reply_side_conversation",
@@ -4347,7 +4285,6 @@ INTEGRATION_CAPABILITIES = [
             },
         },
         ("ticket_id", "side_conversation_id", "body"),
-        destructive=True,
     ),
     _cap(
         "list_side_conversation_events",
@@ -4400,14 +4337,12 @@ INTEGRATION_CAPABILITIES = [
         "Add a language version to a dynamic content item",
         {"item_id": _DC_ITEM_ID, **_VARIANT_PROPS},
         ("item_id", "locale_id", "content"),
-        destructive=True,
     ),
     _cap(
         "update_dynamic_content_variant",
         "Change a language version of a dynamic content item",
         {"item_id": _DC_ITEM_ID, "variant_id": _DC_VARIANT_ID, **_VARIANT_PROPS},
         ("item_id", "variant_id"),
-        destructive=True,
     ),
     _cap(
         "delete_dynamic_content_variant",
@@ -4498,28 +4433,24 @@ PEOPLE_EXTRA_CAPABILITIES = [
         "Create up to 100 users in one background job",
         {"users": _BULK_USERS},
         ("users",),
-        destructive=True,
     ),
     _cap(
         "create_or_update_user",
         "Create a user, or update the one with the same email or external_id",
         dict(_BULK_USER_PROPS),
         ("name",),
-        destructive=True,
     ),
     _cap(
         "create_or_update_many_users",
         "Create or update up to 100 users by email or external_id in one job",
         {"users": _BULK_USERS},
         ("users",),
-        destructive=True,
     ),
     _cap(
         "update_many_users",
         "Apply the same change to up to 100 users in one background job",
         {"user_ids": _USER_IDS, **_USER_CHANGE_PROPS},
         ("user_ids",),
-        destructive=True,
     ),
     _cap(
         "delete_many_users",
@@ -4552,7 +4483,6 @@ PEOPLE_EXTRA_CAPABILITIES = [
             }
         },
         ("organizations",),
-        destructive=True,
     ),
     _cap(
         "create_or_update_organization",
@@ -4564,14 +4494,12 @@ PEOPLE_EXTRA_CAPABILITIES = [
             },
             **_BULK_ORG_PROPS,
         },
-        destructive=True,
     ),
     _cap(
         "update_many_organizations",
         "Apply the same change to up to 100 organizations in one background job",
         {"organization_ids": _ids_param("list_organizations"), **_ORG_CHANGE_PROPS},
         ("organization_ids",),
-        destructive=True,
     ),
     _cap(
         "delete_many_organizations",
@@ -4650,7 +4578,6 @@ PEOPLE_EXTRA_CAPABILITIES = [
             }
         },
         ("ticket_field_ids",),
-        destructive=True,
     ),
     _cap(
         "reorder_user_fields",
@@ -4662,7 +4589,6 @@ PEOPLE_EXTRA_CAPABILITIES = [
             }
         },
         ("user_field_ids",),
-        destructive=True,
     ),
     _cap(
         "reorder_organization_fields",
@@ -4674,7 +4600,6 @@ PEOPLE_EXTRA_CAPABILITIES = [
             }
         },
         ("organization_field_ids",),
-        destructive=True,
     ),
 ]
 _GROUP_SLA_POLICY_ID = _resolver(
@@ -4832,7 +4757,6 @@ BUSINESS_RULE_EXTRA_CAPABILITIES = [
             }
         },
         ("trigger_ids",),
-        destructive=True,
     ),
     _cap("list_group_sla_policies", "List group SLA policies", {}),
     *_crud_caps(
@@ -4891,7 +4815,6 @@ BUSINESS_RULE_EXTRA_CAPABILITIES = [
             "name": _str("Skill name, e.g. German."),
         },
         ("attribute_id", "name"),
-        destructive=True,
     ),
     _cap(
         "update_routing_attribute_value",
@@ -4902,7 +4825,6 @@ BUSINESS_RULE_EXTRA_CAPABILITIES = [
             "name": _str("Skill label agents see, e.g. German."),
         },
         ("attribute_id", "attribute_value_id", "name"),
-        destructive=True,
     ),
     _cap(
         "delete_routing_attribute_value",
@@ -4970,7 +4892,6 @@ BUSINESS_RULE_EXTRA_CAPABILITIES = [
             }
         },
         ("workspace_ids",),
-        destructive=True,
     ),
     _cap("list_bookmarks", "List the token owner's bookmarked tickets", dict(_PAGING)),
     _cap(
@@ -4978,7 +4899,6 @@ BUSINESS_RULE_EXTRA_CAPABILITIES = [
         "Bookmark a ticket for the token owner",
         {"ticket_id": _ticket_id()},
         ("ticket_id",),
-        destructive=True,
     ),
     _cap(
         "delete_bookmark",
@@ -5435,7 +5355,6 @@ CAPABILITIES = [
             "required": ["ticket_id", "tags"],
         },
         "required_scopes": [],
-        "destructive": True,
     },
     {
         "capability_id": "zendesk.remove_ticket_tags",
@@ -5454,7 +5373,6 @@ CAPABILITIES = [
             "required": ["ticket_id", "tags"],
         },
         "required_scopes": [],
-        "destructive": True,
     },
     # -- Macros --------------------------------------------------------------
     {
@@ -5490,7 +5408,6 @@ CAPABILITIES = [
             "required": ["ticket_id", "macro_id"],
         },
         "required_scopes": [],
-        "destructive": True,
     },
     # -- Satisfaction --------------------------------------------------------
     {
@@ -5552,3 +5469,8 @@ CAPABILITIES = [
     *PEOPLE_EXTRA_CAPABILITIES,
     *BUSINESS_RULE_EXTRA_CAPABILITIES,
 ]
+
+from annotations import ANNOTATIONS
+from clawband_connector import annotations as _annotations
+
+CAPABILITIES = _annotations.apply(CAPABILITIES, ANNOTATIONS)

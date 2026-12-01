@@ -306,11 +306,11 @@ class TestScopeOptions:
         }
         assert ids == listed
 
-    def test_writes_are_destructive(self):
+    def test_writes_are_annotated_write(self):
         from capabilities import CAPABILITIES
 
-        destructive = {c["capability_id"] for c in CAPABILITIES if c.get("destructive")}
-        assert destructive == {
+        writes = {c["capability_id"] for c in CAPABILITIES if c["effect"] == "write"}
+        assert writes == {
             "strava.update_activity",
             "strava.update_athlete",
             "strava.create_activity",

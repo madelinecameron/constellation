@@ -1485,7 +1485,7 @@ class TestCapabilityDeclarations:
                 assert len(desc) <= 100, (cap["capability_id"], name)
                 assert "—" not in desc and "–" not in desc
 
-    def test_write_capabilities_are_destructive(self):
+    def test_write_capabilities_are_not_read(self):
         writes = {
             "play",
             "pause",
@@ -1514,4 +1514,4 @@ class TestCapabilityDeclarations:
         }
         for cap in CAPABILITIES:
             short = cap["capability_id"].removeprefix("spotify.")
-            assert cap.get("destructive", False) is (short in writes), short
+            assert (cap["effect"] != "read") is (short in writes), short

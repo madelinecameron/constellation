@@ -606,14 +606,14 @@ class TestCancelEmergencyByTag:
         assert exc.value.code == BAD_REQUEST
 
 
-def test_write_capabilities_flagged_destructive():
+def test_capability_effects():
     from capabilities import CAPABILITIES
 
-    flags = {c["capability_id"]: c.get("destructive", False) for c in CAPABILITIES}
-    for cap in ("pushover.send_glance", "pushover.cancel_emergency"):
-        assert flags[cap] is True
+    effects = {c["capability_id"]: c["effect"] for c in CAPABILITIES}
+    assert effects["pushover.send_glance"] == "write"
+    assert effects["pushover.cancel_emergency"] == "destructive"
     for cap in ("pushover.list_sounds", "pushover.get_receipt"):
-        assert flags[cap] is False
+        assert effects[cap] == "read"
 
 
 # ---- groups -----------------------------------------------------------------

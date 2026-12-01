@@ -120,7 +120,6 @@ CAPABILITIES = [
         "capability_id": "heroku.create_app",
         "provider": "heroku",
         "description": "Create a new Heroku app.",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -157,7 +156,6 @@ CAPABILITIES = [
         "capability_id": "heroku.update_app",
         "provider": "heroku",
         "description": "Rename, toggle maintenance, or change build stack.",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "required": ["app"],
@@ -237,7 +235,6 @@ CAPABILITIES = [
         "capability_id": "heroku.restart_dynos",
         "provider": "heroku",
         "description": "Restart all dynos for an app, or one named dyno.",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "required": ["app"],
@@ -255,7 +252,6 @@ CAPABILITIES = [
         "capability_id": "heroku.scale_formation",
         "provider": "heroku",
         "description": "Scale process types by quantity or dyno size.",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "required": ["app", "updates"],
@@ -324,7 +320,6 @@ CAPABILITIES = [
         "capability_id": "heroku.rollback_release",
         "provider": "heroku",
         "description": "Roll back to a prior release. Creates a new release entry.",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "required": ["app", "release_id"],
@@ -347,7 +342,6 @@ CAPABILITIES = [
         "capability_id": "heroku.create_build",
         "provider": "heroku",
         "description": "Trigger a build from a tarball source URL. Returns a build object you poll with get_build.",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "required": ["app", "source_url"],
@@ -417,7 +411,6 @@ CAPABILITIES = [
         "capability_id": "heroku.provision_addon",
         "provider": "heroku",
         "description": "Attach an addon to an app (e.g. heroku-postgresql:essential-0).",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "required": ["app", "plan"],
@@ -573,7 +566,6 @@ CAPABILITIES = [
         "capability_id": "heroku.add_domain",
         "provider": "heroku",
         "description": "Attach a custom domain to an app.",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "required": ["app", "hostname"],
@@ -660,7 +652,6 @@ CAPABILITIES += [
         {"app": _APP_REF},
         required=("app",),
         scopes=("write",),
-        destructive=True,
     ),
     _cap(
         "disable_acm",
@@ -668,7 +659,6 @@ CAPABILITIES += [
         {"app": _APP_REF},
         required=("app",),
         scopes=("write",),
-        destructive=True,
     ),
     _cap(
         "refresh_acm",
@@ -676,7 +666,6 @@ CAPABILITIES += [
         {"app": _APP_REF},
         required=("app",),
         scopes=("write",),
-        destructive=True,
     ),
     _cap(
         "list_app_features",
@@ -700,7 +689,6 @@ CAPABILITIES += [
         },
         required=("app", "feature", "enabled"),
         scopes=("write",),
-        destructive=True,
     ),
     _cap(
         "create_app_setup",
@@ -724,7 +712,6 @@ CAPABILITIES += [
         },
         required=("source_url",),
         scopes=("write",),
-        destructive=True,
     ),
     _cap(
         "get_app_setup",
@@ -761,7 +748,6 @@ CAPABILITIES += [
         },
         required=("app", "recipient"),
         scopes=("write",),
-        destructive=True,
     ),
     _cap(
         "update_app_transfer",
@@ -869,7 +855,6 @@ CAPABILITIES += [
         {"app": _APP_REF, "dyno": _DYNO_REF},
         required=("app", "dyno"),
         scopes=("write",),
-        destructive=True,
     ),
     _cap(
         "restart_process_type",
@@ -877,7 +862,6 @@ CAPABILITIES += [
         {"app": _APP_REF, "process_type": _PROCESS_TYPE_REF},
         required=("app", "process_type"),
         scopes=("write",),
-        destructive=True,
     ),
     _cap(
         "stop_process_type",
@@ -885,7 +869,6 @@ CAPABILITIES += [
         {"app": _APP_REF, "process_type": _PROCESS_TYPE_REF},
         required=("app", "process_type"),
         scopes=("write",),
-        destructive=True,
     ),
     _cap(
         "list_formation",
@@ -914,7 +897,6 @@ CAPABILITIES += [
         },
         required=("app", "process_type"),
         scopes=("write",),
-        destructive=True,
     ),
     _cap(
         "get_release",
@@ -935,7 +917,6 @@ CAPABILITIES += [
         },
         required=("app",),
         scopes=("write",),
-        destructive=True,
     ),
     _cap(
         "get_release_config_vars",
@@ -956,7 +937,6 @@ CAPABILITIES += [
         {"app": _APP_REF, "build_id": _BUILD_REF},
         required=("app", "build_id"),
         scopes=("write",),
-        destructive=True,
     ),
     _cap(
         "clear_build_cache",
@@ -1013,14 +993,12 @@ CAPABILITIES += [
         },
         required=("app", "process_types"),
         scopes=("write",),
-        destructive=True,
     ),
     _cap(
         "create_source",
         "Get a pair of URLs to upload a source tarball and use it in create_build.",
         {},
         scopes=("write",),
-        destructive=True,
     ),
     _cap(
         "get_oci_image",
@@ -1057,7 +1035,6 @@ CAPABILITIES += [
         },
         required=("app",),
         scopes=("write",),
-        destructive=True,
     ),
 ]
 
@@ -1123,7 +1100,6 @@ CAPABILITIES += [
         },
         required=("app", "addon", "plan"),
         scopes=("write",),
-        destructive=True,
     ),
     _cap(
         "list_user_addons",
@@ -1179,7 +1155,6 @@ CAPABILITIES += [
         },
         required=("addon", "app"),
         scopes=("write",),
-        destructive=True,
     ),
     _cap(
         "delete_addon_attachment",
@@ -1357,7 +1332,6 @@ CAPABILITIES += [
         },
         required=("app", "domain", "sni_endpoint"),
         scopes=("write",),
-        destructive=True,
     ),
     _cap(
         "delete_domain",
@@ -1389,7 +1363,6 @@ CAPABILITIES += [
         },
         required=("app", "certificate_chain", "private_key"),
         scopes=("write",),
-        destructive=True,
     ),
     _cap(
         "update_sni_endpoint",
@@ -1437,7 +1410,6 @@ CAPABILITIES += [
         },
         required=("app", "url"),
         scopes=("write",),
-        destructive=True,
     ),
     _cap(
         "delete_log_drain",
@@ -1465,7 +1437,6 @@ CAPABILITIES += [
         },
         required=("addon", "log_drain", "url"),
         scopes=("write",),
-        destructive=True,
     ),
     _cap(
         "create_telemetry_drain",
@@ -1484,7 +1455,6 @@ CAPABILITIES += [
         },
         required=("owner_type", "owner_id", "signals", "exporter_type", "endpoint"),
         scopes=("write",),
-        destructive=True,
     ),
     _cap(
         "list_app_telemetry_drains",
@@ -1555,7 +1525,6 @@ CAPABILITIES += [
         },
         required=("app", "url", "include", "level"),
         scopes=("write",),
-        destructive=True,
     ),
     _cap(
         "update_app_webhook",
@@ -1680,7 +1649,6 @@ CAPABILITIES += [
         },
         required=("app", "user"),
         scopes=("write",),
-        destructive=True,
     ),
     _cap(
         "remove_collaborator",
@@ -1695,7 +1663,6 @@ CAPABILITIES += [
         "Update the authenticated user's name and tracking or beta settings.",
         dict(_ACCOUNT_FIELDS),
         scopes=("global",),
-        destructive=True,
     ),
     _cap(
         "get_user",
@@ -1710,7 +1677,6 @@ CAPABILITIES += [
         {"user": _USER_REF, **_ACCOUNT_FIELDS},
         required=("user",),
         scopes=("global",),
-        destructive=True,
     ),
     _cap(
         "list_account_features",
@@ -1734,7 +1700,6 @@ CAPABILITIES += [
         },
         required=("feature", "enabled"),
         scopes=("global",),
-        destructive=True,
     ),
     _cap(
         "list_keys",
@@ -1807,7 +1772,6 @@ CAPABILITIES += [
             ),
         },
         scopes=("global",),
-        destructive=True,
     ),
     _cap(
         "list_credits",
@@ -1838,7 +1802,6 @@ CAPABILITIES += [
         },
         required=("code1",),
         scopes=("global",),
-        destructive=True,
     ),
     _cap(
         "get_user_preferences",
@@ -1872,7 +1835,6 @@ CAPABILITIES += [
             "dismissed_sms_banner": _bool("Hide the SMS banner."),
         },
         scopes=("global",),
-        destructive=True,
     ),
     _cap(
         "list_oauth_authorizations",
@@ -1918,7 +1880,6 @@ CAPABILITIES += [
         },
         required=("client_id",),
         scopes=("global",),
-        destructive=True,
     ),
     _cap(
         "delete_oauth_client",
@@ -2024,7 +1985,6 @@ CAPABILITIES += [
         },
         required=("name",),
         scopes=("write",),
-        destructive=True,
     ),
     _cap(
         "update_pipeline",
@@ -2032,7 +1992,6 @@ CAPABILITIES += [
         {"pipeline": _PIPELINE_REF, "name": _str("New pipeline name.")},
         required=("pipeline", "name"),
         scopes=("write",),
-        destructive=True,
     ),
     _cap(
         "delete_pipeline",
@@ -2092,7 +2051,6 @@ CAPABILITIES += [
         {"app": _APP_REF, "pipeline": _PIPELINE_REF, "stage": _STAGE},
         required=("app", "pipeline", "stage"),
         scopes=("write",),
-        destructive=True,
     ),
     _cap(
         "update_pipeline_coupling",
@@ -2100,7 +2058,6 @@ CAPABILITIES += [
         {"coupling": _COUPLING_REF, "stage": _STAGE},
         required=("coupling", "stage"),
         scopes=("write",),
-        destructive=True,
     ),
     _cap(
         "delete_pipeline_coupling",
@@ -2145,7 +2102,6 @@ CAPABILITIES += [
         },
         required=("pipeline", "source_app_id", "target_app_ids"),
         scopes=("write",),
-        destructive=True,
     ),
     _cap(
         "get_pipeline_promotion",
@@ -2224,7 +2180,6 @@ CAPABILITIES += [
         },
         required=("pipeline", "branch", "source_url"),
         scopes=("write",),
-        destructive=True,
     ),
     _cap(
         "delete_review_app",
@@ -2250,7 +2205,6 @@ CAPABILITIES += [
         },
         required=("pipeline", "repo"),
         scopes=("write",),
-        destructive=True,
     ),
     _cap(
         "update_review_app_config",
@@ -2258,7 +2212,6 @@ CAPABILITIES += [
         {"pipeline": _PIPELINE_REF, **_REVIEW_APP_CONFIG_FIELDS},
         required=("pipeline",),
         scopes=("write",),
-        destructive=True,
     ),
     _cap(
         "disable_review_app_config",
@@ -2266,7 +2219,6 @@ CAPABILITIES += [
         {"pipeline": _PIPELINE_REF},
         required=("pipeline",),
         scopes=("write",),
-        destructive=True,
     ),
     _cap(
         "create_test_run",
@@ -2294,7 +2246,6 @@ CAPABILITIES += [
             "source_blob_url",
         ),
         scopes=("write",),
-        destructive=True,
     ),
     _cap(
         "get_test_run",
@@ -2325,7 +2276,6 @@ CAPABILITIES += [
         },
         required=("test_run_id", "status", "message"),
         scopes=("write",),
-        destructive=True,
     ),
     _cap(
         "list_pipeline_test_runs",
@@ -2405,7 +2355,6 @@ CAPABILITIES += [
         },
         required=("enterprise_account",),
         scopes=("global",),
-        destructive=True,
     ),
     _cap(
         "list_enterprise_members",
@@ -2427,7 +2376,6 @@ CAPABILITIES += [
         },
         required=("enterprise_account", "user", "permissions"),
         scopes=("global",),
-        destructive=True,
     ),
     _cap(
         "update_enterprise_member",
@@ -2439,7 +2387,6 @@ CAPABILITIES += [
         },
         required=("enterprise_account", "member", "permissions"),
         scopes=("global",),
-        destructive=True,
     ),
     _cap(
         "remove_enterprise_member",
@@ -2561,7 +2508,6 @@ CAPABILITIES += [
         {"name": _str("Unique team name.")},
         required=("name",),
         scopes=("global",),
-        destructive=True,
     ),
     _cap(
         "update_team",
@@ -2573,7 +2519,6 @@ CAPABILITIES += [
         },
         required=("team",),
         scopes=("global",),
-        destructive=True,
     ),
     _cap(
         "delete_team",
@@ -2596,7 +2541,6 @@ CAPABILITIES += [
         {"enterprise_account": _ENTERPRISE_REF, "name": _str("Unique team name.")},
         required=("enterprise_account", "name"),
         scopes=("global",),
-        destructive=True,
     ),
     _cap(
         "list_team_apps",
@@ -2622,7 +2566,6 @@ CAPABILITIES += [
             ),
         },
         scopes=("write",),
-        destructive=True,
     ),
     _cap(
         "get_team_app",
@@ -2639,7 +2582,6 @@ CAPABILITIES += [
         },
         required=("app", "locked"),
         scopes=("write",),
-        destructive=True,
     ),
     _cap(
         "transfer_team_app",
@@ -2677,7 +2619,6 @@ CAPABILITIES += [
         },
         required=("app", "user"),
         scopes=("write",),
-        destructive=True,
     ),
     _cap(
         "update_team_app_collaborator",
@@ -2689,7 +2630,6 @@ CAPABILITIES += [
         },
         required=("app", "collaborator", "permissions"),
         scopes=("write",),
-        destructive=True,
     ),
     _cap(
         "remove_team_app_collaborator",
@@ -2723,7 +2663,6 @@ CAPABILITIES += [
         },
         required=("team", "email", "role"),
         scopes=("global",),
-        destructive=True,
     ),
     _cap(
         "set_team_member",
@@ -2738,7 +2677,6 @@ CAPABILITIES += [
         },
         required=("team", "email", "role"),
         scopes=("global",),
-        destructive=True,
     ),
     _cap(
         "update_team_member",
@@ -2753,7 +2691,6 @@ CAPABILITIES += [
         },
         required=("team", "email", "role"),
         scopes=("global",),
-        destructive=True,
     ),
     _cap(
         "remove_team_member",
@@ -2786,7 +2723,6 @@ CAPABILITIES += [
         },
         required=("team", "email", "role"),
         scopes=("global",),
-        destructive=True,
     ),
     _cap(
         "revoke_team_invitation",
@@ -2818,7 +2754,6 @@ CAPABILITIES += [
         {"invitation_token": _str("Invitation token from the invitation email link.")},
         required=("invitation_token",),
         scopes=("global",),
-        destructive=True,
     ),
     _cap(
         "list_team_invoices",
@@ -2901,7 +2836,6 @@ CAPABILITIES += [
         },
         required=("team", "addons_controls"),
         scopes=("global",),
-        destructive=True,
     ),
     _cap(
         "list_team_spaces",
@@ -2928,7 +2862,6 @@ CAPABILITIES += [
         {"team": _TEAM_REF, **_IDP_FIELDS},
         required=("team", "certificate", "entity_id", "sso_target_url"),
         scopes=("global",),
-        destructive=True,
     ),
     _cap(
         "update_team_identity_provider",
@@ -2936,7 +2869,6 @@ CAPABILITIES += [
         {"team": _TEAM_REF, "identity_provider": _IDP_REF, **_IDP_FIELDS},
         required=("team", "identity_provider"),
         scopes=("global",),
-        destructive=True,
     ),
     _cap(
         "delete_team_identity_provider",
@@ -2964,7 +2896,6 @@ CAPABILITIES += [
         {"team": _TEAM_REF, "addon_service": _ADDON_SERVICE_REF},
         required=("team", "addon_service"),
         scopes=("global",),
-        destructive=True,
     ),
     _cap(
         "remove_team_allowed_addon_service",
@@ -3057,7 +2988,6 @@ CAPABILITIES += [
         },
         required=("name", "team"),
         scopes=("write",),
-        destructive=True,
     ),
     _cap(
         "update_space",
@@ -3065,7 +2995,6 @@ CAPABILITIES += [
         {"space": _SPACE_REF, "name": _str("New space name.")},
         required=("space", "name"),
         scopes=("write",),
-        destructive=True,
     ),
     _cap(
         "delete_space",
@@ -3110,7 +3039,6 @@ CAPABILITIES += [
         },
         required=("space", "user", "permissions"),
         scopes=("write",),
-        destructive=True,
     ),
     _cap(
         "get_space_nat",
@@ -3204,7 +3132,6 @@ CAPABILITIES += [
         {"space": _SPACE_REF, "pcx_id": _PEERING_REF},
         required=("space", "pcx_id"),
         scopes=("write",),
-        destructive=True,
     ),
     _cap(
         "delete_space_peering",
@@ -3237,7 +3164,6 @@ CAPABILITIES += [
         },
         required=("space", "name", "public_ip", "routable_cidrs"),
         scopes=("write",),
-        destructive=True,
     ),
     _cap(
         "update_vpn_connection",
@@ -3245,7 +3171,6 @@ CAPABILITIES += [
         {"space": _SPACE_REF, "vpn_connection": _VPN_REF, "routable_cidrs": _CIDRS},
         required=("space", "vpn_connection", "routable_cidrs"),
         scopes=("write",),
-        destructive=True,
     ),
     _cap(
         "delete_vpn_connection",
@@ -3262,3 +3187,8 @@ CAPABILITIES += [
         required=("space",),
     ),
 ]
+
+from annotations import ANNOTATIONS
+from clawband_connector import annotations as _annotations
+
+CAPABILITIES = _annotations.apply(CAPABILITIES, ANNOTATIONS)

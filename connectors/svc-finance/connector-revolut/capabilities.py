@@ -96,7 +96,6 @@ CAPABILITIES = [
     {
         "capability_id": "revolut.create_counterparty",
         "provider": "revolut",
-        "destructive": True,
         "description": (
             "Add a payee by Revtag or bank details; "
             "get_counterparty_fields lists the fields per country"
@@ -915,7 +914,6 @@ CAPABILITIES += [
         },
         required=["counterparty_id", "payment_method_id", "address"],
         scopes=(SCOPE_WRITE,),
-        destructive=True,
     ),
     _cap(
         "revolut.validate_account_name",
@@ -998,7 +996,6 @@ CAPABILITIES += [
             **_CARD_CONTROLS,
         },
         scopes=(SCOPE_WRITE,),
-        destructive=True,
     ),
     _cap(
         "revolut.update_card",
@@ -1006,7 +1003,6 @@ CAPABILITIES += [
         {"card_id": _CARD_ID, **_CARD_CONTROLS},
         required=["card_id"],
         scopes=(SCOPE_WRITE,),
-        destructive=True,
     ),
     _cap(
         "revolut.terminate_card",
@@ -1022,7 +1018,6 @@ CAPABILITIES += [
         {"card_id": _CARD_ID},
         required=["card_id"],
         scopes=(SCOPE_WRITE,),
-        destructive=True,
     ),
     _cap(
         "revolut.unfreeze_card",
@@ -1030,7 +1025,6 @@ CAPABILITIES += [
         {"card_id": _CARD_ID},
         required=["card_id"],
         scopes=(SCOPE_WRITE,),
-        destructive=True,
     ),
     _cap(
         "revolut.lock_card",
@@ -1038,7 +1032,6 @@ CAPABILITIES += [
         {"card_id": _CARD_ID},
         required=["card_id"],
         scopes=(SCOPE_WRITE,),
-        destructive=True,
     ),
     _cap(
         "revolut.unlock_card",
@@ -1046,7 +1039,6 @@ CAPABILITIES += [
         {"card_id": _CARD_ID},
         required=["card_id"],
         scopes=(SCOPE_WRITE,),
-        destructive=True,
     ),
     _cap(
         "revolut.update_card_contacts",
@@ -1104,7 +1096,6 @@ CAPABILITIES += [
         },
         required=["holder_id"],
         scopes=(SCOPE_WRITE,),
-        destructive=True,
     ),
     _cap(
         "revolut.update_card_invitation",
@@ -1112,7 +1103,6 @@ CAPABILITIES += [
         {"card_invitation_id": _CARD_INVITATION_ID, **_CARD_CONTROLS},
         required=["card_invitation_id"],
         scopes=(SCOPE_WRITE,),
-        destructive=True,
     ),
     _cap(
         "revolut.cancel_card_invitation",
@@ -1217,7 +1207,6 @@ CAPABILITIES += [
         },
         required=["payments"],
         scopes=(SCOPE_READ, SCOPE_WRITE),
-        destructive=True,
     ),
     _cap(
         "revolut.update_payment_draft",
@@ -1231,7 +1220,6 @@ CAPABILITIES += [
         },
         required=["payment_draft_id"],
         scopes=(SCOPE_READ, SCOPE_WRITE),
-        destructive=True,
     ),
     _cap(
         "revolut.delete_payment_draft",
@@ -1247,7 +1235,6 @@ CAPABILITIES += [
         {"payment_draft_id": _PAYMENT_DRAFT_ID, **_DRAFT_PAYMENT},
         required=["payment_draft_id", *_DRAFT_PAYMENT_REQUIRED],
         scopes=(SCOPE_READ, SCOPE_WRITE),
-        destructive=True,
     ),
     _cap(
         "revolut.update_payment_draft_payment",
@@ -1259,7 +1246,6 @@ CAPABILITIES += [
         },
         required=["payment_draft_id", "payment_id"],
         scopes=(SCOPE_READ, SCOPE_WRITE),
-        destructive=True,
     ),
     _cap(
         "revolut.delete_payment_draft_payment",
@@ -1372,7 +1358,6 @@ CAPABILITIES += [
         },
         required=["email", "role_id"],
         scopes=(SCOPE_WRITE,),
-        destructive=True,
     ),
     _cap(
         "revolut.delete_team_member",
@@ -1388,7 +1373,6 @@ CAPABILITIES += [
         {"team_member_id": _TEAM_MEMBER_ID, "department_id": _DEPARTMENT_ID},
         required=["team_member_id", "department_id"],
         scopes=(SCOPE_WRITE,),
-        destructive=True,
     ),
     _cap(
         "revolut.remove_team_member_department",
@@ -1410,7 +1394,6 @@ CAPABILITIES += [
         },
         required=["team_member_id", "manager_id"],
         scopes=(SCOPE_WRITE,),
-        destructive=True,
     ),
     _cap(
         "revolut.remove_team_member_manager",
@@ -1426,7 +1409,6 @@ CAPABILITIES += [
         {"team_member_id": _TEAM_MEMBER_ID, "role_id": {**_ROLE_ID, "maxLength": 40}},
         required=["team_member_id", "role_id"],
         scopes=(SCOPE_WRITE,),
-        destructive=True,
     ),
     _cap(
         "revolut.suspend_team_member",
@@ -1434,7 +1416,6 @@ CAPABILITIES += [
         {"team_member_id": _TEAM_MEMBER_ID},
         required=["team_member_id"],
         scopes=(SCOPE_WRITE,),
-        destructive=True,
     ),
     _cap(
         "revolut.unsuspend_team_member",
@@ -1442,7 +1423,6 @@ CAPABILITIES += [
         {"team_member_id": _TEAM_MEMBER_ID},
         required=["team_member_id"],
         scopes=(SCOPE_WRITE,),
-        destructive=True,
     ),
     _cap(
         "revolut.list_roles",
@@ -1466,7 +1446,6 @@ CAPABILITIES += [
         {"name": _p("string", "Department name.", maxLength=100)},
         required=["name"],
         scopes=(SCOPE_WRITE,),
-        destructive=True,
     ),
     _cap(
         "revolut.update_department",
@@ -1477,7 +1456,6 @@ CAPABILITIES += [
         },
         required=["department_id", "name"],
         scopes=(SCOPE_WRITE,),
-        destructive=True,
     ),
     _cap(
         "revolut.delete_department",
@@ -1515,7 +1493,6 @@ CAPABILITIES += [
         },
         required=["name", "code"],
         scopes=(SCOPE_WRITE,),
-        destructive=True,
     ),
     _cap(
         "revolut.update_accounting_category",
@@ -1530,7 +1507,6 @@ CAPABILITIES += [
         },
         required=["accounting_category_id"],
         scopes=(SCOPE_WRITE,),
-        destructive=True,
     ),
     _cap(
         "revolut.delete_accounting_category",
@@ -1566,7 +1542,6 @@ CAPABILITIES += [
         },
         required=["name", "labels"],
         scopes=(SCOPE_WRITE,),
-        destructive=True,
     ),
     _cap(
         "revolut.update_label_group",
@@ -1577,7 +1552,6 @@ CAPABILITIES += [
         },
         required=["group_id", "name"],
         scopes=(SCOPE_WRITE,),
-        destructive=True,
     ),
     _cap(
         "revolut.delete_label_group",
@@ -1602,7 +1576,6 @@ CAPABILITIES += [
         },
         required=["group_id", "name"],
         scopes=(SCOPE_WRITE,),
-        destructive=True,
     ),
     _cap(
         "revolut.update_label",
@@ -1614,7 +1587,6 @@ CAPABILITIES += [
         },
         required=["group_id", "label_id", "name"],
         scopes=(SCOPE_WRITE,),
-        destructive=True,
     ),
     _cap(
         "revolut.delete_label",
@@ -1649,7 +1621,6 @@ CAPABILITIES += [
         },
         required=["name", "percentage"],
         scopes=(SCOPE_WRITE,),
-        destructive=True,
     ),
     _cap(
         "revolut.update_tax_rate",
@@ -1660,7 +1631,6 @@ CAPABILITIES += [
         },
         required=["tax_rate_id", "name"],
         scopes=(SCOPE_WRITE,),
-        destructive=True,
     ),
     _cap(
         "revolut.delete_tax_rate",
@@ -1692,7 +1662,6 @@ CAPABILITIES += [
         },
         required=["url"],
         scopes=(SCOPE_WRITE,),
-        destructive=True,
     ),
     _cap(
         "revolut.update_webhook",
@@ -1704,7 +1673,6 @@ CAPABILITIES += [
         },
         required=["webhook_id"],
         scopes=(SCOPE_WRITE,),
-        destructive=True,
     ),
     _cap(
         "revolut.delete_webhook",
@@ -1750,3 +1718,8 @@ def _attach_scope_options():
 
 
 _attach_scope_options()
+
+from annotations import ANNOTATIONS
+from clawband_connector import annotations as _annotations
+
+CAPABILITIES = _annotations.apply(CAPABILITIES, ANNOTATIONS)

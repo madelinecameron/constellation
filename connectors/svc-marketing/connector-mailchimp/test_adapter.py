@@ -4666,11 +4666,11 @@ class TestCapabilityDeclarations:
             scope = cap["required_scopes"][0]
             assert cap["capability_id"] in options[scope], cap["capability_id"]
 
-    def test_writes_are_destructive(self):
+    def test_writes_are_not_annotated_read(self):
         for cap_id, route in ROUTES.items():
             cap = next(c for c in CAPABILITIES if c["capability_id"] == cap_id)
             is_write = route.method != "GET"
-            assert bool(cap.get("destructive")) == is_write, cap_id
+            assert (cap["effect"] != "read") == is_write, cap_id
 
     def test_param_descriptions_follow_conventions(self):
         def walk(node, cap_id):

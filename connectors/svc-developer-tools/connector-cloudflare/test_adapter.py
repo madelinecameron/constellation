@@ -34585,7 +34585,7 @@ class TestCapabilityDeclarations:
             if cap["required_scopes"]:
                 assert cap["capability_id"] in covered, cap["capability_id"]
 
-    def test_writes_are_marked_destructive(self):
+    def test_writes_are_not_reads(self):
         from capabilities import CAPABILITIES
 
         write_verbs = (
@@ -34680,16 +34680,32 @@ class TestCapabilityDeclarations:
             "release",
             "ingest",
         )
-        read_only = {"cloudflare.vectorize.query"}
+        read_only = {
+            "cloudflare.vectorize.query",
+            "cloudflare.ai.run",
+            "cloudflare.ai.run_model",
+            "cloudflare.ai.convert_to_markdown",
+            "cloudflare.ai_search.run_instance_chat",
+            "cloudflare.ai_search.run_namespace_chat",
+            "cloudflare.ai_search.run_rag_search",
+            "cloudflare.browser.render_accessibility_tree",
+            "cloudflare.browser.render_content",
+            "cloudflare.browser.render_markdown",
+            "cloudflare.browser.render_snapshot",
+            "cloudflare.browser.extract_json",
+            "cloudflare.browser.extract_links",
+            "cloudflare.browser.scrape_page",
+            "cloudflare.magic.run_traceroute",
+        }
         creates_object = {"cloudflare.healthchecks.preview_healthcheck"}
         for cap in CAPABILITIES:
             words = cap["capability_id"].rsplit(".", 1)[-1].split("_")
             if words[0] == "bulk":
                 words = words[1:]
             if cap["capability_id"] in read_only:
-                assert not cap.get("destructive"), cap["capability_id"]
+                assert cap["effect"] == "read", cap["capability_id"]
             elif words[0] in write_verbs or cap["capability_id"] in creates_object:
-                assert cap.get("destructive") is True, cap["capability_id"]
+                assert cap["effect"] != "read", cap["capability_id"]
             else:
                 assert not cap.get("destructive"), cap["capability_id"]
 

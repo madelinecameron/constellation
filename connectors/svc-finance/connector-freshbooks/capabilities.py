@@ -129,7 +129,6 @@ CAPABILITIES = [
         "capability_id": "freshbooks.create_client",
         "provider": "freshbooks",
         "description": "Create a client",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -212,7 +211,6 @@ CAPABILITIES = [
         "capability_id": "freshbooks.create_invoice",
         "provider": "freshbooks",
         "description": "Create an invoice",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -333,8 +331,6 @@ def _cap(
         ),
         "scope_options": _SCOPE_OPTIONS,
     }
-    if write:
-        cap["destructive"] = True
     return cap
 
 
@@ -1556,3 +1552,8 @@ def _scope_options() -> list:
 
 
 _SCOPE_OPTIONS.extend(_scope_options())
+
+from annotations import ANNOTATIONS
+from clawband_connector import annotations as _annotations
+
+CAPABILITIES = _annotations.apply(CAPABILITIES, ANNOTATIONS)

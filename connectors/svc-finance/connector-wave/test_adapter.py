@@ -557,7 +557,7 @@ class TestCapabilityDeclarations:
 
         _validate_enum_from_references(CAPABILITIES)
 
-    def test_writes_are_destructive(self):
+    def test_writes_are_not_read(self):
         from capabilities import CAPABILITIES
 
         for cap in CAPABILITIES:
@@ -565,7 +565,7 @@ class TestCapabilityDeclarations:
                 s.endswith((":write", ":send")) for s in cap["required_scopes"]
             )
             if writes:
-                assert cap.get("destructive") is True, cap["capability_id"]
+                assert cap["effect"] in ("write", "destructive"), cap["capability_id"]
 
     def test_run_query_is_destructive(self):
         from capabilities import CAPABILITIES

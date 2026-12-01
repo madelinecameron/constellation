@@ -1,5 +1,9 @@
 """Mailchimp Marketing API connector capability declarations."""
 
+from clawband_connector import annotations as _annotations
+
+from annotations import ANNOTATIONS
+
 
 def _list_id_prop():
     return {
@@ -144,7 +148,6 @@ CAPABILITIES = [
             "Add a new member to an audience or update an existing one "
             "(PUT by MD5-hashed email). Sets both status_if_new and status."
         ),
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -196,7 +199,6 @@ CAPABILITIES = [
             "Archive an audience member (DELETE on the member resource). "
             "This is a soft-archive; the contact remains in the audience as 'archived'. "
         ),
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -267,7 +269,6 @@ CAPABILITIES = [
             "Create a draft campaign for an audience. Does NOT send. "
             "Use mailchimp.send_campaign once content is set in Mailchimp."
         ),
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -338,7 +339,6 @@ CAPABILITIES = [
             "Schedule a previously created campaign for a future send time. "
             "Irreversible without unschedule_campaign."
         ),
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -361,7 +361,6 @@ CAPABILITIES = [
         "description": (
             "Unschedule a previously scheduled campaign (returns it to draft). "
         ),
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -1472,7 +1471,6 @@ _EXTENDED = [
             ),
         },
         ["include_stages"],
-        destructive=True,
     ),
     _cap(
         "list_connected_sites",
@@ -1496,7 +1494,6 @@ _EXTENDED = [
             "domain": _str("Site domain, such as example.com"),
         },
         ["foreign_id", "domain"],
-        destructive=True,
     ),
     _cap(
         "delete_connected_site",
@@ -1512,7 +1509,6 @@ _EXTENDED = [
         "account:write",
         {"connected_site_id": _connected_site_id_prop()},
         ["connected_site_id"],
-        destructive=True,
     ),
     _cap(
         "enable_connected_site_pixel",
@@ -1520,7 +1516,6 @@ _EXTENDED = [
         "account:write",
         {"connected_site_id": _connected_site_id_prop()},
         ["connected_site_id"],
-        destructive=True,
     ),
     _cap(
         "disable_connected_site_pixel",
@@ -1528,7 +1523,6 @@ _EXTENDED = [
         "account:write",
         {"connected_site_id": _connected_site_id_prop()},
         ["connected_site_id"],
-        destructive=True,
     ),
     _cap(
         "list_verified_domains",
@@ -1552,7 +1546,6 @@ _EXTENDED = [
             )
         },
         ["verification_email"],
-        destructive=True,
     ),
     _cap(
         "delete_verified_domain",
@@ -1573,7 +1566,6 @@ _EXTENDED = [
             ),
         },
         ["domain_name", "code"],
-        destructive=True,
     ),
     _cap(
         "list_batch_webhooks",
@@ -1597,7 +1589,6 @@ _EXTENDED = [
             "enabled": _bool("Whether the webhook is active"),
         },
         ["url"],
-        destructive=True,
     ),
     _cap(
         "update_batch_webhook",
@@ -1609,7 +1600,6 @@ _EXTENDED = [
             "enabled": _bool("Whether the webhook is active"),
         },
         ["batch_webhook_id"],
-        destructive=True,
     ),
     _cap(
         "delete_batch_webhook",
@@ -1667,7 +1657,6 @@ _EXTENDED = [
             "campaign_defaults",
             "email_type_option",
         ],
-        destructive=True,
     ),
     _cap(
         "update_audience",
@@ -1675,7 +1664,6 @@ _EXTENDED = [
         "audiences:admin",
         {**_L, **_AUDIENCE_PROPS},
         ["list_id"],
-        destructive=True,
     ),
     _cap(
         "delete_audience",
@@ -1703,7 +1691,6 @@ _EXTENDED = [
             **_SKIP_MERGE,
         },
         ["list_id", "members"],
-        destructive=True,
     ),
     _cap(
         "list_audience_abuse_reports",
@@ -1815,7 +1802,6 @@ _EXTENDED = [
             "display_order": _int("Position of the category on forms"),
         },
         ["list_id", "title", "type"],
-        destructive=True,
     ),
     _cap(
         "update_interest_category",
@@ -1831,7 +1817,6 @@ _EXTENDED = [
             "display_order": _int("Position of the category on forms"),
         },
         ["list_id", "interest_category_id"],
-        destructive=True,
     ),
     _cap(
         "delete_interest_category",
@@ -1866,7 +1851,6 @@ _EXTENDED = [
             "display_order": _int("Position of the interest in its category"),
         },
         ["list_id", "interest_category_id", "name"],
-        destructive=True,
     ),
     _cap(
         "update_interest",
@@ -1879,7 +1863,6 @@ _EXTENDED = [
             "display_order": _int("Position of the interest in its category"),
         },
         ["list_id", "interest_category_id", "interest_id"],
-        destructive=True,
     ),
     _cap(
         "delete_interest",
@@ -1918,7 +1901,6 @@ _EXTENDED = [
             "type": _str("Merge field type", enum=_MERGE_FIELD_TYPES),
         },
         ["list_id", "name", "type"],
-        destructive=True,
     ),
     _cap(
         "update_merge_field",
@@ -1926,7 +1908,6 @@ _EXTENDED = [
         "audiences:admin",
         {**_L, "merge_id": _merge_id_prop(), **_MERGE_FIELD_PROPS},
         ["list_id", "merge_id"],
-        destructive=True,
     ),
     _cap(
         "delete_merge_field",
@@ -1963,7 +1944,6 @@ _EXTENDED = [
             "sources": _obj("Change sources to send as {user, admin, api}"),
         },
         ["list_id", "url"],
-        destructive=True,
     ),
     _cap(
         "update_audience_webhook",
@@ -1979,7 +1959,6 @@ _EXTENDED = [
             "sources": _obj("Change sources to send as {user, admin, api}"),
         },
         ["list_id", "webhook_id"],
-        destructive=True,
     ),
     _cap(
         "delete_audience_webhook",
@@ -2009,7 +1988,6 @@ _EXTENDED = [
             "styles": _arr("Style rules as {selector, options}", {"type": "object"}),
         },
         ["list_id"],
-        destructive=True,
     ),
     _cap(
         "list_audience_surveys",
@@ -2031,7 +2009,6 @@ _EXTENDED = [
         "audiences:admin",
         _LV,
         ["list_id", "survey_id"],
-        destructive=True,
     ),
     _cap(
         "unpublish_survey",
@@ -2039,7 +2016,6 @@ _EXTENDED = [
         "audiences:admin",
         _LV,
         ["list_id", "survey_id"],
-        destructive=True,
     ),
     _cap(
         "create_survey_campaign",
@@ -2047,7 +2023,6 @@ _EXTENDED = [
         "campaigns:write",
         _LV,
         ["list_id", "survey_id"],
-        destructive=True,
     ),
     _cap(
         "create_audience_survey",
@@ -2055,7 +2030,6 @@ _EXTENDED = [
         "audiences:admin",
         {**_L, "title": _str("Survey title"), "sections": _SURVEY_SECTIONS},
         ["list_id"],
-        destructive=True,
     ),
     _cap(
         "update_audience_survey",
@@ -2093,7 +2067,6 @@ _EXTENDED = [
             ),
         },
         ["list_id", "survey_id"],
-        destructive=True,
     ),
     # Contacts
     _cap(
@@ -2154,7 +2127,6 @@ _EXTENDED = [
             "update_existing": _bool("Update the contact if it already exists"),
         },
         ["audience_id"],
-        destructive=True,
     ),
     _cap(
         "update_contact",
@@ -2162,7 +2134,6 @@ _EXTENDED = [
         "contacts:write",
         {**_CT, **_CONTACT_PROPS},
         ["audience_id", "contact_id"],
-        destructive=True,
     ),
     _cap(
         "archive_contact",
@@ -2170,7 +2141,6 @@ _EXTENDED = [
         "contacts:write",
         _CT,
         ["audience_id", "contact_id"],
-        destructive=True,
     ),
     _cap(
         "forget_contact",
@@ -2193,7 +2163,6 @@ _EXTENDED = [
             **_SKIP_MERGE,
         },
         ["list_id", "email", "status"],
-        destructive=True,
     ),
     _cap(
         "update_member",
@@ -2212,7 +2181,6 @@ _EXTENDED = [
             **_SKIP_MERGE,
         },
         ["list_id", "email"],
-        destructive=True,
     ),
     _cap(
         "delete_member_permanently",
@@ -2269,7 +2237,6 @@ _EXTENDED = [
             ),
         },
         ["list_id", "email", "name"],
-        destructive=True,
     ),
     _cap(
         "list_member_goals",
@@ -2299,7 +2266,6 @@ _EXTENDED = [
         "audiences:write",
         {**_LM, "note": _str("Note text, up to 1000 characters")},
         ["list_id", "email", "note"],
-        destructive=True,
     ),
     _cap(
         "update_member_note",
@@ -2311,7 +2277,6 @@ _EXTENDED = [
             "note": _str("Note text, up to 1000 characters"),
         },
         ["list_id", "email", "note_id", "note"],
-        destructive=True,
     ),
     _cap(
         "delete_member_note",
@@ -2348,7 +2313,6 @@ _EXTENDED = [
             "options": _obj("Saved segment rules as {match, conditions}"),
         },
         ["list_id", "name"],
-        destructive=True,
     ),
     _cap(
         "update_segment",
@@ -2389,7 +2353,6 @@ _EXTENDED = [
         "segments:write",
         {**_LS, "email": _email("Email address of an existing audience member")},
         ["list_id", "segment_id", "email"],
-        destructive=True,
     ),
     _cap(
         "remove_segment_member",
@@ -2406,7 +2369,6 @@ _EXTENDED = [
         "campaigns:write",
         {**_C, **_CAMPAIGN_PROPS},
         ["campaign_id", "settings"],
-        destructive=True,
     ),
     _cap(
         "cancel_campaign_send",
@@ -2422,7 +2384,6 @@ _EXTENDED = [
         "campaigns:write",
         _C,
         ["campaign_id"],
-        destructive=True,
     ),
     _cap(
         "send_test_email",
@@ -2434,7 +2395,6 @@ _EXTENDED = [
             "send_type": _str("Format of the test email", enum=["html", "plaintext"]),
         },
         ["campaign_id", "test_emails", "send_type"],
-        destructive=True,
     ),
     _cap(
         "pause_rss_campaign",
@@ -2442,7 +2402,6 @@ _EXTENDED = [
         "campaigns:write",
         _C,
         ["campaign_id"],
-        destructive=True,
     ),
     _cap(
         "resume_rss_campaign",
@@ -2450,7 +2409,6 @@ _EXTENDED = [
         "campaigns:write",
         _C,
         ["campaign_id"],
-        destructive=True,
     ),
     _cap(
         "resend_campaign",
@@ -2469,7 +2427,6 @@ _EXTENDED = [
             ),
         },
         ["campaign_id"],
-        destructive=True,
     ),
     _cap(
         "get_campaign_content",
@@ -2494,7 +2451,6 @@ _EXTENDED = [
             ),
         },
         ["campaign_id"],
-        destructive=True,
     ),
     _cap(
         "get_campaign_send_checklist",
@@ -2528,7 +2484,6 @@ _EXTENDED = [
             "is_complete": _bool("Mark the feedback as resolved"),
         },
         ["campaign_id", "message"],
-        destructive=True,
     ),
     _cap(
         "update_campaign_feedback",
@@ -2542,7 +2497,6 @@ _EXTENDED = [
             "is_complete": _bool("Mark the feedback as resolved"),
         },
         ["campaign_id", "feedback_id"],
-        destructive=True,
     ),
     _cap(
         "delete_campaign_feedback",
@@ -2575,7 +2529,6 @@ _EXTENDED = [
         "campaigns:write",
         {"name": _str("Folder name")},
         ["name"],
-        destructive=True,
     ),
     _cap(
         "update_campaign_folder",
@@ -2583,7 +2536,6 @@ _EXTENDED = [
         "campaigns:write",
         {"folder_id": _campaign_folder_id_prop(), "name": _str("New folder name")},
         ["folder_id", "name"],
-        destructive=True,
     ),
     _cap(
         "delete_campaign_folder",
@@ -2616,7 +2568,6 @@ _EXTENDED = [
             **_SMS_CAMPAIGN_PROPS,
         },
         ["name"],
-        destructive=True,
     ),
     _cap(
         "update_sms_campaign",
@@ -2624,7 +2575,6 @@ _EXTENDED = [
         "sms_campaigns:write",
         {**_SMS, **_SMS_CAMPAIGN_PROPS},
         ["sms_campaign_id"],
-        destructive=True,
     ),
     _cap(
         "delete_sms_campaign",
@@ -2651,7 +2601,6 @@ _EXTENDED = [
             "media": _arr("Attached media as {url, mime_type}", {"type": "object"}),
         },
         ["sms_campaign_id", "message_body"],
-        destructive=True,
     ),
     _cap(
         "send_sms_campaign",
@@ -2670,7 +2619,6 @@ _EXTENDED = [
             "schedule_time": _str("UTC send time, ISO 8601", format="date-time"),
         },
         ["sms_campaign_id", "schedule_time"],
-        destructive=True,
     ),
     _cap(
         "cancel_sms_campaign",
@@ -2691,7 +2639,6 @@ _EXTENDED = [
             "folder_id": _str("Template folder ID from list_template_folders"),
         },
         ["name", "html"],
-        destructive=True,
     ),
     _cap(
         "update_template",
@@ -2704,7 +2651,6 @@ _EXTENDED = [
             "folder_id": _str("Template folder ID from list_template_folders"),
         },
         ["template_id"],
-        destructive=True,
     ),
     _cap(
         "delete_template",
@@ -2737,7 +2683,6 @@ _EXTENDED = [
         "templates:write",
         {"name": _str("Folder name")},
         ["name"],
-        destructive=True,
     ),
     _cap(
         "update_template_folder",
@@ -2745,7 +2690,6 @@ _EXTENDED = [
         "templates:write",
         {"folder_id": _template_folder_id_prop(), "name": _str("New folder name")},
         ["folder_id", "name"],
-        destructive=True,
     ),
     _cap(
         "delete_template_folder",
@@ -2770,7 +2714,6 @@ _EXTENDED = [
             "settings": _obj("Settings as {from_name, reply_to}"),
         },
         ["recipients", "trigger_settings"],
-        destructive=True,
     ),
     _cap(
         "pause_automation",
@@ -2778,7 +2721,6 @@ _EXTENDED = [
         "automations:write",
         _W,
         ["workflow_id"],
-        destructive=True,
     ),
     _cap(
         "start_automation",
@@ -2786,7 +2728,6 @@ _EXTENDED = [
         "automations:write",
         _W,
         ["workflow_id"],
-        destructive=True,
     ),
     _cap(
         "archive_automation",
@@ -2822,7 +2763,6 @@ _EXTENDED = [
             "delay": _obj("Delay as {amount, type, direction, action}"),
         },
         ["workflow_id", "workflow_email_id"],
-        destructive=True,
     ),
     _cap(
         "delete_automation_email",
@@ -2838,7 +2778,6 @@ _EXTENDED = [
         "automations:write",
         _WE,
         ["workflow_id", "workflow_email_id"],
-        destructive=True,
     ),
     _cap(
         "start_automation_email",
@@ -2846,7 +2785,6 @@ _EXTENDED = [
         "automations:write",
         _WE,
         ["workflow_id", "workflow_email_id"],
-        destructive=True,
     ),
     _cap(
         "list_automation_queue",
@@ -2868,7 +2806,6 @@ _EXTENDED = [
         "automations:write",
         {**_WE, "email": _email("Email address of an audience member to queue")},
         ["workflow_id", "workflow_email_id", "email"],
-        destructive=True,
     ),
     _cap(
         "list_automation_removed_members",
@@ -2906,7 +2843,6 @@ _EXTENDED = [
             "email": _email("Email address of the contact to move through the step"),
         },
         ["journey_id", "step_id", "email"],
-        destructive=True,
     ),
     # Reports
     _cap(
@@ -3201,7 +3137,6 @@ _EXTENDED = [
                 "Use the account's default audience when list_id is omitted"
             ),
         },
-        destructive=True,
     ),
     _cap(
         "update_landing_page",
@@ -3209,7 +3144,6 @@ _EXTENDED = [
         "landing_pages:write",
         {"page_id": _page_id_prop(), **_LANDING_PAGE_PROPS},
         ["page_id"],
-        destructive=True,
     ),
     _cap(
         "delete_landing_page",
@@ -3225,7 +3159,6 @@ _EXTENDED = [
         "landing_pages:write",
         {"page_id": _page_id_prop()},
         ["page_id"],
-        destructive=True,
     ),
     _cap(
         "unpublish_landing_page",
@@ -3233,7 +3166,6 @@ _EXTENDED = [
         "landing_pages:write",
         {"page_id": _page_id_prop()},
         ["page_id"],
-        destructive=True,
     ),
     _cap(
         "get_landing_page_content",
@@ -3271,7 +3203,6 @@ _EXTENDED = [
             "folder_id": _int("File Manager folder ID from list_file_folders"),
         },
         ["name", "file_data"],
-        destructive=True,
     ),
     _cap(
         "update_file",
@@ -3283,7 +3214,6 @@ _EXTENDED = [
             "folder_id": _int("File Manager folder ID from list_file_folders"),
         },
         ["file_id"],
-        destructive=True,
     ),
     _cap(
         "delete_file",
@@ -3313,7 +3243,6 @@ _EXTENDED = [
         "files:write",
         {"name": _str("Folder name")},
         ["name"],
-        destructive=True,
     ),
     _cap(
         "update_file_folder",
@@ -3321,7 +3250,6 @@ _EXTENDED = [
         "files:write",
         {"folder_id": _file_folder_id_prop(), "name": _str("New folder name")},
         ["folder_id", "name"],
-        destructive=True,
     ),
     _cap(
         "delete_file_folder",
@@ -3366,7 +3294,6 @@ _EXTENDED = [
             **_STORE_PROPS,
         },
         ["id", "list_id", "name", "currency_code"],
-        destructive=True,
     ),
     _cap(
         "update_store",
@@ -3374,7 +3301,6 @@ _EXTENDED = [
         "ecommerce:write",
         {**_S, **_STORE_PROPS},
         ["store_id"],
-        destructive=True,
     ),
     _cap(
         "delete_store",
@@ -3405,7 +3331,6 @@ _EXTENDED = [
         "ecommerce:write",
         {**_S, "id": _str("Unique cart ID from your store"), **_CART_PROPS},
         ["store_id", "id", "customer", "currency_code", "order_total", "lines"],
-        destructive=True,
     ),
     _cap(
         "update_cart",
@@ -3413,7 +3338,6 @@ _EXTENDED = [
         "ecommerce:write",
         {**_S, "cart_id": _cart_id_prop(), **_CART_PROPS},
         ["store_id", "cart_id"],
-        destructive=True,
     ),
     _cap(
         "delete_cart",
@@ -3457,7 +3381,6 @@ _EXTENDED = [
             "quantity",
             "price",
         ],
-        destructive=True,
     ),
     _cap(
         "update_cart_line",
@@ -3470,7 +3393,6 @@ _EXTENDED = [
             **_LINE_PROPS,
         },
         ["store_id", "cart_id", "line_id"],
-        destructive=True,
     ),
     _cap(
         "delete_cart_line",
@@ -3509,7 +3431,6 @@ _EXTENDED = [
             **_SMS_PHONE,
         },
         ["store_id", "id", "email_address", "opt_in_status"],
-        destructive=True,
     ),
     _cap(
         "upsert_customer",
@@ -3535,7 +3456,6 @@ _EXTENDED = [
             **{k: v for k, v in _CUSTOMER_PROPS.items() if k != "email_address"},
         },
         ["store_id", "customer_id"],
-        destructive=True,
     ),
     _cap(
         "delete_customer",
@@ -3566,7 +3486,6 @@ _EXTENDED = [
         "ecommerce:write",
         {**_S, "id": _str("Unique order ID from your store"), **_ORDER_PROPS},
         ["store_id", "id", "customer", "currency_code", "order_total", "lines"],
-        destructive=True,
     ),
     _cap(
         "upsert_order",
@@ -3587,7 +3506,6 @@ _EXTENDED = [
         "ecommerce:write",
         {**_S, "order_id": _order_id_prop(), **_ORDER_PROPS},
         ["store_id", "order_id"],
-        destructive=True,
     ),
     _cap(
         "delete_order",
@@ -3635,7 +3553,6 @@ _EXTENDED = [
             "quantity",
             "price",
         ],
-        destructive=True,
     ),
     _cap(
         "update_order_line",
@@ -3649,7 +3566,6 @@ _EXTENDED = [
             "discount": _num("Discount on this line"),
         },
         ["store_id", "order_id", "line_id"],
-        destructive=True,
     ),
     _cap(
         "delete_order_line",
@@ -3680,7 +3596,6 @@ _EXTENDED = [
         "ecommerce:write",
         {**_S, "id": _str("Unique product ID from your store"), **_PRODUCT_PROPS},
         ["store_id", "id", "title", "variants"],
-        destructive=True,
     ),
     _cap(
         "upsert_product",
@@ -3701,7 +3616,6 @@ _EXTENDED = [
         "ecommerce:write",
         {**_S, "product_id": _product_id_prop(), **_PRODUCT_PROPS},
         ["store_id", "product_id"],
-        destructive=True,
     ),
     _cap(
         "delete_product",
@@ -3737,7 +3651,6 @@ _EXTENDED = [
             **_VARIANT_PROPS,
         },
         ["store_id", "product_id", "id", "title"],
-        destructive=True,
     ),
     _cap(
         "upsert_product_variant",
@@ -3764,7 +3677,6 @@ _EXTENDED = [
             **_VARIANT_PROPS,
         },
         ["store_id", "product_id", "variant_id"],
-        destructive=True,
     ),
     _cap(
         "delete_product_variant",
@@ -3803,7 +3715,6 @@ _EXTENDED = [
             ),
         },
         ["store_id", "product_id", "id", "url"],
-        destructive=True,
     ),
     _cap(
         "update_product_image",
@@ -3819,7 +3730,6 @@ _EXTENDED = [
             ),
         },
         ["store_id", "product_id", "image_id"],
-        destructive=True,
     ),
     _cap(
         "delete_product_image",
@@ -3850,7 +3760,6 @@ _EXTENDED = [
         "ecommerce:write",
         {**_S, "id": _str("Unique promo rule ID from your store"), **_PROMO_RULE_PROPS},
         ["store_id", "id", "description", "amount", "type", "target"],
-        destructive=True,
     ),
     _cap(
         "update_promo_rule",
@@ -3858,7 +3767,6 @@ _EXTENDED = [
         "ecommerce:write",
         {**_S, "promo_rule_id": _promo_rule_id_prop(), **_PROMO_RULE_PROPS},
         ["store_id", "promo_rule_id"],
-        destructive=True,
     ),
     _cap(
         "delete_promo_rule",
@@ -3898,7 +3806,6 @@ _EXTENDED = [
             **_PROMO_CODE_PROPS,
         },
         ["store_id", "promo_rule_id", "id", "code", "redemption_url"],
-        destructive=True,
     ),
     _cap(
         "update_promo_code",
@@ -3911,7 +3818,6 @@ _EXTENDED = [
             **_PROMO_CODE_PROPS,
         },
         ["store_id", "promo_rule_id", "promo_code_id"],
-        destructive=True,
     ),
     _cap(
         "delete_promo_code",
@@ -4157,3 +4063,5 @@ def _register_scope_options():
 
 
 _register_scope_options()
+
+CAPABILITIES = _annotations.apply(CAPABILITIES, ANNOTATIONS)

@@ -8,6 +8,10 @@ Google's OAuth server accepts for a generic GCP integration — cloud-platform
 because the surface area would explode and the user can't reason about it.
 """
 
+from clawband_connector import annotations as _annotations
+
+from annotations import ANNOTATIONS
+
 SCOPE_CLOUD_PLATFORM = "https://www.googleapis.com/auth/cloud-platform"
 SCOPE_CLOUD_PLATFORM_READONLY = (
     "https://www.googleapis.com/auth/cloud-platform.read-only"
@@ -447,7 +451,6 @@ CAPABILITIES = [
         "capability_id": "gcp.compute.start_instance",
         "provider": "gcp",
         "description": "Start a Compute Engine instance",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -463,7 +466,6 @@ CAPABILITIES = [
         "capability_id": "gcp.compute.stop_instance",
         "provider": "gcp",
         "description": "Stop a Compute Engine instance",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -604,7 +606,6 @@ CAPABILITIES = [
         "capability_id": "gcp.storage.create_bucket",
         "provider": "gcp",
         "description": "Create a Cloud Storage bucket. Destructive — requires confirm=true.",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -639,7 +640,6 @@ CAPABILITIES = [
         "capability_id": "gcp.compute.reset_instance",
         "provider": "gcp",
         "description": "Reset (hard-reboot) a Compute Engine instance. Destructive — requires confirm=true.",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -693,7 +693,6 @@ CAPABILITIES = [
         "capability_id": "gcp.compute.create_snapshot",
         "provider": "gcp",
         "description": "Snapshot a persistent disk. Destructive — requires confirm=true.",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -711,7 +710,6 @@ CAPABILITIES = [
         "capability_id": "gcp.functions.call",
         "provider": "gcp",
         "description": "Call a 1st gen Cloud Function with a JSON payload; 2nd gen functions are not supported",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -826,7 +824,6 @@ CAPABILITIES = [
         "capability_id": "gcp.pubsub.publish",
         "provider": "gcp",
         "description": "Publish a message to a Pub/Sub topic. Destructive — requires confirm=true.",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -879,7 +876,6 @@ CAPABILITIES = [
         "capability_id": "gcp.storage.update_bucket",
         "provider": "gcp",
         "description": "Update labels, versioning, storage class or uniform access on a bucket",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -988,7 +984,6 @@ CAPABILITIES = [
         "capability_id": "gcp.storage.update_object_metadata",
         "provider": "gcp",
         "description": "Update custom metadata, content type or cache control of an object",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -1066,7 +1061,6 @@ CAPABILITIES = [
         "capability_id": "gcp.compute.suspend_instance",
         "provider": "gcp",
         "description": "Pause a running VM and keep its memory state, so it can resume where it left off",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -1086,7 +1080,6 @@ CAPABILITIES = [
         "capability_id": "gcp.compute.resume_instance",
         "provider": "gcp",
         "description": "Bring a suspended VM back to RUNNING with its memory state restored",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -1130,7 +1123,6 @@ CAPABILITIES = [
         "capability_id": "gcp.compute.set_machine_type",
         "provider": "gcp",
         "description": "Change the machine type of a stopped Compute Engine instance",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -1204,7 +1196,6 @@ CAPABILITIES = [
         "capability_id": "gcp.compute.resize_disk",
         "provider": "gcp",
         "description": "Grow a persistent disk to a larger size",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -1384,7 +1375,6 @@ CAPABILITIES = [
         "capability_id": "gcp.compute.create_firewall",
         "provider": "gcp",
         "description": "Create a VPC firewall rule",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -1705,7 +1695,6 @@ CAPABILITIES = [
         "capability_id": "gcp.run.run_job",
         "provider": "gcp",
         "description": "Start an execution of a Cloud Run job",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -1807,7 +1796,6 @@ CAPABILITIES = [
         "capability_id": "gcp.run.cancel_execution",
         "provider": "gcp",
         "description": "Cancel a running Cloud Run job execution",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -1833,7 +1821,6 @@ CAPABILITIES = [
         "capability_id": "gcp.logging.write_entry",
         "provider": "gcp",
         "description": "Append a text or JSON entry to a log, with optional severity and labels",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -2033,7 +2020,6 @@ CAPABILITIES = [
         "capability_id": "gcp.projects.update",
         "provider": "gcp",
         "description": "Change a project's display name or labels",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -2068,7 +2054,6 @@ CAPABILITIES = [
         "capability_id": "gcp.projects.undelete",
         "provider": "gcp",
         "description": "Restore a project that is pending deletion",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -2174,7 +2159,6 @@ CAPABILITIES = [
         "capability_id": "gcp.bigquery.create_dataset",
         "provider": "gcp",
         "description": "Add an empty dataset in a chosen location to hold tables",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -2253,7 +2237,6 @@ CAPABILITIES = [
         "capability_id": "gcp.bigquery.create_table",
         "provider": "gcp",
         "description": "Add an empty table with the given column schema",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -2382,7 +2365,6 @@ CAPABILITIES = [
         "capability_id": "gcp.bigquery.insert_rows",
         "provider": "gcp",
         "description": "Stream rows into a BigQuery table",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -2484,7 +2466,6 @@ CAPABILITIES = [
         "capability_id": "gcp.bigquery.cancel_job",
         "provider": "gcp",
         "description": "Request cancellation of a running BigQuery job",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -2561,7 +2542,6 @@ CAPABILITIES = [
         "capability_id": "gcp.pubsub.create_topic",
         "provider": "gcp",
         "description": "Add a topic that publishers can send messages to",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -2620,7 +2600,6 @@ CAPABILITIES = [
         "capability_id": "gcp.pubsub.create_subscription",
         "provider": "gcp",
         "description": "Create a pull or push subscription on a Pub/Sub topic",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -2691,7 +2670,6 @@ CAPABILITIES = [
         "capability_id": "gcp.pubsub.pull",
         "provider": "gcp",
         "description": "Pull messages from a subscription; they redeliver unless acknowledged",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -2775,7 +2753,6 @@ CAPABILITIES = [
         "capability_id": "gcp.secrets.create",
         "provider": "gcp",
         "description": "Create an empty Secret Manager secret; add a value with add_version",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -2844,7 +2821,6 @@ CAPABILITIES = [
         "capability_id": "gcp.secrets.add_version",
         "provider": "gcp",
         "description": "Store a new value as the latest version of a secret",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -2872,7 +2848,6 @@ CAPABILITIES = [
         "capability_id": "gcp.secrets.disable_version",
         "provider": "gcp",
         "description": "Disable a secret version so it cannot be read",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -2896,7 +2871,6 @@ CAPABILITIES = [
         "capability_id": "gcp.secrets.enable_version",
         "provider": "gcp",
         "description": "Re-enable a disabled secret version",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -2977,7 +2951,6 @@ CAPABILITIES = [
         "capability_id": "gcp.iam.create_service_account",
         "provider": "gcp",
         "description": "Add a service account identity that workloads can run as",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -3022,7 +2995,6 @@ CAPABILITIES = [
         "capability_id": "gcp.iam.disable_service_account",
         "provider": "gcp",
         "description": "Disable a service account so it cannot authenticate",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -3041,7 +3013,6 @@ CAPABILITIES = [
         "capability_id": "gcp.iam.enable_service_account",
         "provider": "gcp",
         "description": "Re-enable a disabled service account",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -3160,7 +3131,6 @@ CAPABILITIES = [
         "capability_id": "gcp.serviceusage.enable_service",
         "provider": "gcp",
         "description": "Enable a Google Cloud API for a project",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -3438,7 +3408,6 @@ CAPABILITIES = [
         "capability_id": "gcp.sql.restart_instance",
         "provider": "gcp",
         "description": "Restart the database server; open connections are dropped",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -3519,7 +3488,6 @@ CAPABILITIES = [
         "capability_id": "gcp.cloudbuild.cancel_build",
         "provider": "gcp",
         "description": "Stop a queued or running build",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -3560,7 +3528,6 @@ CAPABILITIES = [
         "capability_id": "gcp.cloudbuild.run_trigger",
         "provider": "gcp",
         "description": "Run a Cloud Build trigger, optionally on a branch, tag or commit",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -3628,7 +3595,6 @@ CAPABILITIES = [
         "capability_id": "gcp.scheduler.pause_job",
         "provider": "gcp",
         "description": "Pause a Cloud Scheduler job so it stops firing",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -3648,7 +3614,6 @@ CAPABILITIES = [
         "capability_id": "gcp.scheduler.resume_job",
         "provider": "gcp",
         "description": "Start running a paused cron job on its schedule again",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -3668,7 +3633,6 @@ CAPABILITIES = [
         "capability_id": "gcp.scheduler.run_job",
         "provider": "gcp",
         "description": "Fire a Cloud Scheduler job now, outside its schedule",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -3860,7 +3824,6 @@ CAPABILITIES = [
         "capability_id": "gcp.dns.create_record_set",
         "provider": "gcp",
         "description": "Create a DNS record set in a managed zone",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -4064,7 +4027,6 @@ CAPABILITIES = [
         "capability_id": "gcp.storage.create_notification",
         "provider": "gcp",
         "description": "Send bucket object change events to a Pub/Sub topic",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -4136,7 +4098,6 @@ CAPABILITIES = [
         "capability_id": "gcp.storage.grant_bucket_acl",
         "provider": "gcp",
         "description": "Add an access control entry to a bucket",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -4186,7 +4147,6 @@ CAPABILITIES = [
         "capability_id": "gcp.storage.grant_default_object_acl",
         "provider": "gcp",
         "description": "Add a default access entry applied to new objects in a bucket",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -4232,7 +4192,6 @@ CAPABILITIES = [
         "capability_id": "gcp.storage.grant_object_acl",
         "provider": "gcp",
         "description": "Add an access control entry to an object",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -4302,7 +4261,6 @@ CAPABILITIES = [
         "capability_id": "gcp.storage.update_hmac_key",
         "provider": "gcp",
         "description": "Activate or deactivate an HMAC key",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -4339,7 +4297,6 @@ CAPABILITIES = [
         "capability_id": "gcp.compute.create_instance",
         "provider": "gcp",
         "description": "Create a Compute Engine VM with a boot disk and one network interface",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -4401,7 +4358,6 @@ CAPABILITIES = [
         "capability_id": "gcp.compute.set_instance_metadata",
         "provider": "gcp",
         "description": "Set metadata keys on an instance, merged with the existing keys",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -4446,7 +4402,6 @@ CAPABILITIES = [
         "capability_id": "gcp.compute.attach_disk",
         "provider": "gcp",
         "description": "Attach an existing persistent disk to an instance",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -4476,7 +4431,6 @@ CAPABILITIES = [
         "capability_id": "gcp.compute.detach_disk",
         "provider": "gcp",
         "description": "Unplug a disk from a VM without deleting the disk",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -4496,7 +4450,6 @@ CAPABILITIES = [
         "capability_id": "gcp.compute.create_disk",
         "provider": "gcp",
         "description": "Create a persistent disk, blank or from an image or snapshot",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -4792,7 +4745,6 @@ CAPABILITIES = [
         "capability_id": "gcp.compute.create_network",
         "provider": "gcp",
         "description": "Add a VPC network in auto or custom subnet mode",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -4844,7 +4796,6 @@ CAPABILITIES = [
         "capability_id": "gcp.compute.reserve_address",
         "provider": "gcp",
         "description": "Reserve a static IP address, regional or global",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -4914,7 +4865,6 @@ CAPABILITIES = [
         "capability_id": "gcp.functions.create",
         "provider": "gcp",
         "description": "Deploy a new 2nd gen Cloud Function from a source zip in Cloud Storage",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -4946,7 +4896,6 @@ CAPABILITIES = [
         "capability_id": "gcp.functions.update",
         "provider": "gcp",
         "description": "Redeploy or reconfigure a Cloud Function; only given fields change",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -4967,7 +4916,6 @@ CAPABILITIES = [
         "capability_id": "gcp.run.create_service",
         "provider": "gcp",
         "description": "Deploy a new Cloud Run service from a container image",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -4984,7 +4932,6 @@ CAPABILITIES = [
         "capability_id": "gcp.run.update_service",
         "provider": "gcp",
         "description": "Deploy a new revision of a Cloud Run service; only given fields change",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -5041,7 +4988,6 @@ CAPABILITIES = [
         "capability_id": "gcp.run.create_job",
         "provider": "gcp",
         "description": "Create a Cloud Run job from a container image",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -5058,7 +5004,6 @@ CAPABILITIES = [
         "capability_id": "gcp.run.update_job",
         "provider": "gcp",
         "description": "Change a Cloud Run job's image or settings; only given fields change",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -5080,7 +5025,6 @@ CAPABILITIES = [
         "capability_id": "gcp.logging.create_sink",
         "provider": "gcp",
         "description": "Create a log sink that routes matching entries to a destination",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -5111,7 +5055,6 @@ CAPABILITIES = [
         "capability_id": "gcp.logging.update_sink",
         "provider": "gcp",
         "description": "Change a log sink's destination, filter or state",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -5178,7 +5121,6 @@ CAPABILITIES = [
         "capability_id": "gcp.logging.create_exclusion",
         "provider": "gcp",
         "description": "Create a log exclusion that drops matching entries",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -5208,7 +5150,6 @@ CAPABILITIES = [
         "capability_id": "gcp.logging.update_exclusion",
         "provider": "gcp",
         "description": "Change a log exclusion's filter, description or state",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -5276,7 +5217,6 @@ CAPABILITIES = [
         "capability_id": "gcp.logging.create_metric",
         "provider": "gcp",
         "description": "Create a counter logs-based metric",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -5299,7 +5239,6 @@ CAPABILITIES = [
         "capability_id": "gcp.logging.update_metric",
         "provider": "gcp",
         "description": "Change a logs-based metric's filter, description or state",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -5389,7 +5328,6 @@ CAPABILITIES = [
         "capability_id": "gcp.logging.create_log_bucket",
         "provider": "gcp",
         "description": "Add a bucket that stores routed logs for a set retention period",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -5425,7 +5363,6 @@ CAPABILITIES = [
         "capability_id": "gcp.logging.update_log_bucket",
         "provider": "gcp",
         "description": "Change a log bucket's retention or description",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -5510,7 +5447,6 @@ CAPABILITIES = [
         "capability_id": "gcp.projects.create",
         "provider": "gcp",
         "description": "Add a new project under an organization or folder",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -5573,7 +5509,6 @@ CAPABILITIES = [
         "capability_id": "gcp.projects.add_iam_binding",
         "provider": "gcp",
         "description": "Grant one role to one principal on a project",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -5631,7 +5566,6 @@ CAPABILITIES = [
         "capability_id": "gcp.projects.create_lien",
         "provider": "gcp",
         "description": "Place a lien that blocks a project from being deleted",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -5676,7 +5610,6 @@ CAPABILITIES = [
         "capability_id": "gcp.folders.create",
         "provider": "gcp",
         "description": "Create a folder under an organization or folder",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -5697,7 +5630,6 @@ CAPABILITIES = [
         "capability_id": "gcp.folders.update",
         "provider": "gcp",
         "description": "Change a folder's display name",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -5756,7 +5688,6 @@ CAPABILITIES = [
         "capability_id": "gcp.folders.undelete",
         "provider": "gcp",
         "description": "Restore a folder deleted in the last 30 days",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -5809,7 +5740,6 @@ CAPABILITIES = [
         "capability_id": "gcp.tags.create_key",
         "provider": "gcp",
         "description": "Create a tag key on an organization or project",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -5872,7 +5802,6 @@ CAPABILITIES = [
         "capability_id": "gcp.tags.create_value",
         "provider": "gcp",
         "description": "Add an allowed value to a tag key",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -5934,7 +5863,6 @@ CAPABILITIES = [
         "capability_id": "gcp.tags.create_binding",
         "provider": "gcp",
         "description": "Attach a tag value to a resource",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -5976,7 +5904,6 @@ CAPABILITIES = [
         "capability_id": "gcp.bigquery.update_dataset",
         "provider": "gcp",
         "description": "Change a dataset's description, labels or default table expiry",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -6006,7 +5933,6 @@ CAPABILITIES = [
         "capability_id": "gcp.bigquery.update_table",
         "provider": "gcp",
         "description": "Change a table's description, labels, expiry or add columns",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -6104,7 +6030,6 @@ CAPABILITIES = [
         "capability_id": "gcp.bigquery.export_table",
         "provider": "gcp",
         "description": "Export a table to Cloud Storage files with an extract job",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -6367,7 +6292,6 @@ CAPABILITIES = [
         "capability_id": "gcp.pubsub.update_topic",
         "provider": "gcp",
         "description": "Change a topic's labels or message retention",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -6416,7 +6340,6 @@ CAPABILITIES = [
         "capability_id": "gcp.pubsub.update_subscription",
         "provider": "gcp",
         "description": "Change a subscription's ack deadline, push endpoint, retention or dead letter",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -6489,7 +6412,6 @@ CAPABILITIES = [
         "capability_id": "gcp.pubsub.modify_ack_deadline",
         "provider": "gcp",
         "description": "Extend or reset the ack deadline of pulled messages",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -6580,7 +6502,6 @@ CAPABILITIES = [
         "capability_id": "gcp.pubsub.create_snapshot",
         "provider": "gcp",
         "description": "Snapshot a subscription's unacked messages for later seek",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -6659,7 +6580,6 @@ CAPABILITIES = [
         "capability_id": "gcp.pubsub.create_schema",
         "provider": "gcp",
         "description": "Create an Avro or Protocol Buffer schema for topics",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -6730,7 +6650,6 @@ CAPABILITIES = [
         "capability_id": "gcp.iam.update_service_account",
         "provider": "gcp",
         "description": "Change a service account's display name or description",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -6751,7 +6670,6 @@ CAPABILITIES = [
         "capability_id": "gcp.iam.undelete_service_account",
         "provider": "gcp",
         "description": "Restore a service account deleted in the last 30 days",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -6835,7 +6753,6 @@ CAPABILITIES = [
         "capability_id": "gcp.iam.disable_service_account_key",
         "provider": "gcp",
         "description": "Stop a key from authenticating without deleting it",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -6859,7 +6776,6 @@ CAPABILITIES = [
         "capability_id": "gcp.iam.enable_service_account_key",
         "provider": "gcp",
         "description": "Re-enable a disabled service account key",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -6883,7 +6799,6 @@ CAPABILITIES = [
         "capability_id": "gcp.iam.create_role",
         "provider": "gcp",
         "description": "Create a custom IAM role in a project",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -6920,7 +6835,6 @@ CAPABILITIES = [
         "capability_id": "gcp.iam.update_role",
         "provider": "gcp",
         "description": "Change a custom role's title, description, stage or permissions",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -6972,7 +6886,6 @@ CAPABILITIES = [
         "capability_id": "gcp.iam.undelete_role",
         "provider": "gcp",
         "description": "Restore a custom role deleted in the last 7 days",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -7027,7 +6940,6 @@ CAPABILITIES = [
         "capability_id": "gcp.monitoring.create_alert_policy",
         "provider": "gcp",
         "description": "Add a rule that opens an incident and notifies channels when a condition holds",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -7078,7 +6990,6 @@ CAPABILITIES = [
         "capability_id": "gcp.monitoring.update_alert_policy",
         "provider": "gcp",
         "description": "Enable, disable or change an alert policy; only given fields change",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -7183,7 +7094,6 @@ CAPABILITIES = [
         "capability_id": "gcp.monitoring.create_notification_channel",
         "provider": "gcp",
         "description": "Create an email, SMS, webhook or Pub/Sub alert channel",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -7270,7 +7180,6 @@ CAPABILITIES = [
         "capability_id": "gcp.monitoring.create_uptime_check",
         "provider": "gcp",
         "description": "Create an HTTP(S) uptime check for a public host",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -7383,7 +7292,6 @@ CAPABILITIES = [
         "capability_id": "gcp.container.create_cluster",
         "provider": "gcp",
         "description": "Create a GKE cluster, Autopilot or Standard with one node pool",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -7443,7 +7351,6 @@ CAPABILITIES = [
         "capability_id": "gcp.container.update_cluster",
         "provider": "gcp",
         "description": "Upgrade a cluster's control plane or change its release channel",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -7525,7 +7432,6 @@ CAPABILITIES = [
         "capability_id": "gcp.container.create_node_pool",
         "provider": "gcp",
         "description": "Add a node pool to a Standard GKE cluster",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -7645,7 +7551,6 @@ CAPABILITIES = [
         "capability_id": "gcp.container.set_node_pool_autoscaling",
         "provider": "gcp",
         "description": "Turn node pool autoscaling on or off and set its limits",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -7743,7 +7648,6 @@ CAPABILITIES = [
         "capability_id": "gcp.sql.create_instance",
         "provider": "gcp",
         "description": "Provision a new database server with the chosen engine, tier and region",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -7800,7 +7704,6 @@ CAPABILITIES = [
         "capability_id": "gcp.sql.update_instance",
         "provider": "gcp",
         "description": "Change tier, disk, availability, backups or start/stop an instance",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -7871,7 +7774,6 @@ CAPABILITIES = [
         "capability_id": "gcp.sql.create_database",
         "provider": "gcp",
         "description": "Add an empty database on an instance",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -7944,7 +7846,6 @@ CAPABILITIES = [
         "capability_id": "gcp.sql.create_user",
         "provider": "gcp",
         "description": "Add a login that can connect to an instance",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -8008,7 +7909,6 @@ CAPABILITIES = [
         "capability_id": "gcp.sql.create_backup",
         "provider": "gcp",
         "description": "Start an on-demand backup of an instance",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -8055,7 +7955,6 @@ CAPABILITIES = [
         "capability_id": "gcp.sql.export_instance",
         "provider": "gcp",
         "description": "Export databases to a SQL or CSV file in Cloud Storage",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -8178,7 +8077,6 @@ CAPABILITIES = [
         "capability_id": "gcp.scheduler.create_job",
         "provider": "gcp",
         "description": "Create a Cloud Scheduler job that calls a URL or publishes to Pub/Sub",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -8261,7 +8159,6 @@ CAPABILITIES = [
         "capability_id": "gcp.scheduler.update_job",
         "provider": "gcp",
         "description": "Change a Cloud Scheduler job's schedule or target; only given fields change",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -8369,7 +8266,6 @@ CAPABILITIES = [
         "capability_id": "gcp.cloudbuild.create_build",
         "provider": "gcp",
         "description": "Start a Cloud Build build from inline steps",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -8440,7 +8336,6 @@ CAPABILITIES = [
         "capability_id": "gcp.cloudbuild.retry_build",
         "provider": "gcp",
         "description": "Re-run a finished build with the same source and config",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -8463,7 +8358,6 @@ CAPABILITIES = [
         "capability_id": "gcp.cloudbuild.approve_build",
         "provider": "gcp",
         "description": "Approve or reject a build waiting for approval",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -8517,7 +8411,6 @@ CAPABILITIES = [
         "capability_id": "gcp.cloudbuild.create_trigger",
         "provider": "gcp",
         "description": "Create a trigger that builds on GitHub pushes",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -8573,7 +8466,6 @@ CAPABILITIES = [
         "capability_id": "gcp.cloudbuild.update_trigger",
         "provider": "gcp",
         "description": "Change or disable a Cloud Build trigger; only given fields change",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -8679,7 +8571,6 @@ CAPABILITIES = [
         "capability_id": "gcp.artifactregistry.create_repository",
         "provider": "gcp",
         "description": "Add a repository for Docker, npm, Maven, Python or other packages",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -8725,7 +8616,6 @@ CAPABILITIES = [
         "capability_id": "gcp.artifactregistry.update_repository",
         "provider": "gcp",
         "description": "Change a repository's description or labels",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -8933,7 +8823,6 @@ CAPABILITIES = [
         "capability_id": "gcp.dns.create_managed_zone",
         "provider": "gcp",
         "description": "Create a public or private Cloud DNS zone",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -8993,7 +8882,6 @@ CAPABILITIES = [
         "capability_id": "gcp.dns.update_record_set",
         "provider": "gcp",
         "description": "Replace the values or TTL of an existing record set",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -9072,7 +8960,6 @@ CAPABILITIES = [
         "capability_id": "gcp.secrets.update",
         "provider": "gcp",
         "description": "Change a secret's labels, expiry or version aliases",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -9278,7 +9165,6 @@ CAPABILITIES = [
         "capability_id": "gcp.pubsub.commit_schema",
         "provider": "gcp",
         "description": "Add a new revision to a Pub/Sub schema",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -9306,7 +9192,6 @@ CAPABILITIES = [
         "capability_id": "gcp.pubsub.rollback_schema",
         "provider": "gcp",
         "description": "Make an older revision the newest revision of a schema",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -9537,7 +9422,6 @@ CAPABILITIES = [
         "capability_id": "gcp.tags.update_key",
         "provider": "gcp",
         "description": "Change a tag key's description",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -9563,7 +9447,6 @@ CAPABILITIES = [
         "capability_id": "gcp.tags.update_value",
         "provider": "gcp",
         "description": "Change a tag value's description",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -9656,7 +9539,6 @@ CAPABILITIES = [
         "capability_id": "gcp.artifactregistry.create_tag",
         "provider": "gcp",
         "description": "Point a new tag at a package version",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -9690,7 +9572,6 @@ CAPABILITIES = [
         "capability_id": "gcp.artifactregistry.update_tag",
         "provider": "gcp",
         "description": "Move an existing tag to a different package version",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -9770,7 +9651,6 @@ CAPABILITIES = [
         "capability_id": "gcp.bigquery.create_routine",
         "provider": "gcp",
         "description": "Create a BigQuery user-defined function or stored procedure",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -9830,7 +9710,6 @@ CAPABILITIES = [
         "capability_id": "gcp.bigquery.update_routine",
         "provider": "gcp",
         "description": "Change a BigQuery routine's body, arguments or description",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -9891,7 +9770,6 @@ CAPABILITIES = [
         "capability_id": "gcp.bigquery.update_model",
         "provider": "gcp",
         "description": "Change a BigQuery ML model's description, labels or expiry",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -10032,7 +9910,6 @@ CAPABILITIES = [
         "capability_id": "gcp.bigquery.create_row_access_policy",
         "provider": "gcp",
         "description": "Limit which table rows a set of principals can see",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -10214,7 +10091,6 @@ CAPABILITIES = [
         "capability_id": "gcp.bigquery.create_transfer_config",
         "provider": "gcp",
         "description": "Create a scheduled query or data transfer into a dataset",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -10262,7 +10138,6 @@ CAPABILITIES = [
         "capability_id": "gcp.bigquery.update_transfer_config",
         "provider": "gcp",
         "description": "Change a transfer's schedule, settings or paused state",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -10333,7 +10208,6 @@ CAPABILITIES = [
         "capability_id": "gcp.bigquery.start_transfer_runs",
         "provider": "gcp",
         "description": "Run a transfer now, or backfill it over a time range",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -10429,7 +10303,6 @@ CAPABILITIES = [
         "capability_id": "gcp.compute.create_image",
         "provider": "gcp",
         "description": "Create a custom image from a disk, snapshot or another image",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -10493,7 +10366,6 @@ CAPABILITIES = [
         "capability_id": "gcp.compute.deprecate_image",
         "provider": "gcp",
         "description": "Mark a custom image deprecated, obsolete or active again",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -10522,7 +10394,6 @@ CAPABILITIES = [
         "capability_id": "gcp.compute.create_subnetwork",
         "provider": "gcp",
         "description": "Create a subnetwork with an IP range in a VPC network",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -10559,7 +10430,6 @@ CAPABILITIES = [
         "capability_id": "gcp.compute.update_subnetwork",
         "provider": "gcp",
         "description": "Change a subnetwork's Google API access or flow logs",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -10588,7 +10458,6 @@ CAPABILITIES = [
         "capability_id": "gcp.compute.expand_subnetwork",
         "provider": "gcp",
         "description": "Widen a subnetwork's primary IP range; it cannot shrink later",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -10634,7 +10503,6 @@ CAPABILITIES = [
         "capability_id": "gcp.compute.update_firewall",
         "provider": "gcp",
         "description": "Change a firewall rule's ports, ranges, targets or priority",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -10721,7 +10589,6 @@ CAPABILITIES = [
         "capability_id": "gcp.compute.create_instance_template",
         "provider": "gcp",
         "description": "Create an instance template for managed instance groups",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -10770,7 +10637,6 @@ CAPABILITIES = [
         "capability_id": "gcp.compute.set_instance_group_template",
         "provider": "gcp",
         "description": "Switch a managed instance group to another template",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -11055,7 +10921,6 @@ CAPABILITIES = [
         "capability_id": "gcp.container.set_maintenance_policy",
         "provider": "gcp",
         "description": "Set when GKE may run automatic upgrades on a cluster",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -11094,7 +10959,6 @@ CAPABILITIES = [
         "capability_id": "gcp.container.update_node_pool",
         "provider": "gcp",
         "description": "Upgrade a node pool or change its machine type, image or labels",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -11149,7 +11013,6 @@ CAPABILITIES = [
         "capability_id": "gcp.container.cancel_operation",
         "provider": "gcp",
         "description": "Cancel a running GKE operation such as an upgrade",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -11173,7 +11036,6 @@ CAPABILITIES = [
         "capability_id": "gcp.sql.clone_instance",
         "provider": "gcp",
         "description": "Clone a Cloud SQL instance, optionally to a point in time",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -11200,7 +11062,6 @@ CAPABILITIES = [
         "capability_id": "gcp.sql.failover_instance",
         "provider": "gcp",
         "description": "Fail a high-availability instance over to its standby zone",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -11266,7 +11127,6 @@ CAPABILITIES = [
         "capability_id": "gcp.sql.update_user",
         "provider": "gcp",
         "description": "Change a Cloud SQL user's password",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -11341,7 +11201,6 @@ CAPABILITIES = [
         "capability_id": "gcp.logging.create_log_view",
         "provider": "gcp",
         "description": "Create a log view that exposes a filtered slice of a log bucket",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -11376,7 +11235,6 @@ CAPABILITIES = [
         "capability_id": "gcp.logging.update_log_view",
         "provider": "gcp",
         "description": "Change a log view's filter or description",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -11464,7 +11322,6 @@ CAPABILITIES = [
         "capability_id": "gcp.logging.create_link",
         "provider": "gcp",
         "description": "Link a log bucket to a BigQuery dataset for SQL queries",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -11535,7 +11392,6 @@ CAPABILITIES = [
         "capability_id": "gcp.logging.update_settings",
         "provider": "gcp",
         "description": "Change the default location or sink used for new log buckets",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -11573,7 +11429,6 @@ CAPABILITIES = [
         "capability_id": "gcp.serviceusage.batch_enable_services",
         "provider": "gcp",
         "description": "Turn on up to 20 Google Cloud APIs in one request",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -11716,7 +11571,6 @@ CAPABILITIES = [
         "capability_id": "gcp.iam.create_workload_identity_pool",
         "provider": "gcp",
         "description": "Create a pool that outside identities can federate into",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -11746,7 +11600,6 @@ CAPABILITIES = [
         "capability_id": "gcp.iam.update_workload_identity_pool",
         "provider": "gcp",
         "description": "Rename, describe, enable or disable a workload identity pool",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -11796,7 +11649,6 @@ CAPABILITIES = [
         "capability_id": "gcp.iam.undelete_workload_identity_pool",
         "provider": "gcp",
         "description": "Restore a workload identity pool deleted in the last 30 days",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -11862,7 +11714,6 @@ CAPABILITIES = [
         "capability_id": "gcp.iam.create_workload_identity_provider",
         "provider": "gcp",
         "description": "Trust an OIDC issuer or AWS account inside a pool",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -11983,7 +11834,6 @@ CAPABILITIES = [
         "capability_id": "gcp.iam.create_deny_policy",
         "provider": "gcp",
         "description": "Block principals from using permissions, whatever roles they hold",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -12095,7 +11945,6 @@ CAPABILITIES = [
         "capability_id": "gcp.monitoring.create_service",
         "provider": "gcp",
         "description": "Create a custom service to attach SLOs to",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -12179,7 +12028,6 @@ CAPABILITIES = [
         "capability_id": "gcp.monitoring.create_slo",
         "provider": "gcp",
         "description": "Create a request-based SLO from good and total metric filters",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -12270,7 +12118,6 @@ CAPABILITIES = [
         "capability_id": "gcp.monitoring.create_snooze",
         "provider": "gcp",
         "description": "Mute alert policies between two times, e.g. during maintenance",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -12301,7 +12148,6 @@ CAPABILITIES = [
         "capability_id": "gcp.monitoring.update_snooze",
         "provider": "gcp",
         "description": "Rename a snooze or move its end time, e.g. to end it early",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -12360,7 +12206,6 @@ CAPABILITIES = [
         "capability_id": "gcp.monitoring.create_dashboard",
         "provider": "gcp",
         "description": "Create a dashboard from a layout of charts",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -12407,7 +12252,6 @@ CAPABILITIES = [
         "capability_id": "gcp.monitoring.create_metric_descriptor",
         "provider": "gcp",
         "description": "Define a custom metric type to write time series to",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -12509,7 +12353,6 @@ CAPABILITIES = [
         "capability_id": "gcp.cloudbuild.create_worker_pool",
         "provider": "gcp",
         "description": "Add a private pool of build machines with a chosen machine type and network",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -12665,7 +12508,6 @@ CAPABILITIES = [
         "capability_id": "gcp.dns.update_managed_zone",
         "provider": "gcp",
         "description": "Change a managed zone's description or labels",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -12722,7 +12564,6 @@ CAPABILITIES = [
         "capability_id": "gcp.dns.create_policy",
         "provider": "gcp",
         "description": "Create a DNS server policy for VPC networks",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -12792,7 +12633,6 @@ CAPABILITIES = [
         "capability_id": "gcp.dns.create_response_policy",
         "provider": "gcp",
         "description": "Create a response policy to override DNS answers in VPCs",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -12858,7 +12698,6 @@ CAPABILITIES = [
         "capability_id": "gcp.dns.create_response_policy_rule",
         "provider": "gcp",
         "description": "Answer a DNS name with fixed records, or bypass the policy",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -12967,7 +12806,6 @@ CAPABILITIES = [
         "capability_id": "gcp.kms.create_key_ring",
         "provider": "gcp",
         "description": "Create a key ring; key rings cannot be deleted",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -13041,7 +12879,6 @@ CAPABILITIES = [
         "capability_id": "gcp.kms.create_crypto_key",
         "provider": "gcp",
         "description": "Create a key for encryption, signing or MAC in a key ring",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -13095,7 +12932,6 @@ CAPABILITIES = [
         "capability_id": "gcp.kms.update_crypto_key",
         "provider": "gcp",
         "description": "Change a key's labels or automatic rotation period",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -13164,7 +13000,6 @@ CAPABILITIES = [
         "capability_id": "gcp.kms.create_crypto_key_version",
         "provider": "gcp",
         "description": "Add a new version to a key; symmetric keys do not switch primary",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -13192,7 +13027,6 @@ CAPABILITIES = [
         "capability_id": "gcp.kms.set_primary_version",
         "provider": "gcp",
         "description": "Make a version the one used for new encryptions",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -13225,7 +13059,6 @@ CAPABILITIES = [
         "capability_id": "gcp.kms.enable_crypto_key_version",
         "provider": "gcp",
         "description": "Turn a disabled key version back on",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -13258,7 +13091,6 @@ CAPABILITIES = [
         "capability_id": "gcp.kms.disable_crypto_key_version",
         "provider": "gcp",
         "description": "Stop a key version from being used until it is enabled",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -13324,7 +13156,6 @@ CAPABILITIES = [
         "capability_id": "gcp.kms.restore_crypto_key_version",
         "provider": "gcp",
         "description": "Cancel a scheduled destruction of a key version",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -13389,7 +13220,6 @@ CAPABILITIES = [
         "capability_id": "gcp.kms.encrypt",
         "provider": "gcp",
         "description": "Encrypt text with a symmetric key and return base64 ciphertext",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -13522,7 +13352,6 @@ CAPABILITIES = [
         "capability_id": "gcp.tasks.create_queue",
         "provider": "gcp",
         "description": "Add a queue with rate and retry limits for dispatching tasks",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -13557,7 +13386,6 @@ CAPABILITIES = [
         "capability_id": "gcp.tasks.update_queue",
         "provider": "gcp",
         "description": "Change a queue's rate limits or retry settings",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -13613,7 +13441,6 @@ CAPABILITIES = [
         "capability_id": "gcp.tasks.pause_queue",
         "provider": "gcp",
         "description": "Stop a queue from dispatching tasks",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -13633,7 +13460,6 @@ CAPABILITIES = [
         "capability_id": "gcp.tasks.resume_queue",
         "provider": "gcp",
         "description": "Resume dispatching from a paused or disabled queue",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -13718,7 +13544,6 @@ CAPABILITIES = [
         "capability_id": "gcp.tasks.create_task",
         "provider": "gcp",
         "description": "Queue an HTTP request to run now or at a set time",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -13798,7 +13623,6 @@ CAPABILITIES = [
         "capability_id": "gcp.tasks.run_task",
         "provider": "gcp",
         "description": "Dispatch a task immediately, ignoring its schedule and rate limits",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -13860,7 +13684,6 @@ CAPABILITIES = [
         "capability_id": "gcp.workflows.create",
         "provider": "gcp",
         "description": "Deploy a new workflow from a YAML or JSON definition",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -13896,7 +13719,6 @@ CAPABILITIES = [
         "capability_id": "gcp.workflows.update",
         "provider": "gcp",
         "description": "Deploy a new revision of a workflow; only given fields change",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -13999,7 +13821,6 @@ CAPABILITIES = [
         "capability_id": "gcp.workflows.run",
         "provider": "gcp",
         "description": "Start a workflow run with an optional JSON argument",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -14023,7 +13844,6 @@ CAPABILITIES = [
         "capability_id": "gcp.workflows.cancel_execution",
         "provider": "gcp",
         "description": "Stop a running workflow execution",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -14305,7 +14125,6 @@ CAPABILITIES = [
         "capability_id": "gcp.cloudbuild.update_worker_pool",
         "provider": "gcp",
         "description": "Change a private build pool's machine type, disk size or public egress",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -14347,7 +14166,6 @@ CAPABILITIES = [
         "capability_id": "gcp.run.create_worker_pool",
         "provider": "gcp",
         "description": "Run a container image as always-on background workers with no URL",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -14367,7 +14185,6 @@ CAPABILITIES = [
         "capability_id": "gcp.run.update_worker_pool",
         "provider": "gcp",
         "description": "Change a worker pool's image, settings or instance count; only given fields change",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -14389,7 +14206,6 @@ CAPABILITIES = [
         "capability_id": "gcp.monitoring.update_notification_channel",
         "provider": "gcp",
         "description": "Rename, pause or retarget an alert channel; only given fields change",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -14422,7 +14238,6 @@ CAPABILITIES = [
         "capability_id": "gcp.monitoring.update_uptime_check",
         "provider": "gcp",
         "description": "Rename an uptime probe or change its timeout, body match or regions",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -14522,3 +14337,5 @@ for _cap in CAPABILITIES:
             and _cap["capability_id"] not in _option["capabilities"]
         ):
             _option["capabilities"].append(_cap["capability_id"])
+
+CAPABILITIES = _annotations.apply(CAPABILITIES, ANNOTATIONS)

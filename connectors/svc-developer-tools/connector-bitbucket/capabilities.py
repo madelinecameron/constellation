@@ -206,7 +206,6 @@ CAPABILITIES = [
                 "default": False,
             },
         ],
-        "destructive": True,
     },
     {
         "capability_id": "bitbucket.repos.delete",
@@ -385,7 +384,6 @@ CAPABILITIES = [
                 "default": False,
             },
         ],
-        "destructive": True,
     },
     {
         "capability_id": "bitbucket.pullrequests.update",
@@ -420,7 +418,6 @@ CAPABILITIES = [
             "required": ["workspace", "repo_slug", "pull_request_id"],
         },
         "required_scopes": ["pullrequest:write"],
-        "destructive": True,
     },
     {
         "capability_id": "bitbucket.pullrequests.merge",
@@ -457,7 +454,6 @@ CAPABILITIES = [
             "required": ["workspace", "repo_slug", "pull_request_id"],
         },
         "required_scopes": ["pullrequest:write"],
-        "destructive": True,
     },
     {
         "capability_id": "bitbucket.pullrequests.approve",
@@ -473,7 +469,6 @@ CAPABILITIES = [
             "required": ["workspace", "repo_slug", "pull_request_id"],
         },
         "required_scopes": ["pullrequest:write"],
-        "destructive": True,
     },
     {
         "capability_id": "bitbucket.pullrequests.comments.list",
@@ -519,7 +514,6 @@ CAPABILITIES = [
             "required": ["workspace", "repo_slug", "pull_request_id", "body"],
         },
         "required_scopes": ["pullrequest:write"],
-        "destructive": True,
     },
     # --- Pipelines ---
     {
@@ -705,7 +699,6 @@ CAPABILITIES = [
                 "default": False,
             },
         ],
-        "destructive": True,
     },
     {
         "capability_id": "bitbucket.pipelines.stop",
@@ -721,7 +714,6 @@ CAPABILITIES = [
             "required": ["workspace", "repo_slug", "pipeline_uuid"],
         },
         "required_scopes": ["pipeline:write"],
-        "destructive": True,
     },
     # --- Pull request extras ---
     {
@@ -849,7 +841,6 @@ CAPABILITIES = [
             "required": ["workspace", "repo_slug", "pull_request_id"],
         },
         "required_scopes": ["pullrequest:write"],
-        "destructive": True,
     },
     {
         "capability_id": "bitbucket.pullrequests.request_changes",
@@ -865,7 +856,6 @@ CAPABILITIES = [
             "required": ["workspace", "repo_slug", "pull_request_id"],
         },
         "required_scopes": ["pullrequest:write"],
-        "destructive": True,
     },
     {
         "capability_id": "bitbucket.pullrequests.unrequest_changes",
@@ -881,7 +871,6 @@ CAPABILITIES = [
             "required": ["workspace", "repo_slug", "pull_request_id"],
         },
         "required_scopes": ["pullrequest:write"],
-        "destructive": True,
     },
     # --- PR tasks ---
     {
@@ -928,7 +917,6 @@ CAPABILITIES = [
             "required": ["workspace", "repo_slug", "pull_request_id", "content"],
         },
         "required_scopes": ["pullrequest:write"],
-        "destructive": True,
     },
     {
         "capability_id": "bitbucket.pullrequests.tasks.resolve",
@@ -953,7 +941,6 @@ CAPABILITIES = [
             ],
         },
         "required_scopes": ["pullrequest:write"],
-        "destructive": True,
     },
     # --- Commits ---
     {
@@ -1093,7 +1080,6 @@ CAPABILITIES = [
             ],
         },
         "required_scopes": ["repository:write"],
-        "destructive": True,
     },
     # --- Branches ---
     {
@@ -1144,7 +1130,6 @@ CAPABILITIES = [
             "required": ["workspace", "repo_slug", "name", "target_hash"],
         },
         "required_scopes": ["repository:write"],
-        "destructive": True,
     },
     {
         "capability_id": "bitbucket.branches.delete",
@@ -1197,7 +1182,6 @@ CAPABILITIES = [
             "required": ["workspace", "repo_slug", "name", "target_hash"],
         },
         "required_scopes": ["repository:write"],
-        "destructive": True,
     },
     {
         "capability_id": "bitbucket.tags.delete",
@@ -1280,7 +1264,6 @@ CAPABILITIES = [
             "required": ["workspace", "repo_slug"],
         },
         "required_scopes": ["repository:write"],
-        "destructive": True,
     },
     # --- Downloads ---
     {
@@ -1451,7 +1434,6 @@ CAPABILITIES = [
             "required": ["workspace", "repo_slug", "url"],
         },
         "required_scopes": ["webhook"],
-        "destructive": True,
     },
     {
         "capability_id": "bitbucket.webhooks.delete",
@@ -1552,7 +1534,6 @@ CAPABILITIES = [
             ],
         },
         "required_scopes": ["repository:write"],
-        "destructive": True,
     },
     {
         "capability_id": "bitbucket.workspaces.code_search",
@@ -1615,7 +1596,6 @@ CAPABILITIES = [
             "required": ["workspace", "files"],
         },
         "required_scopes": ["snippet:write"],
-        "destructive": True,
     },
     {
         "capability_id": "bitbucket.snippets.update",
@@ -1648,7 +1628,6 @@ CAPABILITIES = [
             "required": ["workspace", "encoded_id"],
         },
         "required_scopes": ["snippet:write"],
-        "destructive": True,
     },
     {
         "capability_id": "bitbucket.snippets.files.get",
@@ -1741,7 +1720,6 @@ CAPABILITIES = [
             ],
         },
         "required_scopes": ["pullrequest"],
-        "destructive": True,
     },
     {
         "capability_id": "bitbucket.pullrequests.comments.delete",
@@ -1783,7 +1761,6 @@ CAPABILITIES = [
             "required": ["workspace", "repo_slug", "pull_request_id", "comment_id"],
         },
         "required_scopes": ["pullrequest"],
-        "destructive": True,
     },
     {
         "capability_id": "bitbucket.pullrequests.comments.reopen",
@@ -1804,7 +1781,6 @@ CAPABILITIES = [
             "required": ["workspace", "repo_slug", "pull_request_id", "comment_id"],
         },
         "required_scopes": ["pullrequest"],
-        "destructive": True,
     },
     {
         "capability_id": "bitbucket.pullrequests.tasks.get",
@@ -1851,7 +1827,6 @@ CAPABILITIES = [
             "required": ["workspace", "repo_slug", "pull_request_id", "task_id"],
         },
         "required_scopes": ["pullrequest"],
-        "destructive": True,
     },
     {
         "capability_id": "bitbucket.pullrequests.tasks.delete",
@@ -2069,7 +2044,6 @@ CAPABILITIES = [
             "required": ["workspace", "repo_slug", "target_username"],
         },
         "required_scopes": ["repository:admin"],
-        "destructive": True,
     },
     {
         "capability_id": "bitbucket.default_reviewers.remove",
@@ -2255,7 +2229,6 @@ CAPABILITIES = [
             "required": ["workspace", "repo_slug"],
         },
         "required_scopes": ["repository:admin"],
-        "destructive": True,
     },
     {
         "capability_id": "bitbucket.repos.forks.list",
@@ -2316,7 +2289,6 @@ CAPABILITIES = [
             "required": ["workspace", "repo_slug"],
         },
         "required_scopes": ["repository:write"],
-        "destructive": True,
     },
     {
         "capability_id": "bitbucket.repos.watchers.list",
@@ -2390,7 +2362,6 @@ CAPABILITIES = [
             "required": ["workspace", "repo_slug", "selected_user_id", "permission"],
         },
         "required_scopes": ["repository:admin"],
-        "destructive": True,
     },
     {
         "capability_id": "bitbucket.repos.permissions.users.delete",
@@ -2467,7 +2438,6 @@ CAPABILITIES = [
             "required": ["workspace", "repo_slug", "group_slug", "permission"],
         },
         "required_scopes": ["repository:admin"],
-        "destructive": True,
     },
     {
         "capability_id": "bitbucket.repos.permissions.groups.delete",
@@ -2520,7 +2490,6 @@ CAPABILITIES = [
             "required": ["workspace", "repo_slug", "settings"],
         },
         "required_scopes": ["repository:admin"],
-        "destructive": True,
     },
     {
         "capability_id": "bitbucket.user.repository_permissions.list",
@@ -2603,7 +2572,6 @@ CAPABILITIES = [
             "required": ["workspace", "repo_slug", "uid"],
         },
         "required_scopes": ["webhook"],
-        "destructive": True,
     },
     # --- Commits, refs, and reports ---
     {
@@ -2623,7 +2591,6 @@ CAPABILITIES = [
             "required": ["workspace", "repo_slug", "commit"],
         },
         "required_scopes": ["repository:write"],
-        "destructive": True,
     },
     {
         "capability_id": "bitbucket.commits.unapprove",
@@ -2642,7 +2609,6 @@ CAPABILITIES = [
             "required": ["workspace", "repo_slug", "commit"],
         },
         "required_scopes": ["repository:write"],
-        "destructive": True,
     },
     {
         "capability_id": "bitbucket.commits.comments.list",
@@ -2729,7 +2695,6 @@ CAPABILITIES = [
             "required": ["workspace", "repo_slug", "commit", "content"],
         },
         "required_scopes": ["repository:write"],
-        "destructive": True,
     },
     {
         "capability_id": "bitbucket.commits.comments.update",
@@ -2754,7 +2719,6 @@ CAPABILITIES = [
             "required": ["workspace", "repo_slug", "commit", "comment_id", "content"],
         },
         "required_scopes": ["repository:write"],
-        "destructive": True,
     },
     {
         "capability_id": "bitbucket.commits.comments.delete",
@@ -2961,7 +2925,6 @@ CAPABILITIES = [
             "required": ["workspace", "repo_slug", "commit", "key"],
         },
         "required_scopes": ["repository:write"],
-        "destructive": True,
     },
     {
         "capability_id": "bitbucket.refs.list",
@@ -3161,7 +3124,6 @@ CAPABILITIES = [
             ],
         },
         "required_scopes": ["repository:write"],
-        "destructive": True,
     },
     {
         "capability_id": "bitbucket.reports.delete",
@@ -3315,7 +3277,6 @@ CAPABILITIES = [
             ],
         },
         "required_scopes": ["repository:write"],
-        "destructive": True,
     },
     {
         "capability_id": "bitbucket.reports.annotations.delete",
@@ -3488,7 +3449,6 @@ CAPABILITIES = [
             "required": ["workspace", "repo_slug", "kind"],
         },
         "required_scopes": ["repository:admin"],
-        "destructive": True,
     },
     {
         "capability_id": "bitbucket.branch_restrictions.update",
@@ -3567,7 +3527,6 @@ CAPABILITIES = [
             "required": ["workspace", "repo_slug", "id"],
         },
         "required_scopes": ["repository:admin"],
-        "destructive": True,
     },
     {
         "capability_id": "bitbucket.branch_restrictions.delete",
@@ -3676,7 +3635,6 @@ CAPABILITIES = [
             "required": ["workspace", "repo_slug"],
         },
         "required_scopes": ["repository:admin"],
-        "destructive": True,
     },
     {
         "capability_id": "bitbucket.projects.branching_model.get",
@@ -3794,7 +3752,6 @@ CAPABILITIES = [
             "required": ["workspace", "project_key"],
         },
         "required_scopes": ["project:admin"],
-        "destructive": True,
     },
     # --- Pipeline steps, config, schedules, variables, caches, and runners ---
     {
@@ -4008,7 +3965,6 @@ CAPABILITIES = [
             "required": ["workspace", "repo_slug", "enabled"],
         },
         "required_scopes": ["repository:admin"],
-        "destructive": True,
     },
     {
         "capability_id": "bitbucket.pipelines.build_number.update",
@@ -4051,7 +4007,6 @@ CAPABILITIES = [
                 "default": False,
             },
         ],
-        "destructive": True,
     },
     {
         "capability_id": "bitbucket.pipelines.schedules.list",
@@ -4128,7 +4083,6 @@ CAPABILITIES = [
             ],
         },
         "required_scopes": ["pipeline:write"],
-        "destructive": True,
     },
     {
         "capability_id": "bitbucket.pipelines.schedules.update",
@@ -4152,7 +4106,6 @@ CAPABILITIES = [
             "required": ["workspace", "repo_slug", "schedule_uuid", "enabled"],
         },
         "required_scopes": ["pipeline:write"],
-        "destructive": True,
     },
     {
         "capability_id": "bitbucket.pipelines.schedules.delete",
@@ -4304,7 +4257,6 @@ CAPABILITIES = [
             "required": ["workspace", "repo_slug", "hostname", "key_type", "key"],
         },
         "required_scopes": ["pipeline:variable"],
-        "destructive": True,
     },
     {
         "capability_id": "bitbucket.pipelines.ssh.known_hosts.update",
@@ -4340,7 +4292,6 @@ CAPABILITIES = [
             ],
         },
         "required_scopes": ["pipeline:variable"],
-        "destructive": True,
     },
     {
         "capability_id": "bitbucket.pipelines.ssh.known_hosts.delete",
@@ -4419,7 +4370,6 @@ CAPABILITIES = [
             "required": ["workspace", "repo_slug", "key", "value"],
         },
         "required_scopes": ["pipeline:variable"],
-        "destructive": True,
     },
     {
         "capability_id": "bitbucket.pipelines.variables.update",
@@ -4448,7 +4398,6 @@ CAPABILITIES = [
             "required": ["workspace", "repo_slug", "variable_uuid"],
         },
         "required_scopes": ["pipeline:variable"],
-        "destructive": True,
     },
     {
         "capability_id": "bitbucket.pipelines.variables.delete",
@@ -4524,7 +4473,6 @@ CAPABILITIES = [
             "required": ["workspace", "key", "value"],
         },
         "required_scopes": ["pipeline:variable"],
-        "destructive": True,
     },
     {
         "capability_id": "bitbucket.pipelines.workspace_variables.update",
@@ -4552,7 +4500,6 @@ CAPABILITIES = [
             "required": ["workspace", "variable_uuid"],
         },
         "required_scopes": ["pipeline:variable"],
-        "destructive": True,
     },
     {
         "capability_id": "bitbucket.pipelines.workspace_variables.delete",
@@ -4729,7 +4676,6 @@ CAPABILITIES = [
                 "default": False,
             },
         ],
-        "destructive": True,
     },
     {
         "capability_id": "bitbucket.pipelines.runners.update",
@@ -4755,7 +4701,6 @@ CAPABILITIES = [
             "required": ["workspace", "repo_slug", "runner_uuid"],
         },
         "required_scopes": ["runner:write"],
-        "destructive": True,
     },
     {
         "capability_id": "bitbucket.pipelines.runners.delete",
@@ -4828,7 +4773,6 @@ CAPABILITIES = [
             "required": ["workspace", "name", "labels"],
         },
         "required_scopes": ["runner:write"],
-        "destructive": True,
     },
     {
         "capability_id": "bitbucket.pipelines.workspace_runners.update",
@@ -4853,7 +4797,6 @@ CAPABILITIES = [
             "required": ["workspace", "runner_uuid"],
         },
         "required_scopes": ["runner:write"],
-        "destructive": True,
     },
     {
         "capability_id": "bitbucket.pipelines.workspace_runners.delete",
@@ -4932,7 +4875,6 @@ CAPABILITIES = [
             "required": ["workspace", "repo_slug", "name", "environment_type"],
         },
         "required_scopes": ["pipeline"],
-        "destructive": True,
     },
     {
         "capability_id": "bitbucket.environments.rename",
@@ -4953,7 +4895,6 @@ CAPABILITIES = [
             "required": ["workspace", "repo_slug", "environment_uuid", "name"],
         },
         "required_scopes": ["pipeline"],
-        "destructive": True,
     },
     {
         "capability_id": "bitbucket.environments.delete",
@@ -5057,7 +4998,6 @@ CAPABILITIES = [
             "required": ["workspace", "repo_slug", "environment_uuid", "key", "value"],
         },
         "required_scopes": ["pipeline:variable"],
-        "destructive": True,
     },
     {
         "capability_id": "bitbucket.deployments.variables.update",
@@ -5091,7 +5031,6 @@ CAPABILITIES = [
             "required": ["workspace", "repo_slug", "environment_uuid", "variable_uuid"],
         },
         "required_scopes": ["pipeline:variable"],
-        "destructive": True,
     },
     {
         "capability_id": "bitbucket.deployments.variables.delete",
@@ -5171,7 +5110,6 @@ CAPABILITIES = [
             "required": ["workspace", "repo_slug", "key", "label"],
         },
         "required_scopes": ["repository:admin"],
-        "destructive": True,
     },
     {
         "capability_id": "bitbucket.deploy_keys.update",
@@ -5283,7 +5221,6 @@ CAPABILITIES = [
             "required": ["workspace", "project_key", "key", "label"],
         },
         "required_scopes": ["project:admin"],
-        "destructive": True,
     },
     {
         "capability_id": "bitbucket.projects.deploy_keys.delete",
@@ -5381,7 +5318,6 @@ CAPABILITIES = [
             "required": ["workspace", "key", "name"],
         },
         "required_scopes": ["project:admin"],
-        "destructive": True,
     },
     {
         "capability_id": "bitbucket.projects.update",
@@ -5410,7 +5346,6 @@ CAPABILITIES = [
             "required": ["workspace", "project_key"],
         },
         "required_scopes": ["project:admin"],
-        "destructive": True,
     },
     {
         "capability_id": "bitbucket.projects.delete",
@@ -5494,7 +5429,6 @@ CAPABILITIES = [
             "required": ["workspace", "project_key", "selected_user"],
         },
         "required_scopes": ["project:admin"],
-        "destructive": True,
     },
     {
         "capability_id": "bitbucket.projects.default_reviewers.remove",
@@ -5587,7 +5521,6 @@ CAPABILITIES = [
             "required": ["workspace", "project_key", "selected_user_id", "permission"],
         },
         "required_scopes": ["project:admin"],
-        "destructive": True,
     },
     {
         "capability_id": "bitbucket.projects.permissions.users.delete",
@@ -5680,7 +5613,6 @@ CAPABILITIES = [
             "required": ["workspace", "project_key", "group_slug", "permission"],
         },
         "required_scopes": ["project:admin"],
-        "destructive": True,
     },
     {
         "capability_id": "bitbucket.projects.permissions.groups.delete",
@@ -5883,7 +5815,6 @@ CAPABILITIES = [
             "required": ["workspace", "url", "events"],
         },
         "required_scopes": ["webhook"],
-        "destructive": True,
     },
     {
         "capability_id": "bitbucket.workspaces.hooks.update",
@@ -5923,7 +5854,6 @@ CAPABILITIES = [
             "required": ["workspace", "uid"],
         },
         "required_scopes": ["webhook"],
-        "destructive": True,
     },
     {
         "capability_id": "bitbucket.workspaces.hooks.delete",
@@ -6103,7 +6033,6 @@ CAPABILITIES = [
                 "default": False,
             },
         ],
-        "destructive": True,
     },
     {
         "capability_id": "bitbucket.users.ssh_keys.update",
@@ -6129,7 +6058,6 @@ CAPABILITIES = [
             "required": ["selected_user", "key_id", "label"],
         },
         "required_scopes": ["account:write"],
-        "destructive": True,
     },
     {
         "capability_id": "bitbucket.users.ssh_keys.delete",
@@ -6212,7 +6140,6 @@ CAPABILITIES = [
             "required": ["selected_user", "key"],
         },
         "required_scopes": ["account:write"],
-        "destructive": True,
     },
     {
         "capability_id": "bitbucket.users.gpg_keys.delete",
@@ -6519,7 +6446,6 @@ CAPABILITIES = [
             "required": ["workspace", "encoded_id", "content"],
         },
         "required_scopes": ["snippet"],
-        "destructive": True,
     },
     {
         "capability_id": "bitbucket.snippets.comments.update",
@@ -6544,7 +6470,6 @@ CAPABILITIES = [
             "required": ["workspace", "encoded_id", "comment_id", "content"],
         },
         "required_scopes": ["snippet"],
-        "destructive": True,
     },
     {
         "capability_id": "bitbucket.snippets.comments.delete",
@@ -6629,7 +6554,6 @@ CAPABILITIES = [
             "required": ["workspace", "encoded_id"],
         },
         "required_scopes": ["snippet:write"],
-        "destructive": True,
     },
     {
         "capability_id": "bitbucket.snippets.unwatch",
@@ -6648,6 +6572,10 @@ CAPABILITIES = [
             "required": ["workspace", "encoded_id"],
         },
         "required_scopes": ["snippet:write"],
-        "destructive": True,
     },
 ]
+
+from annotations import ANNOTATIONS
+from clawband_connector import annotations as _annotations
+
+CAPABILITIES = _annotations.apply(CAPABILITIES, ANNOTATIONS)

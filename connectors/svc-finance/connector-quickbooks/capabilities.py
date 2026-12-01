@@ -94,7 +94,6 @@ CAPABILITIES = [
         "capability_id": "quickbooks.create_customer",
         "provider": "quickbooks",
         "description": "Create a new customer",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -152,7 +151,6 @@ CAPABILITIES = [
         "capability_id": "quickbooks.create_invoice",
         "provider": "quickbooks",
         "description": "Create an invoice",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -732,7 +730,7 @@ def _entity_capabilities(ent) -> list:
     label = _LABELS[ent.key]
     plural = _PLURAL_LABELS.get(ent.key, label + "s")
     id_prop = {ent.id_param: _entity_id_prop(ent)}
-    write = {"destructive": True}
+    destructive = {"destructive": True}
     caps = []
     for op in ent.ops:
         cap_id = adapter._capability_id(ent, op)
@@ -781,7 +779,7 @@ def _entity_capabilities(ent) -> list:
                 f"Create {_a(label)}; a retry with the same idempotency_key "
                 "returns the original"
             )
-            caps.append(_cap(cap_id, text, props, required, **write))
+            caps.append(_cap(cap_id, text, props, required))
         elif op == "update":
             props = {
                 **id_prop,
@@ -795,7 +793,6 @@ def _entity_capabilities(ent) -> list:
                     f"Sparse-update {_a(label)}; only the fields you pass change",
                     props,
                     [ent.id_param, "sync_token"],
-                    **write,
                 )
             )
         elif op in ("delete", "void"):
@@ -810,7 +807,7 @@ def _entity_capabilities(ent) -> list:
                 else f"Void {_a(label)}, zeroing its amounts but keeping the record"
             )
             caps.append(
-                _cap(cap_id, text, props, [ent.id_param, "sync_token"], **write)
+                _cap(cap_id, text, props, [ent.id_param, "sync_token"], **destructive)
             )
         elif op == "send":
             props = {
@@ -824,7 +821,6 @@ def _entity_capabilities(ent) -> list:
                     f"Email {_a(label)} to its recipient",
                     props,
                     [ent.id_param],
-                    **write,
                 )
             )
     return caps
@@ -945,7 +941,6 @@ def _settings_capabilities() -> list:
         }
         for param, key in adapter.PREFERENCE_SECTIONS.items()
     }
-    write = {"destructive": True}
     return [
         _cap(
             "quickbooks.update_company_info",
@@ -968,7 +963,6 @@ def _settings_capabilities() -> list:
                 "idempotency_key": _idempotency(),
             },
             ["sync_token"],
-            **write,
         ),
         _cap("quickbooks.get_preferences", "Get company preferences", {}, []),
         _cap(
@@ -980,7 +974,6 @@ def _settings_capabilities() -> list:
                 "idempotency_key": _idempotency(),
             },
             ["sync_token"],
-            **write,
         ),
         _cap(
             "quickbooks.get_exchange_rate",
@@ -1007,7 +1000,6 @@ def _settings_capabilities() -> list:
                 "idempotency_key": _idempotency(),
             },
             ["source_currency_code", "rate", "as_of_date", "sync_token"],
-            **write,
         ),
         _cap(
             "quickbooks.create_tax_code",
@@ -1043,7 +1035,6 @@ def _settings_capabilities() -> list:
                 "idempotency_key": _idempotency(),
             },
             ["name", "tax_rate_details"],
-            **write,
         ),
         _cap(
             "quickbooks.list_changes",
@@ -1138,7 +1129,7 @@ def _recurring_capabilities() -> list:
         ["amount"],
     )
     txn_types = list(adapter.RECURRING_ENTITIES)
-    write = {"destructive": True}
+    destructive = {"destructive": True}
     return [
         _cap(
             "quickbooks.create_recurring_transaction",
@@ -1160,7 +1151,6 @@ def _recurring_capabilities() -> list:
                 "idempotency_key": _idempotency(),
             },
             ["txn_type", "name", "transaction"],
-            **write,
         ),
         _cap(
             "quickbooks.delete_recurring_transaction",
@@ -1179,7 +1169,7 @@ def _recurring_capabilities() -> list:
                 "idempotency_key": _idempotency(),
             },
             ["recurring_transaction_id", "txn_type", "sync_token"],
-            **write,
+            **destructive,
         ),
     ]
 
@@ -1223,7 +1213,7 @@ _WALLET_CUSTOMER = _str("Wallet owner ID, usually the customer ID from list_cust
 
 
 def _payments_capabilities() -> list:
-    write = {"destructive": True}
+    destructive = {"destructive": True}
     money = {
         "amount": _num("Amount in the currency's major unit, such as 10.55."),
         "description": _str("Description stored with the transaction."),
@@ -1242,7 +1232,7 @@ def _payments_capabilities() -> list:
                 "idempotency_key": _pay_idempotency(),
             },
             ["amount", "idempotency_key"],
-            **write,
+            **destructive,
         ),
         _pay_cap(
             "quickbooks.get_charge",
@@ -1260,7 +1250,7 @@ def _payments_capabilities() -> list:
                 "idempotency_key": _pay_idempotency(),
             },
             ["charge_id", "amount", "idempotency_key"],
-            **write,
+            **destructive,
         ),
         _pay_cap(
             "quickbooks.refund_charge",
@@ -1272,7 +1262,7 @@ def _payments_capabilities() -> list:
                 "idempotency_key": _pay_idempotency(),
             },
             ["charge_id", "amount", "idempotency_key"],
-            **write,
+            **destructive,
         ),
         _pay_cap(
             "quickbooks.get_charge_refund",
@@ -1290,7 +1280,7 @@ def _payments_capabilities() -> list:
                 "idempotency_key": _pay_idempotency(),
             },
             ["charge_request_id", "idempotency_key"],
-            **write,
+            **destructive,
         ),
         _pay_cap(
             "quickbooks.create_echeck",
@@ -1311,7 +1301,7 @@ def _payments_capabilities() -> list:
                 "idempotency_key": _pay_idempotency(),
             },
             ["amount", "idempotency_key"],
-            **write,
+            **destructive,
         ),
         _pay_cap(
             "quickbooks.get_echeck",
@@ -1328,7 +1318,7 @@ def _payments_capabilities() -> list:
                 "idempotency_key": _pay_idempotency(),
             },
             ["echeck_id", "amount", "idempotency_key"],
-            **write,
+            **destructive,
         ),
         _pay_cap(
             "quickbooks.get_echeck_refund",
@@ -1371,7 +1361,6 @@ def _payments_capabilities() -> list:
                     "idempotency_key": _pay_idempotency(),
                 },
                 ["customer_id", "token"],
-                **write,
             ),
             _pay_cap(
                 adapter._wallet_capability_id("delete", kind),
@@ -1382,7 +1371,7 @@ def _payments_capabilities() -> list:
                     "idempotency_key": _pay_idempotency(),
                 },
                 ["customer_id", wallet.id_param],
-                **write,
+                **destructive,
             ),
         ]
     return caps
@@ -1435,3 +1424,8 @@ _SCOPE_OPTIONS.append(
         "default": False,
     }
 )
+
+from annotations import ANNOTATIONS
+from clawband_connector import annotations as _annotations
+
+CAPABILITIES = _annotations.apply(CAPABILITIES, ANNOTATIONS)

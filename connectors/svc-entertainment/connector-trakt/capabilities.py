@@ -14,6 +14,10 @@ Every capability that creates, changes, deletes, or sends data is marked
 ``destructive``; reads (``get_*``, ``list_*``, ``search``) are not.
 """
 
+from clawband_connector import annotations as _annotations
+
+from annotations import ANNOTATIONS
+
 _FULL = ["trakt:full"]
 
 _LIST_ID_FROM_USER_LISTS = {
@@ -384,7 +388,6 @@ CAPABILITIES = [
         "capability_id": "trakt.add_to_watchlist",
         "provider": "trakt",
         "description": "Add movies, shows, seasons, or episodes to the watchlist.",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -418,7 +421,6 @@ CAPABILITIES = [
         "capability_id": "trakt.add_to_history",
         "provider": "trakt",
         "description": "Mark items as watched (optionally backdated via watched_at on each item).",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -506,7 +508,6 @@ CAPABILITIES = [
         "capability_id": "trakt.create_list",
         "provider": "trakt",
         "description": "Create a new custom list.",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -551,7 +552,6 @@ CAPABILITIES = [
         "capability_id": "trakt.update_list",
         "provider": "trakt",
         "description": "Update a custom list's metadata. All metadata fields are optional but at least one must be present.",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -605,7 +605,6 @@ CAPABILITIES = [
         "capability_id": "trakt.add_to_list",
         "provider": "trakt",
         "description": "Add movies, shows, seasons, or episodes to a custom list.",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -667,7 +666,6 @@ CAPABILITIES = [
         "capability_id": "trakt.add_rating",
         "provider": "trakt",
         "description": "Rate one or more items 1-10. Each item carries its own rating value (and optional rated_at timestamp).",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -714,7 +712,6 @@ CAPABILITIES = [
         "capability_id": "trakt.checkin",
         "provider": "trakt",
         "description": 'Check in to a movie or episode (real-time "watching now"). Only one check-in can be active at a time.',
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -757,7 +754,6 @@ CAPABILITIES = [
         "capability_id": "trakt.scrobble",
         "provider": "trakt",
         "description": "Scrobble play progress. Stop with progress >= 80 marks watched. Duplicate scrobbles within 5 minutes are rejected.",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -908,7 +904,6 @@ CAPABILITIES = [
         "capability_id": "trakt.add_to_collection",
         "provider": "trakt",
         "description": "Add items to the user's collection (owned media).",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -1251,7 +1246,6 @@ CAPABILITIES.extend(
                 ),
             },
             ["query", "id", "type"],
-            destructive=True,
         ),
     ]
 )
@@ -1472,14 +1466,12 @@ CAPABILITIES.extend(
                 ),
             },
             ["show_id"],
-            destructive=True,
         ),
         _cap(
             "trakt.undo_show_progress_reset",
             "Undo a show progress reset and restore normal progress. VIP only.",
             {"show_id": _SHOW_ID},
             ["show_id"],
-            destructive=True,
         ),
         _cap(
             "trakt.list_favorites",
@@ -1508,7 +1500,6 @@ CAPABILITIES.extend(
             "trakt.add_to_favorites",
             "Add movies or shows to favorites. Each item may carry notes.",
             _FAVORITE_ITEMS,
-            destructive=True,
         ),
         _cap(
             "trakt.remove_from_favorites",
@@ -1521,7 +1512,6 @@ CAPABILITIES.extend(
             "Set the order of all favorites.",
             {"rank": _ITEM_RANK},
             ["rank"],
-            destructive=True,
         ),
         _cap(
             "trakt.update_favorite_item",
@@ -1539,14 +1529,12 @@ CAPABILITIES.extend(
                 "rank": _prop("integer", "New position, starting at 1.", minimum=1),
             },
             ["list_item_id"],
-            destructive=True,
         ),
         _cap(
             "trakt.reorder_watchlist",
             "Set the order of all watchlist items.",
             {"rank": _ITEM_RANK},
             ["rank"],
-            destructive=True,
         ),
         _cap(
             "trakt.update_watchlist_item",
@@ -1564,7 +1552,6 @@ CAPABILITIES.extend(
                 "rank": _prop("integer", "New position, starting at 1.", minimum=1),
             },
             ["list_item_id"],
-            destructive=True,
         ),
         _cap(
             "trakt.update_watchlist_items",
@@ -1575,7 +1562,6 @@ CAPABILITIES.extend(
                 "seasons": _ITEMS_PROP_SEASONS,
                 "episodes": _ITEMS_PROP_EPISODES,
             },
-            destructive=True,
         ),
         _cap(
             "trakt.hide_recommendation",
@@ -1587,7 +1573,6 @@ CAPABILITIES.extend(
                 "id": _MEDIA_ID,
             },
             ["type", "id"],
-            destructive=True,
         ),
         _cap(
             "trakt.list_hidden_items",
@@ -1609,14 +1594,12 @@ CAPABILITIES.extend(
             "Remove items from calendar, progress, or recommendations. Section dropped drops a show.",
             {"section": _HIDDEN_SECTION, **_HIDDEN_ITEMS},
             ["section"],
-            destructive=True,
         ),
         _cap(
             "trakt.unhide_items",
             "Show hidden items again in the section they were hidden from.",
             {"section": _HIDDEN_SECTION, **_HIDDEN_ITEMS},
             ["section"],
-            destructive=True,
         ),
     ]
 )
@@ -1672,14 +1655,12 @@ CAPABILITIES.extend(
             "Follow a user. Private users get a follow request instead.",
             {"user": _OTHER_USER},
             ["user"],
-            destructive=True,
         ),
         _cap(
             "trakt.unfollow_user",
             "Stop following a user.",
             {"user": _OTHER_USER},
             ["user"],
-            destructive=True,
         ),
         _cap(
             "trakt.block_user",
@@ -1693,7 +1674,6 @@ CAPABILITIES.extend(
             "Let a blocked user follow you and send follow requests again.",
             {"user": _OTHER_USER},
             ["user"],
-            destructive=True,
         ),
         _cap(
             "trakt.list_blocked_users",
@@ -1718,7 +1698,6 @@ CAPABILITIES.extend(
             "Approve an incoming follow request.",
             {"request_id": _FOLLOW_REQUEST_ID},
             ["request_id"],
-            destructive=True,
         ),
         _cap(
             "trakt.deny_follow_request",
@@ -1865,7 +1844,6 @@ CAPABILITIES.extend(
                     },
                 ),
             },
-            destructive=True,
         ),
         _cap(
             "trakt.list_saved_filters",
@@ -1980,7 +1958,6 @@ CAPABILITIES.extend(
                 ),
             },
             ["target", "ids"],
-            destructive=True,
         ),
         _cap(
             "trakt.reply_to_comment",
@@ -1992,7 +1969,6 @@ CAPABILITIES.extend(
                 "gif": _GIF,
             },
             ["comment_id"],
-            destructive=True,
         ),
         _cap(
             "trakt.update_comment",
@@ -2007,7 +1983,6 @@ CAPABILITIES.extend(
                 "gif": _GIF,
             },
             ["comment_id", "spoiler"],
-            destructive=True,
         ),
         _cap(
             "trakt.delete_comment",
@@ -2021,14 +1996,12 @@ CAPABILITIES.extend(
             "Add the user's like to a comment. One like per comment per user.",
             {"comment_id": _COMMENT_ID},
             ["comment_id"],
-            destructive=True,
         ),
         _cap(
             "trakt.unlike_comment",
             "Remove the user's like from a comment.",
             {"comment_id": _COMMENT_ID},
             ["comment_id"],
-            destructive=True,
         ),
         _cap(
             "trakt.get_comment_reaction_summary",
@@ -2052,7 +2025,6 @@ CAPABILITIES.extend(
             "React to a comment.",
             {"comment_id": _COMMENT_ID, "reaction": _REACTION},
             ["comment_id", "reaction"],
-            destructive=True,
         ),
         _cap(
             "trakt.remove_comment_reaction",
@@ -2108,7 +2080,6 @@ CAPABILITIES.extend(
                 "message": _prop("string", "Optional extra context for moderators."),
             },
             ["comment_id", "reason"],
-            destructive=True,
         ),
     ]
 )
@@ -2146,14 +2117,12 @@ CAPABILITIES.extend(
                 }
             },
             ["rank"],
-            destructive=True,
         ),
         _cap(
             "trakt.reorder_list_items",
             "Set the order of all items on one of the user's lists.",
             {"list_id": _LIST_ID_FROM_USER_LISTS, "rank": _ITEM_RANK},
             ["list_id", "rank"],
-            destructive=True,
         ),
         _cap(
             "trakt.update_list_item",
@@ -2167,7 +2136,6 @@ CAPABILITIES.extend(
                 "rank": _prop("integer", "New position, starting at 1.", minimum=1),
             },
             ["list_id", "list_item_id"],
-            destructive=True,
         ),
         _cap(
             "trakt.list_popular_lists",
@@ -2238,14 +2206,12 @@ CAPABILITIES.extend(
             "Add the user's like to a list, which counts toward popular lists.",
             {"list_id": _PUBLIC_LIST_ID},
             ["list_id"],
-            destructive=True,
         ),
         _cap(
             "trakt.unlike_list",
             "Remove the user's like from a list.",
             {"list_id": _PUBLIC_LIST_ID},
             ["list_id"],
-            destructive=True,
         ),
         _cap(
             "trakt.report_list",
@@ -2268,7 +2234,6 @@ CAPABILITIES.extend(
                 "message": _prop("string", "Optional extra context for moderators."),
             },
             ["list_id", "reason"],
-            destructive=True,
         ),
     ]
 )
@@ -2430,7 +2395,6 @@ CAPABILITIES.extend(
                 ),
             },
             ["target", "ids", "notes"],
-            destructive=True,
         ),
         _cap(
             "trakt.get_note",
@@ -2456,7 +2420,6 @@ CAPABILITIES.extend(
                 "privacy": _PRIVACY,
             },
             ["note_id"],
-            destructive=True,
         ),
         _cap(
             "trakt.delete_note",
@@ -2499,14 +2462,12 @@ CAPABILITIES.extend(
                 "message": _prop("string", "Optional extra context for moderators."),
             },
             ["target", "id", "reason"],
-            destructive=True,
         ),
         _cap(
             "trakt.refresh_justwatch_links",
             "Queue a refresh of a movie or show's JustWatch streaming links. VIP only.",
             _media_props(("movie", "show")),
             ["target", "id"],
-            destructive=True,
         ),
         _cap(
             "trakt.list_smart_lists",
@@ -2563,14 +2524,12 @@ CAPABILITIES.extend(
             "Create a list that fills itself from a source and filters. Free accounts have a limit.",
             _SMART_LIST_FIELDS,
             ["name", "source", "media_type"],
-            destructive=True,
         ),
         _cap(
             "trakt.update_smart_list",
             "Change a smart list's name, source, media type, privacy, or filters.",
             {"list_id": _SMART_LIST_ID, **_SMART_LIST_FIELDS},
             ["list_id"],
-            destructive=True,
         ),
         _cap(
             "trakt.delete_smart_list",
@@ -2746,7 +2705,6 @@ CAPABILITIES.extend(
                     },
                 ),
             },
-            destructive=True,
         ),
         _cap(
             "trakt.disconnect_plex",
@@ -2782,7 +2740,6 @@ CAPABILITIES.extend(
                     "boolean", "Re-pull full history instead of an incremental sync."
                 ),
             },
-            destructive=True,
         ),
         _cap(
             "trakt.list_streaming_connections",
@@ -2798,7 +2755,6 @@ CAPABILITIES.extend(
                 ),
             },
             ["service_id"],
-            destructive=True,
         ),
         _cap(
             "trakt.disconnect_streaming_service",
@@ -2814,3 +2770,5 @@ CAPABILITIES.extend(
         ),
     ]
 )
+
+CAPABILITIES = _annotations.apply(CAPABILITIES, ANNOTATIONS)

@@ -14,8 +14,6 @@ def _cap(capability_id, description, properties=None, required=(), write=False):
     }
     if required:
         cap["parameter_schema"]["required"] = list(required)
-    if write:
-        cap["destructive"] = True
     return cap
 
 
@@ -206,7 +204,6 @@ CAPABILITIES = [
     {
         "capability_id": "newrelic.dashboards.create",
         "provider": "newrelic",
-        "destructive": True,
         "description": "Create a new dashboard with pages and widgets",
         "parameter_schema": {
             "type": "object",
@@ -302,7 +299,6 @@ CAPABILITIES = [
     {
         "capability_id": "newrelic.alerts.create_condition",
         "provider": "newrelic",
-        "destructive": True,
         "description": "Create an NRQL-based alert condition",
         "parameter_schema": {
             "type": "object",
@@ -350,7 +346,6 @@ CAPABILITIES = [
         "capability_id": "newrelic.alerts.create_policy",
         "provider": "newrelic",
         "description": "Create an alert policy. Destructive.",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -458,7 +453,6 @@ CAPABILITIES = [
     {
         "capability_id": "newrelic.deployments.create_marker",
         "provider": "newrelic",
-        "destructive": True,
         "description": "Create a deployment marker for change tracking",
         "parameter_schema": {
             "type": "object",
@@ -3420,3 +3414,8 @@ for _cap_decl in CAPABILITIES:
         _listed = _SCOPE_OPTIONS[_scope]["capabilities"]
         if _cap_decl["capability_id"] not in _listed:
             _listed.append(_cap_decl["capability_id"])
+
+from annotations import ANNOTATIONS
+from clawband_connector import annotations as _annotations
+
+CAPABILITIES = _annotations.apply(CAPABILITIES, ANNOTATIONS)

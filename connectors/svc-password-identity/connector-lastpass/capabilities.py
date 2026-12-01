@@ -101,7 +101,6 @@ CAPABILITIES = [
         "capability_id": "lastpass.add_user",
         "provider": "lastpass",
         "description": "Provision a new user (sends invitation email)",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -164,7 +163,6 @@ CAPABILITIES = [
         "capability_id": "lastpass.add_user_to_group",
         "provider": "lastpass",
         "description": "Add a user to a group (permission grant; maps to shared-folder access in most orgs)",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -194,7 +192,6 @@ CAPABILITIES = [
         "capability_id": "lastpass.reset_password",
         "provider": "lastpass",
         "description": "Send a master password reset email to a user",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -297,7 +294,6 @@ CAPABILITIES = [
         "capability_id": "lastpass.update_user",
         "provider": "lastpass",
         "description": "Update a user's full name or custom directory attributes",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -316,7 +312,6 @@ CAPABILITIES = [
         "capability_id": "lastpass.reinvite_user",
         "provider": "lastpass",
         "description": "Resend the account activation invitation email to a user",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -330,7 +325,6 @@ CAPABILITIES = [
         "capability_id": "lastpass.disable_user",
         "provider": "lastpass",
         "description": "Disable a user so they can no longer log in",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -344,7 +338,6 @@ CAPABILITIES = [
         "capability_id": "lastpass.enable_user",
         "provider": "lastpass",
         "description": "Re-enable a previously disabled user",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -358,7 +351,6 @@ CAPABILITIES = [
         "capability_id": "lastpass.update_user_email",
         "provider": "lastpass",
         "description": "Change a user's email address (their LastPass username)",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -405,3 +397,8 @@ CAPABILITIES = [
         "required_scopes": ["admin"],
     },
 ]
+
+from annotations import ANNOTATIONS
+from clawband_connector import annotations as _annotations
+
+CAPABILITIES = _annotations.apply(CAPABILITIES, ANNOTATIONS)

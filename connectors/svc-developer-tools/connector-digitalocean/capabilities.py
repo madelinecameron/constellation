@@ -470,7 +470,6 @@ CAPABILITIES = [
         "capability_id": "digitalocean.droplets.snapshot",
         "provider": "digitalocean",
         "description": "Snapshot a droplet. Destructive — requires confirm=true.",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -589,7 +588,6 @@ CAPABILITIES = [
         "capability_id": "digitalocean.ssh_keys.create",
         "provider": "digitalocean",
         "description": "Upload an SSH public key. Destructive — requires confirm=true.",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -892,7 +890,6 @@ def _cap(
     properties=None,
     required=None,
     write=False,
-    destructive=None,
 ):
     schema = {"type": "object", "properties": properties or {}}
     if required:
@@ -904,8 +901,6 @@ def _cap(
         "parameter_schema": schema,
         "required_scopes": ["write" if write else "read"],
     }
-    if write:
-        cap["destructive"] = write if destructive is None else destructive
     return cap
 
 
@@ -3870,7 +3865,6 @@ CAPABILITIES += [
         {"namespace_id": _NAMESPACE_ID},
         ["namespace_id"],
         write=True,
-        destructive=False,
     ),
     _cap(
         "digitalocean.functions.delete_namespace",
@@ -3930,7 +3924,6 @@ CAPABILITIES += [
         {"namespace_id": _NAMESPACE_ID},
         ["namespace_id"],
         write=True,
-        destructive=False,
     ),
     _cap(
         "digitalocean.functions.create_key",
@@ -6208,7 +6201,6 @@ CAPABILITIES += [
         },
         ["fields"],
         write=True,
-        destructive=False,
     ),
     _cap(
         "digitalocean.action_gateway.get_output_view",
@@ -7805,3 +7797,8 @@ def _attach_scope_options():
 
 
 _attach_scope_options()
+
+from annotations import ANNOTATIONS
+from clawband_connector import annotations as _annotations
+
+CAPABILITIES = _annotations.apply(CAPABILITIES, ANNOTATIONS)

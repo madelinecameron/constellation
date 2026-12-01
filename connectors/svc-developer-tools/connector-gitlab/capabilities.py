@@ -16,16 +16,16 @@ populate dropdowns.
 
 def _project_id_prop():
     return {
-        "oneOf": [{"type": "string"}, {"type": "integer"}],
-        "description": "Numeric ID or URL-encoded 'group/project' path",
+        "type": "string",
+        "description": "Project path such as 'group/project' (path_with_namespace). Prefer it to the numeric ID.",
         "x-enum-from": "gitlab.list_projects",
     }
 
 
 def _group_id_prop():
     return {
-        "oneOf": [{"type": "string"}, {"type": "integer"}],
-        "description": "Numeric group ID or URL-encoded full path, from list_groups.",
+        "type": "string",
+        "description": "Group full path such as 'team/sub' (full_path from list_groups). Prefer it to the numeric ID.",
         "x-enum-from": "gitlab.list_groups",
     }
 
@@ -319,7 +319,6 @@ CAPABILITIES = [
             ],
         },
         "required_scopes": ["api"],
-        "destructive": True,
     },
     {
         "capability_id": "gitlab.delete_file",
@@ -447,7 +446,6 @@ CAPABILITIES = [
             "required": ["project_id", "iid"],
         },
         "required_scopes": ["api"],
-        "destructive": True,
     },
     {
         "capability_id": "gitlab.approve_merge_request",
@@ -467,7 +465,6 @@ CAPABILITIES = [
             "required": ["project_id", "iid"],
         },
         "required_scopes": ["api"],
-        "destructive": True,
     },
     {
         "capability_id": "gitlab.unapprove_merge_request",
@@ -740,7 +737,6 @@ CAPABILITIES = [
             "required": ["project_id", "pipeline_id"],
         },
         "required_scopes": ["api"],
-        "destructive": True,
     },
     {
         "capability_id": "gitlab.retry_pipeline",
@@ -759,7 +755,6 @@ CAPABILITIES = [
             "required": ["project_id", "pipeline_id"],
         },
         "required_scopes": ["api"],
-        "destructive": True,
     },
     # --- Jobs ---
     {
@@ -880,7 +875,6 @@ CAPABILITIES = [
             "required": ["project_id", "job_id"],
         },
         "required_scopes": ["api"],
-        "destructive": True,
     },
     {
         "capability_id": "gitlab.cancel_job",
@@ -899,7 +893,6 @@ CAPABILITIES = [
             "required": ["project_id", "job_id"],
         },
         "required_scopes": ["api"],
-        "destructive": True,
     },
     # --- Releases ---
     {
@@ -1112,7 +1105,6 @@ _REF_CAPABILITIES = [
         ),
         ["project_id", "branch", "ref"],
         scope="api",
-        destructive=True,
     ),
     _cap(
         "gitlab.delete_branch",
@@ -1163,7 +1155,6 @@ _REF_CAPABILITIES = [
         ),
         ["project_id", "name"],
         scope="api",
-        destructive=True,
     ),
     _cap(
         "gitlab.update_protected_branch",
@@ -1175,7 +1166,6 @@ _REF_CAPABILITIES = [
         ),
         ["project_id", "name"],
         scope="api",
-        destructive=True,
     ),
     _cap(
         "gitlab.unprotect_branch",
@@ -1203,7 +1193,6 @@ _REF_CAPABILITIES = [
         ),
         ["project_id", "tag_name", "ref"],
         scope="api",
-        destructive=True,
     ),
     _cap(
         "gitlab.delete_tag",
@@ -1238,7 +1227,6 @@ _REF_CAPABILITIES = [
         ),
         ["project_id", "name"],
         scope="api",
-        destructive=True,
     ),
     _cap(
         "gitlab.unprotect_tag",
@@ -1366,7 +1354,6 @@ _REPOSITORY_CAPABILITIES = [
         ),
         ["project_id", "branch", "commit_message", "actions"],
         scope="api",
-        destructive=True,
     ),
     _cap(
         "gitlab.cherry_pick_commit",
@@ -1379,7 +1366,6 @@ _REPOSITORY_CAPABILITIES = [
         ),
         ["project_id", "sha", "branch"],
         scope="api",
-        destructive=True,
     ),
     _cap(
         "gitlab.revert_commit",
@@ -1391,7 +1377,6 @@ _REPOSITORY_CAPABILITIES = [
         ),
         ["project_id", "sha", "branch"],
         scope="api",
-        destructive=True,
     ),
     _cap(
         "gitlab.get_commit_diff",
@@ -1423,7 +1408,6 @@ _REPOSITORY_CAPABILITIES = [
         ),
         ["project_id", "sha", "note"],
         scope="api",
-        destructive=True,
     ),
     _cap(
         "gitlab.get_commit_refs",
@@ -1471,7 +1455,6 @@ _REPOSITORY_CAPABILITIES = [
         ),
         ["project_id", "sha", "state"],
         scope="api",
-        destructive=True,
     ),
     _cap(
         "gitlab.list_commit_merge_requests",
@@ -1563,7 +1546,6 @@ def _noteable_capabilities(kind, label, iid_prop):
             ),
             ["project_id", "iid", "note_id", "body"],
             scope="api",
-            destructive=True,
         ),
         _cap(
             f"gitlab.delete_{kind}_note",
@@ -1600,7 +1582,6 @@ def _noteable_capabilities(kind, label, iid_prop):
             ),
             ["project_id", "iid", "body"],
             scope="api",
-            destructive=True,
         ),
         _cap(
             f"gitlab.reply_to_{kind}_discussion",
@@ -1612,7 +1593,6 @@ def _noteable_capabilities(kind, label, iid_prop):
             ),
             ["project_id", "iid", "discussion_id", "body"],
             scope="api",
-            destructive=True,
         ),
         _cap(
             f"gitlab.get_{kind}_time_stats",
@@ -1626,7 +1606,6 @@ def _noteable_capabilities(kind, label, iid_prop):
             _project(iid=iid_prop(), duration=_duration("Estimated effort.")),
             ["project_id", "iid", "duration"],
             scope="api",
-            destructive=True,
         ),
         _cap(
             f"gitlab.add_{kind}_spent_time",
@@ -1638,7 +1617,6 @@ def _noteable_capabilities(kind, label, iid_prop):
             ),
             ["project_id", "iid", "duration"],
             scope="api",
-            destructive=True,
         ),
     ]
 
@@ -1672,7 +1650,6 @@ _MERGE_REQUEST_CAPABILITIES = [
         ),
         ["project_id", "source_branch", "target_branch", "title"],
         scope="api",
-        destructive=True,
     ),
     _cap(
         "gitlab.update_merge_request",
@@ -1704,7 +1681,6 @@ _MERGE_REQUEST_CAPABILITIES = [
         ),
         ["project_id", "iid"],
         scope="api",
-        destructive=True,
     ),
     _cap(
         "gitlab.delete_merge_request",
@@ -1742,7 +1718,6 @@ _MERGE_REQUEST_CAPABILITIES = [
         _project(iid=_mr_iid()),
         ["project_id", "iid"],
         scope="api",
-        destructive=True,
     ),
     _cap(
         "gitlab.get_merge_request_approvals",
@@ -1772,7 +1747,6 @@ _MERGE_REQUEST_CAPABILITIES = [
         _project(iid=_mr_iid()),
         ["project_id", "iid"],
         scope="api",
-        destructive=True,
     ),
     _cap(
         "gitlab.list_merge_request_participants",
@@ -1803,7 +1777,6 @@ _MERGE_REQUEST_CAPABILITIES = [
         ),
         ["project_id", "iid", "discussion_id", "resolved"],
         scope="api",
-        destructive=True,
     ),
     _cap(
         "gitlab.list_merge_request_draft_notes",
@@ -1829,7 +1802,6 @@ _MERGE_REQUEST_CAPABILITIES = [
         ),
         ["project_id", "iid", "note"],
         scope="api",
-        destructive=True,
     ),
     _cap(
         "gitlab.delete_merge_request_draft_note",
@@ -1850,7 +1822,6 @@ _MERGE_REQUEST_CAPABILITIES = [
         _project(iid=_mr_iid()),
         ["project_id", "iid"],
         scope="api",
-        destructive=True,
     ),
 ]
 
@@ -1921,7 +1892,6 @@ _ISSUE_CAPABILITIES = [
         ),
         ["project_id", "iid"],
         scope="api",
-        destructive=True,
     ),
     _cap(
         "gitlab.delete_issue",
@@ -1942,7 +1912,6 @@ _ISSUE_CAPABILITIES = [
         ),
         ["project_id", "iid", "to_project_id"],
         scope="api",
-        destructive=True,
     ),
     _cap(
         "gitlab.clone_issue",
@@ -1956,7 +1925,6 @@ _ISSUE_CAPABILITIES = [
         ),
         ["project_id", "iid", "to_project_id"],
         scope="api",
-        destructive=True,
     ),
     _cap(
         "gitlab.get_issues_statistics",
@@ -2013,7 +1981,6 @@ _ISSUE_CAPABILITIES = [
         ),
         ["project_id", "iid", "target_project_id", "target_issue_iid"],
         scope="api",
-        destructive=True,
     ),
     _cap(
         "gitlab.delete_issue_link",
@@ -2126,7 +2093,6 @@ def _member_capabilities(kind, scope_props, owner):
             ),
             required + ["user_id", "access_level"],
             scope="api",
-            destructive=True,
         ),
         _cap(
             f"gitlab.update_{kind}_member",
@@ -2140,7 +2106,6 @@ def _member_capabilities(kind, scope_props, owner):
             ),
             required + ["user_id", "access_level"],
             scope="api",
-            destructive=True,
         ),
         _cap(
             f"gitlab.remove_{kind}_member",
@@ -2193,7 +2158,6 @@ _GROUP_CAPABILITIES = [
         },
         ["name", "path"],
         scope="api",
-        destructive=True,
     ),
     _cap(
         "gitlab.update_group",
@@ -2205,7 +2169,6 @@ _GROUP_CAPABILITIES = [
         ),
         ["group_id"],
         scope="api",
-        destructive=True,
     ),
     _cap(
         "gitlab.delete_group",
@@ -2437,7 +2400,6 @@ def _label_capabilities(prefix, owner, scope_props, required):
             ),
             required + ["name", "color"],
             scope="api",
-            destructive=True,
         ),
         _cap(
             f"gitlab.update_{prefix}label",
@@ -2451,7 +2413,6 @@ def _label_capabilities(prefix, owner, scope_props, required):
             ),
             required + ["label_id"],
             scope="api",
-            destructive=True,
         ),
         _cap(
             f"gitlab.delete_{prefix}label",
@@ -2506,7 +2467,6 @@ def _milestone_capabilities(prefix, owner, scope_props, required):
             ),
             required + ["title"],
             scope="api",
-            destructive=True,
         ),
         _cap(
             f"gitlab.update_{prefix}milestone",
@@ -2522,7 +2482,6 @@ def _milestone_capabilities(prefix, owner, scope_props, required):
             ),
             required + ["milestone_id"],
             scope="api",
-            destructive=True,
         ),
         _cap(
             f"gitlab.delete_{prefix}milestone",
@@ -2605,7 +2564,6 @@ _PROJECT_CAPABILITIES = [
             **_project_settings(),
         },
         scope="api",
-        destructive=True,
     ),
     _cap(
         "gitlab.update_project",
@@ -2633,7 +2591,6 @@ _PROJECT_CAPABILITIES = [
         ),
         ["project_id"],
         scope="api",
-        destructive=True,
     ),
     _cap(
         "gitlab.delete_project",
@@ -2661,7 +2618,6 @@ _PROJECT_CAPABILITIES = [
         ),
         ["project_id"],
         scope="api",
-        destructive=True,
     ),
     _cap(
         "gitlab.list_project_forks",
@@ -2695,7 +2651,6 @@ _PROJECT_CAPABILITIES = [
         _project(),
         ["project_id"],
         scope="api",
-        destructive=True,
     ),
     _cap(
         "gitlab.unstar_project",
@@ -2703,7 +2658,6 @@ _PROJECT_CAPABILITIES = [
         _project(),
         ["project_id"],
         scope="api",
-        destructive=True,
     ),
     _cap(
         "gitlab.archive_project",
@@ -2711,7 +2665,6 @@ _PROJECT_CAPABILITIES = [
         _project(),
         ["project_id"],
         scope="api",
-        destructive=True,
     ),
     _cap(
         "gitlab.unarchive_project",
@@ -2719,7 +2672,6 @@ _PROJECT_CAPABILITIES = [
         _project(),
         ["project_id"],
         scope="api",
-        destructive=True,
     ),
     _cap(
         "gitlab.list_project_starrers",
@@ -2758,7 +2710,6 @@ _PROJECT_CAPABILITIES = [
         ),
         ["project_id", "group_id", "group_access"],
         scope="api",
-        destructive=True,
     ),
     _cap(
         "gitlab.unshare_project_with_group",
@@ -2859,7 +2810,6 @@ def _variable_capabilities(prefix, owner, scope_props, required):
             ),
             required + ["key", "value"],
             scope="api",
-            destructive=True,
         ),
         _cap(
             f"gitlab.update_{prefix}_variable",
@@ -2874,7 +2824,6 @@ def _variable_capabilities(prefix, owner, scope_props, required):
             ),
             required + ["key"],
             scope="api",
-            destructive=True,
         ),
         _cap(
             f"gitlab.delete_{prefix}_variable",
@@ -2941,7 +2890,6 @@ _SETTINGS_CAPABILITIES = [
         ),
         ["project_id", "url"],
         scope="api",
-        destructive=True,
     ),
     _cap(
         "gitlab.update_project_hook",
@@ -2953,7 +2901,6 @@ _SETTINGS_CAPABILITIES = [
         ),
         ["project_id", "hook_id", "url"],
         scope="api",
-        destructive=True,
     ),
     _cap(
         "gitlab.delete_project_hook",
@@ -2986,7 +2933,6 @@ _SETTINGS_CAPABILITIES = [
         ),
         ["project_id", "hook_id", "trigger"],
         scope="api",
-        destructive=True,
     ),
     *_variable_capabilities("project", "project", _project, ["project_id"]),
     *_variable_capabilities("group", "group", _group, ["group_id"]),
@@ -3007,7 +2953,6 @@ _SETTINGS_CAPABILITIES = [
         ),
         ["project_id", "title", "key"],
         scope="api",
-        destructive=True,
     ),
     _cap(
         "gitlab.delete_deploy_key",
@@ -3031,7 +2976,6 @@ _SETTINGS_CAPABILITIES = [
         ),
         ["project_id", "key_id"],
         scope="api",
-        destructive=True,
     ),
     _cap(
         "gitlab.list_deploy_tokens",
@@ -3216,7 +3160,6 @@ _CICD_CAPABILITIES = [
         ),
         ["project_id", "description", "ref", "cron"],
         scope="api",
-        destructive=True,
     ),
     _cap(
         "gitlab.update_pipeline_schedule",
@@ -3231,7 +3174,6 @@ _CICD_CAPABILITIES = [
         ),
         ["project_id", "schedule_id"],
         scope="api",
-        destructive=True,
     ),
     _cap(
         "gitlab.delete_pipeline_schedule",
@@ -3247,7 +3189,6 @@ _CICD_CAPABILITIES = [
         _project(schedule_id=_schedule_id()),
         ["project_id", "schedule_id"],
         scope="api",
-        destructive=True,
     ),
     _cap(
         "gitlab.list_pipeline_triggers",
@@ -3319,7 +3260,6 @@ _CICD_CAPABILITIES = [
         ),
         ["project_id", "name"],
         scope="api",
-        destructive=True,
     ),
     _cap(
         "gitlab.update_environment",
@@ -3335,7 +3275,6 @@ _CICD_CAPABILITIES = [
         ),
         ["project_id", "environment_id"],
         scope="api",
-        destructive=True,
     ),
     _cap(
         "gitlab.stop_environment",
@@ -3346,7 +3285,6 @@ _CICD_CAPABILITIES = [
         ),
         ["project_id", "environment_id"],
         scope="api",
-        destructive=True,
     ),
     _cap(
         "gitlab.delete_environment",
@@ -3393,7 +3331,6 @@ _CICD_CAPABILITIES = [
         ),
         ["project_id", "environment", "sha", "ref", "status"],
         scope="api",
-        destructive=True,
     ),
     _cap(
         "gitlab.update_deployment",
@@ -3406,7 +3343,6 @@ _CICD_CAPABILITIES = [
         ),
         ["project_id", "deployment_id", "status"],
         scope="api",
-        destructive=True,
     ),
     _cap(
         "gitlab.list_project_runners",
@@ -3525,7 +3461,6 @@ _CONTENT_CAPABILITIES = [
         ),
         ["project_id", "tag_name"],
         scope="api",
-        destructive=True,
     ),
     _cap(
         "gitlab.delete_release",
@@ -3552,7 +3487,6 @@ _CONTENT_CAPABILITIES = [
         ),
         ["project_id", "tag_name", "name", "url"],
         scope="api",
-        destructive=True,
     ),
     _cap(
         "gitlab.update_release_link",
@@ -3566,7 +3500,6 @@ _CONTENT_CAPABILITIES = [
         ),
         ["project_id", "tag_name", "link_id"],
         scope="api",
-        destructive=True,
     ),
     _cap(
         "gitlab.delete_release_link",
@@ -3612,7 +3545,6 @@ _CONTENT_CAPABILITIES = [
         ),
         ["project_id", "title", "content"],
         scope="api",
-        destructive=True,
     ),
     _cap(
         "gitlab.update_wiki_page",
@@ -3625,7 +3557,6 @@ _CONTENT_CAPABILITIES = [
         ),
         ["project_id", "slug"],
         scope="api",
-        destructive=True,
     ),
     _cap(
         "gitlab.delete_wiki_page",
@@ -3647,7 +3578,6 @@ _CONTENT_CAPABILITIES = [
         },
         ["snippet_id"],
         scope="api",
-        destructive=True,
     ),
     _cap(
         "gitlab.get_snippet_file",
@@ -3693,7 +3623,6 @@ _CONTENT_CAPABILITIES = [
         ),
         ["project_id", "title", "files"],
         scope="api",
-        destructive=True,
     ),
     _cap(
         "gitlab.update_project_snippet",
@@ -3707,7 +3636,6 @@ _CONTENT_CAPABILITIES = [
         ),
         ["project_id", "snippet_id"],
         scope="api",
-        destructive=True,
     ),
     _cap(
         "gitlab.delete_project_snippet",
@@ -3785,7 +3713,6 @@ _ACCOUNT_CAPABILITIES = [
         ),
         ["project_id", "target_type", "iid"],
         scope="api",
-        destructive=True,
     ),
     _cap(
         "gitlab.mark_todo_done",
@@ -3799,14 +3726,12 @@ _ACCOUNT_CAPABILITIES = [
         },
         ["todo_id"],
         scope="api",
-        destructive=True,
     ),
     _cap(
         "gitlab.mark_all_todos_done",
         "Mark every pending to-do item as done",
         {},
         scope="api",
-        destructive=True,
     ),
     _cap(
         "gitlab.list_award_emoji",
@@ -3820,7 +3745,6 @@ _ACCOUNT_CAPABILITIES = [
         _awardable(name=_str("Emoji name without colons, such as thumbsup.")),
         ["project_id", "target_type", "iid", "name"],
         scope="api",
-        destructive=True,
     ),
     _cap(
         "gitlab.delete_award_emoji",
@@ -3876,7 +3800,6 @@ _ACCOUNT_CAPABILITIES = [
             ),
         },
         scope="api",
-        destructive=True,
     ),
     _cap(
         "gitlab.list_my_ssh_keys",
@@ -3918,7 +3841,6 @@ def _noteable_extra_capabilities(kind, label, iid_prop, event_types):
             _project(iid=iid_prop()),
             ["project_id", "iid"],
             scope="api",
-            destructive=True,
         ),
         _cap(
             f"gitlab.unsubscribe_{kind}",
@@ -3926,7 +3848,6 @@ def _noteable_extra_capabilities(kind, label, iid_prop, event_types):
             _project(iid=iid_prop()),
             ["project_id", "iid"],
             scope="api",
-            destructive=True,
         ),
         _cap(
             f"gitlab.list_{kind}_resource_events",
@@ -3983,7 +3904,6 @@ _COLLABORATION_CAPABILITIES = [
         _project(label_id=_project_label_id()),
         ["project_id", "label_id"],
         scope="api",
-        destructive=True,
     ),
     _cap(
         "gitlab.unsubscribe_label",
@@ -3991,7 +3911,6 @@ _COLLABORATION_CAPABILITIES = [
         _project(label_id=_project_label_id()),
         ["project_id", "label_id"],
         scope="api",
-        destructive=True,
     ),
     _cap(
         "gitlab.list_merge_request_context_commits",
@@ -4005,7 +3924,6 @@ _COLLABORATION_CAPABILITIES = [
         _project(iid=_mr_iid(), commits=_str_list("Commit SHAs, from list_commits.")),
         ["project_id", "iid", "commits"],
         scope="api",
-        destructive=True,
     ),
     _cap(
         "gitlab.remove_merge_request_context_commits",
@@ -4055,7 +3973,6 @@ _COLLABORATION_CAPABILITIES = [
         ),
         ["project_id", "iid", "blocking_merge_request_id"],
         scope="api",
-        destructive=True,
     ),
     _cap(
         "gitlab.delete_merge_request_dependency",
@@ -4109,7 +4026,6 @@ _COLLABORATION_CAPABILITIES = [
         ),
         ["project_id"],
         scope="api",
-        destructive=True,
     ),
     _cap(
         "gitlab.list_project_approval_rules",
@@ -4142,7 +4058,6 @@ _COLLABORATION_CAPABILITIES = [
         ),
         ["project_id", "name", "approvals_required"],
         scope="api",
-        destructive=True,
     ),
     _cap(
         "gitlab.update_project_approval_rule",
@@ -4161,7 +4076,6 @@ _COLLABORATION_CAPABILITIES = [
         ),
         ["project_id", "approval_rule_id"],
         scope="api",
-        destructive=True,
     ),
     _cap(
         "gitlab.delete_project_approval_rule",
@@ -4190,7 +4104,6 @@ _COLLABORATION_CAPABILITIES = [
         ),
         ["project_id", "iid", "name", "approvals_required"],
         scope="api",
-        destructive=True,
     ),
     _cap(
         "gitlab.update_merge_request_approval_rule",
@@ -4204,7 +4117,6 @@ _COLLABORATION_CAPABILITIES = [
         ),
         ["project_id", "iid", "approval_rule_id"],
         scope="api",
-        destructive=True,
     ),
     _cap(
         "gitlab.delete_merge_request_approval_rule",
@@ -4236,7 +4148,6 @@ _COLLABORATION_CAPABILITIES = [
         ),
         ["project_id", "sha", "body"],
         scope="api",
-        destructive=True,
     ),
     _cap(
         "gitlab.list_project_snippet_notes",
@@ -4253,7 +4164,6 @@ _COLLABORATION_CAPABILITIES = [
         ),
         ["project_id", "snippet_id", "body"],
         scope="api",
-        destructive=True,
     ),
     _cap(
         "gitlab.update_project_snippet_note",
@@ -4265,7 +4175,6 @@ _COLLABORATION_CAPABILITIES = [
         ),
         ["project_id", "snippet_id", "note_id", "body"],
         scope="api",
-        destructive=True,
     ),
     _cap(
         "gitlab.delete_project_snippet_note",
@@ -4311,7 +4220,6 @@ def _board_capabilities(prefix, owner, scope_props, required):
             scope_props(name=_str("Board name.")),
             required + ["name"],
             scope="api",
-            destructive=True,
         ),
         _cap(
             f"gitlab.update_{prefix}board",
@@ -4330,7 +4238,6 @@ def _board_capabilities(prefix, owner, scope_props, required):
             ),
             required + ["board_id"],
             scope="api",
-            destructive=True,
         ),
         _cap(
             f"gitlab.delete_{prefix}board",
@@ -4360,7 +4267,6 @@ def _board_capabilities(prefix, owner, scope_props, required):
             ),
             required + ["board_id"],
             scope="api",
-            destructive=True,
         ),
         _cap(
             f"gitlab.update_{prefix}board_list",
@@ -4372,7 +4278,6 @@ def _board_capabilities(prefix, owner, scope_props, required):
             ),
             required + ["board_id", "list_id", "position"],
             scope="api",
-            destructive=True,
         ),
         _cap(
             f"gitlab.delete_{prefix}board_list",
@@ -4445,7 +4350,6 @@ _PLANNING_CAPABILITIES = [
         ),
         ["group_id", "title", "content"],
         scope="api",
-        destructive=True,
     ),
     _cap(
         "gitlab.update_group_wiki_page",
@@ -4458,7 +4362,6 @@ _PLANNING_CAPABILITIES = [
         ),
         ["group_id", "slug"],
         scope="api",
-        destructive=True,
     ),
     _cap(
         "gitlab.delete_group_wiki_page",
@@ -4591,7 +4494,6 @@ def _owner_access_capabilities(prefix, owner, scope_props, required):
             scope_props(**badge_urls),
             required + ["link_url", "image_url"],
             scope="api",
-            destructive=True,
         ),
         _cap(
             f"gitlab.update_{prefix}badge",
@@ -4599,7 +4501,6 @@ def _owner_access_capabilities(prefix, owner, scope_props, required):
             scope_props(badge_id=badge_id, **badge_urls),
             required + ["badge_id"],
             scope="api",
-            destructive=True,
         ),
         _cap(
             f"gitlab.delete_{prefix}badge",
@@ -4621,7 +4522,6 @@ def _owner_access_capabilities(prefix, owner, scope_props, required):
             scope_props(**_push_rule_settings()),
             required,
             scope="api",
-            destructive=True,
         ),
         _cap(
             f"gitlab.delete_{prefix}push_rules",
@@ -4651,7 +4551,6 @@ def _owner_access_capabilities(prefix, owner, scope_props, required):
             ),
             required + ["access_level"],
             scope="api",
-            destructive=True,
         ),
         _cap(
             f"gitlab.update_{prefix}invitation",
@@ -4663,7 +4562,6 @@ def _owner_access_capabilities(prefix, owner, scope_props, required):
             ),
             required + ["email"],
             scope="api",
-            destructive=True,
         ),
         _cap(
             f"gitlab.delete_{prefix}invitation",
@@ -4685,7 +4583,6 @@ def _owner_access_capabilities(prefix, owner, scope_props, required):
             scope_props(),
             required,
             scope="api",
-            destructive=True,
         ),
         _cap(
             f"gitlab.approve_{prefix}access_request",
@@ -4698,7 +4595,6 @@ def _owner_access_capabilities(prefix, owner, scope_props, required):
             ),
             required + ["user_id"],
             scope="api",
-            destructive=True,
         ),
         _cap(
             f"gitlab.deny_{prefix}access_request",
@@ -4720,7 +4616,6 @@ def _owner_access_capabilities(prefix, owner, scope_props, required):
             scope_props(**_notification_settings()),
             required,
             scope="api",
-            destructive=True,
         ),
         _cap(
             f"gitlab.list_{prefix}audit_events",
@@ -4751,7 +4646,6 @@ _GOVERNANCE_CAPABILITIES = [
             **_notification_settings(),
         },
         scope="api",
-        destructive=True,
     ),
     _cap(
         "gitlab.list_group_hooks",
@@ -4771,7 +4665,6 @@ _GOVERNANCE_CAPABILITIES = [
         _group(url=_str("URL that receives webhook events."), **_group_hook_settings()),
         ["group_id", "url"],
         scope="api",
-        destructive=True,
     ),
     _cap(
         "gitlab.update_group_hook",
@@ -4783,7 +4676,6 @@ _GOVERNANCE_CAPABILITIES = [
         ),
         ["group_id", "hook_id", "url"],
         scope="api",
-        destructive=True,
     ),
     _cap(
         "gitlab.delete_group_hook",
@@ -4816,7 +4708,6 @@ _GOVERNANCE_CAPABILITIES = [
         ),
         ["group_id", "hook_id", "trigger"],
         scope="api",
-        destructive=True,
     ),
     _cap(
         "gitlab.share_group_with_group",
@@ -4830,7 +4721,6 @@ _GOVERNANCE_CAPABILITIES = [
         ),
         ["group_id", "shared_with_group_id", "group_access"],
         scope="api",
-        destructive=True,
     ),
     _cap(
         "gitlab.unshare_group_with_group",
@@ -4863,7 +4753,6 @@ _GOVERNANCE_CAPABILITIES = [
         _group(),
         ["group_id"],
         scope="api",
-        destructive=True,
     ),
     _cap(
         "gitlab.restore_project",
@@ -4871,7 +4760,6 @@ _GOVERNANCE_CAPABILITIES = [
         _project(),
         ["project_id"],
         scope="api",
-        destructive=True,
     ),
     _cap(
         "gitlab.list_group_shared_projects",
@@ -4995,7 +4883,6 @@ _DELIVERY_CAPABILITIES = [
         _project(pipeline_id=_pipeline_id(), name=_str("New pipeline name.")),
         ["project_id", "pipeline_id", "name"],
         scope="api",
-        destructive=True,
     ),
     _cap(
         "gitlab.get_pipeline_test_report",
@@ -5009,7 +4896,6 @@ _DELIVERY_CAPABILITIES = [
         _project(schedule_id=_schedule_id()),
         ["project_id", "schedule_id"],
         scope="api",
-        destructive=True,
     ),
     _cap(
         "gitlab.create_pipeline_schedule_variable",
@@ -5022,7 +4908,6 @@ _DELIVERY_CAPABILITIES = [
         ),
         ["project_id", "schedule_id", "key", "value"],
         scope="api",
-        destructive=True,
     ),
     _cap(
         "gitlab.update_pipeline_schedule_variable",
@@ -5035,7 +4920,6 @@ _DELIVERY_CAPABILITIES = [
         ),
         ["project_id", "schedule_id", "key", "value"],
         scope="api",
-        destructive=True,
     ),
     _cap(
         "gitlab.delete_pipeline_schedule_variable",
@@ -5063,7 +4947,6 @@ _DELIVERY_CAPABILITIES = [
         _project(job_id=_job_id()),
         ["project_id", "job_id"],
         scope="api",
-        destructive=True,
     ),
     _cap(
         "gitlab.delete_job_artifacts",
@@ -5105,7 +4988,6 @@ _DELIVERY_CAPABILITIES = [
         ),
         ["project_id", "name", "deploy_access_levels"],
         scope="api",
-        destructive=True,
     ),
     _cap(
         "gitlab.update_protected_environment",
@@ -5121,7 +5003,6 @@ _DELIVERY_CAPABILITIES = [
         ),
         ["project_id", "name"],
         scope="api",
-        destructive=True,
     ),
     _cap(
         "gitlab.unprotect_environment",
@@ -5153,7 +5034,6 @@ _DELIVERY_CAPABILITIES = [
         ),
         ["project_id", "freeze_start", "freeze_end"],
         scope="api",
-        destructive=True,
     ),
     _cap(
         "gitlab.update_freeze_period",
@@ -5166,7 +5046,6 @@ _DELIVERY_CAPABILITIES = [
         ),
         ["project_id", "freeze_period_id"],
         scope="api",
-        destructive=True,
     ),
     _cap(
         "gitlab.delete_freeze_period",
@@ -5211,7 +5090,6 @@ _DELIVERY_CAPABILITIES = [
         ),
         ["project_id", "key", "process_mode"],
         scope="api",
-        destructive=True,
     ),
     _cap(
         "gitlab.get_job_token_scope",
@@ -5225,7 +5103,6 @@ _DELIVERY_CAPABILITIES = [
         _project(enabled=_bool("Only allow listed projects and groups to use tokens.")),
         ["project_id", "enabled"],
         scope="api",
-        destructive=True,
     ),
     _cap(
         "gitlab.list_job_token_allowlist",
@@ -5243,7 +5120,6 @@ _DELIVERY_CAPABILITIES = [
         ),
         ["project_id", "target_project_id"],
         scope="api",
-        destructive=True,
     ),
     _cap(
         "gitlab.remove_job_token_allowlist_project",
@@ -5271,7 +5147,6 @@ _DELIVERY_CAPABILITIES = [
         ),
         ["project_id", "target_group_id"],
         scope="api",
-        destructive=True,
     ),
     _cap(
         "gitlab.remove_job_token_allowlist_group",
@@ -5314,7 +5189,6 @@ _DELIVERY_CAPABILITIES = [
         ),
         ["project_id", "iid"],
         scope="api",
-        destructive=True,
     ),
     _cap(
         "gitlab.list_feature_flags",
@@ -5344,7 +5218,6 @@ _DELIVERY_CAPABILITIES = [
         ),
         ["project_id", "name"],
         scope="api",
-        destructive=True,
     ),
     _cap(
         "gitlab.update_feature_flag",
@@ -5358,7 +5231,6 @@ _DELIVERY_CAPABILITIES = [
         ),
         ["project_id", "feature_flag_name"],
         scope="api",
-        destructive=True,
     ),
     _cap(
         "gitlab.delete_feature_flag",
@@ -5389,7 +5261,6 @@ _DELIVERY_CAPABILITIES = [
         ),
         ["project_id", "name", "user_xids"],
         scope="api",
-        destructive=True,
     ),
     _cap(
         "gitlab.update_feature_flag_user_list",
@@ -5430,7 +5301,6 @@ _DELIVERY_CAPABILITIES = [
         ),
         ["project_id", "name", "external_url"],
         scope="api",
-        destructive=True,
     ),
     _cap(
         "gitlab.update_status_check",
@@ -5446,7 +5316,6 @@ _DELIVERY_CAPABILITIES = [
         ),
         ["project_id", "check_id"],
         scope="api",
-        destructive=True,
     ),
     _cap(
         "gitlab.delete_status_check",
@@ -5468,7 +5337,6 @@ _DELIVERY_CAPABILITIES = [
         _project(iid=_mr_iid(), check_id=_status_check_id()),
         ["project_id", "iid", "check_id"],
         scope="api",
-        destructive=True,
     ),
 ]
 
@@ -5774,7 +5642,6 @@ _PROJECT_EXTRA_CAPABILITIES = [
         ),
         ["project_id", "url"],
         scope="api",
-        destructive=True,
     ),
     _cap(
         "gitlab.update_remote_mirror",
@@ -5782,7 +5649,6 @@ _PROJECT_EXTRA_CAPABILITIES = [
         _project(mirror_id=_remote_mirror_id(), **_remote_mirror_settings()),
         ["project_id", "mirror_id"],
         scope="api",
-        destructive=True,
     ),
     _cap(
         "gitlab.delete_remote_mirror",
@@ -5798,7 +5664,6 @@ _PROJECT_EXTRA_CAPABILITIES = [
         _project(mirror_id=_remote_mirror_id()),
         ["project_id", "mirror_id"],
         scope="api",
-        destructive=True,
     ),
     _cap(
         "gitlab.get_pull_mirror",
@@ -5823,7 +5688,6 @@ _PROJECT_EXTRA_CAPABILITIES = [
         ),
         ["project_id"],
         scope="api",
-        destructive=True,
     ),
     _cap(
         "gitlab.start_pull_mirror",
@@ -5831,7 +5695,6 @@ _PROJECT_EXTRA_CAPABILITIES = [
         _project(),
         ["project_id"],
         scope="api",
-        destructive=True,
     ),
     _cap(
         "gitlab.get_pages_settings",
@@ -5873,7 +5736,6 @@ _PROJECT_EXTRA_CAPABILITIES = [
         ),
         ["project_id", "domain"],
         scope="api",
-        destructive=True,
     ),
     _cap(
         "gitlab.update_pages_domain",
@@ -5881,7 +5743,6 @@ _PROJECT_EXTRA_CAPABILITIES = [
         _project(domain=_pages_domain(), **_pages_domain_settings()),
         ["project_id", "domain"],
         scope="api",
-        destructive=True,
     ),
     _cap(
         "gitlab.verify_pages_domain",
@@ -5889,7 +5750,6 @@ _PROJECT_EXTRA_CAPABILITIES = [
         _project(domain=_pages_domain()),
         ["project_id", "domain"],
         scope="api",
-        destructive=True,
     ),
     _cap(
         "gitlab.delete_pages_domain",
@@ -5934,7 +5794,6 @@ _PROJECT_EXTRA_CAPABILITIES = [
         ),
         ["project_id", "active"],
         scope="api",
-        destructive=True,
     ),
     _cap(
         "gitlab.list_project_templates",
@@ -5995,7 +5854,6 @@ _PROJECT_EXTRA_CAPABILITIES = [
         {"user_id": _user_id()},
         ["user_id"],
         scope="api",
-        destructive=True,
     ),
     _cap(
         "gitlab.unfollow_user",
@@ -6003,7 +5861,6 @@ _PROJECT_EXTRA_CAPABILITIES = [
         {"user_id": _user_id()},
         ["user_id"],
         scope="api",
-        destructive=True,
     ),
     _cap(
         "gitlab.list_user_followers",
@@ -6092,7 +5949,6 @@ _RUNNER_DEPLOY_CAPABILITIES = [
         },
         ["runner_id"],
         scope="api",
-        destructive=True,
     ),
     _cap(
         "gitlab.delete_runner",
@@ -6135,7 +5991,6 @@ _RUNNER_DEPLOY_CAPABILITIES = [
         _project(runner_id=_runner_id()),
         ["project_id", "runner_id"],
         scope="api",
-        destructive=True,
     ),
     _cap(
         "gitlab.disable_project_runner",
@@ -6143,7 +5998,6 @@ _RUNNER_DEPLOY_CAPABILITIES = [
         _project(runner_id=_runner_id()),
         ["project_id", "runner_id"],
         scope="api",
-        destructive=True,
     ),
     _cap(
         "gitlab.delete_deployment",
@@ -6159,7 +6013,6 @@ _RUNNER_DEPLOY_CAPABILITIES = [
         _deployment_approval(),
         ["project_id", "deployment_id"],
         scope="api",
-        destructive=True,
     ),
     _cap(
         "gitlab.reject_deployment",
@@ -6167,7 +6020,6 @@ _RUNNER_DEPLOY_CAPABILITIES = [
         _deployment_approval(),
         ["project_id", "deployment_id"],
         scope="api",
-        destructive=True,
     ),
     _cap(
         "gitlab.list_deployment_merge_requests",
@@ -6190,7 +6042,6 @@ _RUNNER_DEPLOY_CAPABILITIES = [
         ),
         ["project_id", "before"],
         scope="api",
-        destructive=True,
     ),
     _cap(
         "gitlab.delete_stopped_environments",
@@ -6224,7 +6075,6 @@ _RUNNER_DEPLOY_CAPABILITIES = [
         ),
         ["project_id", "key_id"],
         scope="api",
-        destructive=True,
     ),
     _cap(
         "gitlab.list_user_deploy_keys",
@@ -6275,7 +6125,6 @@ _RUNNER_DEPLOY_CAPABILITIES = [
         ),
         ["project_id", "name"],
         scope="api",
-        destructive=True,
     ),
     _cap(
         "gitlab.delete_cluster_agent",
@@ -6347,7 +6196,6 @@ _REVIEW_EXTRA_CAPABILITIES = [
         ),
         ["project_id", "iid", "draft_note_id"],
         scope="api",
-        destructive=True,
     ),
     _cap(
         "gitlab.publish_merge_request_draft_note",
@@ -6355,7 +6203,6 @@ _REVIEW_EXTRA_CAPABILITIES = [
         _project(iid=_mr_iid(), draft_note_id=_draft_note_id()),
         ["project_id", "iid", "draft_note_id"],
         scope="api",
-        destructive=True,
     ),
     _cap(
         "gitlab.list_note_award_emoji",
@@ -6369,7 +6216,6 @@ _REVIEW_EXTRA_CAPABILITIES = [
         _note_awardable(name=_str("Emoji name without colons, such as thumbsup.")),
         ["project_id", "target_type", "iid", "note_id", "name"],
         scope="api",
-        destructive=True,
     ),
     _cap(
         "gitlab.delete_note_award_emoji",
@@ -6399,7 +6245,6 @@ _REVIEW_EXTRA_CAPABILITIES = [
         ),
         ["project_id", "snippet_id", "body"],
         scope="api",
-        destructive=True,
     ),
     _cap(
         "gitlab.reorder_issue",
@@ -6415,7 +6260,6 @@ _REVIEW_EXTRA_CAPABILITIES = [
         ),
         ["project_id", "iid"],
         scope="api",
-        destructive=True,
     ),
     _cap(
         "gitlab.promote_project_label",
@@ -6428,7 +6272,6 @@ _REVIEW_EXTRA_CAPABILITIES = [
         ),
         ["project_id", "label_id"],
         scope="api",
-        destructive=True,
     ),
     _cap(
         "gitlab.promote_project_milestone",
@@ -6442,7 +6285,6 @@ _REVIEW_EXTRA_CAPABILITIES = [
         ),
         ["project_id", "milestone_id"],
         scope="api",
-        destructive=True,
     ),
     _cap(
         "gitlab.collect_release_evidence",
@@ -6450,7 +6292,6 @@ _REVIEW_EXTRA_CAPABILITIES = [
         _project(tag_name=_release_tag()),
         ["project_id", "tag_name"],
         scope="api",
-        destructive=True,
     ),
 ]
 
@@ -6575,7 +6416,6 @@ def _integration_setup_capabilities(prefix, owner, scope_props, required):
                 scope_props(**_chat_integration_props(has_channel)),
                 required + ["webhook"],
                 scope="api",
-                destructive=True,
             )
         )
     caps += [
@@ -6585,7 +6425,6 @@ def _integration_setup_capabilities(prefix, owner, scope_props, required):
             scope_props(**_jira_integration_props()),
             required + ["url", "password"],
             scope="api",
-            destructive=True,
         ),
         _cap(
             f"gitlab.set_{prefix}emails_on_push_integration",
@@ -6593,7 +6432,6 @@ def _integration_setup_capabilities(prefix, owner, scope_props, required):
             scope_props(**_emails_on_push_props()),
             required + ["recipients"],
             scope="api",
-            destructive=True,
         ),
         _cap(
             f"gitlab.set_{prefix}pipelines_email_integration",
@@ -6601,7 +6439,6 @@ def _integration_setup_capabilities(prefix, owner, scope_props, required):
             scope_props(**_pipelines_email_props()),
             required + ["recipients"],
             scope="api",
-            destructive=True,
         ),
     ]
     return caps
@@ -6780,7 +6617,6 @@ _GOVERNANCE_EXTRA_CAPABILITIES = [
         ),
         ["group_id", "name"],
         scope="api",
-        destructive=True,
     ),
     _cap(
         "gitlab.update_group_protected_branch",
@@ -6791,7 +6627,6 @@ _GOVERNANCE_EXTRA_CAPABILITIES = [
         ),
         ["group_id", "name"],
         scope="api",
-        destructive=True,
     ),
     _cap(
         "gitlab.unprotect_group_branch",
@@ -6828,7 +6663,6 @@ _GOVERNANCE_EXTRA_CAPABILITIES = [
         ),
         ["group_id", "name", "deploy_access_levels"],
         scope="api",
-        destructive=True,
     ),
     _cap(
         "gitlab.update_group_protected_environment",
@@ -6844,7 +6678,6 @@ _GOVERNANCE_EXTRA_CAPABILITIES = [
         ),
         ["group_id", "name"],
         scope="api",
-        destructive=True,
     ),
     _cap(
         "gitlab.unprotect_group_environment",
@@ -6866,7 +6699,6 @@ _GOVERNANCE_EXTRA_CAPABILITIES = [
         _project(**_package_rule_settings()),
         ["project_id", "package_name_pattern", "package_type"],
         scope="api",
-        destructive=True,
     ),
     _cap(
         "gitlab.update_package_protection_rule",
@@ -6874,7 +6706,6 @@ _GOVERNANCE_EXTRA_CAPABILITIES = [
         _project(package_rule_id=_package_rule_id(), **_package_rule_settings()),
         ["project_id", "package_rule_id"],
         scope="api",
-        destructive=True,
     ),
     _cap(
         "gitlab.delete_package_protection_rule",
@@ -6896,7 +6727,6 @@ _GOVERNANCE_EXTRA_CAPABILITIES = [
         _project(**_container_rule_settings()),
         ["project_id", "repository_path_pattern"],
         scope="api",
-        destructive=True,
     ),
     _cap(
         "gitlab.update_container_protection_rule",
@@ -6904,7 +6734,6 @@ _GOVERNANCE_EXTRA_CAPABILITIES = [
         _project(container_rule_id=_container_rule_id(), **_container_rule_settings()),
         ["project_id", "container_rule_id"],
         scope="api",
-        destructive=True,
     ),
     _cap(
         "gitlab.delete_container_protection_rule",
@@ -6993,7 +6822,6 @@ _GOVERNANCE_EXTRA_CAPABILITIES = [
         ),
         ["group_id", "name", "base_access_level"],
         scope="api",
-        destructive=True,
     ),
     _cap(
         "gitlab.delete_member_role",
@@ -7065,7 +6893,6 @@ _GOVERNANCE_EXTRA_CAPABILITIES = [
         ),
         ["group_id", "member_id"],
         scope="api",
-        destructive=True,
     ),
     _cap(
         "gitlab.approve_all_pending_members",
@@ -7073,7 +6900,6 @@ _GOVERNANCE_EXTRA_CAPABILITIES = [
         _group(),
         ["group_id"],
         scope="api",
-        destructive=True,
     ),
     _cap(
         "gitlab.get_project_member",
@@ -7193,7 +7019,6 @@ _REPOSITORY_EXTRA_CAPABILITIES = [
         ),
         ["project_id", "version"],
         scope="api",
-        destructive=True,
     ),
     _cap(
         "gitlab.update_submodule",
@@ -7206,7 +7031,6 @@ _REPOSITORY_EXTRA_CAPABILITIES = [
         ),
         ["project_id", "submodule", "branch", "commit_sha"],
         scope="api",
-        destructive=True,
     ),
     _cap(
         "gitlab.start_housekeeping",
@@ -7227,7 +7051,6 @@ _REPOSITORY_EXTRA_CAPABILITIES = [
         _project(description=_str("Project description to use in the export.")),
         ["project_id"],
         scope="api",
-        destructive=True,
     ),
     _cap(
         "gitlab.get_project_export_status",
@@ -7253,7 +7076,6 @@ _REPOSITORY_EXTRA_CAPABILITIES = [
         },
         ["url", "path"],
         scope="api",
-        destructive=True,
     ),
     _cap(
         "gitlab.schedule_group_export",
@@ -7261,7 +7083,6 @@ _REPOSITORY_EXTRA_CAPABILITIES = [
         _group(),
         ["group_id"],
         scope="api",
-        destructive=True,
     ),
     _cap(
         "gitlab.get_my_counts",
@@ -7284,7 +7105,6 @@ _REPOSITORY_EXTRA_CAPABILITIES = [
             ),
         },
         scope="api",
-        destructive=True,
     ),
     _cap(
         "gitlab.add_my_ssh_key",
@@ -7299,7 +7119,6 @@ _REPOSITORY_EXTRA_CAPABILITIES = [
         },
         ["title", "key"],
         scope="api",
-        destructive=True,
     ),
     _cap(
         "gitlab.delete_my_ssh_key",
@@ -7315,7 +7134,6 @@ _REPOSITORY_EXTRA_CAPABILITIES = [
         {"key": _str("ASCII armored public GPG key.")},
         ["key"],
         scope="api",
-        destructive=True,
     ),
     _cap(
         "gitlab.delete_my_gpg_key",
@@ -7331,7 +7149,6 @@ _REPOSITORY_EXTRA_CAPABILITIES = [
         {"email": _str("Email address to add.")},
         ["email"],
         scope="api",
-        destructive=True,
     ),
     _cap(
         "gitlab.delete_my_email",
@@ -7505,7 +7322,6 @@ _GRAPHQL_CAPABILITIES = [
         },
         ["namespace_path", "work_item_type_id", "title"],
         scope="api",
-        destructive=True,
     ),
     _cap(
         "gitlab.update_work_item",
@@ -7521,7 +7337,6 @@ _GRAPHQL_CAPABILITIES = [
         },
         ["work_item_id"],
         scope="api",
-        destructive=True,
     ),
     _cap(
         "gitlab.delete_work_item",
@@ -7547,7 +7362,6 @@ _GRAPHQL_CAPABILITIES = [
         },
         ["work_item_id", "body"],
         scope="api",
-        destructive=True,
     ),
     _cap(
         "gitlab.list_incident_timeline_events",
@@ -7572,7 +7386,6 @@ _GRAPHQL_CAPABILITIES = [
         },
         ["project_path", "incident_iid", "note", "occurred_at"],
         scope="api",
-        destructive=True,
     ),
     _cap(
         "gitlab.delete_incident_timeline_event",
@@ -7635,7 +7448,6 @@ _GRAPHQL_CAPABILITIES = [
         },
         ["vulnerability_id", "state"],
         scope="api",
-        destructive=True,
     ),
 ]
 
@@ -7667,3 +7479,8 @@ _EXTENDED = [
 ]
 CAPABILITIES.extend(_EXTENDED)
 _register_scope_options(_EXTENDED)
+
+from annotations import ANNOTATIONS
+from clawband_connector import annotations as _annotations
+
+CAPABILITIES = _annotations.apply(CAPABILITIES, ANNOTATIONS)

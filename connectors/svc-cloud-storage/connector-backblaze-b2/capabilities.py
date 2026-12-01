@@ -208,7 +208,6 @@ CAPABILITIES = [
         "capability_id": "backblaze_b2.create_bucket",
         "provider": "backblaze_b2",
         "description": "Create a new Backblaze B2 bucket",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -422,7 +421,6 @@ CAPABILITIES = [
         "capability_id": "backblaze_b2.upload_file",
         "provider": "backblaze_b2",
         "description": "Upload a file to a bucket (small files only; large files use a different flow)",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -527,7 +525,6 @@ CAPABILITIES = [
         "capability_id": "backblaze_b2.hide_file",
         "provider": "backblaze_b2",
         "description": "Write a 'hide' marker so the current GET-by-name 404s (soft delete)",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -542,7 +539,6 @@ CAPABILITIES = [
         "capability_id": "backblaze_b2.copy_file",
         "provider": "backblaze_b2",
         "description": "Server-side copy a file, optionally to a different bucket",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -630,7 +626,6 @@ CAPABILITIES = [
         "capability_id": "backblaze_b2.create_application_key",
         "provider": "backblaze_b2",
         "description": "Create a new application key. The applicationKey secret is returned once.",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -694,7 +689,6 @@ CAPABILITIES = [
         "capability_id": "backblaze_b2.update_file_legal_hold",
         "provider": "backblaze_b2",
         "description": "Set or remove a File Lock legal hold on a file version",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -750,7 +744,6 @@ CAPABILITIES = [
         "capability_id": "backblaze_b2.start_large_file",
         "provider": "backblaze_b2",
         "description": "Start a multipart large file upload and return its file ID",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -781,7 +774,6 @@ CAPABILITIES = [
         "capability_id": "backblaze_b2.upload_part",
         "provider": "backblaze_b2",
         "description": "Upload one part of a large file started with start_large_file",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -815,7 +807,6 @@ CAPABILITIES = [
         "capability_id": "backblaze_b2.copy_part",
         "provider": "backblaze_b2",
         "description": "Server-side copy a byte range of an existing file into a large file part",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -846,7 +837,6 @@ CAPABILITIES = [
         "capability_id": "backblaze_b2.finish_large_file",
         "provider": "backblaze_b2",
         "description": "Assemble uploaded parts into the finished large file",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -1038,3 +1028,8 @@ CAPABILITIES = [
         "required_scopes": [],
     },
 ]
+
+from annotations import ANNOTATIONS
+from clawband_connector import annotations as _annotations
+
+CAPABILITIES = _annotations.apply(CAPABILITIES, ANNOTATIONS)

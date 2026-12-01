@@ -805,10 +805,9 @@ CAPABILITIES = [
                 "workspace_id": _workspace_id_prop(),
                 "template_id": {"type": "string"},
             },
-            "required": ["board_name"],
+            "required": ["board_name", "workspace_id"],
         },
         "required_scopes": [],
-        "destructive": True,
     },
     {
         "capability_id": "monday.archive_board",
@@ -822,7 +821,6 @@ CAPABILITIES = [
             "required": ["board_id"],
         },
         "required_scopes": [],
-        "destructive": True,
     },
     {
         "capability_id": "monday.duplicate_board",
@@ -845,7 +843,6 @@ CAPABILITIES = [
             "required": ["board_id"],
         },
         "required_scopes": [],
-        "destructive": True,
     },
     {
         "capability_id": "monday.list_columns",
@@ -873,7 +870,6 @@ CAPABILITIES = [
             "required": ["board_id", "title", "column_type"],
         },
         "required_scopes": [],
-        "destructive": True,
     },
     {
         "capability_id": "monday.list_groups",
@@ -903,7 +899,6 @@ CAPABILITIES = [
             "required": ["board_id", "group_name"],
         },
         "required_scopes": [],
-        "destructive": True,
     },
     {
         "capability_id": "monday.delete_group",
@@ -935,7 +930,6 @@ CAPABILITIES = [
             "required": ["board_id", "group_id"],
         },
         "required_scopes": [],
-        "destructive": True,
     },
     {
         "capability_id": "monday.list_items",
@@ -1017,7 +1011,6 @@ CAPABILITIES = [
             "required": ["board_id", "item_name"],
         },
         "required_scopes": [],
-        "destructive": True,
     },
     {
         "capability_id": "monday.update_item",
@@ -1033,7 +1026,6 @@ CAPABILITIES = [
             "required": ["board_id", "item_id", "column_values"],
         },
         "required_scopes": [],
-        "destructive": True,
     },
     {
         "capability_id": "monday.delete_item",
@@ -1061,7 +1053,6 @@ CAPABILITIES = [
             "required": ["item_id"],
         },
         "required_scopes": [],
-        "destructive": True,
     },
     {
         "capability_id": "monday.move_item_to_group",
@@ -1076,7 +1067,6 @@ CAPABILITIES = [
             "required": ["item_id", "group_id"],
         },
         "required_scopes": [],
-        "destructive": True,
     },
     {
         "capability_id": "monday.move_item_to_board",
@@ -1093,7 +1083,6 @@ CAPABILITIES = [
             "required": ["item_id", "board_id", "group_id"],
         },
         "required_scopes": [],
-        "destructive": True,
     },
     {
         "capability_id": "monday.list_subitems",
@@ -1120,7 +1109,6 @@ CAPABILITIES = [
             "required": ["parent_item_id", "item_name"],
         },
         "required_scopes": [],
-        "destructive": True,
     },
     {
         "capability_id": "monday.list_updates",
@@ -1157,7 +1145,6 @@ CAPABILITIES = [
             "required": ["item_id", "body"],
         },
         "required_scopes": [],
-        "destructive": True,
     },
     {
         "capability_id": "monday.delete_update",
@@ -1183,7 +1170,6 @@ CAPABILITIES = [
             "required": ["update_id"],
         },
         "required_scopes": [],
-        "destructive": True,
     },
     {
         "capability_id": "monday.create_notification",
@@ -1200,7 +1186,6 @@ CAPABILITIES = [
             "required": ["user_id", "target_id", "target_type", "text"],
         },
         "required_scopes": [],
-        "destructive": True,
     },
     {
         "capability_id": "monday.list_tags",
@@ -1238,7 +1223,6 @@ CAPABILITIES = [
             "required": ["board_id", "url", "event"],
         },
         "required_scopes": [],
-        "destructive": True,
     },
     {
         "capability_id": "monday.delete_webhook",
@@ -1285,14 +1269,12 @@ CAPABILITIES += [
             "idempotency_key": _idempotency_prop(),
         },
         ["emails"],
-        True,
     ),
     _cap(
         "monday.activate_users",
         "Activate or reactivate users (admin only)",
         {"user_ids": _ids_prop(_user_id_prop(), _USER_IDS, 200)},
         ["user_ids"],
-        True,
     ),
     _cap(
         "monday.deactivate_users",
@@ -1312,7 +1294,6 @@ CAPABILITIES += [
             "role_id": _str("Custom role ID to assign instead of a default role"),
         },
         ["user_ids"],
-        True,
     ),
     _cap(
         "monday.update_users",
@@ -1346,7 +1327,6 @@ CAPABILITIES += [
             }
         },
         ["user_updates"],
-        True,
     ),
     _cap(
         "monday.update_users_email_domain",
@@ -1384,7 +1364,6 @@ CAPABILITIES += [
             "idempotency_key": _idempotency_prop(),
         },
         ["name"],
-        True,
     ),
     _cap(
         "monday.delete_team",
@@ -1398,7 +1377,6 @@ CAPABILITIES += [
         "Add users to a team",
         {"team_id": _team_id_prop(), "user_ids": _ids_prop(_user_id_prop(), _USER_IDS)},
         ["team_id", "user_ids"],
-        True,
     ),
     _cap(
         "monday.remove_users_from_team",
@@ -1415,7 +1393,6 @@ CAPABILITIES += [
             "user_ids": _ids_prop(_user_id_prop(), _USER_IDS, 200),
         },
         ["team_id", "user_ids"],
-        True,
     ),
     _cap(
         "monday.remove_team_owners",
@@ -1443,7 +1420,6 @@ CAPABILITIES += [
             "idempotency_key": _idempotency_prop(),
         },
         ["name"],
-        True,
     ),
     _cap(
         "monday.update_workspace",
@@ -1455,7 +1431,6 @@ CAPABILITIES += [
             "kind": _str("New workspace kind", enum=["open", "closed"]),
         },
         ["workspace_id"],
-        True,
     ),
     _cap(
         "monday.delete_workspace",
@@ -1473,7 +1448,6 @@ CAPABILITIES += [
             "kind": _str("Role in the workspace", enum=["subscriber", "owner"]),
         },
         ["workspace_id", "user_ids"],
-        True,
     ),
     _cap(
         "monday.delete_users_from_workspace",
@@ -1494,7 +1468,6 @@ CAPABILITIES += [
             "kind": _str("Role in the workspace", enum=["subscriber", "owner"]),
         },
         ["workspace_id", "team_ids"],
-        True,
     ),
     _cap(
         "monday.delete_teams_from_workspace",
@@ -1530,7 +1503,6 @@ CAPABILITIES += [
             "idempotency_key": _idempotency_prop(),
         },
         ["name"],
-        True,
     ),
     _cap(
         "monday.update_folder",
@@ -1543,7 +1515,6 @@ CAPABILITIES += [
             "workspace_id": _workspace_id_prop(),
         },
         ["folder_id"],
-        True,
     ),
     _cap(
         "monday.delete_folder",
@@ -1565,7 +1536,6 @@ CAPABILITIES += [
             "new_value": _str("New value for the attribute"),
         },
         ["board_id", "board_attribute", "new_value"],
-        True,
     ),
     _cap(
         "monday.delete_board",
@@ -1582,7 +1552,6 @@ CAPABILITIES += [
             "kind": _str("New board privacy kind", enum=["public", "private", "share"]),
         },
         ["board_id", "kind"],
-        True,
     ),
     _cap(
         "monday.set_board_permission",
@@ -1592,7 +1561,6 @@ CAPABILITIES += [
             "basic_role_name": _str("Default board role", enum=_BOARD_ROLES),
         },
         ["board_id", "basic_role_name"],
-        True,
     ),
     _cap(
         "monday.update_users_board_role",
@@ -1603,7 +1571,6 @@ CAPABILITIES += [
             "role_name": _str("Board role to assign", enum=_BOARD_ROLES),
         },
         ["board_id", "user_ids", "role_name"],
-        True,
     ),
     _cap(
         "monday.update_teams_board_role",
@@ -1614,7 +1581,6 @@ CAPABILITIES += [
             "role_name": _str("Board role to assign", enum=_BOARD_ROLES),
         },
         ["board_id", "team_ids", "role_name"],
-        True,
     ),
     _cap(
         "monday.add_users_to_board",
@@ -1625,7 +1591,6 @@ CAPABILITIES += [
             "kind": _str("Role on the board", enum=["subscriber", "owner"]),
         },
         ["board_id", "user_ids"],
-        True,
     ),
     _cap(
         "monday.delete_subscribers_from_board",
@@ -1646,7 +1611,6 @@ CAPABILITIES += [
             "kind": _str("Role on the board", enum=["subscriber", "owner"]),
         },
         ["board_id", "team_ids"],
-        True,
     ),
     _cap(
         "monday.delete_teams_from_board",
@@ -1705,7 +1669,6 @@ CAPABILITIES += [
             "idempotency_key": _idempotency_prop(),
         },
         ["board_id", "type"],
-        True,
     ),
     _cap(
         "monday.update_view",
@@ -1728,7 +1691,6 @@ CAPABILITIES += [
             "filter_team_id": _team_id_prop(),
         },
         ["board_id", "view_id", "type"],
-        True,
     ),
     _cap(
         "monday.delete_view",
@@ -1742,7 +1704,6 @@ CAPABILITIES += [
         "Duplicate a board view",
         {"board_id": _board_id_prop(), "view_id": _view_id_prop()},
         ["board_id", "view_id"],
-        True,
     ),
     _cap(
         "monday.restore_view",
@@ -1752,7 +1713,6 @@ CAPABILITIES += [
             "view_id": _str("ID of the deleted view to restore"),
         },
         ["board_id", "view_id"],
-        True,
     ),
     # Columns
     _cap(
@@ -1771,7 +1731,6 @@ CAPABILITIES += [
             },
         },
         ["board_id", "item_id", "column_id", "value"],
-        True,
     ),
     _cap(
         "monday.change_simple_column_value",
@@ -1789,7 +1748,6 @@ CAPABILITIES += [
             },
         },
         ["board_id", "item_id", "column_id"],
-        True,
     ),
     _cap(
         "monday.change_column_title",
@@ -1800,7 +1758,6 @@ CAPABILITIES += [
             "title": _str("New column title"),
         },
         ["board_id", "column_id", "title"],
-        True,
     ),
     _cap(
         "monday.change_column_metadata",
@@ -1814,7 +1771,6 @@ CAPABILITIES += [
             "value": _str("New value for the property"),
         },
         ["board_id", "column_id", "column_property"],
-        True,
     ),
     _cap(
         "monday.update_column",
@@ -1839,7 +1795,6 @@ CAPABILITIES += [
             },
         },
         ["board_id", "column_id", "column_type", "revision"],
-        True,
     ),
     _cap(
         "monday.delete_column",
@@ -1868,14 +1823,12 @@ CAPABILITIES += [
             "new_value": _str("New value, or a group ID for relative positions"),
         },
         ["board_id", "group_id", "group_attribute", "new_value"],
-        True,
     ),
     _cap(
         "monday.archive_group",
         "Archive a group and all of its items",
         {"board_id": _board_id_prop(), "group_id": _group_id_prop()},
         ["board_id", "group_id"],
-        True,
     ),
     # Items
     _cap(
@@ -1903,7 +1856,6 @@ CAPABILITIES += [
             "idempotency_key": _idempotency_prop(),
         },
         ["board_id", "item_id"],
-        True,
     ),
     _cap(
         "monday.change_item_position",
@@ -1921,7 +1873,6 @@ CAPABILITIES += [
             },
         },
         ["item_id"],
-        True,
     ),
     _cap(
         "monday.clear_item_updates",
@@ -1938,7 +1889,6 @@ CAPABILITIES += [
             "markdown": _str("New description as markdown"),
         },
         ["item_id", "markdown"],
-        True,
     ),
     _cap(
         "monday.list_assets",
@@ -1995,28 +1945,24 @@ CAPABILITIES += [
             "body": _str("New update body; HTML is allowed"),
         },
         ["update_id", "body"],
-        True,
     ),
     _cap(
         "monday.unlike_update",
         "Remove your like from an update",
         {"update_id": _update_id_prop()},
         ["update_id"],
-        True,
     ),
     _cap(
         "monday.pin_update",
         "Pin an update to the top of its item",
         {"update_id": _update_id_prop(), "item_id": _item_id_prop()},
         ["update_id"],
-        True,
     ),
     _cap(
         "monday.unpin_update",
         "Unpin an update from the top of its item",
         {"update_id": _update_id_prop(), "item_id": _item_id_prop()},
         ["update_id"],
-        True,
     ),
     # Notifications / tags
     _cap(
@@ -2040,7 +1986,6 @@ CAPABILITIES += [
             "board_id": _board_id_prop(),
         },
         ["tag_name"],
-        True,
     ),
     # Docs
     _cap(
@@ -2073,7 +2018,6 @@ CAPABILITIES += [
             "column_id": _str("Doc column on the item's board, from list_columns"),
             "idempotency_key": _idempotency_prop(),
         },
-        destructive=True,
     ),
     _cap(
         "monday.delete_doc",
@@ -2097,14 +2041,12 @@ CAPABILITIES += [
             "idempotency_key": _idempotency_prop(),
         },
         ["doc_id"],
-        True,
     ),
     _cap(
         "monday.update_doc_name",
         "Rename a doc",
         {"doc_id": _doc_id_prop(), "name": _str("New doc name")},
         ["doc_id", "name"],
-        True,
     ),
     _cap(
         "monday.add_doc_markdown",
@@ -2116,7 +2058,6 @@ CAPABILITIES += [
             "idempotency_key": _idempotency_prop(),
         },
         ["doc_id", "markdown"],
-        True,
     ),
     _cap(
         "monday.import_doc_from_html",
@@ -2130,7 +2071,6 @@ CAPABILITIES += [
             "idempotency_key": _idempotency_prop(),
         },
         ["workspace_id", "html"],
-        True,
     ),
     _cap(
         "monday.export_doc_markdown",
@@ -2201,7 +2141,6 @@ CAPABILITIES += [
             "idempotency_key": _idempotency_prop(),
         },
         ["doc_id", "type", "content"],
-        True,
     ),
     _cap(
         "monday.update_doc_block",
@@ -2214,7 +2153,6 @@ CAPABILITIES += [
             },
         },
         ["block_id", "content"],
-        True,
     ),
     _cap(
         "monday.delete_doc_block",
@@ -2235,7 +2173,6 @@ CAPABILITIES += [
             **_position_props("board"),
         },
         ["board_id"],
-        True,
     ),
     _cap(
         "monday.create_board_export",
@@ -2299,7 +2236,6 @@ CAPABILITIES += [
             "idempotency_key": _idempotency_prop(),
         },
         ["board_id"],
-        True,
     ),
     _cap(
         "monday.update_view_table",
@@ -2326,7 +2262,6 @@ CAPABILITIES += [
             "filter_team_id": _team_id_prop(),
         },
         ["board_id", "view_id"],
-        True,
     ),
     _cap(
         "monday.get_view_schema",
@@ -2366,7 +2301,6 @@ CAPABILITIES += [
             "idempotency_key": _idempotency_prop(),
         },
         ["doc_id", "blocks"],
-        True,
     ),
     _cap(
         "monday.get_doc_version_diff",
@@ -2435,7 +2369,6 @@ CAPABILITIES += [
             "idempotency_key": _idempotency_prop(),
         },
         ["name", "workspace_id", "board_ids"],
-        True,
     ),
     _cap(
         "monday.update_dashboard",
@@ -2450,7 +2383,6 @@ CAPABILITIES += [
             "folder_id": _folder_id_prop(),
         },
         ["dashboard_id"],
-        True,
     ),
     _cap(
         "monday.update_dashboard_hierarchy",
@@ -2465,7 +2397,6 @@ CAPABILITIES += [
             **_position_props("dashboard"),
         },
         ["dashboard_id"],
-        True,
     ),
     _cap(
         "monday.delete_dashboard",
@@ -2502,7 +2433,6 @@ CAPABILITIES += [
             "idempotency_key": _idempotency_prop(),
         },
         ["parent_kind", "parent_id", "kind", "name", "settings"],
-        True,
     ),
     _cap(
         "monday.delete_widget",
@@ -2540,7 +2470,6 @@ CAPABILITIES += [
             "idempotency_key": _idempotency_prop(),
         },
         ["name"],
-        True,
     ),
     _cap(
         "monday.update_department",
@@ -2555,7 +2484,6 @@ CAPABILITIES += [
             },
         },
         ["department_id"],
-        True,
     ),
     _cap(
         "monday.delete_department",
@@ -2572,14 +2500,12 @@ CAPABILITIES += [
             "user_ids": _ids_prop(_user_id_prop(), _USER_IDS),
         },
         ["department_id", "user_ids"],
-        True,
     ),
     _cap(
         "monday.assign_department_owner",
         "Make a user an owner of a department",
         {"department_id": _department_id_prop(), "user_id": _user_id_prop()},
         ["department_id", "user_id"],
-        True,
     ),
     _cap(
         "monday.unassign_department_owners",
@@ -2589,7 +2515,6 @@ CAPABILITIES += [
             "user_ids": _ids_prop(_user_id_prop(), _USER_IDS),
         },
         ["department_id", "user_ids"],
-        True,
     ),
     # Favorites
     _cap(
@@ -2606,7 +2531,6 @@ CAPABILITIES += [
             **_favorite_position_props(),
         },
         ["object_id", "object_type"],
-        True,
     ),
     _cap(
         "monday.update_favorite_position",
@@ -2617,7 +2541,6 @@ CAPABILITIES += [
             "folder_id": _str("Favorites folder ID to move into, from list_favorites"),
         },
         ["object_id", "object_type"],
-        True,
     ),
     _cap(
         "monday.delete_favorite",
@@ -2847,7 +2770,6 @@ CAPABILITIES += [
             ),
         },
         ["board_id", "mute_state"],
-        True,
     ),
     _cap(
         "monday.get_notification_settings",
@@ -2903,8 +2825,7 @@ CAPABILITIES += [
             },
             "idempotency_key": _idempotency_prop(),
         },
-        ["template_id"],
-        True,
+        ["template_id", "destination_workspace_id"],
     ),
     _cap(
         "monday.get_template_installation_status",
@@ -2983,7 +2904,6 @@ CAPABILITIES += [
             "idempotency_key": _idempotency_prop(),
         },
         ["sequence_id", "board_id", "item_ids"],
-        True,
     ),
     # AI
     _cap(
@@ -3009,7 +2929,6 @@ CAPABILITIES += [
             "idempotency_key": _idempotency_prop(),
         },
         ["prompt"],
-        True,
     ),
     # Validations
     _cap(
@@ -3023,14 +2942,12 @@ CAPABILITIES += [
         "Make a board column required when items are created",
         {"board_id": _board_id_prop(), "column_id": _column_id_prop()},
         ["board_id", "column_id"],
-        True,
     ),
     _cap(
         "monday.remove_required_column",
         "Stop requiring a board column",
         {"board_id": _board_id_prop(), "column_id": _column_id_prop()},
         ["board_id", "column_id"],
-        True,
     ),
     _cap(
         "monday.create_validation_rule",
@@ -3042,7 +2959,6 @@ CAPABILITIES += [
             "idempotency_key": _idempotency_prop(),
         },
         ["board_id", "then"],
-        True,
     ),
     _cap(
         "monday.update_validation_rule",
@@ -3054,7 +2970,6 @@ CAPABILITIES += [
             "if": _rule_clause_prop("Optional condition that gates the constraint"),
         },
         ["board_id", "rule_id", "then"],
-        True,
     ),
     _cap(
         "monday.delete_validation_rule",
@@ -3101,7 +3016,6 @@ CAPABILITIES += [
             "idempotency_key": _idempotency_prop(),
         },
         ["workspace_id"],
-        True,
     ),
     _cap(
         "monday.update_form",
@@ -3115,7 +3029,6 @@ CAPABILITIES += [
             ),
         },
         ["form_token"],
-        True,
     ),
     _cap(
         "monday.update_form_settings",
@@ -3136,21 +3049,18 @@ CAPABILITIES += [
             },
         },
         ["form_token"],
-        True,
     ),
     _cap(
         "monday.activate_form",
         "Activate a form so it accepts responses",
         {"form_token": _form_token_prop()},
         ["form_token"],
-        True,
     ),
     _cap(
         "monday.deactivate_form",
         "Deactivate a form so it stops accepting responses",
         {"form_token": _form_token_prop()},
         ["form_token"],
-        True,
     ),
     _cap(
         "monday.set_form_password",
@@ -3160,14 +3070,12 @@ CAPABILITIES += [
             "password": _str("New form password"),
         },
         ["form_token", "password"],
-        True,
     ),
     _cap(
         "monday.shorten_form_url",
         "Generate a shortened share link for a form",
         {"form_token": _form_token_prop()},
         ["form_token"],
-        True,
     ),
     _cap(
         "monday.create_form_question",
@@ -3178,7 +3086,6 @@ CAPABILITIES += [
             "idempotency_key": _idempotency_prop(),
         },
         ["form_token", "title", "type"],
-        True,
     ),
     _cap(
         "monday.update_form_question",
@@ -3189,7 +3096,6 @@ CAPABILITIES += [
             **_form_question_props(),
         },
         ["form_token", "question_id", "type"],
-        True,
     ),
     _cap(
         "monday.delete_form_question",
@@ -3209,7 +3115,6 @@ CAPABILITIES += [
             "name": _str("Tag name, unique within the form"),
         },
         ["form_token", "name"],
-        True,
     ),
     _cap(
         "monday.delete_form_tag",
@@ -3249,7 +3154,6 @@ CAPABILITIES += [
             "idempotency_key": _idempotency_prop(),
         },
         ["title", "labels"],
-        True,
     ),
     _cap(
         "monday.create_dropdown_managed_column",
@@ -3261,7 +3165,6 @@ CAPABILITIES += [
             "idempotency_key": _idempotency_prop(),
         },
         ["title", "labels"],
-        True,
     ),
     _cap(
         "monday.update_status_managed_column",
@@ -3274,7 +3177,6 @@ CAPABILITIES += [
             "labels": _status_labels_prop(update=True),
         },
         ["managed_column_id", "revision"],
-        True,
     ),
     _cap(
         "monday.update_dropdown_managed_column",
@@ -3287,21 +3189,18 @@ CAPABILITIES += [
             "labels": _dropdown_labels_prop(update=True),
         },
         ["managed_column_id", "revision"],
-        True,
     ),
     _cap(
         "monday.activate_managed_column",
         "Reactivate an inactive managed column",
         {"managed_column_id": _managed_column_id_prop()},
         ["managed_column_id"],
-        True,
     ),
     _cap(
         "monday.deactivate_managed_column",
         "Deactivate a managed column so it cannot be attached",
         {"managed_column_id": _managed_column_id_prop()},
         ["managed_column_id"],
-        True,
     ),
     _cap(
         "monday.delete_managed_column",
@@ -3320,7 +3219,6 @@ CAPABILITIES += [
             "description": _str("Optional column description on this board"),
         },
         ["board_id", "managed_column_id"],
-        True,
     ),
     _cap(
         "monday.attach_dropdown_managed_column",
@@ -3341,7 +3239,6 @@ CAPABILITIES += [
             },
         },
         ["board_id", "managed_column_id"],
-        True,
     ),
     # Objects
     _cap(
@@ -3396,8 +3293,7 @@ CAPABILITIES += [
             "relations": _relations_prop(),
             "idempotency_key": _idempotency_prop(),
         },
-        ["name", "object_type_unique_key", "privacy_kind"],
-        True,
+        ["name", "object_type_unique_key", "privacy_kind", "workspace_id"],
     ),
     _cap(
         "monday.update_object",
@@ -3409,7 +3305,6 @@ CAPABILITIES += [
             "privacy_kind": _str("New object visibility", enum=_PRIVACY_KINDS),
         },
         ["object_id"],
-        True,
     ),
     _cap(
         "monday.add_subscribers_to_object",
@@ -3420,14 +3315,12 @@ CAPABILITIES += [
             "kind": _str("Role to give the users", enum=["SUBSCRIBER", "OWNER"]),
         },
         ["object_id", "user_ids"],
-        True,
     ),
     _cap(
         "monday.archive_object",
         "Archive an object",
         {"object_id": _object_id_prop()},
         ["object_id"],
-        True,
     ),
     _cap(
         "monday.delete_object",
@@ -3454,7 +3347,6 @@ CAPABILITIES += [
         "Relate an object to boards or dashboards",
         {"object_id": _object_id_prop(), "relations": _relations_prop()},
         ["object_id", "relations"],
-        True,
     ),
     _cap(
         "monday.delete_object_relations",
@@ -3495,7 +3387,6 @@ CAPABILITIES += [
             "idempotency_key": _idempotency_prop(),
         },
         ["name"],
-        True,
     ),
     _cap(
         "monday.update_object_schema",
@@ -3511,7 +3402,6 @@ CAPABILITIES += [
             "parent_id": _str("New parent schema ID, from list_object_schemas"),
         },
         ["object_schema_id", "revision"],
-        True,
     ),
     _cap(
         "monday.delete_object_schema",
@@ -3525,14 +3415,12 @@ CAPABILITIES += [
         "Add columns to an object schema",
         {**_object_schema_ref_props(), "columns": _new_schema_columns_prop()},
         ["columns"],
-        True,
     ),
     _cap(
         "monday.update_object_schema_columns",
         "Change columns on an object schema",
         {**_object_schema_ref_props(), "columns": _schema_column_updates_prop()},
         ["columns"],
-        True,
     ),
     _cap(
         "monday.delete_object_schema_columns",
@@ -3555,7 +3443,6 @@ CAPABILITIES += [
             "action": _str("What to do", enum=["DEACTIVATE", "REACTIVATE"]),
         },
         ["column_id", "action"],
-        True,
     ),
     _cap(
         "monday.bulk_object_schema_column_actions",
@@ -3596,14 +3483,12 @@ CAPABILITIES += [
         "Connect a board to an object schema so it inherits its columns",
         {**_object_schema_ref_props(), "board_id": _board_id_prop()},
         ["board_id"],
-        True,
     ),
     _cap(
         "monday.detach_boards_from_object_schema",
         "Detach boards from their object schema",
         {"board_ids": _ids_prop(_board_id_prop(), "Board IDs, from list_boards")},
         ["board_ids"],
-        True,
     ),
     # Articles (knowledge base)
     _cap(
@@ -3660,7 +3545,6 @@ CAPABILITIES += [
             "idempotency_key": _idempotency_prop(),
         },
         ["workspace_id"],
-        True,
     ),
     _cap(
         "monday.publish_article",
@@ -3690,7 +3574,6 @@ CAPABILITIES += [
             ),
         },
         ["article_id", "privacy_kind"],
-        True,
     ),
     _cap(
         "monday.delete_article",
@@ -3709,8 +3592,7 @@ CAPABILITIES += [
             "workspace_id": _workspace_id_prop(),
             "idempotency_key": _idempotency_prop(),
         },
-        ["name", "privacy"],
-        True,
+        ["name", "privacy", "workspace_id"],
     ),
     _cap(
         "monday.create_project",
@@ -3733,8 +3615,7 @@ CAPABILITIES += [
             },
             "idempotency_key": _idempotency_prop(),
         },
-        ["name"],
-        True,
+        ["name", "workspace_id"],
     ),
     _cap(
         "monday.convert_board_to_project",
@@ -3755,7 +3636,6 @@ CAPABILITIES += [
             },
         },
         ["board_id", "status_column_id", "owner_column_id", "timeline_column_id"],
-        True,
     ),
     _cap(
         "monday.connect_project_to_portfolio",
@@ -3771,7 +3651,6 @@ CAPABILITIES += [
             },
         },
         ["project_board_id", "portfolio_board_id"],
-        True,
     ),
     # Resource directory
     _cap(
@@ -3802,7 +3681,6 @@ CAPABILITIES += [
             ),
         },
         ["attribute", "resource_ids", "values"],
-        True,
     ),
     # Emails & Activities timeline
     _cap(
@@ -3820,7 +3698,6 @@ CAPABILITIES += [
             "idempotency_key": _idempotency_prop(),
         },
         ["name", "color", "icon_id"],
-        True,
     ),
     _cap(
         "monday.delete_custom_activity",
@@ -3869,7 +3746,6 @@ CAPABILITIES += [
             "idempotency_key": _idempotency_prop(),
         },
         ["item_id", "custom_activity_id", "title", "timestamp"],
-        True,
     ),
     _cap(
         "monday.delete_timeline_item",
@@ -3926,7 +3802,6 @@ CAPABILITIES += [
             "idempotency_key": _idempotency_prop(),
         },
         ["schedules"],
-        True,
     ),
     _cap(
         "monday.update_work_schedule",
@@ -3937,7 +3812,6 @@ CAPABILITIES += [
             "days": _work_days_prop(),
         },
         ["work_schedule_id"],
-        True,
     ),
     _cap(
         "monday.delete_work_schedules",
@@ -3960,14 +3834,12 @@ CAPABILITIES += [
             **_resource_target_props("assign"),
         },
         ["work_schedule_id"],
-        True,
     ),
     _cap(
         "monday.unassign_work_schedule",
         "Return users or teams to the default work schedule",
         _resource_target_props("unassign"),
         None,
-        True,
     ),
     _cap(
         "monday.create_time_off_schedules",
@@ -4003,14 +3875,12 @@ CAPABILITIES += [
             "idempotency_key": _idempotency_prop(),
         },
         ["schedules"],
-        True,
     ),
     _cap(
         "monday.update_time_off_schedule",
         "Rename a company time off schedule",
         {"time_off_id": _time_off_id_prop(), "name": _str("New schedule name")},
         ["time_off_id", "name"],
-        True,
     ),
     _cap(
         "monday.delete_time_off_schedules",
@@ -4030,14 +3900,12 @@ CAPABILITIES += [
         "Assign a company time off schedule to users or teams",
         {"time_off_id": _time_off_id_prop(), **_resource_target_props("assign")},
         ["time_off_id"],
-        True,
     ),
     _cap(
         "monday.unassign_time_off_schedule",
         "Return users or teams to the default company time off",
         _resource_target_props("unassign"),
         None,
-        True,
     ),
     _cap(
         "monday.create_time_off_entries",
@@ -4060,7 +3928,6 @@ CAPABILITIES += [
             "idempotency_key": _idempotency_prop(),
         },
         ["entries"],
-        True,
     ),
     _cap(
         "monday.update_time_off_entries",
@@ -4082,7 +3949,6 @@ CAPABILITIES += [
             )
         },
         ["entries"],
-        True,
     ),
     _cap(
         "monday.delete_time_off_entries",
@@ -4115,7 +3981,6 @@ CAPABILITIES += [
             "idempotency_key": _idempotency_prop(),
         },
         ["entries"],
-        True,
     ),
     _cap(
         "monday.update_pto_entries",
@@ -4136,7 +4001,6 @@ CAPABILITIES += [
             )
         },
         ["entries"],
-        True,
     ),
     _cap(
         "monday.delete_pto_entries",
@@ -4160,7 +4024,6 @@ CAPABILITIES += [
             ),
         },
         ["board_id", "item_ids"],
-        True,
     ),
     _cap(
         "monday.bulk_delete_items",
@@ -4204,14 +4067,12 @@ CAPABILITIES += [
         "Add a status column with its labels to a board",
         {**_typed_column_create_props("Stage"), "labels": _status_labels_prop()},
         ["board_id", "title", "labels"],
-        True,
     ),
     _cap(
         "monday.update_status_column",
         "Change a status column's title, description, width, or labels",
         {**_typed_column_update_props(), "labels": _status_labels_prop(update=True)},
         ["board_id", "column_id", "revision"],
-        True,
     ),
     _cap(
         "monday.create_dropdown_column",
@@ -4222,7 +4083,6 @@ CAPABILITIES += [
             **_dropdown_limit_props(),
         },
         ["board_id", "title", "labels"],
-        True,
     ),
     _cap(
         "monday.update_dropdown_column",
@@ -4233,7 +4093,6 @@ CAPABILITIES += [
             **_dropdown_limit_props(),
         },
         ["board_id", "column_id", "revision"],
-        True,
     ),
     _cap(
         "monday.update_notification_setting",
@@ -4255,7 +4114,6 @@ CAPABILITIES += [
             },
         },
         ["setting_kind", "channel", "enabled"],
-        True,
     ),
     _cap(
         "monday.delete_doc_blocks",
@@ -4279,21 +4137,18 @@ CAPABILITIES += [
             },
         },
         ["block_id", "content"],
-        True,
     ),
     _cap(
         "monday.publish_object",
         "Publish a draft object",
         {"object_id": _object_id_prop()},
         ["object_id"],
-        True,
     ),
     _cap(
         "monday.unpublish_object",
         "Return a published object to draft",
         {"object_id": _object_id_prop()},
         ["object_id"],
-        True,
     ),
     # Board automations
     _cap(
@@ -4362,3 +4217,8 @@ CAPABILITIES += [
         ["sprint_ids"],
     ),
 ]
+
+from annotations import ANNOTATIONS
+from clawband_connector import annotations as _annotations
+
+CAPABILITIES = _annotations.apply(CAPABILITIES, ANNOTATIONS)

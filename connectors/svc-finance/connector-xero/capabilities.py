@@ -206,7 +206,6 @@ CAPABILITIES = [
         "capability_id": "xero.create_contact",
         "provider": "xero",
         "description": "Create a contact",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -262,7 +261,6 @@ CAPABILITIES = [
         "capability_id": "xero.create_invoice",
         "provider": "xero",
         "description": "Create an invoice",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -342,7 +340,6 @@ def _cap(
     properties: dict | None = None,
     required: list | None = None,
     *,
-    destructive: bool = False,
     tenant: bool = True,
 ) -> dict:
     props = dict(properties or {})
@@ -359,8 +356,6 @@ def _cap(
         "required_scopes": scopes,
         "scope_options": _SCOPE_OPTIONS,
     }
-    if destructive:
-        cap["destructive"] = True
     return cap
 
 
@@ -537,7 +532,6 @@ def _crud(
                 write,
                 create_props,
                 required,
-                destructive=True,
             )
         )
     if update:
@@ -548,7 +542,6 @@ def _crud(
                 write,
                 {id_param: id_prop, **props},
                 [id_param],
-                destructive=True,
             )
         )
     return caps
@@ -696,7 +689,6 @@ def _allocation_caps(noun: str, label: str, ref: dict) -> list:
                 "idempotency_key": _IDEMPOTENCY_REQUIRED,
             },
             [f"{noun}_id", "invoice_id", "amount", "date", "idempotency_key"],
-            destructive=True,
         ),
         _cap(
             f"xero.delete_{noun}_allocation",
@@ -704,7 +696,6 @@ def _allocation_caps(noun: str, label: str, ref: dict) -> list:
             write,
             {f"{noun}_id": ref, "allocation_id": _ALLOCATION_ID},
             [f"{noun}_id", "allocation_id"],
-            destructive=True,
         ),
     ]
 
@@ -737,7 +728,6 @@ _EXTENDED = [
             )
         },
         ["connection_id"],
-        destructive=True,
         tenant=False,
     ),
     # -- Organisation and settings -------------------------------------------
@@ -777,7 +767,6 @@ _EXTENDED = [
         _SETTINGS_W,
         _ACCOUNT_PROPS,
         ["name", "type"],
-        destructive=True,
     ),
     _cap(
         "xero.update_account",
@@ -789,7 +778,6 @@ _EXTENDED = [
             "status": _str("Set to ARCHIVED to archive.", enum=["ACTIVE", "ARCHIVED"]),
         },
         ["account_id"],
-        destructive=True,
     ),
     _cap(
         "xero.delete_account",
@@ -797,7 +785,6 @@ _EXTENDED = [
         _SETTINGS_W,
         {"account_id": _ACCOUNT_REF},
         ["account_id"],
-        destructive=True,
     ),
     _cap("xero.list_branding_themes", "List invoice branding themes", _SETTINGS_R),
     _cap(
@@ -822,7 +809,6 @@ _EXTENDED = [
             "idempotency_key": _IDEMPOTENCY_OPTIONAL,
         },
         ["code"],
-        destructive=True,
     ),
     *_crud(
         "item",
@@ -839,7 +825,6 @@ _EXTENDED = [
         _SETTINGS_W,
         {"item_id": _ref("The item; from xero.list_items.", "xero.list_items")},
         ["item_id"],
-        destructive=True,
     ),
     _cap("xero.list_tax_rates", "List tax rates", _SETTINGS_R, _LIST_BASIC),
     _cap(
@@ -859,7 +844,6 @@ _EXTENDED = [
         _SETTINGS_W,
         _TAX_RATE_PROPS,
         ["name", "tax_components"],
-        destructive=True,
     ),
     _cap(
         "xero.update_tax_rate",
@@ -872,7 +856,6 @@ _EXTENDED = [
             **_TAX_RATE_PROPS,
         },
         ["tax_type"],
-        destructive=True,
     ),
     _cap(
         "xero.list_tracking_categories",
@@ -896,7 +879,6 @@ _EXTENDED = [
         _SETTINGS_W,
         _NAME_STATUS,
         ["name"],
-        destructive=True,
     ),
     _cap(
         "xero.update_tracking_category",
@@ -904,7 +886,6 @@ _EXTENDED = [
         _SETTINGS_W,
         {"tracking_category_id": _TRACKING_CATEGORY_REF, **_NAME_STATUS},
         ["tracking_category_id"],
-        destructive=True,
     ),
     _cap(
         "xero.delete_tracking_category",
@@ -912,7 +893,6 @@ _EXTENDED = [
         _SETTINGS_W,
         {"tracking_category_id": _TRACKING_CATEGORY_REF},
         ["tracking_category_id"],
-        destructive=True,
     ),
     _cap(
         "xero.create_tracking_option",
@@ -920,7 +900,6 @@ _EXTENDED = [
         _SETTINGS_W,
         {"tracking_category_id": _TRACKING_CATEGORY_REF, **_NAME_STATUS},
         ["tracking_category_id", "name"],
-        destructive=True,
     ),
     _cap(
         "xero.update_tracking_option",
@@ -932,7 +911,6 @@ _EXTENDED = [
             **_NAME_STATUS,
         },
         ["tracking_category_id", "tracking_option_id"],
-        destructive=True,
     ),
     _cap(
         "xero.delete_tracking_option",
@@ -943,7 +921,6 @@ _EXTENDED = [
             "tracking_option_id": _TRACKING_OPTION_ID,
         },
         ["tracking_category_id", "tracking_option_id"],
-        destructive=True,
     ),
     _cap(
         "xero.list_users", "List users in the organisation", _SETTINGS_R, _LIST_FILTERED
@@ -978,7 +955,6 @@ _EXTENDED = [
             "idempotency_key": _IDEMPOTENCY_OPTIONAL,
         },
         ["contact_id"],
-        destructive=True,
     ),
     _cap(
         "xero.get_contact_cis_settings",
@@ -1005,7 +981,6 @@ _EXTENDED = [
         _CONTACTS_W,
         _CONTACT_GROUP_PROPS,
         ["name"],
-        destructive=True,
     ),
     _cap(
         "xero.update_contact_group",
@@ -1013,7 +988,6 @@ _EXTENDED = [
         _CONTACTS_W,
         {"contact_group_id": _CONTACT_GROUP_REF, **_CONTACT_GROUP_PROPS},
         ["contact_group_id"],
-        destructive=True,
     ),
     _cap(
         "xero.add_contacts_to_group",
@@ -1029,7 +1003,6 @@ _EXTENDED = [
             },
         },
         ["contact_group_id", "contact_ids"],
-        destructive=True,
     ),
     _cap(
         "xero.remove_contact_from_group",
@@ -1042,7 +1015,6 @@ _EXTENDED = [
             ),
         },
         ["contact_group_id", "contact_id"],
-        destructive=True,
     ),
     _cap(
         "xero.remove_all_contacts_from_group",
@@ -1050,7 +1022,6 @@ _EXTENDED = [
         _CONTACTS_W,
         {"contact_group_id": _CONTACT_GROUP_REF},
         ["contact_group_id"],
-        destructive=True,
     ),
     # -- Invoices and sales/purchase documents -------------------------------
     _cap(
@@ -1073,7 +1044,6 @@ _EXTENDED = [
             ),
         },
         ["invoice_id"],
-        destructive=True,
     ),
     _cap(
         "xero.email_invoice",
@@ -1085,7 +1055,6 @@ _EXTENDED = [
             )
         },
         ["invoice_id"],
-        destructive=True,
     ),
     _cap(
         "xero.get_online_invoice_url",
@@ -1281,7 +1250,6 @@ _EXTENDED = [
             )
         },
         ["linked_transaction_id"],
-        destructive=True,
     ),
     # -- Payments --------------------------------------------------------------
     *_crud(
@@ -1326,7 +1294,6 @@ _EXTENDED = [
             )
         },
         ["payment_id"],
-        destructive=True,
     ),
     *_crud(
         "batch_payment",
@@ -1378,7 +1345,6 @@ _EXTENDED = [
             )
         },
         ["batch_payment_id"],
-        destructive=True,
     ),
     *_crud("overpayment", "overpayment", _PAYMENTS_R, None, list_props=_LIST_PAGED),
     *_allocation_caps("overpayment", "an overpayment", _OVERPAYMENT_REF),
@@ -1455,7 +1421,6 @@ _EXTENDED = [
             )
         },
         ["bank_transfer_id"],
-        destructive=True,
     ),
     # -- Manual journals -------------------------------------------------------
     *_crud(
@@ -1665,7 +1630,6 @@ def _history_caps(noun: str, label: str, read: list, write: list) -> list:
                 "idempotency_key": _IDEMPOTENCY_OPTIONAL,
             },
             [id_param, "details"],
-            destructive=True,
         ),
     ]
 
@@ -1749,7 +1713,6 @@ _SETUP = [
             },
             "idempotency_key": _IDEMPOTENCY_OPTIONAL,
         },
-        destructive=True,
     ),
 ]
 
@@ -1842,7 +1805,6 @@ _ASSETS = [
             "idempotency_key": _IDEMPOTENCY_OPTIONAL,
         },
         ["asset_name"],
-        destructive=True,
     ),
     _cap("xero.list_asset_types", "List fixed asset types", _ASSETS_R),
     _cap(
@@ -1860,7 +1822,6 @@ _ASSETS = [
             "idempotency_key": _IDEMPOTENCY_OPTIONAL,
         },
         ["asset_type_name", "depreciation_method", "averaging_method"],
-        destructive=True,
     ),
     _cap(
         "xero.get_asset_settings",
@@ -1941,7 +1902,6 @@ _PROJECTS = [
         _PROJECTS_W,
         _PROJECT_PROPS,
         ["name"],
-        destructive=True,
     ),
     _cap(
         "xero.update_project",
@@ -1949,7 +1909,6 @@ _PROJECTS = [
         _PROJECTS_W,
         {"project_id": _PROJECT_REF, **_PROJECT_PROPS},
         ["project_id", "name"],
-        destructive=True,
     ),
     _cap(
         "xero.update_project_status",
@@ -1961,7 +1920,6 @@ _PROJECTS = [
             "idempotency_key": _IDEMPOTENCY_OPTIONAL,
         },
         ["project_id", "status"],
-        destructive=True,
     ),
     _cap(
         "xero.list_project_users",
@@ -1999,7 +1957,6 @@ _PROJECTS = [
         _PROJECTS_W,
         {"project_id": _PROJECT_REF, **_TASK_PROPS},
         ["project_id", *_TASK_REQUIRED],
-        destructive=True,
     ),
     _cap(
         "xero.update_project_task",
@@ -2007,7 +1964,6 @@ _PROJECTS = [
         _PROJECTS_W,
         {"project_id": _PROJECT_REF, "task_id": _TASK_REF, **_TASK_PROPS},
         ["project_id", "task_id", *_TASK_REQUIRED],
-        destructive=True,
     ),
     _cap(
         "xero.delete_project_task",
@@ -2015,7 +1971,6 @@ _PROJECTS = [
         _PROJECTS_W,
         {"project_id": _PROJECT_REF, "task_id": _TASK_REF},
         ["project_id", "task_id"],
-        destructive=True,
     ),
     _cap(
         "xero.list_time_entries",
@@ -2061,7 +2016,6 @@ _PROJECTS = [
         _PROJECTS_W,
         {"project_id": _PROJECT_REF, **_TIME_PROPS},
         ["project_id", *_TIME_REQUIRED],
-        destructive=True,
     ),
     _cap(
         "xero.update_time_entry",
@@ -2069,7 +2023,6 @@ _PROJECTS = [
         _PROJECTS_W,
         {"project_id": _PROJECT_REF, "time_entry_id": _TIME_ENTRY_REF, **_TIME_PROPS},
         ["project_id", "time_entry_id", *_TIME_REQUIRED],
-        destructive=True,
     ),
     _cap(
         "xero.delete_time_entry",
@@ -2077,7 +2030,6 @@ _PROJECTS = [
         _PROJECTS_W,
         {"project_id": _PROJECT_REF, "time_entry_id": _TIME_ENTRY_REF},
         ["project_id", "time_entry_id"],
-        destructive=True,
     ),
 ]
 
@@ -2121,7 +2073,6 @@ _FILES = [
             "idempotency_key": _IDEMPOTENCY_OPTIONAL,
         },
         ["file_id"],
-        destructive=True,
     ),
     _cap(
         "xero.delete_file",
@@ -2129,7 +2080,6 @@ _FILES = [
         _FILES_W,
         {"file_id": _FILE_REF},
         ["file_id"],
-        destructive=True,
     ),
     _cap(
         "xero.list_file_associations",
@@ -2167,7 +2117,6 @@ _FILES = [
             "idempotency_key": _IDEMPOTENCY_OPTIONAL,
         },
         ["file_id", "object_id", "object_group"],
-        destructive=True,
     ),
     _cap(
         "xero.delete_file_association",
@@ -2175,7 +2124,6 @@ _FILES = [
         _FILES_W,
         {"file_id": _FILE_REF, "object_id": _OBJECT_ID},
         ["file_id", "object_id"],
-        destructive=True,
     ),
     _cap(
         "xero.list_object_associations",
@@ -2229,7 +2177,6 @@ _FILES = [
             "idempotency_key": _IDEMPOTENCY_OPTIONAL,
         },
         ["name"],
-        destructive=True,
     ),
     _cap(
         "xero.update_folder",
@@ -2241,7 +2188,6 @@ _FILES = [
             "idempotency_key": _IDEMPOTENCY_OPTIONAL,
         },
         ["folder_id", "name"],
-        destructive=True,
     ),
     _cap(
         "xero.delete_folder",
@@ -2249,7 +2195,6 @@ _FILES = [
         _FILES_W,
         {"folder_id": _FOLDER_REF},
         ["folder_id"],
-        destructive=True,
     ),
     _cap(
         "xero.get_inbox",
@@ -2700,7 +2645,6 @@ _PAYROLL_AU = [
         _PAY_EMP_W,
         _AU_EMPLOYEE_PROPS,
         ["first_name", "last_name", "date_of_birth"],
-        destructive=True,
     ),
     _cap(
         "xero.update_payroll_au_employee",
@@ -2708,7 +2652,6 @@ _PAYROLL_AU = [
         _PAY_EMP_W,
         {"employee_id": _AU_EMPLOYEE_REF, **_AU_EMPLOYEE_PROPS},
         ["employee_id"],
-        destructive=True,
     ),
     _cap(
         "xero.list_payroll_au_leave_applications",
@@ -2735,7 +2678,6 @@ _PAYROLL_AU = [
         _PAY_EMP_W,
         _AU_LEAVE_PROPS,
         _AU_LEAVE_REQUIRED,
-        destructive=True,
     ),
     _cap(
         "xero.update_payroll_au_leave_application",
@@ -2743,7 +2685,6 @@ _PAYROLL_AU = [
         _PAY_EMP_W,
         {"leave_application_id": _AU_LEAVE_REF, **_AU_LEAVE_PROPS},
         ["leave_application_id"],
-        destructive=True,
     ),
     _cap(
         "xero.approve_payroll_au_leave_application",
@@ -2751,7 +2692,6 @@ _PAYROLL_AU = [
         _PAY_EMP_W,
         {"leave_application_id": _AU_LEAVE_REF},
         ["leave_application_id"],
-        destructive=True,
     ),
     _cap(
         "xero.reject_payroll_au_leave_application",
@@ -2759,7 +2699,6 @@ _PAYROLL_AU = [
         _PAY_EMP_W,
         {"leave_application_id": _AU_LEAVE_REF},
         ["leave_application_id"],
-        destructive=True,
     ),
     _cap(
         "xero.list_payroll_au_pay_items",
@@ -2772,7 +2711,6 @@ _PAYROLL_AU = [
         "Add or change AU earnings rates, deduction, leave and reimbursement types",
         _PAY_SET_W,
         _AU_PAY_ITEM_PROPS,
-        destructive=True,
     ),
     _cap(
         "xero.list_payroll_au_payroll_calendars",
@@ -2806,7 +2744,6 @@ _PAYROLL_AU = [
             **_PAYROLL_WRITE_KEY,
         },
         ["name", "calendar_type", "start_date", "payment_date"],
-        destructive=True,
     ),
     _cap("xero.list_payroll_au_pay_runs", "List AU pay runs", _PAY_RUN_R, _AU_LIST),
     _cap(
@@ -2825,7 +2762,6 @@ _PAYROLL_AU = [
             **_PAYROLL_WRITE_KEY,
         },
         ["payroll_calendar_id"],
-        destructive=True,
     ),
     _cap(
         "xero.update_payroll_au_pay_run",
@@ -2838,7 +2774,6 @@ _PAYROLL_AU = [
             "idempotency_key": _IDEMPOTENCY_REQUIRED,
         },
         ["pay_run_id", "idempotency_key"],
-        destructive=True,
     ),
     _cap(
         "xero.get_payroll_au_payslip",
@@ -2895,7 +2830,6 @@ _PAYROLL_AU = [
             **_PAYROLL_WRITE_KEY,
         },
         ["payslip_id"],
-        destructive=True,
     ),
     _cap(
         "xero.get_payroll_au_settings",
@@ -2918,7 +2852,6 @@ _PAYROLL_AU = [
         _PAY_SET_W,
         _AU_SUPERFUND_PROPS,
         ["type"],
-        destructive=True,
     ),
     _cap(
         "xero.update_payroll_au_superfund",
@@ -2926,7 +2859,6 @@ _PAYROLL_AU = [
         _PAY_SET_W,
         {"superfund_id": _AU_SUPERFUND_REF, **_AU_SUPERFUND_PROPS},
         ["superfund_id"],
-        destructive=True,
     ),
     _cap(
         "xero.list_payroll_au_superfund_products",
@@ -2951,7 +2883,6 @@ _PAYROLL_AU = [
         _PAY_TS_W,
         _AU_TIMESHEET_PROPS,
         ["employee_id", "start_date", "end_date"],
-        destructive=True,
     ),
     _cap(
         "xero.update_payroll_au_timesheet",
@@ -2959,7 +2890,6 @@ _PAYROLL_AU = [
         _PAY_TS_W,
         {"timesheet_id": _AU_TIMESHEET_REF, **_AU_TIMESHEET_PROPS},
         ["timesheet_id"],
-        destructive=True,
     ),
 ]
 
@@ -3123,7 +3053,6 @@ def _payroll_v2_caps(region: str, label: str, extra: dict) -> list:
                 _PAY_SET_W,
                 {**props, **_PAYROLL_WRITE_KEY},
                 required,
-                destructive=True,
             ),
         ]
 
@@ -3152,7 +3081,6 @@ def _payroll_v2_caps(region: str, label: str, extra: dict) -> list:
             _PAY_EMP_W,
             employee_props,
             extra["employee_required"],
-            destructive=True,
         ),
         _cap(
             cid("update", "employee"),
@@ -3160,7 +3088,6 @@ def _payroll_v2_caps(region: str, label: str, extra: dict) -> list:
             _PAY_EMP_W,
             {**emp, **employee_props},
             ["employee_id", *extra["employee_required"]],
-            destructive=True,
         ),
         _cap(
             cid("create", "employment"),
@@ -3173,7 +3100,6 @@ def _payroll_v2_caps(region: str, label: str, extra: dict) -> list:
                 **_PAYROLL_WRITE_KEY,
             },
             ["employee_id", "payroll_calendar_id", *extra["employment_required"]],
-            destructive=True,
         ),
         _cap(
             cid("get", "employee_tax"),
@@ -3195,7 +3121,6 @@ def _payroll_v2_caps(region: str, label: str, extra: dict) -> list:
             _PAY_EMP_W,
             {**emp, **leave_props},
             leave_required,
-            destructive=True,
         ),
         _cap(
             cid("update", "employee_leave"),
@@ -3203,7 +3128,6 @@ def _payroll_v2_caps(region: str, label: str, extra: dict) -> list:
             _PAY_EMP_W,
             {**emp, "leave_id": leave, **leave_props},
             [*leave_required, "leave_id"],
-            destructive=True,
         ),
         _cap(
             cid("delete", "employee_leave"),
@@ -3211,7 +3135,6 @@ def _payroll_v2_caps(region: str, label: str, extra: dict) -> list:
             _PAY_EMP_W,
             {**emp, "leave_id": leave},
             ["employee_id", "leave_id"],
-            destructive=True,
         ),
         _cap(
             cid("list", "leave_balances"),
@@ -3258,7 +3181,6 @@ def _payroll_v2_caps(region: str, label: str, extra: dict) -> list:
                 **_PAYROLL_WRITE_KEY,
             },
             ["employee_id", "leave_type_id", "schedule_of_accrual"],
-            destructive=True,
         ),
         _cap(
             cid("get", "payment_method"),
@@ -3287,7 +3209,6 @@ def _payroll_v2_caps(region: str, label: str, extra: dict) -> list:
                 **_PAYROLL_WRITE_KEY,
             },
             ["employee_id", "payment_method"],
-            destructive=True,
         ),
         _cap(
             cid("get", "pay_template"),
@@ -3302,7 +3223,6 @@ def _payroll_v2_caps(region: str, label: str, extra: dict) -> list:
             _PAY_EMP_W,
             {**emp, **template_props, **_PAYROLL_WRITE_KEY},
             ["employee_id", "earnings_rate_id"],
-            destructive=True,
         ),
         _cap(
             cid("update", "earnings_template"),
@@ -3315,7 +3235,6 @@ def _payroll_v2_caps(region: str, label: str, extra: dict) -> list:
                 **_PAYROLL_WRITE_KEY,
             },
             ["employee_id", "pay_template_earning_id", "earnings_rate_id"],
-            destructive=True,
         ),
         _cap(
             cid("delete", "earnings_template"),
@@ -3323,7 +3242,6 @@ def _payroll_v2_caps(region: str, label: str, extra: dict) -> list:
             _PAY_EMP_W,
             {**emp, "pay_template_earning_id": template},
             ["employee_id", "pay_template_earning_id"],
-            destructive=True,
         ),
         _cap(
             cid("create", "earnings_templates"),
@@ -3340,7 +3258,6 @@ def _payroll_v2_caps(region: str, label: str, extra: dict) -> list:
                 **_PAYROLL_WRITE_KEY,
             },
             ["employee_id", "earnings_templates"],
-            destructive=True,
         ),
         _cap(
             cid("list", "timesheets"),
@@ -3387,7 +3304,6 @@ def _payroll_v2_caps(region: str, label: str, extra: dict) -> list:
                 **_PAYROLL_WRITE_KEY,
             },
             ["payroll_calendar_id", "employee_id", "start_date", "end_date"],
-            destructive=True,
         ),
         _cap(
             cid("delete", "timesheet"),
@@ -3395,7 +3311,6 @@ def _payroll_v2_caps(region: str, label: str, extra: dict) -> list:
             _PAY_TS_W,
             {"timesheet_id": timesheet},
             ["timesheet_id"],
-            destructive=True,
         ),
         _cap(
             cid("approve", "timesheet"),
@@ -3403,7 +3318,6 @@ def _payroll_v2_caps(region: str, label: str, extra: dict) -> list:
             _PAY_TS_W,
             {"timesheet_id": timesheet, **_PAYROLL_WRITE_KEY},
             ["timesheet_id"],
-            destructive=True,
         ),
         _cap(
             cid("revert", "timesheet"),
@@ -3411,7 +3325,6 @@ def _payroll_v2_caps(region: str, label: str, extra: dict) -> list:
             _PAY_TS_W,
             {"timesheet_id": timesheet, **_PAYROLL_WRITE_KEY},
             ["timesheet_id"],
-            destructive=True,
         ),
         _cap(
             cid("create", "timesheet_line"),
@@ -3419,7 +3332,6 @@ def _payroll_v2_caps(region: str, label: str, extra: dict) -> list:
             _PAY_TS_W,
             {"timesheet_id": timesheet, **line_props, **_PAYROLL_WRITE_KEY},
             ["timesheet_id", "date", "earnings_rate_id", "number_of_units"],
-            destructive=True,
         ),
         _cap(
             cid("update", "timesheet_line"),
@@ -3438,7 +3350,6 @@ def _payroll_v2_caps(region: str, label: str, extra: dict) -> list:
                 "earnings_rate_id",
                 "number_of_units",
             ],
-            destructive=True,
         ),
         _cap(
             cid("delete", "timesheet_line"),
@@ -3446,7 +3357,6 @@ def _payroll_v2_caps(region: str, label: str, extra: dict) -> list:
             _PAY_TS_W,
             {"timesheet_id": timesheet, "timesheet_line_id": line},
             ["timesheet_id", "timesheet_line_id"],
-            destructive=True,
         ),
         _cap(
             cid("list", "salary_and_wages"),
@@ -3468,7 +3378,6 @@ def _payroll_v2_caps(region: str, label: str, extra: dict) -> list:
             _PAY_EMP_W,
             {**emp, **salary_props},
             salary_required,
-            destructive=True,
         ),
         _cap(
             cid("update", "salary_and_wage"),
@@ -3476,7 +3385,6 @@ def _payroll_v2_caps(region: str, label: str, extra: dict) -> list:
             _PAY_EMP_W,
             {**emp, "salary_and_wages_id": salary, **salary_props},
             [*salary_required, "salary_and_wages_id"],
-            destructive=True,
         ),
         _cap(
             cid("delete", "salary_and_wage"),
@@ -3484,7 +3392,6 @@ def _payroll_v2_caps(region: str, label: str, extra: dict) -> list:
             _PAY_EMP_W,
             {**emp, "salary_and_wages_id": salary},
             ["employee_id", "salary_and_wages_id"],
-            destructive=True,
         ),
         _cap(
             cid("list", "pay_runs"),
@@ -3886,7 +3793,6 @@ _PAYROLL_UK = _payroll_v2_caps("uk", "UK", _UK_EXTRA) + [
         _PAY_EMP_W,
         _UK_OPENING_PROPS,
         ["employee_id"],
-        destructive=True,
     ),
     _cap(
         "xero.update_payroll_uk_opening_balances",
@@ -3894,7 +3800,6 @@ _PAYROLL_UK = _payroll_v2_caps("uk", "UK", _UK_EXTRA) + [
         _PAY_EMP_W,
         _UK_OPENING_PROPS,
         ["employee_id"],
-        destructive=True,
     ),
     _cap(
         "xero.get_payroll_uk_employee_leave",
@@ -3968,7 +3873,6 @@ _PAYROLL_UK = _payroll_v2_caps("uk", "UK", _UK_EXTRA) + [
             "is_pregnancy_related",
             "sufficient_notice",
         ],
-        destructive=True,
     ),
     _cap(
         "xero.get_payroll_uk_statutory_sick_leave",
@@ -4023,7 +3927,6 @@ _PAYROLL_UK = _payroll_v2_caps("uk", "UK", _UK_EXTRA) + [
             "calculation_type",
             "percentage",
         ],
-        destructive=True,
     ),
     _cap(
         "xero.list_payroll_uk_earnings_orders",
@@ -4091,7 +3994,6 @@ _PAYROLL_NZ = _payroll_v2_caps("nz", "NZ", _NZ_EXTRA) + [
             **_PAYROLL_WRITE_KEY,
         },
         ["employee_id"],
-        destructive=True,
     ),
     _cap(
         "xero.list_payroll_nz_opening_balances",
@@ -4121,7 +4023,6 @@ _PAYROLL_NZ = _payroll_v2_caps("nz", "NZ", _NZ_EXTRA) + [
             **_PAYROLL_WRITE_KEY,
         },
         ["employee_id", "opening_balances"],
-        destructive=True,
     ),
     _cap(
         "xero.create_payroll_nz_leave_setup",
@@ -4156,7 +4057,6 @@ _PAYROLL_NZ = _payroll_v2_caps("nz", "NZ", _NZ_EXTRA) + [
             **_PAYROLL_WRITE_KEY,
         },
         ["employee_id"],
-        destructive=True,
     ),
     _cap(
         "xero.list_payroll_nz_statutory_deductions",
@@ -4210,7 +4110,6 @@ _PAYROLL_NZ = _payroll_v2_caps("nz", "NZ", _NZ_EXTRA) + [
             **_PAYROLL_WRITE_KEY,
         },
         ["name", "category", "liability_account_id", "expense_account_id"],
-        destructive=True,
     ),
     _cap(
         "xero.create_payroll_nz_pay_run",
@@ -4230,7 +4129,6 @@ _PAYROLL_NZ = _payroll_v2_caps("nz", "NZ", _NZ_EXTRA) + [
             **_PAYROLL_WRITE_KEY,
         },
         ["payroll_calendar_id"],
-        destructive=True,
     ),
     _cap(
         "xero.update_payroll_nz_payslip",
@@ -4302,7 +4200,6 @@ _PAYROLL_NZ = _payroll_v2_caps("nz", "NZ", _NZ_EXTRA) + [
             **_PAYROLL_WRITE_KEY,
         },
         ["payslip_id"],
-        destructive=True,
     ),
     _cap(
         "xero.list_payroll_nz_working_patterns",
@@ -4355,7 +4252,6 @@ _PAYROLL_NZ = _payroll_v2_caps("nz", "NZ", _NZ_EXTRA) + [
             **_PAYROLL_WRITE_KEY,
         },
         ["employee_id", "effective_from", "working_weeks"],
-        destructive=True,
     ),
     _cap(
         "xero.delete_payroll_nz_working_pattern",
@@ -4363,7 +4259,6 @@ _PAYROLL_NZ = _payroll_v2_caps("nz", "NZ", _NZ_EXTRA) + [
         _PAY_EMP_W,
         {**_NZ_EMP, "working_pattern_id": _NZ_PATTERN_REF},
         ["employee_id", "working_pattern_id"],
-        destructive=True,
     ),
 ]
 
@@ -4372,7 +4267,17 @@ CAPABILITIES.extend(_EXTENDED)
 CAPABILITIES.extend(_HISTORY + _SETUP + _ASSETS + _PROJECTS + _FILES)
 CAPABILITIES.extend(_PAYROLL_AU + _PAYROLL_UK + _PAYROLL_NZ)
 
+for _capability in CAPABILITIES:
+    _schema = _capability["parameter_schema"]
+    if "tenant_id" in _schema.get("properties", {}):
+        _schema["required"] = [*_schema.get("required", []), "tenant_id"]
+
 _OPTIONS_BY_SCOPE = {option["scope"]: option for option in _SCOPE_OPTIONS}
 for _capability in CAPABILITIES:
     for _scope in _capability["required_scopes"]:
         _OPTIONS_BY_SCOPE[_scope]["capabilities"].append(_capability["capability_id"])
+
+from annotations import ANNOTATIONS
+from clawband_connector import annotations as _annotations
+
+CAPABILITIES = _annotations.apply(CAPABILITIES, ANNOTATIONS)

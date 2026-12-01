@@ -415,7 +415,6 @@ CAPABILITIES = [
             "Upload one chunk to an upload session; uploading=false and the item "
             "come back on the last chunk"
         ),
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -503,7 +502,6 @@ CAPABILITIES = [
         "capability_id": "onedrive.move_item",
         "provider": "onedrive",
         "description": ("Move and/or rename a drive item."),
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -523,7 +521,6 @@ CAPABILITIES = [
         "capability_id": "onedrive.create_share_link",
         "provider": "onedrive",
         "description": "Create a sharing link for a drive item",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -714,7 +711,6 @@ CAPABILITIES = [
             "Have OneDrive fetch a public URL into a folder (personal only); "
             "poll get_copy_status"
         ),
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -737,7 +733,6 @@ CAPABILITIES = [
         "capability_id": "onedrive.update_item",
         "provider": "onedrive",
         "description": "Rename an item or change its description or file timestamps",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -781,7 +776,6 @@ CAPABILITIES = [
         "capability_id": "onedrive.restore_item",
         "provider": "onedrive",
         "description": "Restore a deleted item from the recycle bin (personal OneDrive only)",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -827,7 +821,6 @@ CAPABILITIES = [
         "capability_id": "onedrive.follow_item",
         "provider": "onedrive",
         "description": "Follow an item (work or school only)",
-        "destructive": True,
         "parameter_schema": {"type": "object", "properties": _ITEM_TARGET},
         "required_scopes": _READ,
         "scope_options": _SCOPE_OPTIONS,
@@ -836,7 +829,6 @@ CAPABILITIES = [
         "capability_id": "onedrive.unfollow_item",
         "provider": "onedrive",
         "description": "Stop following an item (work or school only)",
-        "destructive": True,
         "parameter_schema": {"type": "object", "properties": _ITEM_TARGET},
         "required_scopes": _READ,
         "scope_options": _SCOPE_OPTIONS,
@@ -845,7 +837,6 @@ CAPABILITIES = [
         "capability_id": "onedrive.checkout_item",
         "provider": "onedrive",
         "description": "Check out a file so others cannot edit it (work or school only)",
-        "destructive": True,
         "parameter_schema": {"type": "object", "properties": _ITEM_TARGET},
         "required_scopes": _RW,
         "scope_options": _SCOPE_OPTIONS,
@@ -854,7 +845,6 @@ CAPABILITIES = [
         "capability_id": "onedrive.checkin_item",
         "provider": "onedrive",
         "description": "Check in a checked-out file (work or school only)",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -958,7 +948,6 @@ CAPABILITIES = [
         "capability_id": "onedrive.restore_version",
         "provider": "onedrive",
         "description": "Make a previous version the current version of a file",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {**_ITEM_TARGET, "version_id": _version_ref()},
@@ -1046,7 +1035,6 @@ CAPABILITIES = [
         "capability_id": "onedrive.invite",
         "provider": "onedrive",
         "description": "Share an item with people by email, optionally sending an invite",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -1096,7 +1084,6 @@ CAPABILITIES = [
         "capability_id": "onedrive.grant_share_access",
         "provider": "onedrive",
         "description": "Give people access to an item through an existing sharing link",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -1143,7 +1130,6 @@ CAPABILITIES = [
         "capability_id": "onedrive.create_bundle",
         "provider": "onedrive",
         "description": "Group items into a new bundle or photo album (personal OneDrive only)",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -1169,7 +1155,6 @@ CAPABILITIES = [
         "capability_id": "onedrive.add_to_bundle",
         "provider": "onedrive",
         "description": "Add an item to a bundle (personal OneDrive only)",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {"bundle_id": _bundle_ref(), "item_id": _item_ref()},
@@ -1198,7 +1183,6 @@ CAPABILITIES = [
         "capability_id": "onedrive.update_bundle",
         "provider": "onedrive",
         "description": "Rename a bundle (personal OneDrive only)",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -1227,7 +1211,6 @@ CAPABILITIES = [
         "capability_id": "onedrive.create_subscription",
         "provider": "onedrive",
         "description": "Webhook on file changes under the drive root or a folder",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -1280,7 +1263,6 @@ CAPABILITIES = [
         "capability_id": "onedrive.renew_subscription",
         "provider": "onedrive",
         "description": "Extend a drive change subscription before it expires",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -1308,3 +1290,8 @@ CAPABILITIES = [
         "scope_options": _SCOPE_OPTIONS,
     },
 ]
+
+from annotations import ANNOTATIONS
+from clawband_connector import annotations as _annotations
+
+CAPABILITIES = _annotations.apply(CAPABILITIES, ANNOTATIONS)

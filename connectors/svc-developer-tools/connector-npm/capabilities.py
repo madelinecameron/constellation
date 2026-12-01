@@ -2,8 +2,7 @@
 
 npm tokens carry permissions at mint time (granular scope or classic), not as
 OAuth scopes the adapter can negotiate. Capability-level deny is the operator
-lever, so destructive capabilities (writes, lifecycle, access, stars) are
-flagged via ``destructive: True``.
+lever. Effects and scope roles live in ``annotations.py``.
 
 Not covered:
     - Publish and staged publish (PUT /{pkg} with a base64 tarball in
@@ -166,7 +165,6 @@ CAPABILITIES = [
         "capability_id": "npm.set_dist_tag",
         "provider": "npm",
         "description": "Point a dist-tag at a specific version.",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "required": ["package_name", "tag", "version"],
@@ -208,7 +206,6 @@ CAPABILITIES = [
         "capability_id": "npm.deprecate_version",
         "provider": "npm",
         "description": "Mark a published version as deprecated. Pass an empty message to clear deprecation.",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "required": ["package_name", "version", "message"],
@@ -259,7 +256,6 @@ CAPABILITIES = [
         "capability_id": "npm.add_maintainer",
         "provider": "npm",
         "description": "Add a maintainer with read-write access to a package.",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "required": ["package_name", "username"],
@@ -394,7 +390,6 @@ CAPABILITIES = [
         "capability_id": "npm.set_org_member_role",
         "provider": "npm",
         "description": "Add a user to an org or change their role.",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "required": ["org_name", "username", "role"],
@@ -446,7 +441,6 @@ CAPABILITIES = [
         "capability_id": "npm.set_package_access",
         "provider": "npm",
         "description": "Toggle a scoped package between public and restricted.",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "required": ["package_name", "access"],
@@ -465,7 +459,6 @@ CAPABILITIES = [
         "capability_id": "npm.grant_package_access",
         "provider": "npm",
         "description": "Grant a user or team read-only or read-write access to a scoped package.",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "required": ["package_name", "permissions"],
@@ -571,7 +564,6 @@ CAPABILITIES = [
         "capability_id": "npm.star_package",
         "provider": "npm",
         "description": "Star a package as the authenticated user.",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "required": ["package_name"],
@@ -585,7 +577,6 @@ CAPABILITIES = [
         "capability_id": "npm.unstar_package",
         "provider": "npm",
         "description": "Remove a star from a package.",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "required": ["package_name"],
@@ -631,7 +622,6 @@ CAPABILITIES = [
         "capability_id": "npm.update_profile",
         "provider": "npm",
         "description": "Update public profile fields of the authenticated user.",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -739,7 +729,6 @@ CAPABILITIES = [
         "capability_id": "npm.set_package_mfa",
         "provider": "npm",
         "description": "Set whether publishing a package requires two-factor authentication.",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "required": ["package_name", "mfa"],
@@ -769,7 +758,6 @@ CAPABILITIES = [
         "capability_id": "npm.create_team",
         "provider": "npm",
         "description": "Add a team to an org, optionally with a description. Requires org owner or admin.",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "required": ["org_name", "team_name"],
@@ -804,7 +792,6 @@ CAPABILITIES = [
         "capability_id": "npm.add_team_member",
         "provider": "npm",
         "description": "Add an org member to a team.",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "required": ["org_name", "team_name", "username"],
@@ -858,7 +845,6 @@ CAPABILITIES = [
         "capability_id": "npm.add_trusted_publisher",
         "provider": "npm",
         "description": "Trust a GitHub Actions, GitLab CI/CD, or CircleCI pipeline to publish a package. Needs a token without bypass-2FA and a one-time password.",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "required": ["package_name", "provider_type"],
@@ -1015,3 +1001,8 @@ CAPABILITIES = [
         "required_scopes": [],
     },
 ]
+
+from annotations import ANNOTATIONS
+from clawband_connector import annotations as _annotations
+
+CAPABILITIES = _annotations.apply(CAPABILITIES, ANNOTATIONS)

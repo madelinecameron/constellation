@@ -395,7 +395,6 @@ CAPABILITIES = [
         "capability_id": "paypal.create_order",
         "provider": "paypal",
         "description": "Create an Orders v2 order",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -571,7 +570,6 @@ CAPABILITIES += [
         },
         required=["order_id", "operations"],
         scope=SCOPE_PAYMENT,
-        destructive=True,
     ),
     _cap(
         "paypal.confirm_order_payment_source",
@@ -590,7 +588,6 @@ CAPABILITIES += [
         },
         required=["order_id", "payment_source"],
         scope=SCOPE_PAYMENT,
-        destructive=True,
     ),
     _cap(
         "paypal.authorize_order",
@@ -604,7 +601,6 @@ CAPABILITIES += [
         },
         required=["order_id", "request_id"],
         scope=SCOPE_PAYMENT,
-        destructive=True,
     ),
     _cap(
         "paypal.add_order_tracking",
@@ -620,7 +616,6 @@ CAPABILITIES += [
         },
         required=["order_id", "capture_id", "tracking_number", "carrier"],
         scope=SCOPE_PAYMENT,
-        destructive=True,
     ),
     _cap(
         "paypal.update_order_tracker",
@@ -632,7 +627,6 @@ CAPABILITIES += [
         },
         required=["order_id", "tracker_id", "operations"],
         scope=SCOPE_PAYMENT,
-        destructive=True,
     ),
     _cap(
         "paypal.get_authorization",
@@ -675,7 +669,6 @@ CAPABILITIES += [
         },
         required=["authorization_id", "request_id"],
         scope=SCOPE_AUTHCAPTURE,
-        destructive=True,
     ),
     _cap(
         "paypal.void_authorization",
@@ -854,7 +847,6 @@ CAPABILITIES += [
         },
         required=["detail"],
         scope=SCOPE_INVOICES_WRITE,
-        destructive=True,
     ),
     _cap(
         "paypal.update_invoice",
@@ -884,7 +876,6 @@ CAPABILITIES += [
         {"invoice_id": _INVOICE_ID, **_NOTIFY},
         required=["invoice_id"],
         scope=SCOPE_INVOICES_WRITE,
-        destructive=True,
     ),
     _cap(
         "paypal.remind_invoice",
@@ -892,7 +883,6 @@ CAPABILITIES += [
         {"invoice_id": _INVOICE_ID, **_NOTIFY},
         required=["invoice_id"],
         scope=SCOPE_INVOICES_WRITE,
-        destructive=True,
     ),
     _cap(
         "paypal.cancel_invoice",
@@ -916,7 +906,6 @@ CAPABILITIES += [
         },
         required=["invoice_id", "method"],
         scope=SCOPE_INVOICES_WRITE,
-        destructive=True,
     ),
     _cap(
         "paypal.delete_invoice_payment",
@@ -943,7 +932,6 @@ CAPABILITIES += [
         },
         required=["invoice_id", "method"],
         scope=SCOPE_INVOICES_WRITE,
-        destructive=True,
     ),
     _cap(
         "paypal.delete_invoice_refund",
@@ -975,7 +963,6 @@ CAPABILITIES += [
         "Reserve the next invoice number in sequence",
         {},
         scope=SCOPE_INVOICES_WRITE,
-        destructive=True,
     ),
     _cap(
         "paypal.list_invoice_conditional_rules",
@@ -1019,7 +1006,6 @@ CAPABILITIES += [
         _TEMPLATE_BODY,
         required=["name"],
         scope=SCOPE_INVOICES_WRITE,
-        destructive=True,
     ),
     _cap(
         "paypal.update_invoice_template",
@@ -1075,7 +1061,6 @@ CAPABILITIES += [
         },
         required=["name", "type"],
         scope=SCOPE_SUBSCRIPTIONS,
-        destructive=True,
     ),
     _cap(
         "paypal.update_product",
@@ -1083,7 +1068,6 @@ CAPABILITIES += [
         {"product_id": _PRODUCT_ID, "operations": _patch_operations("product")},
         required=["product_id", "operations"],
         scope=SCOPE_SUBSCRIPTIONS,
-        destructive=True,
     ),
     _cap(
         "paypal.list_plans",
@@ -1130,7 +1114,6 @@ CAPABILITIES += [
         },
         required=["product_id", "name", "billing_cycles", "payment_preferences"],
         scope=SCOPE_SUBSCRIPTIONS,
-        destructive=True,
     ),
     _cap(
         "paypal.update_plan",
@@ -1138,7 +1121,6 @@ CAPABILITIES += [
         {"plan_id": _PLAN_ID, "operations": _patch_operations("plan")},
         required=["plan_id", "operations"],
         scope=SCOPE_SUBSCRIPTIONS,
-        destructive=True,
     ),
     _cap(
         "paypal.activate_plan",
@@ -1146,7 +1128,6 @@ CAPABILITIES += [
         {"plan_id": _PLAN_ID},
         required=["plan_id"],
         scope=SCOPE_SUBSCRIPTIONS,
-        destructive=True,
     ),
     _cap(
         "paypal.deactivate_plan",
@@ -1154,7 +1135,6 @@ CAPABILITIES += [
         {"plan_id": _PLAN_ID},
         required=["plan_id"],
         scope=SCOPE_SUBSCRIPTIONS,
-        destructive=True,
     ),
     _cap(
         "paypal.update_plan_pricing",
@@ -1167,7 +1147,6 @@ CAPABILITIES += [
         },
         required=["plan_id", "pricing_schemes"],
         scope=SCOPE_SUBSCRIPTIONS,
-        destructive=True,
     ),
     _cap(
         "paypal.list_subscriptions",
@@ -1229,7 +1208,6 @@ CAPABILITIES += [
         },
         required=["plan_id"],
         scope=SCOPE_SUBSCRIPTIONS,
-        destructive=True,
     ),
     _cap(
         "paypal.update_subscription",
@@ -1240,7 +1218,6 @@ CAPABILITIES += [
         },
         required=["subscription_id", "operations"],
         scope=SCOPE_SUBSCRIPTIONS,
-        destructive=True,
     ),
     _cap(
         "paypal.revise_subscription",
@@ -1260,7 +1237,6 @@ CAPABILITIES += [
         },
         required=["subscription_id"],
         scope=SCOPE_SUBSCRIPTIONS,
-        destructive=True,
     ),
     _cap(
         "paypal.suspend_subscription",
@@ -1271,7 +1247,6 @@ CAPABILITIES += [
         },
         required=["subscription_id", "reason"],
         scope=SCOPE_SUBSCRIPTIONS,
-        destructive=True,
     ),
     _cap(
         "paypal.cancel_subscription",
@@ -1293,7 +1268,6 @@ CAPABILITIES += [
         },
         required=["subscription_id"],
         scope=SCOPE_SUBSCRIPTIONS,
-        destructive=True,
     ),
     _cap(
         "paypal.capture_subscription",
@@ -1371,7 +1345,6 @@ CAPABILITIES += [
         {"dispute_id": _DISPUTE_ID, "operations": _patch_operations("dispute")},
         required=["dispute_id", "operations"],
         scope=SCOPE_DISPUTES_SELLER,
-        destructive=True,
     ),
     _cap(
         "paypal.provide_dispute_evidence",
@@ -1383,7 +1356,6 @@ CAPABILITIES += [
         },
         required=["dispute_id", "evidences"],
         scope=SCOPE_DISPUTES_SELLER,
-        destructive=True,
     ),
     _cap(
         "paypal.appeal_dispute",
@@ -1391,7 +1363,6 @@ CAPABILITIES += [
         {"dispute_id": _DISPUTE_ID, "evidences": _EVIDENCES},
         required=["dispute_id", "evidences"],
         scope=SCOPE_DISPUTES_SELLER,
-        destructive=True,
     ),
     _cap(
         "paypal.accept_dispute_claim",
@@ -1459,7 +1430,6 @@ CAPABILITIES += [
         },
         required=["dispute_id", "message"],
         scope=SCOPE_DISPUTES_SELLER,
-        destructive=True,
     ),
     _cap(
         "paypal.acknowledge_dispute_return",
@@ -1481,7 +1451,6 @@ CAPABILITIES += [
         },
         required=["dispute_id"],
         scope=SCOPE_DISPUTES_SELLER,
-        destructive=True,
     ),
     _cap(
         "paypal.provide_dispute_supporting_info",
@@ -1492,7 +1461,6 @@ CAPABILITIES += [
         },
         required=["dispute_id", "notes"],
         scope=SCOPE_DISPUTES_SELLER,
-        destructive=True,
     ),
     _cap(
         "paypal.escalate_dispute",
@@ -1504,7 +1472,6 @@ CAPABILITIES += [
         },
         required=["dispute_id", "note"],
         scope=SCOPE_DISPUTES_BUYER,
-        destructive=True,
     ),
     _cap(
         "paypal.accept_dispute_offer",
@@ -1520,7 +1487,6 @@ CAPABILITIES += [
         {"dispute_id": _DISPUTE_ID, "note": _p("string", "Why the offer is denied.")},
         required=["dispute_id", "note"],
         scope=SCOPE_DISPUTES_BUYER,
-        destructive=True,
     ),
 ]
 
@@ -1557,7 +1523,6 @@ CAPABILITIES += [
         },
         required=["url", "event_types"],
         scope=SCOPE_WEBHOOKS,
-        destructive=True,
     ),
     _cap(
         "paypal.update_webhook",
@@ -1565,7 +1530,6 @@ CAPABILITIES += [
         {"webhook_id": _WEBHOOK_ID, "operations": _patch_operations("webhook")},
         required=["webhook_id", "operations"],
         scope=SCOPE_WEBHOOKS,
-        destructive=True,
     ),
     _cap(
         "paypal.delete_webhook",
@@ -1622,7 +1586,6 @@ CAPABILITIES += [
         },
         required=["event_id"],
         scope=SCOPE_WEBHOOKS,
-        destructive=True,
     ),
     _cap(
         "paypal.verify_webhook_signature",
@@ -1670,7 +1633,6 @@ CAPABILITIES += [
         },
         required=["event_type"],
         scope=SCOPE_WEBHOOKS,
-        destructive=True,
     ),
     _cap(
         "paypal.list_webhook_lookups",
@@ -1690,7 +1652,6 @@ CAPABILITIES += [
         "Tie your app to the account so its non-app events reach your webhooks",
         {},
         scope=SCOPE_WEBHOOKS,
-        destructive=True,
     ),
     _cap(
         "paypal.delete_webhook_lookup",
@@ -1737,7 +1698,6 @@ CAPABILITIES += [
         },
         required=["payment_source"],
         scope=SCOPE_VAULT_WRITE,
-        destructive=True,
     ),
     _cap(
         "paypal.delete_payment_token",
@@ -1759,7 +1719,6 @@ CAPABILITIES += [
         },
         required=["payment_source"],
         scope=SCOPE_VAULT_READ,
-        destructive=True,
     ),
     _cap(
         "paypal.get_setup_token",
@@ -1789,7 +1748,6 @@ CAPABILITIES += [
         },
         required=["trackers"],
         scope=SCOPE_TRACKERS_WRITE,
-        destructive=True,
     ),
     _cap(
         "paypal.list_shipping_trackers",
@@ -1827,7 +1785,6 @@ CAPABILITIES += [
         },
         required=["tracker_id", "transaction_id", "status"],
         scope=SCOPE_TRACKERS_WRITE,
-        destructive=True,
     ),
     _cap(
         "paypal.add_shipping_tracker",
@@ -1835,7 +1792,6 @@ CAPABILITIES += [
         dict(_TRACKER_BODY),
         required=["transaction_id", "status"],
         scope=SCOPE_TRACKERS_WRITE,
-        destructive=True,
     ),
 ]
 
@@ -1908,7 +1864,6 @@ CAPABILITIES += [
         {**_PAYMENT_LINK_BODY, "request_id": _request_id()},
         required=["line_items"],
         scope=SCOPE_PAYMENT_LINKS_WRITE,
-        destructive=True,
     ),
     _cap(
         "paypal.update_payment_link",
@@ -1940,3 +1895,8 @@ def _attach_scope_options():
 
 
 _attach_scope_options()
+
+from annotations import ANNOTATIONS
+from clawband_connector import annotations as _annotations
+
+CAPABILITIES = _annotations.apply(CAPABILITIES, ANNOTATIONS)

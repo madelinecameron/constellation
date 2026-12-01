@@ -511,7 +511,6 @@ CAPABILITIES += [
             "confirm": _confirm("change account configuration"),
         },
         required=("confirm",),
-        destructive=True,
     ),
     _cap(
         "alpaca.get_account_activities",
@@ -776,7 +775,6 @@ CAPABILITIES += [
             "symbols": _list("Symbols to add, such as AAPL."),
         },
         required=("name",),
-        destructive=True,
     ),
     _cap(
         "alpaca.update_watchlist",
@@ -793,7 +791,6 @@ CAPABILITIES += [
         "Append a symbol to the end of a watchlist by ID or name",
         {**_watchlist_ref(), "symbol": _str("Symbol to add, such as AAPL.")},
         required=("symbol",),
-        destructive=True,
     ),
     _cap(
         "alpaca.remove_watchlist_symbol",
@@ -851,7 +848,6 @@ CAPABILITIES += [
             "chain": _str("Chain for multi-chain assets.", enum=_CHAINS),
         },
         required=("asset",),
-        destructive=True,
     ),
     _cap("alpaca.list_crypto_transfers", "List crypto deposits and withdrawals", {}),
     _cap(
@@ -911,7 +907,6 @@ CAPABILITIES += [
             },
         },
         required=("whitelisted_address_id", "travel_rule_info"),
-        destructive=True,
     ),
     _cap(
         "alpaca.estimate_crypto_transfer_fee",
@@ -1351,3 +1346,8 @@ _SCOPE_OPTIONS.append(
         "default": True,
     }
 )
+
+from annotations import ANNOTATIONS
+from clawband_connector import annotations as _annotations
+
+CAPABILITIES = _annotations.apply(CAPABILITIES, ANNOTATIONS)

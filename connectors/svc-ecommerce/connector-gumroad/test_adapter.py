@@ -1922,7 +1922,7 @@ class TestCapabilitiesExport:
             for scope in cap["required_scopes"]:
                 assert cap_id in by_scope[scope], f"{cap_id} not under {scope}"
 
-    def test_write_capabilities_are_destructive(self):
+    def test_changing_capabilities_are_not_read(self):
         from capabilities import CAPABILITIES
 
         read_prefixes = ("gumroad.list_", "gumroad.get_")
@@ -1932,8 +1932,8 @@ class TestCapabilitiesExport:
                 "gumroad.preview_profile"
             ):
                 continue
-            assert cap.get("destructive") is True, (
-                f"{cap_id} writes but is not destructive"
+            assert cap["effect"] in ("write", "destructive"), (
+                f"{cap_id} changes something but is marked read"
             )
 
     def test_parameter_descriptions_follow_ui_copy_rules(self):

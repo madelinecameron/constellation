@@ -392,7 +392,6 @@ CAPABILITIES = [
         },
         required=("name",),
         scopes=_FILE,
-        destructive=True,
     ),
     _cap(
         "upload_small",
@@ -409,7 +408,6 @@ CAPABILITIES = [
         },
         required=("name", "content_b64"),
         scopes=_FILE,
-        destructive=True,
     ),
     _cap(
         "create_upload_session",
@@ -427,7 +425,6 @@ CAPABILITIES = [
         },
         required=("name", "total_size"),
         scopes=_FILE,
-        destructive=True,
     ),
     _cap(
         "upload_chunk",
@@ -451,7 +448,6 @@ CAPABILITIES = [
         },
         required=("upload_url", "content_b64", "start_offset", "total_size"),
         scopes=_FILE,
-        destructive=True,
     ),
     _cap(
         "download",
@@ -484,7 +480,6 @@ CAPABILITIES = [
         },
         required=("file_id",),
         scopes=_FILE,
-        destructive=True,
     ),
     _cap(
         "share",
@@ -559,7 +554,6 @@ CAPABILITIES = [
         },
         required=("name",),
         scopes=_FILE,
-        destructive=True,
     ),
     _cap(
         "create_shortcut",
@@ -577,7 +571,6 @@ CAPABILITIES = [
         },
         required=("name", "target_id"),
         scopes=_FILE,
-        destructive=True,
     ),
     _cap(
         "copy_file",
@@ -596,7 +589,6 @@ CAPABILITIES = [
         },
         required=("file_id",),
         scopes=_FILE,
-        destructive=True,
     ),
     _cap(
         "update_file",
@@ -634,7 +626,6 @@ CAPABILITIES = [
         },
         required=("file_id",),
         scopes=_FILE,
-        destructive=True,
     ),
     _cap(
         "update_file_content",
@@ -658,7 +649,6 @@ CAPABILITIES = [
         {"file_id": _file_ref()},
         required=("file_id",),
         scopes=_FILE,
-        destructive=True,
     ),
     _cap(
         "untrash_file",
@@ -666,7 +656,6 @@ CAPABILITIES = [
         {"file_id": _file_ref("ID of a trashed file, from list_files.")},
         required=("file_id",),
         scopes=_FILE,
-        destructive=True,
     ),
     _cap(
         "empty_trash",
@@ -764,7 +753,6 @@ CAPABILITIES = [
         },
         required=("file_id", "label_modifications"),
         scopes=_FILE,
-        destructive=True,
     ),
     _cap(
         "start_download",
@@ -814,7 +802,6 @@ CAPABILITIES = [
         },
         required=("name", "request_id"),
         scopes=_RW,
-        destructive=True,
     ),
     _cap(
         "update_drive",
@@ -842,7 +829,6 @@ CAPABILITIES = [
         },
         required=("drive_id",),
         scopes=_RW,
-        destructive=True,
     ),
     _cap(
         "delete_drive",
@@ -864,7 +850,6 @@ CAPABILITIES = [
         {"drive_id": _drive_ref()},
         required=("drive_id",),
         scopes=_RW,
-        destructive=True,
     ),
     _cap(
         "unhide_drive",
@@ -872,7 +857,6 @@ CAPABILITIES = [
         {"drive_id": _drive_ref()},
         required=("drive_id",),
         scopes=_RW,
-        destructive=True,
     ),
     _cap(
         "get_about",
@@ -993,7 +977,6 @@ CAPABILITIES = [
         },
         required=("file_id", "proposal_id", "action"),
         scopes=_FILE,
-        destructive=True,
     ),
     _cap(
         "list_approvals",
@@ -1031,7 +1014,6 @@ CAPABILITIES = [
         },
         required=("file_id", "reviewer_emails"),
         scopes=_FILE,
-        destructive=True,
     ),
     _cap(
         "approve_approval",
@@ -1039,7 +1021,6 @@ CAPABILITIES = [
         _approval_action_props(),
         required=("file_id", "approval_id"),
         scopes=_FILE,
-        destructive=True,
     ),
     _cap(
         "decline_approval",
@@ -1047,7 +1028,6 @@ CAPABILITIES = [
         _approval_action_props(),
         required=("file_id", "approval_id"),
         scopes=_FILE,
-        destructive=True,
     ),
     _cap(
         "cancel_approval",
@@ -1063,7 +1043,6 @@ CAPABILITIES = [
         _approval_action_props("Comment text."),
         required=("file_id", "approval_id", "message"),
         scopes=_FILE,
-        destructive=True,
     ),
     _cap(
         "reassign_approval",
@@ -1131,7 +1110,6 @@ CAPABILITIES = [
         },
         required=("file_id", "content"),
         scopes=_FILE,
-        destructive=True,
     ),
     _cap(
         "update_comment",
@@ -1143,7 +1121,6 @@ CAPABILITIES = [
         },
         required=("file_id", "comment_id", "content"),
         scopes=_FILE,
-        destructive=True,
     ),
     _cap(
         "delete_comment",
@@ -1189,7 +1166,6 @@ CAPABILITIES = [
         },
         required=("file_id", "comment_id"),
         scopes=_FILE,
-        destructive=True,
     ),
     _cap(
         "update_reply",
@@ -1202,7 +1178,6 @@ CAPABILITIES = [
         },
         required=("file_id", "comment_id", "reply_id", "content"),
         scopes=_FILE,
-        destructive=True,
     ),
     _cap(
         "delete_reply",
@@ -1247,7 +1222,6 @@ CAPABILITIES = [
         },
         required=("file_id", "revision_id"),
         scopes=_FILE,
-        destructive=True,
     ),
     _cap(
         "delete_revision",
@@ -1277,14 +1251,12 @@ CAPABILITIES = [
             "drive_id": _drive_ref("Shared drive ID from list_drives to watch."),
         },
         required=("page_token", "address"),
-        destructive=True,
     ),
     _cap(
         "watch_file",
         "Send change notifications for one file to an https webhook you run.",
         {"file_id": _file_ref(), **_channel_props()},
         required=("file_id", "address"),
-        destructive=True,
     ),
     _cap(
         "stop_channel",
@@ -1296,7 +1268,6 @@ CAPABILITIES = [
             ),
         },
         required=("channel_id", "resource_id"),
-        destructive=True,
     ),
     _cap(
         "create_update_session",
@@ -1319,3 +1290,8 @@ CAPABILITIES = [
         destructive=True,
     ),
 ]
+
+from annotations import ANNOTATIONS
+from clawband_connector import annotations as _annotations
+
+CAPABILITIES = _annotations.apply(CAPABILITIES, ANNOTATIONS)

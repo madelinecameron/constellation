@@ -33,9 +33,9 @@ Notes:
       caller-supplied ``environment`` parameter may only narrow live -> demo
       (the documented read-only smoke-test path). demo -> live is rejected.
     - X-Gusto-API-Version header pinned to 2026-06-15.
-    - ``run_payroll`` and ``cancel_payroll`` are flagged destructive in the
-      capability declarations; the SDK servicer enforces ``confirm=true``
-      before dispatch. They sit behind the ``payrolls:write`` scope (default
+    - ``run_payroll`` and ``cancel_payroll`` are destructive in
+      annotations.py, and the adapter requires ``confirm=true`` before
+      dispatch. They sit behind the ``payrolls:write`` scope (default
       off) so operators must explicitly opt in. Both also require an
       ``idempotency_key`` and refuse any environment other than the
       credential's.
@@ -468,6 +468,7 @@ class GustoAdapter:
         token: reusing one key across both would let a provider that dedupes
         by key alone collapse the submit into the calculate.
         """
+        _require_confirm(params)
         company_uuid = _seg(params, "company_uuid")
         payroll_uuid = _seg(params, "payroll_uuid")
         key = _idempotency_key(params)
@@ -490,6 +491,7 @@ class GustoAdapter:
         return {"payroll": _strip_payroll(resp)}
 
     def _cancel_payroll(self, params: dict, credentials: dict) -> dict:
+        _require_confirm(params)
         company_uuid = _seg(params, "company_uuid")
         payroll_uuid = _seg(params, "payroll_uuid")
         key = _idempotency_key(params)
@@ -1950,6 +1952,12 @@ def _resolve_environment(
             "environment must match the connected credential for writes",
         )
     return req_env
+
+
+
+def _require_confirm(params: dict) -> None:
+    if params.get("confirm") is not True:
+        raise ExecutionError(BAD_REQUEST, "confirm must be true")
 
 
 def _idempotency_key(params: dict) -> str:

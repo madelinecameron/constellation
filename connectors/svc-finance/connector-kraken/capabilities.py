@@ -973,7 +973,6 @@ CAPABILITIES = [
         "capability_id": "kraken.add_export",
         "provider": "kraken",
         "description": "Request a trades or ledgers export report",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -1659,7 +1658,6 @@ CAPABILITIES = [
         "capability_id": "kraken.create_subaccount",
         "provider": "kraken",
         "description": "Create a trading subaccount (master account API key only)",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -2019,7 +2017,6 @@ CAPABILITIES = [
         "capability_id": "kraken.create_withdrawal_address",
         "provider": "kraken",
         "description": "Save a crypto withdrawal address; API-saved addresses are verified at once",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -2065,7 +2062,6 @@ CAPABILITIES = [
         "capability_id": "kraken.update_withdrawal_address",
         "provider": "kraken",
         "description": "Rename a saved withdrawal address or change its description",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -2105,7 +2101,6 @@ CAPABILITIES = [
         "capability_id": "kraken.claim_deposit_address",
         "provider": "kraken",
         "description": "Claim a deposit address for a funding method; list existing ones first",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -2145,3 +2140,8 @@ CAPABILITIES = [
         "scope_options": [_FUNDING_SCOPE],
     },
 ]
+
+from annotations import ANNOTATIONS
+from clawband_connector import annotations as _annotations
+
+CAPABILITIES = _annotations.apply(CAPABILITIES, ANNOTATIONS)

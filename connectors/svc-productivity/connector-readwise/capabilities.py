@@ -5,6 +5,10 @@ One token (FlowAPIKey) spans both surfaces — no scopes. ``required_scopes`` an
 permissioning lever.
 """
 
+from clawband_connector import annotations as _annotations
+
+from annotations import ANNOTATIONS
+
 
 def _book_id_prop():
     return {
@@ -311,7 +315,6 @@ CAPABILITIES = [
     {
         "capability_id": "readwise.create_highlights",
         "provider": "readwise",
-        "destructive": True,
         "description": "Create one or more highlights (auto-creates the book by title/author if absent)",
         "parameter_schema": {
             "type": "object",
@@ -362,7 +365,6 @@ CAPABILITIES = [
     {
         "capability_id": "readwise.update_highlight",
         "provider": "readwise",
-        "destructive": True,
         "description": "Update text, note, location, url, or color on an existing highlight",
         "parameter_schema": {
             "type": "object",
@@ -406,7 +408,6 @@ CAPABILITIES = [
     {
         "capability_id": "readwise.add_tag",
         "provider": "readwise",
-        "destructive": True,
         "description": "Add a tag to a highlight",
         "parameter_schema": {
             "type": "object",
@@ -428,7 +429,6 @@ CAPABILITIES = [
     {
         "capability_id": "readwise.complete_daily_review",
         "provider": "readwise",
-        "destructive": True,
         "description": "Mark today's Daily Review as complete",
         "parameter_schema": {"type": "object", "properties": {}},
         "required_scopes": [],
@@ -472,7 +472,6 @@ CAPABILITIES = [
     {
         "capability_id": "readwise.update_highlight_tag",
         "provider": "readwise",
-        "destructive": True,
         "description": "Rename a tag on a Readwise highlight",
         "parameter_schema": {
             "type": "object",
@@ -503,7 +502,6 @@ CAPABILITIES = [
     {
         "capability_id": "readwise.update_book",
         "provider": "readwise",
-        "destructive": True,
         "description": "Override a Readwise book's title, author, category, or cover image",
         "parameter_schema": {
             "type": "object",
@@ -554,7 +552,6 @@ CAPABILITIES = [
     {
         "capability_id": "readwise.add_book_tag",
         "provider": "readwise",
-        "destructive": True,
         "description": "Add a tag to a Readwise book",
         "parameter_schema": {
             "type": "object",
@@ -569,7 +566,6 @@ CAPABILITIES = [
     {
         "capability_id": "readwise.update_book_tag",
         "provider": "readwise",
-        "destructive": True,
         "description": "Rename a tag on a Readwise book",
         "parameter_schema": {
             "type": "object",
@@ -681,7 +677,6 @@ CAPABILITIES = [
     {
         "capability_id": "readwise.save_document",
         "provider": "readwise",
-        "destructive": True,
         "description": (
             "Save a URL (or pre-extracted HTML) to Reader, or a highlight on a "
             "document. Pass url, or parent_id with content"
@@ -820,3 +815,5 @@ CAPABILITIES = [
         "required_scopes": [],
     },
 ]
+
+CAPABILITIES = _annotations.apply(CAPABILITIES, ANNOTATIONS)

@@ -2121,11 +2121,11 @@ class TestCapabilityDeclarations:
                 o["scope"] for o in cap["scope_options"]
             }
 
-    def test_writes_are_destructive(self):
+    def test_only_reads_have_the_read_effect(self):
         readers = ("revolut.list_", "revolut.get_", "revolut.validate_account_name")
         for cap in CAPABILITIES:
             is_read = cap["capability_id"].startswith(readers)
-            assert cap.get("destructive", False) is not is_read, cap["capability_id"]
+            assert (cap["effect"] == "read") is is_read, cap["capability_id"]
 
     def test_param_descriptions_are_short(self):
         def walk(node):

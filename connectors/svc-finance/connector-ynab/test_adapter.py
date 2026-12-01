@@ -51,7 +51,7 @@ class TestCapabilities:
                 adapter.execute(cap, {}, {})
             assert "unknown capability" not in exc.value.message
 
-    def test_writes_are_destructive(self):
+    def test_writes_are_not_reads(self):
         write_scopes = {"ynab_write", "ynab_manage"}
         writes = {
             cap
@@ -60,7 +60,7 @@ class TestCapabilities:
             for cap in opt["capabilities"]
         }
         for c in CAPABILITIES:
-            assert bool(c.get("destructive")) == (c["capability_id"] in writes)
+            assert (c["effect"] != "read") == (c["capability_id"] in writes)
 
     def test_flag_color_can_be_cleared(self):
         caps = {c["capability_id"]: c for c in CAPABILITIES}

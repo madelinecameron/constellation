@@ -1,5 +1,9 @@
 """Strava connector capability declarations."""
 
+from clawband_connector import annotations as _annotations
+
+from annotations import ANNOTATIONS
+
 
 def _activity_id_prop():
     return {
@@ -314,7 +318,6 @@ CAPABILITIES = [
             "required": ["activity_id"],
         },
         "required_scopes": [SCOPE_ACTIVITY_WRITE],
-        "destructive": True,
     },
     {
         "capability_id": "strava.list_segments",
@@ -409,7 +412,6 @@ CAPABILITIES = [
             "required": ["weight"],
         },
         "required_scopes": [SCOPE_PROFILE_WRITE],
-        "destructive": True,
     },
     {
         "capability_id": "strava.create_activity",
@@ -460,7 +462,6 @@ CAPABILITIES = [
             "required": ["name", "sport_type", "start_date_local", "elapsed_time"],
         },
         "required_scopes": [SCOPE_ACTIVITY_WRITE],
-        "destructive": True,
     },
     {
         "capability_id": "strava.list_activity_comments",
@@ -699,7 +700,6 @@ CAPABILITIES = [
             "required": ["segment_id", "starred"],
         },
         "required_scopes": [SCOPE_PROFILE_WRITE],
-        "destructive": True,
     },
     {
         "capability_id": "strava.get_segment_streams",
@@ -732,3 +732,5 @@ CAPABILITIES = [
         "required_scopes": [SCOPE_ACTIVITY_WRITE],
     },
 ]
+
+CAPABILITIES = _annotations.apply(CAPABILITIES, ANNOTATIONS)

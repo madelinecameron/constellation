@@ -893,7 +893,6 @@ def _object_family(noun, singular, label, read_scope, write_scope=None):
                 },
                 ["properties"],
                 write_scope,
-                destructive=True,
             ),
             _cap(
                 f"hubspot.update_{singular}",
@@ -901,7 +900,6 @@ def _object_family(noun, singular, label, read_scope, write_scope=None):
                 {id_field: id_prop, "properties": _PROPERTIES_OBJECT_PROP},
                 [id_field, "properties"],
                 write_scope,
-                destructive=True,
             ),
             _cap(
                 f"hubspot.delete_{singular}",
@@ -957,7 +955,6 @@ def _batch_family(noun, label, read_scope, write_scope):
             {"inputs": _inputs_prop("create")},
             ["inputs"],
             write_scope,
-            destructive=True,
         ),
         _cap(
             f"hubspot.batch_update_{noun}",
@@ -965,7 +962,6 @@ def _batch_family(noun, label, read_scope, write_scope):
             {"inputs": _inputs_prop("update"), "id_property": id_property},
             ["inputs"],
             write_scope,
-            destructive=True,
         ),
         _cap(
             f"hubspot.batch_upsert_{noun}",
@@ -973,7 +969,6 @@ def _batch_family(noun, label, read_scope, write_scope):
             {"inputs": _inputs_prop("upsert"), "id_property": id_property},
             ["inputs", "id_property"],
             write_scope,
-            destructive=True,
         ),
         _cap(
             f"hubspot.batch_archive_{noun}",
@@ -1124,7 +1119,6 @@ CAPABILITIES.extend(
             },
             ["engagement_type", "engagement_id", "properties"],
             "crm.objects.contacts.write",
-            destructive=True,
         ),
         _cap(
             "hubspot.delete_engagement",
@@ -1286,7 +1280,6 @@ CAPABILITIES.extend(
             },
             ["object_type", "properties"],
             "crm.objects.custom.write",
-            destructive=True,
         ),
         _cap(
             "hubspot.update_custom_record",
@@ -1298,7 +1291,6 @@ CAPABILITIES.extend(
             },
             ["object_type", "record_id", "properties"],
             "crm.objects.custom.write",
-            destructive=True,
         ),
         _cap(
             "hubspot.delete_custom_record",
@@ -1416,7 +1408,6 @@ CAPABILITIES.extend(
                 "types",
             ],
             "crm.objects.contacts.write",
-            destructive=True,
         ),
         _cap(
             "hubspot.create_default_association",
@@ -1424,7 +1415,6 @@ CAPABILITIES.extend(
             {**_RECORD_PAIR, "to_object_id": _TO_ID_PROP},
             ["from_object_type", "from_object_id", "to_object_type", "to_object_id"],
             "crm.objects.contacts.write",
-            destructive=True,
         ),
         _cap(
             "hubspot.delete_association",
@@ -1455,7 +1445,6 @@ CAPABILITIES.extend(
             {**_PAIR, "pairs": _pairs_prop(with_types=True)},
             ["from_object_type", "to_object_type", "pairs"],
             "crm.objects.contacts.write",
-            destructive=True,
         ),
         _cap(
             "hubspot.batch_create_default_associations",
@@ -1463,7 +1452,6 @@ CAPABILITIES.extend(
             {**_PAIR, "pairs": _pairs_prop(with_types=False)},
             ["from_object_type", "to_object_type", "pairs"],
             "crm.objects.contacts.write",
-            destructive=True,
         ),
         _cap(
             "hubspot.batch_archive_associations",
@@ -1508,7 +1496,6 @@ CAPABILITIES.extend(
             },
             ["from_object_type", "to_object_type", "label", "name"],
             "crm.objects.contacts.write",
-            destructive=True,
         ),
         _cap(
             "hubspot.update_association_label",
@@ -1524,7 +1511,6 @@ CAPABILITIES.extend(
             },
             ["from_object_type", "to_object_type", "association_type_id", "label"],
             "crm.objects.contacts.write",
-            destructive=True,
         ),
         _cap(
             "hubspot.delete_association_label",
@@ -1649,7 +1635,6 @@ CAPABILITIES.extend(
             },
             ["object_type", "name", "label", "type", "field_type", "group_name"],
             "crm.schemas.contacts.write",
-            destructive=True,
         ),
         _cap(
             "hubspot.update_property",
@@ -1661,7 +1646,6 @@ CAPABILITIES.extend(
             },
             ["object_type", "property_name"],
             "crm.schemas.contacts.write",
-            destructive=True,
         ),
         _cap(
             "hubspot.delete_property",
@@ -1705,7 +1689,6 @@ CAPABILITIES.extend(
             },
             ["object_type", "name", "label"],
             "crm.schemas.contacts.write",
-            destructive=True,
         ),
         _cap(
             "hubspot.update_property_group",
@@ -1721,7 +1704,6 @@ CAPABILITIES.extend(
             },
             ["object_type", "group_name"],
             "crm.schemas.contacts.write",
-            destructive=True,
         ),
         _cap(
             "hubspot.delete_property_group",
@@ -1799,7 +1781,6 @@ CAPABILITIES.extend(
             },
             ["objectType", "label", "stages"],
             "crm.schemas.deals.write",
-            destructive=True,
         ),
         _cap(
             "hubspot.update_pipeline",
@@ -1815,7 +1796,6 @@ CAPABILITIES.extend(
             },
             ["objectType", "pipeline_id"],
             "crm.schemas.deals.write",
-            destructive=True,
         ),
         _cap(
             "hubspot.delete_pipeline",
@@ -1870,7 +1850,6 @@ CAPABILITIES.extend(
             },
             ["objectType", "pipeline_id", "label"],
             "crm.schemas.deals.write",
-            destructive=True,
         ),
         _cap(
             "hubspot.update_pipeline_stage",
@@ -1888,7 +1867,6 @@ CAPABILITIES.extend(
             },
             ["objectType", "pipeline_id", "stage_id"],
             "crm.schemas.deals.write",
-            destructive=True,
         ),
         _cap(
             "hubspot.delete_pipeline_stage",
@@ -1969,7 +1947,6 @@ CAPABILITIES.extend(
             },
             ["name", "labels", "properties", "required_properties"],
             "crm.schemas.custom.write",
-            destructive=True,
         ),
         _cap(
             "hubspot.update_schema",
@@ -1977,7 +1954,6 @@ CAPABILITIES.extend(
             {"object_type": _CUSTOM_OBJECT_TYPE_PROP, **_SCHEMA_FIELDS},
             ["object_type"],
             "crm.schemas.custom.write",
-            destructive=True,
         ),
         _cap(
             "hubspot.delete_schema",
@@ -2007,7 +1983,6 @@ CAPABILITIES.extend(
             },
             ["object_type", "from_object_type_id", "to_object_type_id"],
             "crm.schemas.custom.write",
-            destructive=True,
         ),
         _cap(
             "hubspot.delete_schema_association",
@@ -2135,7 +2110,6 @@ CAPABILITIES.extend(
             },
             ["name", "object_type_id", "processing_type"],
             "crm.lists.write",
-            destructive=True,
         ),
         _cap(
             "hubspot.update_list_name",
@@ -2146,7 +2120,6 @@ CAPABILITIES.extend(
             },
             ["list_id", "name"],
             "crm.lists.write",
-            destructive=True,
         ),
         _cap(
             "hubspot.update_list_filters",
@@ -2175,7 +2148,6 @@ CAPABILITIES.extend(
             },
             ["list_id"],
             "crm.lists.write",
-            destructive=True,
         ),
         _cap(
             "hubspot.list_list_memberships",
@@ -2199,7 +2171,6 @@ CAPABILITIES.extend(
             {"list_id": _LIST_ID_PROP, "record_ids": _RECORD_IDS_PROP},
             ["list_id", "record_ids"],
             "crm.lists.write",
-            destructive=True,
         ),
         _cap(
             "hubspot.remove_list_members",
@@ -2229,7 +2200,6 @@ CAPABILITIES.extend(
             },
             ["list_id", "source_list_id"],
             "crm.lists.write",
-            destructive=True,
         ),
         _cap(
             "hubspot.get_record_list_memberships",
@@ -2263,7 +2233,6 @@ CAPABILITIES.extend(
             },
             ["name"],
             "crm.lists.write",
-            destructive=True,
         ),
         _cap(
             "hubspot.rename_list_folder",
@@ -2274,7 +2243,6 @@ CAPABILITIES.extend(
             },
             ["folder_id", "name"],
             "crm.lists.write",
-            destructive=True,
         ),
         _cap(
             "hubspot.move_list_folder",
@@ -2288,7 +2256,6 @@ CAPABILITIES.extend(
             },
             ["folder_id", "new_parent_folder_id"],
             "crm.lists.write",
-            destructive=True,
         ),
         _cap(
             "hubspot.move_list",
@@ -2302,7 +2269,6 @@ CAPABILITIES.extend(
             },
             ["list_id", "new_folder_id"],
             "crm.lists.write",
-            destructive=True,
         ),
         _cap(
             "hubspot.delete_list_folder",
@@ -2406,7 +2372,6 @@ CAPABILITIES.extend(
             },
             ["export_type", "export_name", "object_type", "object_properties"],
             "crm.export",
-            destructive=True,
         ),
         _cap(
             "hubspot.get_export_status",
@@ -2480,7 +2445,6 @@ CAPABILITIES.extend(
             },
             ["thread_id"],
             "conversations.write",
-            destructive=True,
         ),
         _cap(
             "hubspot.archive_conversation",
@@ -2488,7 +2452,6 @@ CAPABILITIES.extend(
             {"thread_id": _thread_id_prop()},
             ["thread_id"],
             "conversations.write",
-            destructive=True,
         ),
         _cap(
             "hubspot.send_conversation_message",
@@ -2530,7 +2493,6 @@ CAPABILITIES.extend(
             },
             ["thread_id", "text"],
             "conversations.write",
-            destructive=True,
         ),
         _cap(
             "hubspot.get_conversation_message",
@@ -2688,7 +2650,6 @@ CAPABILITIES.extend(
             },
             ["email"],
             "settings.users.write",
-            destructive=True,
         ),
         _cap(
             "hubspot.update_user",
@@ -2700,7 +2661,6 @@ CAPABILITIES.extend(
             },
             ["user_id"],
             "settings.users.write",
-            destructive=True,
         ),
         _cap(
             "hubspot.delete_user",
@@ -2835,7 +2795,6 @@ CAPABILITIES.extend(
             },
             ["form"],
             "forms",
-            destructive=True,
         ),
         _cap(
             "hubspot.update_form",
@@ -2849,7 +2808,6 @@ CAPABILITIES.extend(
             },
             ["form_id", "changes"],
             "forms",
-            destructive=True,
         ),
         _cap(
             "hubspot.delete_form",
@@ -2920,7 +2878,6 @@ CAPABILITIES.extend(
             },
             ["email"],
             "content",
-            destructive=True,
         ),
         _cap(
             "hubspot.update_marketing_email",
@@ -2934,7 +2891,6 @@ CAPABILITIES.extend(
             },
             ["email_id", "changes"],
             "content",
-            destructive=True,
         ),
         _cap(
             "hubspot.clone_marketing_email",
@@ -2948,7 +2904,6 @@ CAPABILITIES.extend(
             },
             ["email_id"],
             "content",
-            destructive=True,
         ),
         _cap(
             "hubspot.delete_marketing_email",
@@ -3001,7 +2956,6 @@ CAPABILITIES.extend(
             },
             ["email_id", "to", "send_id"],
             "transactional-email",
-            destructive=True,
         ),
         _cap(
             "hubspot.list_campaigns",
@@ -3039,7 +2993,6 @@ CAPABILITIES.extend(
             },
             ["properties"],
             "marketing.campaigns.write",
-            destructive=True,
         ),
         _cap(
             "hubspot.update_campaign",
@@ -3047,7 +3000,6 @@ CAPABILITIES.extend(
             {"campaign_id": _CAMPAIGN_ID_PROP, "properties": _PROPERTIES_OBJECT_PROP},
             ["campaign_id", "properties"],
             "marketing.campaigns.write",
-            destructive=True,
         ),
         _cap(
             "hubspot.delete_campaign",
@@ -3081,7 +3033,6 @@ CAPABILITIES.extend(
             },
             ["email", "subscription_id"],
             "communication_preferences.write",
-            destructive=True,
         ),
         _cap(
             "hubspot.unsubscribe_contact",
@@ -3093,7 +3044,6 @@ CAPABILITIES.extend(
             },
             ["email", "subscription_id"],
             "communication_preferences.write",
-            destructive=True,
         ),
     ]
 )
@@ -3188,7 +3138,6 @@ CAPABILITIES.extend(
             },
             ["user_id", "sequence_id", "contact_id", "sender_email"],
             "automation.sequences.enrollments.write",
-            destructive=True,
         ),
         _cap(
             "hubspot.get_sequence_enrollment",
@@ -3313,7 +3262,6 @@ CAPABILITIES.extend(
             },
             ["url"],
             "files.write",
-            destructive=True,
         ),
         _cap(
             "hubspot.get_file_import_status",
@@ -3359,7 +3307,6 @@ CAPABILITIES.extend(
             },
             ["name"],
             "files.write",
-            destructive=True,
         ),
         _cap(
             "hubspot.delete_file_folder",
@@ -3468,7 +3415,6 @@ def _partner_family(noun, singular, label, scope):
         },
         [id_field, "properties"],
         f"{scope}.write",
-        destructive=True,
     )
     return [*read_caps, update, batch[0], batch[2]]
 
@@ -3629,7 +3575,6 @@ CAPABILITIES.extend(
             },
             ["object_type", "inputs"],
             "crm.schemas.contacts.write",
-            destructive=True,
         ),
         _cap(
             "hubspot.batch_archive_properties",
@@ -3685,7 +3630,6 @@ CAPABILITIES.extend(
             },
             ["object_type_id", "property_name", "rule_type", "rule_arguments"],
             "crm.schemas.contacts.write",
-            destructive=True,
         ),
     ]
 )
@@ -3755,7 +3699,6 @@ CAPABILITIES.extend(
             {**_PAIR, "inputs": _ASSOC_LIMIT_INPUTS},
             ["from_object_type", "to_object_type", "inputs"],
             "crm.objects.contacts.write",
-            destructive=True,
         ),
         _cap(
             "hubspot.update_association_limits",
@@ -3763,7 +3706,6 @@ CAPABILITIES.extend(
             {**_PAIR, "inputs": _ASSOC_LIMIT_INPUTS},
             ["from_object_type", "to_object_type", "inputs"],
             "crm.objects.contacts.write",
-            destructive=True,
         ),
         _cap(
             "hubspot.delete_association_limits",
@@ -3862,7 +3804,6 @@ CAPABILITIES.extend(
             },
             ["inputs"],
             "crm.dealsplits.read_write",
-            destructive=True,
         ),
         _cap(
             "hubspot.list_tax_rates",
@@ -3912,7 +3853,6 @@ CAPABILITIES.extend(
             },
             ["commerce_subscription_id"],
             "crm.objects.subscriptions.write",
-            destructive=True,
         ),
         _cap(
             "hubspot.unpause_commerce_subscription",
@@ -3926,7 +3866,6 @@ CAPABILITIES.extend(
             },
             ["commerce_subscription_id", "proposed_next_billing_date"],
             "crm.objects.subscriptions.write",
-            destructive=True,
         ),
     ]
 )
@@ -3947,7 +3886,6 @@ CAPABILITIES.extend(
             },
             ["workflow"],
             "automation",
-            destructive=True,
         ),
         _cap(
             "hubspot.update_workflow",
@@ -4080,7 +4018,6 @@ CAPABILITIES.extend(
             dict(_EMAIL_ONLY),
             ["email_id"],
             "marketing-email",
-            destructive=True,
         ),
         _cap(
             "hubspot.unpublish_marketing_email",
@@ -4088,7 +4025,6 @@ CAPABILITIES.extend(
             dict(_EMAIL_ONLY),
             ["email_id"],
             "marketing-email",
-            destructive=True,
         ),
         _cap(
             "hubspot.get_marketing_email_draft",
@@ -4109,7 +4045,6 @@ CAPABILITIES.extend(
             },
             ["email_id", "changes"],
             "content",
-            destructive=True,
         ),
         _cap(
             "hubspot.reset_marketing_email_draft",
@@ -4146,7 +4081,6 @@ CAPABILITIES.extend(
             {**_EMAIL_ONLY, "revision_id": _REVISION_ID_PROP},
             ["email_id", "revision_id"],
             "content",
-            destructive=True,
         ),
         _cap(
             "hubspot.restore_marketing_email_revision_to_draft",
@@ -4154,7 +4088,6 @@ CAPABILITIES.extend(
             {**_EMAIL_ONLY, "revision_id": _REVISION_ID_PROP},
             ["email_id", "revision_id"],
             "content",
-            destructive=True,
         ),
         _cap(
             "hubspot.create_marketing_email_ab_variation",
@@ -4168,7 +4101,6 @@ CAPABILITIES.extend(
             },
             ["email_id", "variation_name"],
             "content",
-            destructive=True,
         ),
         _cap(
             "hubspot.get_marketing_email_ab_variation",
@@ -4226,7 +4158,6 @@ CAPABILITIES.extend(
             },
             ["email_id", "to", "send_id"],
             "marketing-email",
-            destructive=True,
         ),
     ]
 )
@@ -4296,7 +4227,6 @@ CAPABILITIES.extend(
             },
             ["inputs"],
             "marketing.campaigns.write",
-            destructive=True,
         ),
         _cap(
             "hubspot.batch_update_campaigns",
@@ -4311,7 +4241,6 @@ CAPABILITIES.extend(
             },
             ["inputs"],
             "marketing.campaigns.write",
-            destructive=True,
         ),
         _cap(
             "hubspot.batch_archive_campaigns",
@@ -4346,7 +4275,6 @@ CAPABILITIES.extend(
             },
             ["campaign_id", "asset_type", "asset_id"],
             "marketing.campaigns.write",
-            destructive=True,
         ),
         _cap(
             "hubspot.remove_campaign_asset",
@@ -4376,7 +4304,6 @@ CAPABILITIES.extend(
             {**_CAMPAIGN_ONLY, **_MONEY_ITEM_FIELDS},
             ["campaign_id", "name", "amount"],
             "marketing.campaigns.write",
-            destructive=True,
         ),
         _cap(
             "hubspot.get_campaign_budget_item",
@@ -4395,7 +4322,6 @@ CAPABILITIES.extend(
             },
             ["campaign_id", "budget_item_id", "name", "amount"],
             "marketing.campaigns.write",
-            destructive=True,
         ),
         _cap(
             "hubspot.delete_campaign_budget_item",
@@ -4411,7 +4337,6 @@ CAPABILITIES.extend(
             {**_CAMPAIGN_ONLY, **_MONEY_ITEM_FIELDS},
             ["campaign_id", "name", "amount"],
             "marketing.campaigns.write",
-            destructive=True,
         ),
         _cap(
             "hubspot.get_campaign_spend_item",
@@ -4430,7 +4355,6 @@ CAPABILITIES.extend(
             },
             ["campaign_id", "spend_item_id", "name", "amount"],
             "marketing.campaigns.write",
-            destructive=True,
         ),
         _cap(
             "hubspot.delete_campaign_spend_item",
@@ -4578,7 +4502,6 @@ CAPABILITIES.extend(
                 "external_event_id",
             ],
             "crm.objects.marketing_events.write",
-            destructive=True,
         ),
         _cap(
             "hubspot.update_marketing_event",
@@ -4586,7 +4509,6 @@ CAPABILITIES.extend(
             {**_EVENT_ONLY, **_EVENT_FIELDS},
             ["marketing_event_id"],
             "crm.objects.marketing_events.write",
-            destructive=True,
         ),
         _cap(
             "hubspot.delete_marketing_event",
@@ -4621,7 +4543,6 @@ CAPABILITIES.extend(
             dict(_EXTERNAL_EVENT_PROPS),
             ["external_event_id", "external_account_id"],
             "crm.objects.marketing_events.write",
-            destructive=True,
         ),
         _cap(
             "hubspot.complete_marketing_event",
@@ -4638,7 +4559,6 @@ CAPABILITIES.extend(
                 "end_date_time",
             ],
             "crm.objects.marketing_events.write",
-            destructive=True,
         ),
         _cap(
             "hubspot.record_marketing_event_attendance",
@@ -4654,7 +4574,6 @@ CAPABILITIES.extend(
             },
             ["marketing_event_id", "state", "contact_ids"],
             "crm.objects.marketing_events.write",
-            destructive=True,
         ),
         _cap(
             "hubspot.record_marketing_event_attendance_by_email",
@@ -4675,7 +4594,6 @@ CAPABILITIES.extend(
             },
             ["marketing_event_id", "state", "emails"],
             "crm.objects.marketing_events.write",
-            destructive=True,
         ),
         _cap(
             "hubspot.get_marketing_event_participation",
@@ -4726,7 +4644,6 @@ CAPABILITIES.extend(
             {**_EVENT_ONLY, "list_id": _LIST_ID_PROP},
             ["marketing_event_id", "list_id"],
             "crm.objects.marketing_events.write",
-            destructive=True,
         ),
         _cap(
             "hubspot.remove_marketing_event_list",
@@ -4791,7 +4708,6 @@ CAPABILITIES.extend(
             },
             ["campaign_name"],
             "transactional-email",
-            destructive=True,
         ),
         _cap(
             "hubspot.delete_smtp_token",
@@ -4888,7 +4804,6 @@ CAPABILITIES.extend(
             },
             ["subscriber", "subscription_id", "status_state"],
             "communication_preferences.read_write",
-            destructive=True,
         ),
         _cap(
             "hubspot.batch_get_subscription_statuses",
@@ -4910,7 +4825,6 @@ CAPABILITIES.extend(
             },
             ["inputs"],
             "communication_preferences.statuses.batch.write",
-            destructive=True,
         ),
         _cap(
             "hubspot.get_unsubscribe_all_status",
@@ -5013,7 +4927,6 @@ CAPABILITIES.extend(
             },
             ["file_id"],
             "files.write",
-            destructive=True,
         ),
         _cap(
             "hubspot.gdpr_delete_file",
@@ -5043,7 +4956,6 @@ CAPABILITIES.extend(
             },
             ["folder_id"],
             "files.write",
-            destructive=True,
         ),
     ]
 )
@@ -5104,7 +5016,6 @@ CAPABILITIES.extend(
             dict(_EVENT_OCCURRENCE_FIELDS),
             ["event_name"],
             "analytics.behavioral_events.send",
-            destructive=True,
         ),
         _cap(
             "hubspot.batch_send_behavioral_events",
@@ -5119,7 +5030,6 @@ CAPABILITIES.extend(
             },
             ["inputs"],
             "analytics.behavioral_events.send",
-            destructive=True,
         ),
         _cap(
             "hubspot.list_event_occurrences",
@@ -5229,7 +5139,6 @@ CAPABILITIES.extend(
             },
             ["label"],
             "behavioral_events.event_definitions.read_write",
-            destructive=True,
         ),
         _cap(
             "hubspot.update_event_definition",
@@ -5243,7 +5152,6 @@ CAPABILITIES.extend(
             },
             ["event_name", "changes"],
             "behavioral_events.event_definitions.read_write",
-            destructive=True,
         ),
         _cap(
             "hubspot.delete_event_definition",
@@ -5276,7 +5184,6 @@ CAPABILITIES.extend(
             },
             ["event_name", "label", "type"],
             "behavioral_events.event_definitions.read_write",
-            destructive=True,
         ),
         _cap(
             "hubspot.update_event_definition_property",
@@ -5290,7 +5197,6 @@ CAPABILITIES.extend(
             },
             ["event_name", "property_name"],
             "behavioral_events.event_definitions.read_write",
-            destructive=True,
         ),
         _cap(
             "hubspot.delete_event_definition_property",
@@ -5346,7 +5252,6 @@ CAPABILITIES.extend(
             {"currency_code": _CURRENCY_CODE_PROP},
             ["currency_code"],
             "settings.currencies.write",
-            destructive=True,
         ),
         _cap(
             "hubspot.list_currency_codes",
@@ -5392,7 +5297,6 @@ CAPABILITIES.extend(
             {"from_currency_code": _CURRENCY_CODE_PROP, **_RATE_FIELDS},
             ["from_currency_code", "conversion_rate"],
             "settings.currencies.write",
-            destructive=True,
         ),
         _cap(
             "hubspot.update_exchange_rate",
@@ -5400,7 +5304,6 @@ CAPABILITIES.extend(
             {"exchange_rate_id": _EXCHANGE_RATE_ID_PROP, **_RATE_FIELDS},
             ["exchange_rate_id", "conversion_rate"],
             "settings.currencies.write",
-            destructive=True,
         ),
         _cap(
             "hubspot.batch_read_exchange_rates",
@@ -5422,7 +5325,6 @@ CAPABILITIES.extend(
             },
             ["inputs"],
             "settings.currencies.write",
-            destructive=True,
         ),
         _cap(
             "hubspot.batch_update_exchange_rates",
@@ -5437,7 +5339,6 @@ CAPABILITIES.extend(
             },
             ["inputs"],
             "settings.currencies.write",
-            destructive=True,
         ),
         _cap(
             "hubspot.set_currency_pair_visibility",
@@ -5452,7 +5353,6 @@ CAPABILITIES.extend(
             },
             ["from_currency_code", "to_currency_code", "visible"],
             "settings.currencies.write",
-            destructive=True,
         ),
         _cap(
             "hubspot.add_central_fx_currency",
@@ -5460,7 +5360,6 @@ CAPABILITIES.extend(
             {"currency_code": _CURRENCY_CODE_PROP},
             ["currency_code"],
             "settings.currencies.write",
-            destructive=True,
         ),
         _cap(
             "hubspot.get_central_fx_info",
@@ -5769,7 +5668,6 @@ def _cms_family(
                 {body_field: {"type": "object", "description": body_desc}},
                 [body_field],
                 "content",
-                destructive=True,
             ),
             _cap(
                 f"hubspot.update_{singular}",
@@ -5777,7 +5675,6 @@ def _cms_family(
                 {**only, "changes": changes},
                 [id_field, "changes"],
                 "content",
-                destructive=True,
             ),
             _cap(
                 f"hubspot.delete_{singular}",
@@ -5807,7 +5704,6 @@ def _cms_family(
                 },
                 ["inputs"],
                 "content",
-                destructive=True,
             ),
             _cap(
                 f"hubspot.batch_update_{noun}",
@@ -5822,7 +5718,6 @@ def _cms_family(
                 },
                 ["inputs"],
                 "content",
-                destructive=True,
             ),
             _cap(
                 f"hubspot.batch_archive_{noun}",
@@ -5852,7 +5747,6 @@ def _cms_family(
                 },
                 [id_field, "primary_id", "language"],
                 "content",
-                destructive=True,
             ),
             _cap(
                 f"hubspot.detach_{singular}_from_language_group",
@@ -5860,7 +5754,6 @@ def _cms_family(
                 dict(only),
                 [id_field],
                 "content",
-                destructive=True,
             ),
             _cap(
                 f"hubspot.create_{singular}_language_variation",
@@ -5868,7 +5761,6 @@ def _cms_family(
                 {**only, **variation_props, **_CMS_VARIATION_PROPS},
                 [id_field, *variation_required],
                 "content",
-                destructive=True,
             ),
             _cap(
                 f"hubspot.set_{singular}_primary_language",
@@ -5876,7 +5768,6 @@ def _cms_family(
                 dict(only),
                 [id_field],
                 "content",
-                destructive=True,
             ),
             _cap(
                 f"hubspot.update_{singular}_languages",
@@ -5893,7 +5784,6 @@ def _cms_family(
                 },
                 ["primary_id", "languages"],
                 "content",
-                destructive=True,
             ),
         ]
     if "draft" in features:
@@ -5911,7 +5801,6 @@ def _cms_family(
                 {**only, "changes": changes},
                 [id_field, "changes"],
                 "content",
-                destructive=True,
             ),
             _cap(
                 f"hubspot.publish_{singular}_draft",
@@ -5919,7 +5808,6 @@ def _cms_family(
                 dict(only),
                 [id_field],
                 "content",
-                destructive=True,
             ),
             _cap(
                 f"hubspot.reset_{singular}_draft",
@@ -5964,7 +5852,6 @@ def _cms_family(
                 {**only, "revision_id": revision_prop},
                 [id_field, "revision_id"],
                 "content",
-                destructive=True,
             )
         )
     if "restore_to_draft" in features:
@@ -5975,7 +5862,6 @@ def _cms_family(
                 {**only, "revision_id": revision_prop},
                 [id_field, "revision_id"],
                 "content",
-                destructive=True,
             )
         )
     if "clone" in features:
@@ -5992,7 +5878,6 @@ def _cms_family(
                 },
                 [id_field],
                 "content",
-                destructive=True,
             )
         )
     if "schedule" in features:
@@ -6009,7 +5894,6 @@ def _cms_family(
                 },
                 [id_field, "publish_date"],
                 "content",
-                destructive=True,
             )
         )
     if "ab_test" in features:
@@ -6026,7 +5910,6 @@ def _cms_family(
                 },
                 [id_field, "variation_name"],
                 "content",
-                destructive=True,
             ),
             _cap(
                 f"hubspot.end_{singular}_ab_test",
@@ -6060,7 +5943,6 @@ def _cms_family(
                 },
                 ["ab_test_id", "variation_id"],
                 "content",
-                destructive=True,
             ),
         ]
     return caps
@@ -6160,7 +6042,6 @@ CAPABILITIES.extend(
             },
             ["definition"],
             "hubdb.tables.write",
-            destructive=True,
         ),
         _cap(
             "hubspot.update_hubdb_table",
@@ -6175,7 +6056,6 @@ CAPABILITIES.extend(
             },
             ["table", "changes"],
             "hubdb.tables.write",
-            destructive=True,
         ),
         _cap(
             "hubspot.delete_hubdb_table",
@@ -6199,7 +6079,6 @@ CAPABILITIES.extend(
             },
             ["table"],
             "hubdb.tables.write",
-            destructive=True,
         ),
         _cap(
             "hubspot.publish_hubdb_table",
@@ -6207,7 +6086,6 @@ CAPABILITIES.extend(
             {**_HUBDB_TABLE_ONLY, "include_foreign_ids": _HUBDB_FOREIGN_IDS_PROP},
             ["table"],
             "hubdb.tables.publish",
-            destructive=True,
         ),
         _cap(
             "hubspot.reset_hubdb_table_draft",
@@ -6223,7 +6101,6 @@ CAPABILITIES.extend(
             {**_HUBDB_TABLE_ONLY, "include_foreign_ids": _HUBDB_FOREIGN_IDS_PROP},
             ["table"],
             "hubdb.tables.publish",
-            destructive=True,
         ),
         _cap(
             "hubspot.delete_hubdb_table_version",
@@ -6282,7 +6159,6 @@ CAPABILITIES.extend(
             {**_HUBDB_TABLE_ONLY, **_HUBDB_ROW_FIELDS},
             ["table", "values"],
             "hubdb.rows.write",
-            destructive=True,
         ),
         _cap(
             "hubspot.update_hubdb_row",
@@ -6290,7 +6166,6 @@ CAPABILITIES.extend(
             {**_HUBDB_TABLE_ONLY, "row_id": _HUBDB_ROW_PROP, **_HUBDB_ROW_FIELDS},
             ["table", "row_id"],
             "hubdb.rows.write",
-            destructive=True,
         ),
         _cap(
             "hubspot.replace_hubdb_row",
@@ -6318,7 +6193,6 @@ CAPABILITIES.extend(
             },
             ["table", "row_id"],
             "hubdb.rows.write",
-            destructive=True,
         ),
         _cap(
             "hubspot.batch_read_hubdb_rows",
@@ -6343,7 +6217,6 @@ CAPABILITIES.extend(
             },
             ["table", "inputs"],
             "hubdb.rows.write",
-            destructive=True,
         ),
         _cap(
             "hubspot.batch_update_hubdb_rows",
@@ -6351,7 +6224,6 @@ CAPABILITIES.extend(
             {**_HUBDB_TABLE_ONLY, "inputs": _HUBDB_ROW_INPUTS},
             ["table", "inputs"],
             "hubdb.rows.write",
-            destructive=True,
         ),
         _cap(
             "hubspot.batch_replace_hubdb_rows",
@@ -6373,7 +6245,6 @@ CAPABILITIES.extend(
             },
             ["table", "inputs"],
             "hubdb.rows.write",
-            destructive=True,
         ),
         _cap(
             "hubspot.batch_purge_hubdb_rows",
@@ -6471,7 +6342,6 @@ CAPABILITIES.extend(
             dict(_URL_REDIRECT_FIELDS),
             ["route_prefix", "destination", "redirect_style"],
             "content",
-            destructive=True,
         ),
         _cap(
             "hubspot.update_url_redirect",
@@ -6479,7 +6349,6 @@ CAPABILITIES.extend(
             {"url_redirect_id": _URL_REDIRECT_ID_PROP, **_URL_REDIRECT_FIELDS},
             ["url_redirect_id"],
             "content",
-            destructive=True,
         ),
         _cap(
             "hubspot.delete_url_redirect",
@@ -6691,7 +6560,6 @@ CAPABILITIES.extend(
             },
             [*_EXT_EVENT_REQ, "event_name", "event_organizer"],
             "crm.objects.marketing_events.write",
-            destructive=True,
         ),
         _cap(
             "hubspot.update_external_marketing_event",
@@ -6699,7 +6567,6 @@ CAPABILITIES.extend(
             {**_EXTERNAL_EVENT_PROPS, **_EVENT_FIELDS},
             _EXT_EVENT_REQ,
             "crm.objects.marketing_events.write",
-            destructive=True,
         ),
         _cap(
             "hubspot.delete_external_marketing_event",
@@ -6719,7 +6586,6 @@ CAPABILITIES.extend(
             },
             ["inputs"],
             "crm.objects.marketing_events.write",
-            destructive=True,
         ),
         _cap(
             "hubspot.batch_update_marketing_events",
@@ -6731,7 +6597,6 @@ CAPABILITIES.extend(
             },
             ["inputs"],
             "crm.objects.marketing_events.write",
-            destructive=True,
         ),
         _cap(
             "hubspot.batch_archive_marketing_events",
@@ -6767,7 +6632,6 @@ CAPABILITIES.extend(
             },
             [*_EXT_EVENT_REQ, "state", "contact_ids"],
             "crm.objects.marketing_events.write",
-            destructive=True,
         ),
         _cap(
             "hubspot.record_external_marketing_event_attendance_by_email",
@@ -6788,7 +6652,6 @@ CAPABILITIES.extend(
             },
             [*_EXT_EVENT_REQ, "state", "emails"],
             "crm.objects.marketing_events.write",
-            destructive=True,
         ),
         _cap(
             "hubspot.list_external_marketing_event_lists",
@@ -6803,7 +6666,6 @@ CAPABILITIES.extend(
             {**_EXTERNAL_EVENT_PROPS, "list_id": _LIST_ID_PROP},
             [*_EXT_EVENT_REQ, "list_id"],
             "crm.objects.marketing_events.write",
-            destructive=True,
         ),
         _cap(
             "hubspot.remove_external_marketing_event_list",
@@ -6894,7 +6756,6 @@ CAPABILITIES.extend(
             },
             ["folder_id"],
             "files.write",
-            destructive=True,
         ),
         _cap(
             "hubspot.get_file_folder_update_status",
@@ -6994,7 +6855,6 @@ CAPABILITIES.extend(
             },
             ["list_id"],
             "crm.lists.write",
-            destructive=True,
         ),
         _cap(
             "hubspot.list_list_memberships_by_join_order",
@@ -7048,7 +6908,6 @@ CAPABILITIES.extend(
             },
             ["list_id", "conversion_type"],
             "crm.lists.write",
-            destructive=True,
         ),
         _cap(
             "hubspot.cancel_list_conversion",
@@ -7056,7 +6915,6 @@ CAPABILITIES.extend(
             {"list_id": _LIST_ID_PROP},
             ["list_id"],
             "crm.lists.write",
-            destructive=True,
         ),
         _cap(
             "hubspot.get_list_size_history",
@@ -7087,7 +6945,6 @@ CAPABILITIES.extend(
             },
             ["thread_id", "actor_id"],
             "conversations.write",
-            destructive=True,
         ),
         _cap(
             "hubspot.unassign_conversation",
@@ -7095,7 +6952,6 @@ CAPABILITIES.extend(
             {"thread_id": _thread_id_prop()},
             ["thread_id"],
             "conversations.write",
-            destructive=True,
         ),
         _cap(
             "hubspot.get_export",
@@ -7321,3 +7177,8 @@ def _register_extended_scope_options():
 
 
 _register_extended_scope_options()
+
+from annotations import ANNOTATIONS
+from clawband_connector import annotations as _annotations
+
+CAPABILITIES = _annotations.apply(CAPABILITIES, ANNOTATIONS)

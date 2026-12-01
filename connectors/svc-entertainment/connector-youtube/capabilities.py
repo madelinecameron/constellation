@@ -786,7 +786,6 @@ CAPABILITIES = [
         "capability_id": "youtube.update_video",
         "provider": "youtube",
         "description": "Update a video's title, description, tags, category, or privacy. Cost: 51 quota units.",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -857,7 +856,6 @@ CAPABILITIES = [
         "capability_id": "youtube.rate_video",
         "provider": "youtube",
         "description": "Like or dislike a video as the signed-in user, or remove the rating. Cost: 50 quota units.",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -894,7 +892,6 @@ CAPABILITIES = [
         "capability_id": "youtube.report_video_abuse",
         "provider": "youtube",
         "description": "Report a video as abusive to YouTube. Cost: 50 quota units.",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -992,7 +989,6 @@ CAPABILITIES = [
         "capability_id": "youtube.create_playlist",
         "provider": "youtube",
         "description": "Create a playlist on the signed-in user's channel. Cost: 50 quota units.",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -1018,7 +1014,6 @@ CAPABILITIES = [
         "capability_id": "youtube.update_playlist",
         "provider": "youtube",
         "description": "Update a playlist's title, description, or privacy. Cost: 51 quota units.",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -1057,7 +1052,6 @@ CAPABILITIES = [
         "capability_id": "youtube.add_playlist_item",
         "provider": "youtube",
         "description": "Add a video to a playlist you own. Cost: 50 quota units.",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -1082,7 +1076,6 @@ CAPABILITIES = [
         "capability_id": "youtube.update_playlist_item",
         "provider": "youtube",
         "description": "Move a playlist item to a new position or change its note. Cost: 51 quota units.",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -1151,7 +1144,6 @@ CAPABILITIES = [
         "capability_id": "youtube.subscribe",
         "provider": "youtube",
         "description": "Subscribe the signed-in user to a channel. Cost: 50 quota units.",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {"channel_id": _channel_id_prop()},
@@ -1163,7 +1155,6 @@ CAPABILITIES = [
         "capability_id": "youtube.unsubscribe",
         "provider": "youtube",
         "description": "Delete one of the signed-in user's subscriptions. Cost: 50 quota units.",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -1183,7 +1174,6 @@ CAPABILITIES = [
         "capability_id": "youtube.create_comment_thread",
         "provider": "youtube",
         "description": "Post a new top-level comment on a video as the signed-in user. Cost: 50 quota units.",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -1198,7 +1188,6 @@ CAPABILITIES = [
         "capability_id": "youtube.reply_to_comment",
         "provider": "youtube",
         "description": "Reply to a top-level comment as the signed-in user. Cost: 50 quota units.",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -1216,7 +1205,6 @@ CAPABILITIES = [
         "capability_id": "youtube.update_comment",
         "provider": "youtube",
         "description": "Edit the text of a comment the signed-in user wrote. Cost: 50 quota units.",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -1272,7 +1260,6 @@ CAPABILITIES = [
         "capability_id": "youtube.update_channel",
         "provider": "youtube",
         "description": "Update your channel description, keywords, country, language, or trailer. Cost: 51 quota units.",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -1306,7 +1293,6 @@ CAPABILITIES = [
         "capability_id": "youtube.create_channel_section",
         "provider": "youtube",
         "description": "Add a section (shelf) to the signed-in user's channel page. Cost: 50 quota units.",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -1343,7 +1329,6 @@ CAPABILITIES = [
         "capability_id": "youtube.update_channel_section",
         "provider": "youtube",
         "description": "Change a channel section's title, position, playlists, or channels. Cost: 51 quota units.",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -1436,7 +1421,6 @@ CAPABILITIES = [
         "capability_id": "youtube.update_caption",
         "provider": "youtube",
         "description": "Publish a draft caption track or mark a published one as draft. Cost: 450 quota units.",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -1495,7 +1479,6 @@ CAPABILITIES = [
         "capability_id": "youtube.create_live_broadcast",
         "provider": "youtube",
         "description": "Schedule a new live broadcast on the signed-in user's channel. Cost: 50 quota units.",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -1529,7 +1512,6 @@ CAPABILITIES = [
         "capability_id": "youtube.update_live_broadcast",
         "provider": "youtube",
         "description": "Change a live broadcast's title, schedule, privacy, or settings. Cost: 51 quota units.",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -1576,7 +1558,6 @@ CAPABILITIES = [
         "capability_id": "youtube.bind_live_broadcast",
         "provider": "youtube",
         "description": "Bind a live broadcast to a stream, or unbind it when stream_id is omitted. Cost: 50 quota units.",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -1610,7 +1591,6 @@ CAPABILITIES = [
         "capability_id": "youtube.insert_live_cuepoint",
         "provider": "youtube",
         "description": "Insert an ad break cuepoint into a live broadcast, now or at a set time.",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -1659,7 +1639,6 @@ CAPABILITIES = [
         "capability_id": "youtube.create_live_stream",
         "provider": "youtube",
         "description": "Create a live stream (ingest point) to bind to broadcasts. Key is masked. Cost: 50 quota units.",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -1713,7 +1692,6 @@ CAPABILITIES = [
         "capability_id": "youtube.update_live_stream",
         "provider": "youtube",
         "description": "Rename a live video stream or change its description. Cost: 51 quota units.",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -1778,7 +1756,6 @@ CAPABILITIES = [
         "capability_id": "youtube.send_live_chat_message",
         "provider": "youtube",
         "description": "Post a text message to a live chat as the signed-in user. Cost: 20 quota units.",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -1798,7 +1775,6 @@ CAPABILITIES = [
         "capability_id": "youtube.create_live_chat_poll",
         "provider": "youtube",
         "description": "Start a poll in a live chat you own or moderate. Cost: 20 quota units.",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -1874,7 +1850,6 @@ CAPABILITIES = [
         "capability_id": "youtube.add_live_chat_moderator",
         "provider": "youtube",
         "description": "Make a channel a moderator of a live chat you own. Cost: 50 quota units.",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -1906,7 +1881,6 @@ CAPABILITIES = [
         "capability_id": "youtube.ban_live_chat_user",
         "provider": "youtube",
         "description": "Ban a user from a live chat, permanently or for a set time. Cost: 50 quota units.",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -1935,7 +1909,6 @@ CAPABILITIES = [
         "capability_id": "youtube.unban_live_chat_user",
         "provider": "youtube",
         "description": "Lift a live chat ban. Cost: 50 quota units.",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -1966,7 +1939,6 @@ CAPABILITIES = [
         "capability_id": "youtube.upload_caption",
         "provider": "youtube",
         "description": "Add a caption track to your video from timed caption text (SRT, VTT, SBV). Cost: 400 quota units.",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -2061,3 +2033,8 @@ CAPABILITIES = [
         "required_scopes": [SCOPE_FORCE_SSL],
     },
 ]
+
+from annotations import ANNOTATIONS
+from clawband_connector import annotations as _annotations
+
+CAPABILITIES = _annotations.apply(CAPABILITIES, ANNOTATIONS)

@@ -1,8 +1,8 @@
 """Canvas LMS connector capability declarations.
 
 Reads sit under the default scope option. Writes (grading, posting, roster and
-curriculum changes, messaging) are ``destructive`` and live under a separate,
-non-default scope option so operators opt in per grant. Student records are
+curriculum changes, messaging) live under a separate, non-default scope option
+so operators opt in per grant. Student records are
 FERPA-relevant either way.
 """
 
@@ -137,7 +137,6 @@ def _write(capability_id: str, description: str, properties: dict, required=None
     return {
         **_read(capability_id, description, properties, required),
         "required_scopes": ["write"],
-        "destructive": True,
     }
 
 
@@ -5392,3 +5391,8 @@ CAPABILITIES = [
         ["course_id", "q"],
     ),
 ]
+
+from annotations import ANNOTATIONS
+from clawband_connector import annotations as _annotations
+
+CAPABILITIES = _annotations.apply(CAPABILITIES, ANNOTATIONS)

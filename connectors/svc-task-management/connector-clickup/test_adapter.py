@@ -2190,7 +2190,7 @@ class TestCapabilityDeclarations:
                 assert len(desc) <= 100, f"{cap['capability_id']}.{name} too long"
                 assert "—" not in desc and "–" not in desc
 
-    def test_mutations_marked_destructive(self):
+    def test_mutations_are_not_read(self):
         prefixes = (
             "create_",
             "update_",
@@ -2212,7 +2212,7 @@ class TestCapabilityDeclarations:
         for cap in self._caps():
             verb = cap["capability_id"].split(".", 1)[1]
             if verb.startswith(prefixes):
-                assert cap.get("destructive") is True, cap["capability_id"]
+                assert cap["effect"] != "read", cap["capability_id"]
 
 
 class TestWebhookList:

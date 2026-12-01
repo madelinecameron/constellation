@@ -10,8 +10,7 @@ ElastiCache, API Gateway v2, AWS Backup and EFS.
 AWS uses an API-key (access_key_id + secret_access_key) auth flow (FlowAPIKey)
 with no OAuth scopes. ``required_scopes`` and ``scope_options`` are left empty
 everywhere; the IAM policy on the key and capability-level grants are the
-permissioning levers. Every capability that creates, changes, deletes, sends
-or launches something is marked ``destructive``.
+permissioning levers. Effects and scopes are applied from ``annotations.py``.
 """
 
 CAPABILITIES = [
@@ -122,7 +121,6 @@ CAPABILITIES = [
     {
         "capability_id": "aws.ec2.start_instance",
         "provider": "aws",
-        "destructive": True,
         "description": "Start a stopped EC2 instance",
         "parameter_schema": {
             "type": "object",
@@ -134,7 +132,6 @@ CAPABILITIES = [
     {
         "capability_id": "aws.ec2.stop_instance",
         "provider": "aws",
-        "destructive": True,
         "description": "Stop a running EC2 instance",
         "parameter_schema": {
             "type": "object",
@@ -171,7 +168,6 @@ CAPABILITIES = [
     {
         "capability_id": "aws.lambda.invoke",
         "provider": "aws",
-        "destructive": True,
         "description": "Invoke a Lambda function synchronously or asynchronously",
         "parameter_schema": {
             "type": "object",
@@ -298,7 +294,6 @@ CAPABILITIES = [
         "capability_id": "aws.s3.create_bucket",
         "provider": "aws",
         "description": "Create a new S3 bucket. Destructive.",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -329,7 +324,6 @@ CAPABILITIES = [
         "capability_id": "aws.ec2.reboot_instance",
         "provider": "aws",
         "description": "Reboot an EC2 instance. Destructive.",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -395,7 +389,6 @@ CAPABILITIES = [
         "capability_id": "aws.ec2.create_snapshot",
         "provider": "aws",
         "description": "Create an EBS snapshot of a volume. Destructive.",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -449,7 +442,6 @@ CAPABILITIES = [
         "capability_id": "aws.rds.start_db_instance",
         "provider": "aws",
         "description": "Start a stopped RDS instance. Destructive.",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -466,7 +458,6 @@ CAPABILITIES = [
         "capability_id": "aws.rds.stop_db_instance",
         "provider": "aws",
         "description": "Stop a running RDS instance. Destructive.",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -483,7 +474,6 @@ CAPABILITIES = [
         "capability_id": "aws.rds.create_db_snapshot",
         "provider": "aws",
         "description": "Take a snapshot of an RDS instance. Destructive.",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -731,7 +721,6 @@ CAPABILITIES = [
         "capability_id": "aws.s3.put_bucket_versioning",
         "provider": "aws",
         "description": "Enable or suspend versioning on an S3 bucket",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -961,7 +950,6 @@ CAPABILITIES = [
         "capability_id": "aws.s3.put_public_access_block",
         "provider": "aws",
         "description": "Set the public access block on an S3 bucket; every flag defaults to true",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -1766,7 +1754,6 @@ CAPABILITIES = [
         "capability_id": "aws.ec2.run_instances",
         "provider": "aws",
         "description": "Launch one or more EC2 instances from an AMI",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -1826,7 +1813,6 @@ CAPABILITIES = [
         "capability_id": "aws.ec2.create_tags",
         "provider": "aws",
         "description": "Add or overwrite tags on EC2 resources",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -1872,7 +1858,6 @@ CAPABILITIES = [
         "capability_id": "aws.ec2.create_security_group",
         "provider": "aws",
         "description": "Create a security group in a VPC",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -1921,7 +1906,6 @@ CAPABILITIES = [
         "capability_id": "aws.ec2.authorize_security_group_ingress",
         "provider": "aws",
         "description": "Add inbound rules to a security group",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -1967,7 +1951,6 @@ CAPABILITIES = [
         "capability_id": "aws.ec2.authorize_security_group_egress",
         "provider": "aws",
         "description": "Add outbound rules to a security group",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -2013,7 +1996,6 @@ CAPABILITIES = [
         "capability_id": "aws.ec2.create_volume",
         "provider": "aws",
         "description": "Create an EBS volume",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -2079,7 +2061,6 @@ CAPABILITIES = [
         "capability_id": "aws.ec2.attach_volume",
         "provider": "aws",
         "description": "Attach an EBS volume to an instance",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -2106,7 +2087,6 @@ CAPABILITIES = [
         "capability_id": "aws.ec2.detach_volume",
         "provider": "aws",
         "description": "Detach an EBS volume from its instance",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -2146,7 +2126,6 @@ CAPABILITIES = [
         "capability_id": "aws.ec2.allocate_address",
         "provider": "aws",
         "description": "Allocate a new Elastic IP address in the VPC scope",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -2181,7 +2160,6 @@ CAPABILITIES = [
         "capability_id": "aws.ec2.associate_address",
         "provider": "aws",
         "description": "Associate an Elastic IP with an instance or network interface",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -2213,7 +2191,6 @@ CAPABILITIES = [
         "capability_id": "aws.ec2.disassociate_address",
         "provider": "aws",
         "description": "Disassociate an Elastic IP from its instance",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -2230,7 +2207,6 @@ CAPABILITIES = [
         "capability_id": "aws.ec2.import_key_pair",
         "provider": "aws",
         "description": "Import an existing public key as an EC2 key pair",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -2271,7 +2247,6 @@ CAPABILITIES = [
         "capability_id": "aws.ec2.create_image",
         "provider": "aws",
         "description": "Create an AMI from an EC2 instance",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -2321,7 +2296,6 @@ CAPABILITIES = [
         "capability_id": "aws.ec2.modify_instance_type",
         "provider": "aws",
         "description": "Change the instance type of a stopped EC2 instance",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -2421,7 +2395,6 @@ CAPABILITIES = [
         "capability_id": "aws.lambda.create_function",
         "provider": "aws",
         "description": "Create a Lambda function from a zip, an S3 object or a container image",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -2524,7 +2497,6 @@ CAPABILITIES = [
         "capability_id": "aws.lambda.publish_version",
         "provider": "aws",
         "description": "Publish the current code and settings of a Lambda function as a new version",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -2605,7 +2577,6 @@ CAPABILITIES = [
         "capability_id": "aws.lambda.create_alias",
         "provider": "aws",
         "description": "Create an alias that points to a Lambda function version",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -2629,7 +2600,6 @@ CAPABILITIES = [
         "capability_id": "aws.lambda.update_alias",
         "provider": "aws",
         "description": "Point a Lambda alias at a different version",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -2708,7 +2678,6 @@ CAPABILITIES = [
         "capability_id": "aws.lambda.put_function_concurrency",
         "provider": "aws",
         "description": "Set reserved concurrency for a Lambda function",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -2811,7 +2780,6 @@ CAPABILITIES = [
         "capability_id": "aws.lambda.tag_resource",
         "provider": "aws",
         "description": "Add or overwrite tags on a Lambda function",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -3232,7 +3200,6 @@ CAPABILITIES = [
         "capability_id": "aws.iam.attach_role_policy",
         "provider": "aws",
         "description": "Attach a managed policy to an IAM role",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -3278,7 +3245,6 @@ CAPABILITIES = [
         "capability_id": "aws.iam.attach_user_policy",
         "provider": "aws",
         "description": "Attach a managed policy to an IAM user",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -3324,7 +3290,6 @@ CAPABILITIES = [
         "capability_id": "aws.iam.create_role",
         "provider": "aws",
         "description": "Create an IAM role with a trust policy",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -3376,7 +3341,6 @@ CAPABILITIES = [
         "capability_id": "aws.iam.create_user",
         "provider": "aws",
         "description": "Create an IAM user without console password or access keys",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -3414,7 +3378,6 @@ CAPABILITIES = [
         "capability_id": "aws.iam.add_user_to_group",
         "provider": "aws",
         "description": "Add an IAM user to a group",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -3460,7 +3423,6 @@ CAPABILITIES = [
         "capability_id": "aws.iam.update_access_key",
         "provider": "aws",
         "description": "Activate or deactivate an IAM access key",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -3509,7 +3471,6 @@ CAPABILITIES = [
         "capability_id": "aws.iam.create_policy",
         "provider": "aws",
         "description": "Create a customer managed IAM policy",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -3663,7 +3624,6 @@ CAPABILITIES = [
         "capability_id": "aws.logs.create_log_group",
         "provider": "aws",
         "description": "Create a CloudWatch log group",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -4046,7 +4006,6 @@ CAPABILITIES = [
         "capability_id": "aws.cloudwatch.put_metric_alarm",
         "provider": "aws",
         "description": "Create or replace a CloudWatch metric alarm",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -4169,7 +4128,6 @@ CAPABILITIES = [
         "capability_id": "aws.cloudwatch.set_alarm_state",
         "provider": "aws",
         "description": "Temporarily force a CloudWatch alarm into a state to test its actions",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -4196,7 +4154,6 @@ CAPABILITIES = [
         "capability_id": "aws.cloudwatch.enable_alarm_actions",
         "provider": "aws",
         "description": "Enable notifications and actions for CloudWatch alarms",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -4215,7 +4172,6 @@ CAPABILITIES = [
         "capability_id": "aws.cloudwatch.disable_alarm_actions",
         "provider": "aws",
         "description": "Disable notifications and actions for CloudWatch alarms",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -4234,7 +4190,6 @@ CAPABILITIES = [
         "capability_id": "aws.cloudwatch.put_metric_data",
         "provider": "aws",
         "description": "Publish custom metric datapoints to CloudWatch",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -4333,7 +4288,6 @@ CAPABILITIES = [
         "capability_id": "aws.rds.reboot_db_instance",
         "provider": "aws",
         "description": "Reboot an RDS DB instance",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -4433,7 +4387,6 @@ CAPABILITIES = [
         "capability_id": "aws.rds.start_db_cluster",
         "provider": "aws",
         "description": "Start a stopped Aurora DB cluster",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -4451,7 +4404,6 @@ CAPABILITIES = [
         "capability_id": "aws.rds.stop_db_cluster",
         "provider": "aws",
         "description": "Stop a running Aurora DB cluster",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -4469,7 +4421,6 @@ CAPABILITIES = [
         "capability_id": "aws.rds.create_db_cluster_snapshot",
         "provider": "aws",
         "description": "Take a snapshot of a DB cluster",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -4522,7 +4473,6 @@ CAPABILITIES = [
         "capability_id": "aws.rds.modify_db_instance",
         "provider": "aws",
         "description": "Change the class, storage, backups, Multi-AZ or protection of an RDS instance",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -4664,7 +4614,6 @@ CAPABILITIES = [
         "capability_id": "aws.rds.restore_db_instance_from_db_snapshot",
         "provider": "aws",
         "description": "Create a new RDS instance from a DB snapshot",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -4726,7 +4675,6 @@ CAPABILITIES = [
         "capability_id": "aws.route53.create_hosted_zone",
         "provider": "aws",
         "description": "Create a public or private Route 53 hosted zone",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -4828,7 +4776,6 @@ CAPABILITIES = [
         "capability_id": "aws.route53.create_health_check",
         "provider": "aws",
         "description": "Create a Route 53 health check for an endpoint",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -5020,7 +4967,6 @@ CAPABILITIES = [
         "capability_id": "aws.dynamodb.update_item",
         "provider": "aws",
         "description": "Update attributes of a DynamoDB item with an update expression",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -5233,7 +5179,6 @@ CAPABILITIES = [
         "capability_id": "aws.dynamodb.create_table",
         "provider": "aws",
         "description": "Create a DynamoDB table; on-demand billing unless throughput is given",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -5364,7 +5309,6 @@ CAPABILITIES = [
         "capability_id": "aws.dynamodb.create_backup",
         "provider": "aws",
         "description": "Create an on-demand backup of a DynamoDB table",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -5450,7 +5394,6 @@ CAPABILITIES = [
         "capability_id": "aws.sqs.send_message",
         "provider": "aws",
         "description": "Send a message to an SQS queue",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -5490,7 +5433,6 @@ CAPABILITIES = [
         "capability_id": "aws.sqs.receive_message",
         "provider": "aws",
         "description": "Receive messages from an SQS queue; they are hidden until the visibility timeout",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -5553,7 +5495,6 @@ CAPABILITIES = [
         "capability_id": "aws.sqs.change_message_visibility",
         "provider": "aws",
         "description": "Change how long a received SQS message stays hidden",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -5599,7 +5540,6 @@ CAPABILITIES = [
         "capability_id": "aws.sqs.create_queue",
         "provider": "aws",
         "description": "Create an SQS queue; names ending in .fifo create a FIFO queue",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -5713,7 +5653,6 @@ CAPABILITIES = [
         "capability_id": "aws.sns.publish",
         "provider": "aws",
         "description": "Publish a message to an SNS topic or platform endpoint",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -5755,7 +5694,6 @@ CAPABILITIES = [
         "capability_id": "aws.sns.create_topic",
         "provider": "aws",
         "description": "Create an SNS topic; names ending in .fifo create a FIFO topic",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -5797,7 +5735,6 @@ CAPABILITIES = [
         "capability_id": "aws.sns.subscribe",
         "provider": "aws",
         "description": "Subscribe an endpoint to an SNS topic",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -5951,7 +5888,6 @@ CAPABILITIES = [
         "capability_id": "aws.ecs.update_service",
         "provider": "aws",
         "description": "Scale an ECS service, change its task definition or force a new deployment",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -6050,7 +5986,6 @@ CAPABILITIES = [
         "capability_id": "aws.ecs.run_task",
         "provider": "aws",
         "description": "Start tasks from an ECS task definition",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -6106,7 +6041,6 @@ CAPABILITIES = [
         "capability_id": "aws.ecs.stop_task",
         "provider": "aws",
         "description": "Stop a running ECS task",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -6346,7 +6280,6 @@ CAPABILITIES = [
         "capability_id": "aws.cloudformation.create_stack",
         "provider": "aws",
         "description": "Create a CloudFormation stack from a template",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -6596,7 +6529,6 @@ CAPABILITIES = [
         "capability_id": "aws.secretsmanager.create_secret",
         "provider": "aws",
         "description": "Create a Secrets Manager secret",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -6666,7 +6598,6 @@ CAPABILITIES = [
         "capability_id": "aws.secretsmanager.update_secret",
         "provider": "aws",
         "description": "Change a secret's description or encryption key",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -6717,7 +6648,6 @@ CAPABILITIES = [
         "capability_id": "aws.secretsmanager.restore_secret",
         "provider": "aws",
         "description": "Cancel the scheduled deletion of a secret",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -6735,7 +6665,6 @@ CAPABILITIES = [
         "capability_id": "aws.secretsmanager.rotate_secret",
         "provider": "aws",
         "description": "Configure rotation for a secret and optionally rotate it now",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -6777,7 +6706,6 @@ CAPABILITIES = [
         "capability_id": "aws.secretsmanager.cancel_rotate_secret",
         "provider": "aws",
         "description": "Turn off automatic rotation for a secret",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -6856,7 +6784,6 @@ CAPABILITIES = [
         "capability_id": "aws.secretsmanager.tag_resource",
         "provider": "aws",
         "description": "Add or overwrite tags on a secret",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -6966,7 +6893,6 @@ CAPABILITIES = [
         "capability_id": "aws.kms.create_key",
         "provider": "aws",
         "description": "Create a customer managed KMS key",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -7006,7 +6932,6 @@ CAPABILITIES = [
         "capability_id": "aws.kms.enable_key",
         "provider": "aws",
         "description": "Enable a disabled KMS key",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -7024,7 +6949,6 @@ CAPABILITIES = [
         "capability_id": "aws.kms.disable_key",
         "provider": "aws",
         "description": "Disable a KMS key so it cannot be used",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -7066,7 +6990,6 @@ CAPABILITIES = [
         "capability_id": "aws.kms.cancel_key_deletion",
         "provider": "aws",
         "description": "Cancel the scheduled deletion of a KMS key; it stays disabled",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -7084,7 +7007,6 @@ CAPABILITIES = [
         "capability_id": "aws.kms.create_alias",
         "provider": "aws",
         "description": "Create an alias for a KMS key",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -7106,7 +7028,6 @@ CAPABILITIES = [
         "capability_id": "aws.kms.update_alias",
         "provider": "aws",
         "description": "Point an existing alias at a different KMS key",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -7162,7 +7083,6 @@ CAPABILITIES = [
         "capability_id": "aws.kms.enable_key_rotation",
         "provider": "aws",
         "description": "Turn on automatic rotation for a symmetric KMS key",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -7186,7 +7106,6 @@ CAPABILITIES = [
         "capability_id": "aws.kms.disable_key_rotation",
         "provider": "aws",
         "description": "Turn off automatic rotation for a KMS key",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -7301,7 +7220,6 @@ CAPABILITIES = [
         "capability_id": "aws.kms.tag_resource",
         "provider": "aws",
         "description": "Add or overwrite tags on a KMS key",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -7416,7 +7334,6 @@ CAPABILITIES = [
         "capability_id": "aws.ecr.create_repository",
         "provider": "aws",
         "description": "Create an ECR repository",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -7689,7 +7606,6 @@ CAPABILITIES = [
         "capability_id": "aws.ecr.put_image_tag_mutability",
         "provider": "aws",
         "description": "Allow or block overwriting image tags in an ECR repository",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -7712,7 +7628,6 @@ CAPABILITIES = [
         "capability_id": "aws.ecr.put_image_scanning_configuration",
         "provider": "aws",
         "description": "Turn scan on push on or off for an ECR repository",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -7734,7 +7649,6 @@ CAPABILITIES = [
         "capability_id": "aws.ecr.start_image_scan",
         "provider": "aws",
         "description": "Start a vulnerability scan of one ECR image",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -7811,7 +7725,6 @@ CAPABILITIES = [
         "capability_id": "aws.ecr.tag_resource",
         "provider": "aws",
         "description": "Add or overwrite tags on an ECR repository",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -8208,7 +8121,6 @@ CAPABILITIES = [
         "capability_id": "aws.ssm.cancel_command",
         "provider": "aws",
         "description": "Cancel a running Run Command invocation",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -8371,7 +8283,6 @@ CAPABILITIES = [
         "capability_id": "aws.ssm.stop_automation_execution",
         "provider": "aws",
         "description": "Stop a running Automation execution",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -8433,7 +8344,6 @@ CAPABILITIES = [
         "capability_id": "aws.cloudfront.set_distribution_enabled",
         "provider": "aws",
         "description": "Enable or disable a CloudFront distribution",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -8473,7 +8383,6 @@ CAPABILITIES = [
         "capability_id": "aws.cloudfront.create_invalidation",
         "provider": "aws",
         "description": "Invalidate cached paths on a CloudFront distribution",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -8638,7 +8547,6 @@ CAPABILITIES = [
         "capability_id": "aws.cloudfront.tag_resource",
         "provider": "aws",
         "description": "Add or overwrite tags on a CloudFront distribution",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -8743,7 +8651,6 @@ CAPABILITIES = [
         "capability_id": "aws.acm.request_certificate",
         "provider": "aws",
         "description": "Request a public ACM certificate for one or more domains",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -8804,7 +8711,6 @@ CAPABILITIES = [
         "capability_id": "aws.acm.renew_certificate",
         "provider": "aws",
         "description": "Start renewal of an eligible private ACM certificate",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -8822,7 +8728,6 @@ CAPABILITIES = [
         "capability_id": "aws.acm.resend_validation_email",
         "provider": "aws",
         "description": "Resend the validation email for an ACM certificate domain",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -8865,7 +8770,6 @@ CAPABILITIES = [
         "capability_id": "aws.acm.add_tags_to_certificate",
         "provider": "aws",
         "description": "Add or overwrite tags on an ACM certificate",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -9067,7 +8971,6 @@ CAPABILITIES = [
         "capability_id": "aws.elbv2.register_targets",
         "provider": "aws",
         "description": "Add targets to a target group",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -9131,7 +9034,6 @@ CAPABILITIES = [
         "capability_id": "aws.elbv2.create_target_group",
         "provider": "aws",
         "description": "Create a target group for a load balancer",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -9210,7 +9112,6 @@ CAPABILITIES = [
         "capability_id": "aws.elbv2.modify_target_group",
         "provider": "aws",
         "description": "Change the health check settings of a target group",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -9281,7 +9182,6 @@ CAPABILITIES = [
         "capability_id": "aws.elbv2.modify_listener_default_target",
         "provider": "aws",
         "description": "Point a listener's default action at a target group",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -9321,7 +9221,6 @@ CAPABILITIES = [
         "capability_id": "aws.elbv2.add_tags",
         "provider": "aws",
         "description": "Add or overwrite tags on load balancers or target groups",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -9424,7 +9323,6 @@ CAPABILITIES = [
         "capability_id": "aws.autoscaling.update_auto_scaling_group",
         "provider": "aws",
         "description": "Change an Auto Scaling group's size limits, launch template or health checks",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -9481,7 +9379,6 @@ CAPABILITIES = [
         "capability_id": "aws.autoscaling.set_desired_capacity",
         "provider": "aws",
         "description": "Scale an Auto Scaling group to a set number of instances",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -9529,7 +9426,6 @@ CAPABILITIES = [
         "capability_id": "aws.autoscaling.set_instance_protection",
         "provider": "aws",
         "description": "Turn scale-in protection on or off for instances in a group",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -9561,7 +9457,6 @@ CAPABILITIES = [
         "capability_id": "aws.autoscaling.enter_standby",
         "provider": "aws",
         "description": "Move instances in a group to Standby so they stop getting traffic",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -9593,7 +9488,6 @@ CAPABILITIES = [
         "capability_id": "aws.autoscaling.exit_standby",
         "provider": "aws",
         "description": "Return Standby instances in a group to service",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -9643,7 +9537,6 @@ CAPABILITIES = [
         "capability_id": "aws.autoscaling.start_instance_refresh",
         "provider": "aws",
         "description": "Start a rolling replacement of the instances in a group",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -9703,7 +9596,6 @@ CAPABILITIES = [
         "capability_id": "aws.autoscaling.cancel_instance_refresh",
         "provider": "aws",
         "description": "Cancel the running instance refresh of a group",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -9721,7 +9613,6 @@ CAPABILITIES = [
         "capability_id": "aws.autoscaling.suspend_processes",
         "provider": "aws",
         "description": "Pause Auto Scaling processes such as Launch or HealthCheck for a group",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -9757,7 +9648,6 @@ CAPABILITIES = [
         "capability_id": "aws.autoscaling.resume_processes",
         "provider": "aws",
         "description": "Resume suspended Auto Scaling processes for a group",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -9819,7 +9709,6 @@ CAPABILITIES = [
         "capability_id": "aws.autoscaling.execute_policy",
         "provider": "aws",
         "description": "Run a scaling policy now",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -9871,7 +9760,6 @@ CAPABILITIES = [
         "capability_id": "aws.autoscaling.put_scheduled_update_group_action",
         "provider": "aws",
         "description": "Create or replace a scheduled scaling action",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -9985,7 +9873,6 @@ CAPABILITIES = [
         "capability_id": "aws.stepfunctions.create_state_machine",
         "provider": "aws",
         "description": "Create a Step Functions state machine",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -10065,7 +9952,6 @@ CAPABILITIES = [
         "capability_id": "aws.stepfunctions.start_execution",
         "provider": "aws",
         "description": "Start a state machine execution; the name makes retries idempotent",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -10092,7 +9978,6 @@ CAPABILITIES = [
         "capability_id": "aws.stepfunctions.stop_execution",
         "provider": "aws",
         "description": "Stop a running state machine execution",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -10227,7 +10112,6 @@ CAPABILITIES = [
         "capability_id": "aws.stepfunctions.send_task_success",
         "provider": "aws",
         "description": "Report that a waiting callback task succeeded",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -10249,7 +10133,6 @@ CAPABILITIES = [
         "capability_id": "aws.stepfunctions.send_task_failure",
         "provider": "aws",
         "description": "Report that a waiting callback task failed",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -10269,7 +10152,6 @@ CAPABILITIES = [
         "capability_id": "aws.stepfunctions.send_task_heartbeat",
         "provider": "aws",
         "description": "Tell Step Functions a callback task is still working",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -10303,7 +10185,6 @@ CAPABILITIES = [
         "capability_id": "aws.stepfunctions.tag_resource",
         "provider": "aws",
         "description": "Add or overwrite tags on a state machine or activity",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -10389,7 +10270,6 @@ CAPABILITIES = [
         "capability_id": "aws.events.create_event_bus",
         "provider": "aws",
         "description": "Create a custom EventBridge event bus",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -10486,7 +10366,6 @@ CAPABILITIES = [
         "capability_id": "aws.events.put_rule",
         "provider": "aws",
         "description": "Create or update an EventBridge rule with a pattern or schedule",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -10555,7 +10434,6 @@ CAPABILITIES = [
         "capability_id": "aws.events.enable_rule",
         "provider": "aws",
         "description": "Enable an EventBridge rule",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -10578,7 +10456,6 @@ CAPABILITIES = [
         "capability_id": "aws.events.disable_rule",
         "provider": "aws",
         "description": "Disable an EventBridge rule so it stops matching events",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -10633,7 +10510,6 @@ CAPABILITIES = [
         "capability_id": "aws.events.put_targets",
         "provider": "aws",
         "description": "Add or update targets on an EventBridge rule",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -10705,7 +10581,6 @@ CAPABILITIES = [
         "capability_id": "aws.events.put_events",
         "provider": "aws",
         "description": "Send up to 10 custom events to EventBridge",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -10821,7 +10696,6 @@ CAPABILITIES = [
         "capability_id": "aws.eks.update_nodegroup_config",
         "provider": "aws",
         "description": "Change the size limits or labels of a managed node group",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -11161,7 +11035,6 @@ CAPABILITIES = [
         "capability_id": "aws.eks.tag_resource",
         "provider": "aws",
         "description": "Add or overwrite tags on an EKS cluster or node group",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -11543,7 +11416,6 @@ CAPABILITIES = [
         "capability_id": "aws.cloudtrail.create_trail",
         "provider": "aws",
         "description": "Create a CloudTrail trail that delivers logs to an S3 bucket",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -11609,7 +11481,6 @@ CAPABILITIES = [
         "capability_id": "aws.cloudtrail.start_logging",
         "provider": "aws",
         "description": "Start recording events on a CloudTrail trail",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -11627,7 +11498,6 @@ CAPABILITIES = [
         "capability_id": "aws.cloudtrail.stop_logging",
         "provider": "aws",
         "description": "Stop recording events on a CloudTrail trail",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -11710,7 +11580,6 @@ CAPABILITIES = [
         "capability_id": "aws.kinesis.create_stream",
         "provider": "aws",
         "description": "Create a Kinesis data stream",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -11759,7 +11628,6 @@ CAPABILITIES = [
         "capability_id": "aws.kinesis.update_shard_count",
         "provider": "aws",
         "description": "Scale a provisioned Kinesis stream to a new shard count",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -11782,7 +11650,6 @@ CAPABILITIES = [
         "capability_id": "aws.kinesis.put_record",
         "provider": "aws",
         "description": "Write one record to a Kinesis stream",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -11978,7 +11845,6 @@ CAPABILITIES = [
         "capability_id": "aws.athena.start_query_execution",
         "provider": "aws",
         "description": "Run a SQL query in Athena; queries are billed by data scanned",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -12061,7 +11927,6 @@ CAPABILITIES = [
         "capability_id": "aws.athena.stop_query_execution",
         "provider": "aws",
         "description": "Cancel a running Athena query",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -12189,7 +12054,6 @@ CAPABILITIES = [
         "capability_id": "aws.codebuild.start_build",
         "provider": "aws",
         "description": "Start a CodeBuild build for a project",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -12246,7 +12110,6 @@ CAPABILITIES = [
         "capability_id": "aws.codebuild.stop_build",
         "provider": "aws",
         "description": "Stop a running CodeBuild build",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -12263,7 +12126,6 @@ CAPABILITIES = [
         "capability_id": "aws.codebuild.retry_build",
         "provider": "aws",
         "description": "Start a new CodeBuild build with the same settings as an earlier one",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -12389,7 +12251,6 @@ CAPABILITIES = [
         "capability_id": "aws.codepipeline.start_pipeline_execution",
         "provider": "aws",
         "description": "Start a pipeline run from the latest source revision",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -12412,7 +12273,6 @@ CAPABILITIES = [
         "capability_id": "aws.codepipeline.stop_pipeline_execution",
         "provider": "aws",
         "description": "Stop a running pipeline execution",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -12442,7 +12302,6 @@ CAPABILITIES = [
         "capability_id": "aws.codepipeline.retry_stage_execution",
         "provider": "aws",
         "description": "Retry a failed stage in a pipeline execution",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -12473,7 +12332,6 @@ CAPABILITIES = [
         "capability_id": "aws.codepipeline.enable_stage_transition",
         "provider": "aws",
         "description": "Allow revisions to flow into or out of a pipeline stage again",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -12500,7 +12358,6 @@ CAPABILITIES = [
         "capability_id": "aws.codepipeline.disable_stage_transition",
         "provider": "aws",
         "description": "Block revisions from flowing into or out of a pipeline stage",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -12578,7 +12435,6 @@ CAPABILITIES = [
         "capability_id": "aws.ses.create_email_identity",
         "provider": "aws",
         "description": "Start verifying an email address or domain for sending with SES",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -12623,7 +12479,6 @@ CAPABILITIES = [
         "capability_id": "aws.ses.send_email",
         "provider": "aws",
         "description": "Send an email through SES from a verified identity",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -12722,7 +12577,6 @@ CAPABILITIES = [
         "capability_id": "aws.ses.put_suppressed_destination",
         "provider": "aws",
         "description": "Add an address to the SES suppression list so mail is not sent to it",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -12856,7 +12710,6 @@ CAPABILITIES = [
         "capability_id": "aws.elasticache.create_snapshot",
         "provider": "aws",
         "description": "Back up an ElastiCache replication group or cluster",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -12903,7 +12756,6 @@ CAPABILITIES = [
         "capability_id": "aws.elasticache.reboot_cache_cluster",
         "provider": "aws",
         "description": "Reboot nodes in an ElastiCache cluster; cached data may be lost",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -12926,7 +12778,6 @@ CAPABILITIES = [
         "capability_id": "aws.elasticache.test_failover",
         "provider": "aws",
         "description": "Fail over the primary of a node group to test resilience",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -13141,7 +12992,6 @@ CAPABILITIES = [
         "capability_id": "aws.apigatewayv2.create_deployment",
         "provider": "aws",
         "description": "Deploy the current routes of an API, optionally to a stage",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -13297,7 +13147,6 @@ CAPABILITIES = [
         "capability_id": "aws.backup.start_backup_job",
         "provider": "aws",
         "description": "Start an on-demand AWS Backup job for one resource",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -13338,7 +13187,6 @@ CAPABILITIES = [
         "capability_id": "aws.backup.stop_backup_job",
         "provider": "aws",
         "description": "Cancel a running AWS Backup job",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -13466,7 +13314,6 @@ CAPABILITIES = [
         "capability_id": "aws.efs.create_file_system",
         "provider": "aws",
         "description": "Create an EFS file system",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -13529,7 +13376,6 @@ CAPABILITIES = [
         "capability_id": "aws.sqs.set_queue_attributes",
         "provider": "aws",
         "description": "Change SQS queue settings such as visibility timeout, retention or redrive policy",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -13552,7 +13398,6 @@ CAPABILITIES = [
         "capability_id": "aws.lambda.add_permission",
         "provider": "aws",
         "description": "Grant a service or account permission to invoke a Lambda function",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -13694,7 +13539,6 @@ CAPABILITIES = [
         "capability_id": "aws.ecs.register_task_definition",
         "provider": "aws",
         "description": "Register a new ECS task definition revision, such as one with a new image",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -13748,7 +13592,6 @@ CAPABILITIES = [
         "capability_id": "aws.cloudformation.create_change_set",
         "provider": "aws",
         "description": "Create a CloudFormation change set to preview stack changes before applying",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -13911,7 +13754,6 @@ CAPABILITIES = [
         "capability_id": "aws.rds.create_db_instance",
         "provider": "aws",
         "description": "Create an RDS DB instance; the master password is kept in Secrets Manager",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -14062,7 +13904,6 @@ CAPABILITIES = [
         "capability_id": "aws.sqs.send_message_batch",
         "provider": "aws",
         "description": "Send up to 10 messages to an SQS queue in one call",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -14156,7 +13997,6 @@ CAPABILITIES = [
         "capability_id": "aws.logs.create_log_stream",
         "provider": "aws",
         "description": "Create a log stream in a CloudWatch log group",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -14178,7 +14018,6 @@ CAPABILITIES = [
         "capability_id": "aws.logs.put_log_events",
         "provider": "aws",
         "description": "Write events to a CloudWatch log stream",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -14218,3 +14057,8 @@ CAPABILITIES = [
         "required_scopes": [],
     },
 ]
+
+from annotations import ANNOTATIONS
+from clawband_connector import annotations as _annotations
+
+CAPABILITIES = _annotations.apply(CAPABILITIES, ANNOTATIONS)

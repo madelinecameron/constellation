@@ -1604,10 +1604,10 @@ class TestCapabilityDeclarations:
             assert rule_id["x-enum-value-path"] == "$.rules[*].id"
             assert "calendar_id" in cap["parameter_schema"]["properties"]
 
-    def test_writes_are_destructive(self):
+    def test_only_lookups_are_reads(self):
         from capabilities import CAPABILITIES
 
-        reads = {c["capability_id"] for c in CAPABILITIES if not c.get("destructive")}
+        reads = {c["capability_id"] for c in CAPABILITIES if c["effect"] == "read"}
         for cid in reads:
             verb = cid.split(".", 1)[1].split("_", 1)[0]
             assert verb in {"list", "get", "free", "events"}, cid

@@ -183,6 +183,7 @@ _DATETIME_PROPERTY = {
 
 _CALENDAR_ID = {
     "type": "string",
+    "description": "Calendar ID from list_calendars.",
     "x-enum-from": "outlook_calendar.list_calendars",
 }
 
@@ -218,11 +219,6 @@ _CATEGORY_ID = {
 _TIMEZONE = {
     "type": "string",
     "description": "IANA or Windows time zone name for datetimes, e.g. Europe/Copenhagen.",
-}
-
-_OPTIONAL_CALENDAR_ID = {
-    **_CALENDAR_ID,
-    "description": "Calendar ID from list_calendars. Omit to use the default calendar.",
 }
 
 _TOP = {
@@ -315,7 +311,7 @@ _SHARED_USER_ID = {
 
 _SHARED_CALENDAR_ID = {
     "type": "string",
-    "description": "Calendar ID from list_shared_calendars. Omit to use the owner's default calendar.",
+    "description": "Calendar ID from list_shared_calendars.",
     "x-enum-from": "outlook_calendar.list_shared_calendars",
 }
 
@@ -482,6 +478,7 @@ CAPABILITIES = [
                 "select": {"type": "string"},
                 "timezone": {"type": "string"},
             },
+            "required": ["calendar_id"],
         },
         "required_scopes": _READ,
         "scope_options": _SCOPE_OPTIONS,
@@ -505,7 +502,7 @@ CAPABILITIES = [
                 "select": {"type": "string"},
                 "timezone": {"type": "string"},
             },
-            "required": ["start_datetime", "end_datetime"],
+            "required": ["calendar_id", "start_datetime", "end_datetime"],
         },
         "required_scopes": _READ,
         "scope_options": _SCOPE_OPTIONS,
@@ -529,7 +526,6 @@ CAPABILITIES = [
         "capability_id": "outlook_calendar.create_event",
         "provider": "outlook_calendar",
         "description": "Create a calendar event",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -591,7 +587,7 @@ CAPABILITIES = [
                     "description": "Client-chosen unique key so a retried create does not duplicate the event.",
                 },
             },
-            "required": ["subject", "start_datetime", "end_datetime"],
+            "required": ["calendar_id", "subject", "start_datetime", "end_datetime"],
         },
         "required_scopes": _RW,
         "scope_options": _SCOPE_OPTIONS,
@@ -600,7 +596,6 @@ CAPABILITIES = [
         "capability_id": "outlook_calendar.update_event",
         "provider": "outlook_calendar",
         "description": "Patch fields on an existing event",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -644,7 +639,6 @@ CAPABILITIES = [
         "capability_id": "outlook_calendar.respond_event",
         "provider": "outlook_calendar",
         "description": "Accept, tentatively accept, or decline an invitation",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -727,7 +721,6 @@ CAPABILITIES = [
         "capability_id": "outlook_calendar.forward_event",
         "provider": "outlook_calendar",
         "description": "Forward an existing event to additional recipients",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -828,7 +821,6 @@ CAPABILITIES = [
         "capability_id": "outlook_calendar.dismiss_reminder",
         "provider": "outlook_calendar",
         "description": "Dismiss the reminder for an event",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -846,7 +838,6 @@ CAPABILITIES = [
         "capability_id": "outlook_calendar.snooze_reminder",
         "provider": "outlook_calendar",
         "description": "Snooze an event reminder until a new time",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -894,8 +885,9 @@ CAPABILITIES = [
         "parameter_schema": {
             "type": "object",
             "properties": {
-                "calendar_id": _OPTIONAL_CALENDAR_ID,
+                "calendar_id": _CALENDAR_ID,
             },
+            "required": ["calendar_id"],
         },
         "required_scopes": _READ,
         "scope_options": _SCOPE_OPTIONS,
@@ -904,7 +896,6 @@ CAPABILITIES = [
         "capability_id": "outlook_calendar.create_calendar",
         "provider": "outlook_calendar",
         "description": "Create a new calendar",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -927,7 +918,6 @@ CAPABILITIES = [
         "capability_id": "outlook_calendar.update_calendar",
         "provider": "outlook_calendar",
         "description": "Rename, recolor, or set a calendar as default",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -1033,7 +1023,6 @@ CAPABILITIES = [
         "capability_id": "outlook_calendar.create_calendar_group",
         "provider": "outlook_calendar",
         "description": "Create a calendar group",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -1051,7 +1040,6 @@ CAPABILITIES = [
         "capability_id": "outlook_calendar.update_calendar_group",
         "provider": "outlook_calendar",
         "description": "Rename a calendar group",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -1103,8 +1091,9 @@ CAPABILITIES = [
         "parameter_schema": {
             "type": "object",
             "properties": {
-                "calendar_id": _OPTIONAL_CALENDAR_ID,
+                "calendar_id": _CALENDAR_ID,
             },
+            "required": ["calendar_id"],
         },
         "required_scopes": _READ,
         "scope_options": _SCOPE_OPTIONS,
@@ -1116,10 +1105,10 @@ CAPABILITIES = [
         "parameter_schema": {
             "type": "object",
             "properties": {
-                "calendar_id": _OPTIONAL_CALENDAR_ID,
+                "calendar_id": _CALENDAR_ID,
                 "permission_id": _PERMISSION_ID,
             },
-            "required": ["permission_id"],
+            "required": ["calendar_id", "permission_id"],
         },
         "required_scopes": _READ,
         "scope_options": _SCOPE_OPTIONS,
@@ -1128,11 +1117,10 @@ CAPABILITIES = [
         "capability_id": "outlook_calendar.create_calendar_permission",
         "provider": "outlook_calendar",
         "description": "Share a calendar with a person at a chosen access level",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
-                "calendar_id": _OPTIONAL_CALENDAR_ID,
+                "calendar_id": _CALENDAR_ID,
                 "email": {
                     "type": "string",
                     "description": "Email address of the person to share with.",
@@ -1151,7 +1139,7 @@ CAPABILITIES = [
                     "description": "Whether the share can later be removed.",
                 },
             },
-            "required": ["email", "role"],
+            "required": ["calendar_id", "email", "role"],
         },
         "required_scopes": _RW,
         "scope_options": _SCOPE_OPTIONS,
@@ -1160,15 +1148,14 @@ CAPABILITIES = [
         "capability_id": "outlook_calendar.update_calendar_permission",
         "provider": "outlook_calendar",
         "description": "Change the access level of an existing calendar share",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
-                "calendar_id": _OPTIONAL_CALENDAR_ID,
+                "calendar_id": _CALENDAR_ID,
                 "permission_id": _PERMISSION_ID,
                 "role": _CALENDAR_ROLE,
             },
-            "required": ["permission_id", "role"],
+            "required": ["calendar_id", "permission_id", "role"],
         },
         "required_scopes": _RW,
         "scope_options": _SCOPE_OPTIONS,
@@ -1181,10 +1168,10 @@ CAPABILITIES = [
         "parameter_schema": {
             "type": "object",
             "properties": {
-                "calendar_id": _OPTIONAL_CALENDAR_ID,
+                "calendar_id": _CALENDAR_ID,
                 "permission_id": _PERMISSION_ID,
             },
-            "required": ["permission_id"],
+            "required": ["calendar_id", "permission_id"],
         },
         "required_scopes": _RW,
         "scope_options": _SCOPE_OPTIONS,
@@ -1228,7 +1215,6 @@ CAPABILITIES = [
         "capability_id": "outlook_calendar.add_event_attachment",
         "provider": "outlook_calendar",
         "description": "Attach a small file (up to 3 MB) to an event",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -1281,7 +1267,6 @@ CAPABILITIES = [
         "capability_id": "outlook_calendar.create_event_extension",
         "provider": "outlook_calendar",
         "description": "Store custom key-value data on an event as an open extension",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -1322,7 +1307,6 @@ CAPABILITIES = [
         "capability_id": "outlook_calendar.update_event_extension",
         "provider": "outlook_calendar",
         "description": "Update custom data stored on an event",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -1389,7 +1373,6 @@ CAPABILITIES = [
         "capability_id": "outlook_calendar.create_category",
         "provider": "outlook_calendar",
         "description": "Create an Outlook category for tagging events",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -1408,7 +1391,6 @@ CAPABILITIES = [
         "capability_id": "outlook_calendar.update_category",
         "provider": "outlook_calendar",
         "description": "Change the color of an Outlook category",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -1450,7 +1432,6 @@ CAPABILITIES = [
         "capability_id": "outlook_calendar.update_mailbox_settings",
         "provider": "outlook_calendar",
         "description": "Update the user's time zone or working hours",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -1570,7 +1551,7 @@ CAPABILITIES = [
                 "user_id": _SHARED_USER_ID,
                 "calendar_id": _SHARED_CALENDAR_ID,
             },
-            "required": ["user_id"],
+            "required": ["calendar_id", "user_id"],
         },
         "required_scopes": _SHARED_READ,
         "scope_options": _SCOPE_OPTIONS,
@@ -1586,7 +1567,7 @@ CAPABILITIES = [
                 "calendar_id": _SHARED_CALENDAR_ID,
                 **_EVENT_LIST_PROPERTIES,
             },
-            "required": ["user_id"],
+            "required": ["calendar_id", "user_id"],
         },
         "required_scopes": _SHARED_READ,
         "scope_options": _SCOPE_OPTIONS,
@@ -1605,7 +1586,7 @@ CAPABILITIES = [
                 "top": _VIEW_TOP,
                 "timezone": _TIMEZONE,
             },
-            "required": ["user_id", "start_datetime", "end_datetime"],
+            "required": ["calendar_id", "user_id", "start_datetime", "end_datetime"],
         },
         "required_scopes": _SHARED_READ,
         "scope_options": _SCOPE_OPTIONS,
@@ -1653,7 +1634,6 @@ CAPABILITIES = [
         "capability_id": "outlook_calendar.create_shared_event",
         "provider": "outlook_calendar",
         "description": "Create an event on a calendar another user shared or delegated to you",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -1662,7 +1642,13 @@ CAPABILITIES = [
                 **_EVENT_FIELDS,
                 "transaction_id": _TRANSACTION_ID,
             },
-            "required": ["user_id", "subject", "start_datetime", "end_datetime"],
+            "required": [
+                "calendar_id",
+                "user_id",
+                "subject",
+                "start_datetime",
+                "end_datetime",
+            ],
         },
         "required_scopes": _SHARED_RW,
         "scope_options": _SCOPE_OPTIONS,
@@ -1671,7 +1657,6 @@ CAPABILITIES = [
         "capability_id": "outlook_calendar.update_shared_event",
         "provider": "outlook_calendar",
         "description": "Patch fields on an event in a shared or delegated calendar",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -1704,7 +1689,6 @@ CAPABILITIES = [
         "capability_id": "outlook_calendar.respond_shared_event",
         "provider": "outlook_calendar",
         "description": "Accept, tentatively accept, or decline an invite on a shared calendar",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -1763,7 +1747,6 @@ CAPABILITIES = [
         "capability_id": "outlook_calendar.forward_shared_event",
         "provider": "outlook_calendar",
         "description": "Forward an event on a shared or delegated calendar to more recipients",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -1871,7 +1854,6 @@ CAPABILITIES = [
         "capability_id": "outlook_calendar.create_group_event",
         "provider": "outlook_calendar",
         "description": "Create an event on a Microsoft 365 group calendar",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -1888,7 +1870,6 @@ CAPABILITIES = [
         "capability_id": "outlook_calendar.update_group_event",
         "provider": "outlook_calendar",
         "description": "Patch fields on a Microsoft 365 group calendar event",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -1987,3 +1968,8 @@ CAPABILITIES = [
         "scope_options": _SCOPE_OPTIONS,
     },
 ]
+
+from annotations import ANNOTATIONS
+from clawband_connector import annotations as _annotations
+
+CAPABILITIES = _annotations.apply(CAPABILITIES, ANNOTATIONS)

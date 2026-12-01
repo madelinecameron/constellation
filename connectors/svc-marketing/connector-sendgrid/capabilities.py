@@ -43,7 +43,6 @@ CAPABILITIES = [
             "Send a transactional email via the SendGrid Mail Send API. "
             "Irreversible. Mails real recipients."
         ),
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -387,7 +386,6 @@ _EXTENDED = [
             },
         },
         ["type", "email_to"],
-        destructive=True,
     ),
     _cap(
         "list_alerts",
@@ -458,7 +456,6 @@ _EXTENDED = [
             },
         },
         ["alert_id"],
-        destructive=True,
     ),
     _cap(
         "delete_alert",
@@ -545,7 +542,6 @@ _EXTENDED = [
             },
         },
         ["api_key_id", "name"],
-        destructive=True,
     ),
     _cap(
         "update_api_key",
@@ -685,7 +681,6 @@ _EXTENDED = [
             },
         },
         ["domain"],
-        destructive=True,
     ),
     _cap(
         "get_authenticated_domain",
@@ -738,7 +733,6 @@ _EXTENDED = [
             },
         },
         ["domain_id"],
-        destructive=True,
     ),
     _cap(
         "delete_authenticated_domain",
@@ -784,7 +778,6 @@ _EXTENDED = [
             },
         },
         ["domain_id"],
-        destructive=True,
     ),
     _cap(
         "add_authenticated_domain_ip",
@@ -814,7 +807,6 @@ _EXTENDED = [
             },
         },
         ["domain_id", "ip"],
-        destructive=True,
     ),
     _cap(
         "remove_authenticated_domain_ip",
@@ -885,7 +877,6 @@ _EXTENDED = [
             },
         },
         ["domain_id", "username"],
-        destructive=True,
     ),
     _cap(
         "associate_authenticated_domain_subusers",
@@ -908,7 +899,6 @@ _EXTENDED = [
             },
         },
         ["domain_id", "username"],
-        destructive=True,
     ),
     _cap(
         "disassociate_authenticated_domain_subuser",
@@ -1004,7 +994,6 @@ _EXTENDED = [
             },
         },
         ["link_id", "domain_id", "email"],
-        destructive=True,
     ),
     _cap(
         "list_branded_links",
@@ -1055,7 +1044,6 @@ _EXTENDED = [
             },
         },
         ["domain"],
-        destructive=True,
     ),
     _cap(
         "get_branded_link",
@@ -1104,7 +1092,6 @@ _EXTENDED = [
             },
         },
         ["link_id"],
-        destructive=True,
     ),
     _cap(
         "delete_branded_link",
@@ -1150,7 +1137,6 @@ _EXTENDED = [
             },
         },
         ["link_id"],
-        destructive=True,
     ),
     _cap(
         "get_default_branded_link",
@@ -1191,7 +1177,6 @@ _EXTENDED = [
             },
         },
         ["link_id"],
-        destructive=True,
     ),
     _cap(
         "get_subuser_branded_link",
@@ -1274,7 +1259,6 @@ _EXTENDED = [
             },
         },
         ["ip", "domain"],
-        destructive=True,
     ),
     _cap(
         "get_reverse_dns",
@@ -1342,7 +1326,6 @@ _EXTENDED = [
             },
         },
         ["reverse_dns_id"],
-        destructive=True,
     ),
     _cap(
         "list_messages",
@@ -1387,7 +1370,6 @@ _EXTENDED = [
                 "description": "Uses a SQL like syntax to indicate which messages to include in the CSV",
             }
         },
-        destructive=True,
     ),
     _cap(
         "get_messages_csv_download",
@@ -1451,7 +1433,6 @@ _EXTENDED = [
             },
         },
         ["email"],
-        destructive=True,
     ),
     _cap(
         "list_email_validation_jobs",
@@ -1513,7 +1494,6 @@ _EXTENDED = [
                 "x-enum-label-path": "$.subusers[*].username",
             },
         },
-        destructive=True,
     ),
     _cap(
         "list_integrations",
@@ -1545,7 +1525,6 @@ _EXTENDED = [
             },
         },
         ["destination", "filters", "properties"],
-        destructive=True,
     ),
     _cap(
         "get_integration",
@@ -1593,7 +1572,6 @@ _EXTENDED = [
             },
         },
         ["integration_id"],
-        destructive=True,
     ),
     _cap(
         "delete_integrations",
@@ -1856,7 +1834,6 @@ _EXTENDED = [
             },
         },
         ["ip"],
-        destructive=True,
     ),
     _cap(
         "list_send_ip_subusers",
@@ -1901,7 +1878,6 @@ _EXTENDED = [
             },
         },
         ["ip", "subusers"],
-        destructive=True,
     ),
     _cap(
         "remove_send_ip_subusers",
@@ -1965,7 +1941,6 @@ _EXTENDED = [
             },
         },
         ["name"],
-        destructive=True,
     ),
     _cap(
         "get_send_ip_pool",
@@ -2001,7 +1976,6 @@ _EXTENDED = [
             "name": {"type": "string", "description": "New name for the IP pool"},
         },
         ["pool_id", "name"],
-        destructive=True,
     ),
     _cap(
         "delete_send_ip_pool",
@@ -2065,7 +2039,6 @@ _EXTENDED = [
             },
         },
         ["pool_id", "ips"],
-        destructive=True,
     ),
     _cap(
         "remove_send_ip_pool_ips",
@@ -2180,7 +2153,6 @@ _EXTENDED = [
         "ips.pools.create",
         {"name": {"type": "string", "description": "Name for the new IP pool"}},
         ["name"],
-        destructive=True,
     ),
     _cap(
         "get_ip_pool",
@@ -2209,7 +2181,6 @@ _EXTENDED = [
             "name": {"type": "string", "description": "New name for the IP pool"},
         },
         ["pool_name"],
-        destructive=True,
     ),
     _cap(
         "delete_ip_pool",
@@ -2248,7 +2219,6 @@ _EXTENDED = [
             },
         },
         ["pool_name"],
-        destructive=True,
     ),
     _cap(
         "remove_ip_from_pool",
@@ -2292,7 +2262,6 @@ _EXTENDED = [
                 "x-enum-label-path": "$.ips[*].ip",
             }
         },
-        destructive=True,
     ),
     _cap(
         "get_ip_warmup",
@@ -2323,7 +2292,6 @@ _EXTENDED = [
             }
         },
         ["ip_address"],
-        destructive=True,
     ),
     _cap(
         "list_mail_settings",
@@ -2384,7 +2352,6 @@ _EXTENDED = [
                 "x-enum-label-path": "$.subusers[*].username",
             },
         },
-        destructive=True,
     ),
     _cap(
         "get_bounce_purge_setting",
@@ -2425,7 +2392,6 @@ _EXTENDED = [
                 "x-enum-label-path": "$.subusers[*].username",
             },
         },
-        destructive=True,
     ),
     _cap(
         "get_footer_setting",
@@ -2466,7 +2432,6 @@ _EXTENDED = [
                 "x-enum-label-path": "$.subusers[*].username",
             },
         },
-        destructive=True,
     ),
     _cap(
         "get_forward_bounce_setting",
@@ -2500,7 +2465,6 @@ _EXTENDED = [
                 "x-enum-label-path": "$.subusers[*].username",
             },
         },
-        destructive=True,
     ),
     _cap(
         "get_forward_spam_setting",
@@ -2534,7 +2498,6 @@ _EXTENDED = [
                 "x-enum-label-path": "$.subusers[*].username",
             },
         },
-        destructive=True,
     ),
     _cap(
         "get_template_setting",
@@ -2571,7 +2534,6 @@ _EXTENDED = [
                 "x-enum-label-path": "$.subusers[*].username",
             },
         },
-        destructive=True,
     ),
     _cap(
         "create_mail_batch",
@@ -2586,7 +2548,6 @@ _EXTENDED = [
                 "x-enum-label-path": "$.subusers[*].username",
             }
         },
-        destructive=True,
     ),
     _cap(
         "get_mail_batch",
@@ -2869,7 +2830,6 @@ _EXTENDED = [
                 "description": "The maximum size of an export file in MB",
             },
         },
-        destructive=True,
     ),
     _cap(
         "list_contact_exports",
@@ -2923,7 +2883,6 @@ _EXTENDED = [
             },
         },
         ["name", "field_type"],
-        destructive=True,
     ),
     _cap(
         "update_field_definition",
@@ -2940,7 +2899,6 @@ _EXTENDED = [
             "name": {"type": "string", "description": "New name for the custom field"},
         },
         ["custom_field_id", "name"],
-        destructive=True,
     ),
     _cap(
         "delete_field_definition",
@@ -2964,7 +2922,6 @@ _EXTENDED = [
         "contacts.write",
         {"name": {"type": "string", "description": "Your name for your list"}},
         ["name"],
-        destructive=True,
     ),
     _cap(
         "update_list",
@@ -2981,7 +2938,6 @@ _EXTENDED = [
             "name": {"type": "string", "description": "Your name for your list"},
         },
         ["list_id"],
-        destructive=True,
     ),
     _cap(
         "delete_list",
@@ -3075,7 +3031,6 @@ _EXTENDED = [
             },
         },
         ["name", "query_dsl"],
-        destructive=True,
     ),
     _cap(
         "get_segment",
@@ -3115,7 +3070,6 @@ _EXTENDED = [
             },
         },
         ["segment_id"],
-        destructive=True,
     ),
     _cap(
         "delete_segment",
@@ -3148,7 +3102,6 @@ _EXTENDED = [
             "user_time_zone": {"type": "string", "description": "The user's timezone"},
         },
         ["segment_id", "user_time_zone"],
-        destructive=True,
     ),
     _cap(
         "create_sender",
@@ -3188,7 +3141,6 @@ _EXTENDED = [
             },
         },
         ["nickname", "from", "reply_to", "address", "city", "country"],
-        destructive=True,
     ),
     _cap(
         "get_sender",
@@ -3257,7 +3209,6 @@ _EXTENDED = [
             },
         },
         ["sender_id"],
-        destructive=True,
     ),
     _cap(
         "delete_sender",
@@ -3303,7 +3254,6 @@ _EXTENDED = [
             },
         },
         ["sender_id"],
-        destructive=True,
     ),
     _cap(
         "list_verified_senders",
@@ -3351,7 +3301,6 @@ _EXTENDED = [
             "country": {"type": "string", "description": "Country"},
         },
         ["nickname", "from_email", "reply_to"],
-        destructive=True,
     ),
     _cap(
         "update_verified_sender",
@@ -3387,7 +3336,6 @@ _EXTENDED = [
             "country": {"type": "string", "description": "Country"},
         },
         ["verified_sender_id", "nickname", "from_email", "reply_to"],
-        destructive=True,
     ),
     _cap(
         "delete_verified_sender",
@@ -3419,7 +3367,6 @@ _EXTENDED = [
             }
         },
         ["verified_sender_id"],
-        destructive=True,
     ),
     _cap(
         "list_verified_sender_domains",
@@ -3444,7 +3391,6 @@ _EXTENDED = [
             }
         },
         ["token"],
-        destructive=True,
     ),
     _cap(
         "list_designs",
@@ -3487,7 +3433,6 @@ _EXTENDED = [
             },
         },
         ["html_content"],
-        destructive=True,
     ),
     _cap(
         "get_design",
@@ -3537,7 +3482,6 @@ _EXTENDED = [
             },
         },
         ["design_id"],
-        destructive=True,
     ),
     _cap(
         "duplicate_design",
@@ -3559,7 +3503,6 @@ _EXTENDED = [
             },
         },
         ["design_id"],
-        destructive=True,
     ),
     _cap(
         "delete_design",
@@ -3632,7 +3575,6 @@ _EXTENDED = [
             },
         },
         ["prebuilt_design_id"],
-        destructive=True,
     ),
     _cap(
         "list_single_sends",
@@ -3674,7 +3616,6 @@ _EXTENDED = [
             },
         },
         ["name"],
-        destructive=True,
     ),
     _cap(
         "get_single_send",
@@ -3723,7 +3664,6 @@ _EXTENDED = [
             },
         },
         ["single_send_id", "name"],
-        destructive=True,
     ),
     _cap(
         "duplicate_single_send",
@@ -3743,7 +3683,6 @@ _EXTENDED = [
             },
         },
         ["single_send_id"],
-        destructive=True,
     ),
     _cap(
         "delete_single_send",
@@ -3795,7 +3734,6 @@ _EXTENDED = [
             },
         },
         ["single_send_id", "send_at"],
-        destructive=True,
     ),
     _cap(
         "unschedule_single_send",
@@ -3811,7 +3749,6 @@ _EXTENDED = [
             }
         },
         ["single_send_id"],
-        destructive=True,
     ),
     _cap(
         "list_single_send_categories",
@@ -3896,7 +3833,6 @@ _EXTENDED = [
             },
         },
         ["template_id", "emails"],
-        destructive=True,
     ),
     _cap(
         "list_automation_stats",
@@ -4587,7 +4523,6 @@ _EXTENDED = [
             },
         },
         ["name", "enabled", "signin_url", "signout_url", "entity_id"],
-        destructive=True,
     ),
     _cap(
         "get_sso_integration",
@@ -4654,7 +4589,6 @@ _EXTENDED = [
             "signout_url",
             "entity_id",
         ],
-        destructive=True,
     ),
     _cap(
         "delete_sso_integration",
@@ -4709,7 +4643,6 @@ _EXTENDED = [
             },
         },
         ["public_certificate", "sso_integration_id"],
-        destructive=True,
     ),
     _cap(
         "get_sso_certificate",
@@ -4749,7 +4682,6 @@ _EXTENDED = [
             },
         },
         ["cert_id"],
-        destructive=True,
     ),
     _cap(
         "delete_sso_certificate",
@@ -4803,7 +4735,6 @@ _EXTENDED = [
             },
         },
         ["email", "first_name", "last_name"],
-        destructive=True,
     ),
     _cap(
         "update_sso_teammate",
@@ -4850,7 +4781,6 @@ _EXTENDED = [
             },
         },
         ["username", "first_name", "last_name"],
-        destructive=True,
     ),
     _cap(
         "list_subusers",
@@ -4914,7 +4844,6 @@ _EXTENDED = [
             },
         },
         ["username", "email", "password", "ips"],
-        destructive=True,
     ),
     _cap(
         "update_subuser",
@@ -4934,7 +4863,6 @@ _EXTENDED = [
             },
         },
         ["subuser_name"],
-        destructive=True,
     ),
     _cap(
         "delete_subuser",
@@ -4970,7 +4898,6 @@ _EXTENDED = [
             },
         },
         ["subuser_name"],
-        destructive=True,
     ),
     _cap(
         "get_subuser_credits",
@@ -5016,7 +4943,6 @@ _EXTENDED = [
             },
         },
         ["subuser_name", "type"],
-        destructive=True,
     ),
     _cap(
         "update_subuser_remaining_credits",
@@ -5036,7 +4962,6 @@ _EXTENDED = [
             },
         },
         ["subuser_name", "allocation_update"],
-        destructive=True,
     ),
     _cap(
         "update_subuser_ips",
@@ -5254,7 +5179,6 @@ _EXTENDED = [
                 "x-enum-label-path": "$.subusers[*].username",
             },
         },
-        destructive=True,
     ),
     _cap(
         "get_unsubscribe_group",
@@ -5311,7 +5235,6 @@ _EXTENDED = [
             },
         },
         ["group_id"],
-        destructive=True,
     ),
     _cap(
         "delete_unsubscribe_group",
@@ -5384,7 +5307,6 @@ _EXTENDED = [
             },
         },
         ["group_id", "recipient_emails"],
-        destructive=True,
     ),
     _cap(
         "search_group_suppressions",
@@ -5486,7 +5408,6 @@ _EXTENDED = [
             },
         },
         ["recipient_emails"],
-        destructive=True,
     ),
     _cap(
         "get_global_suppression",
@@ -6020,7 +5941,6 @@ _EXTENDED = [
             },
         },
         ["email", "scopes", "is_admin"],
-        destructive=True,
     ),
     _cap(
         "get_teammate",
@@ -6184,7 +6104,6 @@ _EXTENDED = [
             },
         },
         ["token"],
-        destructive=True,
     ),
     _cap(
         "create_template",
@@ -6209,7 +6128,6 @@ _EXTENDED = [
             },
         },
         ["name"],
-        destructive=True,
     ),
     _cap(
         "duplicate_template",
@@ -6236,7 +6154,6 @@ _EXTENDED = [
             },
         },
         ["template_id"],
-        destructive=True,
     ),
     _cap(
         "update_template",
@@ -6263,7 +6180,6 @@ _EXTENDED = [
             },
         },
         ["template_id"],
-        destructive=True,
     ),
     _cap(
         "delete_template",
@@ -6343,7 +6259,6 @@ _EXTENDED = [
             },
         },
         ["template_id", "name", "subject"],
-        destructive=True,
     ),
     _cap(
         "get_template_version",
@@ -6430,7 +6345,6 @@ _EXTENDED = [
             },
         },
         ["template_id", "version_id", "name", "subject"],
-        destructive=True,
     ),
     _cap(
         "delete_template_version",
@@ -6484,7 +6398,6 @@ _EXTENDED = [
             },
         },
         ["template_id", "version_id"],
-        destructive=True,
     ),
     _cap(
         "list_tracking_settings",
@@ -6531,7 +6444,6 @@ _EXTENDED = [
                 "x-enum-label-path": "$.subusers[*].username",
             },
         },
-        destructive=True,
     ),
     _cap(
         "get_google_analytics_setting",
@@ -6578,7 +6490,6 @@ _EXTENDED = [
                 "x-enum-label-path": "$.subusers[*].username",
             },
         },
-        destructive=True,
     ),
     _cap(
         "get_open_tracking_setting",
@@ -6611,7 +6522,6 @@ _EXTENDED = [
                 "x-enum-label-path": "$.subusers[*].username",
             },
         },
-        destructive=True,
     ),
     _cap(
         "get_subscription_tracking_setting",
@@ -6664,7 +6574,6 @@ _EXTENDED = [
                 "x-enum-label-path": "$.subusers[*].username",
             },
         },
-        destructive=True,
     ),
     _cap(
         "get_account",
@@ -6774,7 +6683,6 @@ _EXTENDED = [
                 "x-enum-label-path": "$.subusers[*].username",
             },
         },
-        destructive=True,
     ),
     _cap(
         "get_username",
@@ -6909,7 +6817,6 @@ _EXTENDED = [
             },
         },
         ["url"],
-        destructive=True,
     ),
     _cap(
         "get_event_webhook",
@@ -7030,7 +6937,6 @@ _EXTENDED = [
             },
         },
         ["webhook_id", "url"],
-        destructive=True,
     ),
     _cap(
         "delete_event_webhook",
@@ -7102,7 +7008,6 @@ _EXTENDED = [
             },
         },
         ["webhook_id", "enabled"],
-        destructive=True,
     ),
     _cap(
         "test_event_webhook",
@@ -7141,7 +7046,6 @@ _EXTENDED = [
             },
         },
         ["url"],
-        destructive=True,
     ),
     _cap(
         "list_parse_settings",
@@ -7186,7 +7090,6 @@ _EXTENDED = [
                 "x-enum-label-path": "$.subusers[*].username",
             },
         },
-        destructive=True,
     ),
     _cap(
         "get_parse_setting",
@@ -7247,7 +7150,6 @@ _EXTENDED = [
             },
         },
         ["hostname"],
-        destructive=True,
     ),
     _cap(
         "delete_parse_setting",
@@ -7308,7 +7210,6 @@ _EXTENDED = [
                 "x-enum-label-path": "$.subusers[*].username",
             },
         },
-        destructive=True,
     ),
     _cap(
         "get_webhook_security_policy",
@@ -7362,7 +7263,6 @@ _EXTENDED = [
             },
         },
         ["policy_id"],
-        destructive=True,
     ),
     _cap(
         "delete_webhook_security_policy",
@@ -7610,3 +7510,8 @@ def _register_scope_options():
 
 
 _register_scope_options()
+
+from annotations import ANNOTATIONS
+from clawband_connector import annotations as _annotations
+
+CAPABILITIES = _annotations.apply(CAPABILITIES, ANNOTATIONS)

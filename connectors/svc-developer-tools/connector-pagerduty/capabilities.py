@@ -1,5 +1,9 @@
 """PagerDuty capability declarations for the REST API v2 and Events API v2."""
 
+from clawband_connector import annotations as _annotations
+
+from annotations import ANNOTATIONS
+
 CAPABILITIES = [
     # --- Identity / Verify ---
     {
@@ -96,7 +100,6 @@ CAPABILITIES = [
     {
         "capability_id": "pagerduty.incidents.create",
         "provider": "pagerduty",
-        "destructive": True,
         "description": "Create a new incident",
         "parameter_schema": {
             "type": "object",
@@ -143,7 +146,6 @@ CAPABILITIES = [
     {
         "capability_id": "pagerduty.incidents.update",
         "provider": "pagerduty",
-        "destructive": True,
         "description": "Update an incident (acknowledge, resolve, reassign, change urgency)",
         "parameter_schema": {
             "type": "object",
@@ -177,7 +179,6 @@ CAPABILITIES = [
     {
         "capability_id": "pagerduty.incidents.add_note",
         "provider": "pagerduty",
-        "destructive": True,
         "description": "Add a note to an incident",
         "parameter_schema": {
             "type": "object",
@@ -324,7 +325,6 @@ CAPABILITIES = [
     {
         "capability_id": "pagerduty.change_events.create",
         "provider": "pagerduty",
-        "destructive": True,
         "description": "Submit a change event (deployment, config change) via the Events API v2",
         "parameter_schema": {
             "type": "object",
@@ -524,7 +524,6 @@ CAPABILITIES = [
         "capability_id": "pagerduty.incidents.snooze",
         "provider": "pagerduty",
         "description": "Snooze an incident for a duration (seconds). Destructive.",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -597,7 +596,6 @@ CAPABILITIES = [
         "capability_id": "pagerduty.maintenance_windows.create",
         "provider": "pagerduty",
         "description": "Open a maintenance window on services. Destructive.",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -627,8 +625,6 @@ def _cap(capability_id, description, properties=None, required=(), *, write=Fals
     }
     if required:
         cap["parameter_schema"]["required"] = list(required)
-    if write:
-        cap["destructive"] = True
     return cap
 
 
@@ -5091,3 +5087,5 @@ for _cap_decl in CAPABILITIES:
             for c in CAPABILITIES
             if _option["scope"] in c.get("required_scopes", [])
         ]
+
+CAPABILITIES = _annotations.apply(CAPABILITIES, ANNOTATIONS)

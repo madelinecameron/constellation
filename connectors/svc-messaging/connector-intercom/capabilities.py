@@ -8,6 +8,10 @@ turn on in the Hub. ``required_scopes`` are advisory only; the gateway
 does not gate on them at runtime.
 """
 
+from clawband_connector import annotations as _annotations
+
+from annotations import ANNOTATIONS
+
 # Intercom Hub permission labels (treated as scope identifiers locally so the
 # capability catalog can render a coherent picker, even though Intercom
 # itself doesn't accept them in the authorize URL).
@@ -708,7 +712,6 @@ CAPABILITIES = [
         },
         "required_scopes": [SCOPE_WRITE_CONVERSATIONS],
         "scope_options": _SCOPE_OPTIONS,
-        "destructive": True,
     },
     {
         "capability_id": "intercom.add_note",
@@ -725,7 +728,6 @@ CAPABILITIES = [
         },
         "required_scopes": [SCOPE_WRITE_CONVERSATIONS],
         "scope_options": _SCOPE_OPTIONS,
-        "destructive": True,
     },
     {
         "capability_id": "intercom.assign_conversation",
@@ -757,7 +759,6 @@ CAPABILITIES = [
         },
         "required_scopes": [SCOPE_WRITE_CONVERSATIONS],
         "scope_options": _SCOPE_OPTIONS,
-        "destructive": True,
     },
     {
         "capability_id": "intercom.close_conversation",
@@ -786,7 +787,6 @@ CAPABILITIES = [
         },
         "required_scopes": [SCOPE_WRITE_CONVERSATIONS],
         "scope_options": _SCOPE_OPTIONS,
-        "destructive": True,
     },
     {
         "capability_id": "intercom.tag_conversation",
@@ -858,7 +858,6 @@ CAPABILITIES = [
         },
         "required_scopes": [SCOPE_WRITE_USERS],
         "scope_options": _SCOPE_OPTIONS,
-        "destructive": True,
     },
     {
         "capability_id": "intercom.create_contact",
@@ -884,7 +883,6 @@ CAPABILITIES = [
         },
         "required_scopes": [SCOPE_WRITE_USERS],
         "scope_options": _SCOPE_OPTIONS,
-        "destructive": True,
     },
     {
         "capability_id": "intercom.send_outbound_message",
@@ -915,7 +913,6 @@ CAPABILITIES = [
         },
         "required_scopes": [SCOPE_WRITE_CONVERSATIONS],
         "scope_options": _SCOPE_OPTIONS,
-        "destructive": True,
     },
     {
         "capability_id": "intercom.search_articles",
@@ -1016,7 +1013,6 @@ CAPABILITIES = [
         },
         "required_scopes": [SCOPE_WRITE_TICKETS],
         "scope_options": _SCOPE_OPTIONS,
-        "destructive": True,
     },
     {
         "capability_id": "intercom.update_ticket",
@@ -1052,7 +1048,6 @@ CAPABILITIES = [
         },
         "required_scopes": [SCOPE_WRITE_TICKETS],
         "scope_options": _SCOPE_OPTIONS,
-        "destructive": True,
     },
     # -- Companies -----------------------------------------------------------
     {
@@ -1149,7 +1144,6 @@ CAPABILITIES = [
         },
         [SCOPE_WRITE_ADMINS],
         required=("admin_id", "away_mode_enabled", "away_mode_reassign"),
-        destructive=True,
     ),
     _cap(
         "intercom.list_admin_activity_logs",
@@ -1214,7 +1208,6 @@ CAPABILITIES = [
         {"contact_id": _CONTACT},
         [SCOPE_WRITE_USERS],
         required=("contact_id",),
-        destructive=True,
     ),
     _cap(
         "intercom.unarchive_contact",
@@ -1222,7 +1215,6 @@ CAPABILITIES = [
         {"contact_id": _CONTACT},
         [SCOPE_WRITE_USERS],
         required=("contact_id",),
-        destructive=True,
     ),
     _cap(
         "intercom.block_contact",
@@ -1250,7 +1242,6 @@ CAPABILITIES = [
         },
         [SCOPE_WRITE_USERS],
         required=("contact_id", "company_id"),
-        destructive=True,
     ),
     _cap(
         "intercom.detach_contact_company",
@@ -1263,7 +1254,6 @@ CAPABILITIES = [
         },
         [SCOPE_WRITE_USERS],
         required=("contact_id", "company_id"),
-        destructive=True,
     ),
     _cap(
         "intercom.list_contact_notes",
@@ -1284,7 +1274,6 @@ CAPABILITIES = [
         },
         [SCOPE_WRITE_USERS],
         required=("contact_id", "body"),
-        destructive=True,
     ),
     _cap(
         "intercom.get_note",
@@ -1316,7 +1305,6 @@ CAPABILITIES = [
         },
         [SCOPE_WRITE_TAGS, SCOPE_WRITE_USERS],
         required=("contact_id", "tag_id"),
-        destructive=True,
     ),
     _cap(
         "intercom.untag_contact",
@@ -1327,7 +1315,6 @@ CAPABILITIES = [
         },
         [SCOPE_WRITE_TAGS, SCOPE_WRITE_USERS],
         required=("contact_id", "tag_id"),
-        destructive=True,
     ),
     _cap(
         "intercom.list_subscription_types",
@@ -1358,7 +1345,6 @@ CAPABILITIES = [
         },
         [SCOPE_WRITE_USERS],
         required=("contact_id", "subscription_type_id", "consent_type"),
-        destructive=True,
     ),
     _cap(
         "intercom.remove_contact_subscription",
@@ -1372,7 +1358,6 @@ CAPABILITIES = [
         },
         [SCOPE_WRITE_USERS],
         required=("contact_id", "subscription_type_id"),
-        destructive=True,
     ),
     # -- Conversations: lifecycle --------------------------------------------
     _cap(
@@ -1395,7 +1380,6 @@ CAPABILITIES = [
         },
         [SCOPE_WRITE_CONVERSATIONS],
         required=("contact_id", "body"),
-        destructive=True,
     ),
     _cap(
         "intercom.update_conversation",
@@ -1415,7 +1399,6 @@ CAPABILITIES = [
         },
         [SCOPE_WRITE_CONVERSATIONS],
         required=("conversation_id",),
-        destructive=True,
     ),
     _cap(
         "intercom.delete_conversation",
@@ -1465,7 +1448,6 @@ CAPABILITIES = [
         },
         [SCOPE_WRITE_CONVERSATIONS],
         required=("conversation_id", "admin_id", "contact_id"),
-        destructive=True,
     ),
     _cap(
         "intercom.detach_conversation_contact",
@@ -1497,7 +1479,6 @@ CAPABILITIES = [
         },
         [SCOPE_WRITE_CONVERSATIONS, SCOPE_WRITE_TICKETS],
         required=("conversation_id", "ticket_type_id"),
-        destructive=True,
     ),
     # -- Tags ----------------------------------------------------------------
     _cap(
@@ -1516,7 +1497,6 @@ CAPABILITIES = [
         },
         [SCOPE_WRITE_TAGS],
         required=("name",),
-        destructive=True,
     ),
     _cap(
         "intercom.delete_tag",
@@ -1557,7 +1537,6 @@ CAPABILITIES = [
         },
         [SCOPE_WRITE_TAGS, SCOPE_WRITE_USERS],
         required=("name", "contact_ids"),
-        destructive=True,
     ),
     _cap(
         "intercom.tag_ticket",
@@ -1569,7 +1548,6 @@ CAPABILITIES = [
         },
         [SCOPE_WRITE_TAGS, SCOPE_WRITE_TICKETS],
         required=("ticket_id", "tag_id", "admin_id"),
-        destructive=True,
     ),
     _cap(
         "intercom.untag_ticket",
@@ -1581,7 +1559,6 @@ CAPABILITIES = [
         },
         [SCOPE_WRITE_TAGS, SCOPE_WRITE_TICKETS],
         required=("ticket_id", "tag_id", "admin_id"),
-        destructive=True,
     ),
     # -- Tickets: search, reply, delete, states, types -----------------------
     _cap(
@@ -1633,7 +1610,6 @@ CAPABILITIES = [
         },
         [SCOPE_WRITE_TICKETS],
         required=("ticket_id", "admin_id"),
-        destructive=True,
     ),
     _cap(
         "intercom.delete_ticket",
@@ -1672,7 +1648,6 @@ CAPABILITIES = [
         },
         [SCOPE_WRITE_TICKETS],
         required=("name",),
-        destructive=True,
     ),
     _cap(
         "intercom.update_ticket_type",
@@ -1690,7 +1665,6 @@ CAPABILITIES = [
         },
         [SCOPE_WRITE_TICKETS],
         required=("ticket_type_id",),
-        destructive=True,
     ),
     _cap(
         "intercom.create_ticket_type_attribute",
@@ -1725,7 +1699,6 @@ CAPABILITIES = [
         },
         [SCOPE_WRITE_TICKETS],
         required=("ticket_type_id", "name", "description", "data_type"),
-        destructive=True,
     ),
     _cap(
         "intercom.update_ticket_type_attribute",
@@ -1750,7 +1723,6 @@ CAPABILITIES = [
         },
         [SCOPE_WRITE_TICKETS],
         required=("ticket_type_id", "attribute_id"),
-        destructive=True,
     ),
     # -- Companies -----------------------------------------------------------
     _cap(
@@ -1784,7 +1756,6 @@ CAPABILITIES = [
         },
         [SCOPE_WRITE_COMPANIES],
         required=("company_id",),
-        destructive=True,
     ),
     _cap(
         "intercom.update_company",
@@ -1805,7 +1776,6 @@ CAPABILITIES = [
         },
         [SCOPE_WRITE_COMPANIES],
         required=("company_id",),
-        destructive=True,
     ),
     _cap(
         "intercom.delete_company",
@@ -1878,7 +1848,6 @@ CAPABILITIES = [
         },
         [SCOPE_WRITE_ARTICLES],
         required=("title", "author_id"),
-        destructive=True,
     ),
     _cap(
         "intercom.update_article",
@@ -1901,7 +1870,6 @@ CAPABILITIES = [
         },
         [SCOPE_WRITE_ARTICLES],
         required=("article_id",),
-        destructive=True,
     ),
     _cap(
         "intercom.delete_article",
@@ -1963,7 +1931,6 @@ CAPABILITIES = [
         },
         [SCOPE_WRITE_ARTICLES],
         required=("name",),
-        destructive=True,
     ),
     _cap(
         "intercom.update_collection",
@@ -1983,7 +1950,6 @@ CAPABILITIES = [
         },
         [SCOPE_WRITE_ARTICLES],
         required=("collection_id",),
-        destructive=True,
     ),
     _cap(
         "intercom.delete_collection",
@@ -2026,7 +1992,6 @@ CAPABILITIES = [
         },
         [SCOPE_WRITE_INTERNAL_ARTICLES],
         required=("title", "author_id", "owner_id"),
-        destructive=True,
     ),
     _cap(
         "intercom.update_internal_article",
@@ -2044,7 +2009,6 @@ CAPABILITIES = [
         },
         [SCOPE_WRITE_INTERNAL_ARTICLES],
         required=("internal_article_id",),
-        destructive=True,
     ),
     _cap(
         "intercom.delete_internal_article",
@@ -2125,7 +2089,6 @@ CAPABILITIES = [
         },
         [SCOPE_WRITE_NEWS],
         required=("title", "sender_id"),
-        destructive=True,
     ),
     _cap(
         "intercom.update_news_item",
@@ -2169,7 +2132,6 @@ CAPABILITIES = [
         },
         [SCOPE_WRITE_NEWS],
         required=("news_item_id", "title", "sender_id"),
-        destructive=True,
     ),
     _cap(
         "intercom.delete_news_item",
@@ -2247,7 +2209,6 @@ CAPABILITIES = [
         },
         [SCOPE_WRITE_DATA_ATTRIBUTES],
         required=("name", "model", "data_type"),
-        destructive=True,
     ),
     _cap(
         "intercom.update_data_attribute",
@@ -2267,7 +2228,6 @@ CAPABILITIES = [
         },
         [SCOPE_WRITE_DATA_ATTRIBUTES],
         required=("data_attribute_id",),
-        destructive=True,
     ),
     _cap(
         "intercom.list_data_events",
@@ -2298,7 +2258,6 @@ CAPABILITIES = [
         },
         [SCOPE_WRITE_EVENTS],
         required=("event_name", "created_at"),
-        destructive=True,
     ),
     _cap(
         "intercom.create_data_event_summaries",
@@ -2318,7 +2277,6 @@ CAPABILITIES = [
         },
         [SCOPE_WRITE_EVENTS],
         required=("external_id", "event_summaries"),
-        destructive=True,
     ),
     # -- Custom objects ------------------------------------------------------
     _cap(
@@ -2335,7 +2293,6 @@ CAPABILITIES = [
         },
         [SCOPE_WRITE_CUSTOM_OBJECTS],
         required=("custom_object_type", "external_id"),
-        destructive=True,
     ),
     _cap(
         "intercom.find_custom_object_instance",
@@ -2383,7 +2340,6 @@ CAPABILITIES = [
         },
         [SCOPE_EXPORT_CONTENT],
         required=("created_at_after", "created_at_before"),
-        destructive=True,
     ),
     _cap(
         "intercom.get_data_export",
@@ -2398,7 +2354,6 @@ CAPABILITIES = [
         {"job_identifier": _str("Job identifier returned by create_data_export")},
         [SCOPE_EXPORT_CONTENT],
         required=("job_identifier",),
-        destructive=True,
     ),
     # -- Visitors ------------------------------------------------------------
     _cap(
@@ -2420,7 +2375,6 @@ CAPABILITIES = [
             ),
         },
         [SCOPE_WRITE_USERS],
-        destructive=True,
     ),
     _cap(
         "intercom.convert_visitor",
@@ -2459,7 +2413,6 @@ CAPABILITIES = [
         },
         [SCOPE_PHONE_REDIRECTS],
         required=("phone",),
-        destructive=True,
     ),
     # -- AI content ----------------------------------------------------------
     _cap(
@@ -2491,7 +2444,6 @@ CAPABILITIES = [
         },
         [SCOPE_WRITE_AI_CONTENT],
         required=("url",),
-        destructive=True,
     ),
     _cap(
         "intercom.update_content_import_source",
@@ -2508,7 +2460,6 @@ CAPABILITIES = [
         },
         [SCOPE_WRITE_AI_CONTENT],
         required=("source_id", "url"),
-        destructive=True,
     ),
     _cap(
         "intercom.delete_content_import_source",
@@ -2584,7 +2535,6 @@ CAPABILITIES = [
         },
         [SCOPE_WRITE_AI_CONTENT],
         required=("page_id", "source_id", "title", "html", "url"),
-        destructive=True,
     ),
     _cap(
         "intercom.delete_external_page",
@@ -2599,3 +2549,5 @@ CAPABILITIES = [
         destructive=True,
     ),
 ]
+
+CAPABILITIES = _annotations.apply(CAPABILITIES, ANNOTATIONS)

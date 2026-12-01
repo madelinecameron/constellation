@@ -1958,7 +1958,7 @@ class TestExistingAdditiveParams:
             assert kwargs["params"] == {"page": 2}
 
 
-def test_write_capabilities_are_marked_destructive():
+def test_write_capabilities_are_not_reads():
     from capabilities import CAPABILITIES
 
     write_verbs = (
@@ -1977,7 +1977,7 @@ def test_write_capabilities_are_marked_destructive():
     )
     for cap in CAPABILITIES:
         verb = cap["capability_id"].split(".", 1)[1]
-        assert (cap.get("destructive") is True) == verb.startswith(write_verbs), cap[
+        assert (cap["effect"] != "read") == verb.startswith(write_verbs), cap[
             "capability_id"
         ]
 

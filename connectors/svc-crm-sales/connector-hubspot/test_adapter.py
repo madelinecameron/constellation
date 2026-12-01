@@ -5818,12 +5818,12 @@ class TestExtendedBehaviour:
             )
         assert exc.value.code == BAD_REQUEST
 
-    def test_write_capabilities_are_destructive(self):
+    def test_only_reads_have_the_read_effect(self):
         new = CAPABILITIES[32:]
         reads = ("list_", "get_", "search_", "batch_read_", "batch_get_")
         for cap in new:
             name = cap["capability_id"].split(".", 1)[1]
-            assert bool(cap.get("destructive")) != name.startswith(reads), name
+            assert (cap["effect"] == "read") == name.startswith(reads), name
 
 
 class TestMarketingAndFiles:
@@ -5977,10 +5977,11 @@ class TestCommerceAndPlatform:
         assert "password" not in result["token"]
         assert result["token"]["campaignName"] == "c"
 
-    def test_subscription_lifecycle_is_destructive(self):
+    def test_subscription_cancel_is_destructive_and_pause_is_write(self):
         by_id = {c["capability_id"]: c for c in CAPABILITIES}
-        for verb in ("cancel", "pause", "unpause"):
-            assert by_id[f"hubspot.{verb}_commerce_subscription"]["destructive"]
+        assert by_id["hubspot.cancel_commerce_subscription"]["effect"] == "destructive"
+        for verb in ("pause", "unpause"):
+            assert by_id[f"hubspot.{verb}_commerce_subscription"]["effect"] == "write"
 
 
 class TestCmsContent:
@@ -6004,16 +6005,13 @@ class TestCmsContent:
             "hubspot.create_blog_author_language_variation", {"blog_author_id": "a1"}
         )
 
-    def test_publish_and_ab_tests_are_destructive(self):
+    def test_publish_and_ab_test_effects(self):
         by_id = {c["capability_id"]: c for c in CAPABILITIES}
-        for cap in (
-            "publish_site_page_draft",
-            "schedule_blog_post",
-            "end_landing_page_ab_test",
-            "batch_archive_blog_tags",
-        ):
-            assert by_id[f"hubspot.{cap}"]["destructive"]
-        assert by_id["hubspot.get_blog_post_draft"].get("destructive") is None
+        for cap in ("publish_site_page_draft", "schedule_blog_post"):
+            assert by_id[f"hubspot.{cap}"]["effect"] == "write"
+        for cap in ("end_landing_page_ab_test", "batch_archive_blog_tags"):
+            assert by_id[f"hubspot.{cap}"]["effect"] == "destructive"
+        assert by_id["hubspot.get_blog_post_draft"]["effect"] == "read"
 
 
 class TestHubdb:

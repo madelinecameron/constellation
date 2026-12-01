@@ -1270,7 +1270,6 @@ CAPABILITIES = [
             "required": ["zone_id", "type", "name", "content"],
         },
         "required_scopes": ["com.cloudflare.api.account.zone.dns_records.edit"],
-        "destructive": True,
     },
     {
         "capability_id": "cloudflare.dns.update_record",
@@ -1297,7 +1296,6 @@ CAPABILITIES = [
             "required": ["zone_id", "record_id"],
         },
         "required_scopes": ["com.cloudflare.api.account.zone.dns_records.edit"],
-        "destructive": True,
     },
     {
         "capability_id": "cloudflare.dns.delete_record",
@@ -1375,7 +1373,6 @@ CAPABILITIES = [
             "required": ["account_id", "name"],
         },
         "required_scopes": ["com.cloudflare.api.account.zone.create"],
-        "destructive": True,
     },
     {
         "capability_id": "cloudflare.zones.edit",
@@ -1405,7 +1402,6 @@ CAPABILITIES = [
             "required": ["zone_id"],
         },
         "required_scopes": ["com.cloudflare.api.account.zone.edit"],
-        "destructive": True,
     },
     {
         "capability_id": "cloudflare.zones.delete",
@@ -1482,7 +1478,6 @@ CAPABILITIES = [
             ],
         },
         "required_scopes": ["com.cloudflare.api.account.workers.scripts.edit"],
-        "destructive": True,
     },
     {
         "capability_id": "cloudflare.workers.delete",
@@ -1574,7 +1569,6 @@ CAPABILITIES = [
             "required": ["account_id", "project_name"],
         },
         "required_scopes": ["com.cloudflare.api.account.pages.edit"],
-        "destructive": True,
     },
     # --- R2 ---
     {
@@ -1609,7 +1603,6 @@ CAPABILITIES = [
             "required": ["account_id", "name"],
         },
         "required_scopes": ["com.cloudflare.api.account.workers_r2.edit"],
-        "destructive": True,
     },
     {
         "capability_id": "cloudflare.r2.delete_bucket",
@@ -1658,7 +1651,6 @@ CAPABILITIES = [
             "required": ["account_id", "title"],
         },
         "required_scopes": ["com.cloudflare.api.account.workers_kv_storage.edit"],
-        "destructive": True,
     },
     {
         "capability_id": "cloudflare.kv.delete_namespace",
@@ -1730,7 +1722,6 @@ CAPABILITIES = [
             ],
         },
         "required_scopes": ["com.cloudflare.api.account.workers_kv_storage.edit"],
-        "destructive": True,
     },
     {
         "capability_id": "cloudflare.kv.delete_value",
@@ -1780,7 +1771,6 @@ CAPABILITIES = [
             "required": ["account_id", "email", "roles"],
         },
         "required_scopes": ["com.cloudflare.api.account.memberships.edit"],
-        "destructive": True,
     },
     {
         "capability_id": "cloudflare.members.remove",
@@ -2095,7 +2085,6 @@ _DNS_CAPABILITIES = [
         },
         ["zone_id", "zone_file"],
         _DNS_EDIT,
-        destructive=True,
     ),
     _cap(
         "cloudflare.dns.get_usage",
@@ -2110,7 +2099,6 @@ _DNS_CAPABILITIES = [
         {"zone_id": _zone_id_prop()},
         ["zone_id"],
         _DNS_EDIT,
-        destructive=True,
     ),
     _cap(
         "cloudflare.dns.list_scanned_records",
@@ -2134,7 +2122,6 @@ _DNS_CAPABILITIES = [
         },
         ["zone_id"],
         _DNS_EDIT,
-        destructive=True,
     ),
     _cap(
         "cloudflare.dns.get_settings",
@@ -2159,7 +2146,6 @@ _DNS_CAPABILITIES = [
         },
         ["zone_id"],
         _DNS_SETTINGS_EDIT,
-        destructive=True,
     ),
 ]
 
@@ -2170,7 +2156,6 @@ _ZONE_CAPABILITIES = [
         {"zone_id": _zone_id_prop()},
         ["zone_id"],
         _ZONE_EDIT,
-        destructive=True,
     ),
     _cap(
         "cloudflare.zones.get_setting",
@@ -2193,7 +2178,6 @@ _ZONE_CAPABILITIES = [
         },
         ["zone_id", "setting_id"],
         _ZONE_SETTINGS_EDIT,
-        destructive=True,
     ),
     _cap(
         "cloudflare.zones.get_hold",
@@ -2211,7 +2195,6 @@ _ZONE_CAPABILITIES = [
         },
         ["zone_id"],
         _ZONE_EDIT,
-        destructive=True,
     ),
     _cap(
         "cloudflare.zones.update_hold",
@@ -2223,7 +2206,6 @@ _ZONE_CAPABILITIES = [
         },
         ["zone_id"],
         _ZONE_EDIT,
-        destructive=True,
     ),
     _cap(
         "cloudflare.zones.remove_hold",
@@ -2294,7 +2276,6 @@ _WORKER_CAPABILITIES = [
         },
         ["account_id", "script_name"],
         _WORKERS_EDIT,
-        destructive=True,
     ),
     _cap(
         "cloudflare.workers.get_script_settings",
@@ -2319,7 +2300,6 @@ _WORKER_CAPABILITIES = [
         },
         ["account_id", "script_name"],
         _WORKERS_EDIT,
-        destructive=True,
     ),
     _cap(
         "cloudflare.workers.get_schedules",
@@ -2369,7 +2349,6 @@ _WORKER_CAPABILITIES = [
         },
         ["account_id", "script_name", "name", "text"],
         _WORKERS_EDIT,
-        destructive=True,
     ),
     _cap(
         "cloudflare.workers.delete_secret",
@@ -2399,7 +2378,6 @@ _WORKER_CAPABILITIES = [
         },
         ["account_id", "subdomain"],
         _WORKERS_EDIT,
-        destructive=True,
     ),
     _cap(
         "cloudflare.workers.delete_subdomain",
@@ -2427,7 +2405,6 @@ _WORKER_CAPABILITIES = [
         },
         ["account_id", "script_name", "enabled"],
         _WORKERS_EDIT,
-        destructive=True,
     ),
     _cap(
         "cloudflare.workers.delete_script_subdomain",
@@ -2476,7 +2453,6 @@ _WORKER_CAPABILITIES = [
         },
         ["account_id", "hostname", "service", "zone_id"],
         _WORKERS_EDIT,
-        destructive=True,
     ),
     _cap(
         "cloudflare.workers.detach_domain",
@@ -2490,7 +2466,6 @@ _WORKER_CAPABILITIES = [
         },
         ["account_id", "domain_id"],
         _WORKERS_EDIT,
-        destructive=True,
     ),
     _cap(
         "cloudflare.workers.list_routes",
@@ -2522,7 +2497,6 @@ _WORKER_CAPABILITIES = [
         },
         ["zone_id", "pattern"],
         _ROUTES_EDIT,
-        destructive=True,
     ),
     _cap(
         "cloudflare.workers.update_route",
@@ -2538,7 +2512,6 @@ _WORKER_CAPABILITIES = [
         },
         ["zone_id", "route_id", "pattern"],
         _ROUTES_EDIT,
-        destructive=True,
     ),
     _cap(
         "cloudflare.workers.delete_route",
@@ -2596,7 +2569,6 @@ _WORKER_CAPABILITIES = [
         },
         ["account_id", "script_name", "script_content"],
         _WORKERS_EDIT,
-        destructive=True,
     ),
     _cap(
         "cloudflare.workers.list_deployments",
@@ -2634,7 +2606,6 @@ _WORKER_CAPABILITIES = [
         },
         ["account_id", "script_name", "versions"],
         _WORKERS_EDIT,
-        destructive=True,
     ),
     _cap(
         "cloudflare.workers.delete_deployment",
@@ -2670,7 +2641,6 @@ _WORKER_CAPABILITIES = [
         },
         ["account_id"],
         _SETTINGS_EDIT,
-        destructive=True,
     ),
     _cap(
         "cloudflare.workers.list_durable_object_namespaces",
@@ -2718,7 +2688,6 @@ _PAGES_CAPABILITIES = [
         },
         ["account_id", "name", "production_branch"],
         _PAGES_EDIT,
-        destructive=True,
     ),
     _cap(
         "cloudflare.pages.update_project",
@@ -2737,7 +2706,6 @@ _PAGES_CAPABILITIES = [
         },
         ["account_id", "project_name"],
         _PAGES_EDIT,
-        destructive=True,
     ),
     _cap(
         "cloudflare.pages.delete_project",
@@ -2789,7 +2757,6 @@ _PAGES_CAPABILITIES = [
         },
         ["account_id", "project_name", "deployment_id"],
         _PAGES_EDIT,
-        destructive=True,
     ),
     _cap(
         "cloudflare.pages.rollback_deployment",
@@ -2801,7 +2768,6 @@ _PAGES_CAPABILITIES = [
         },
         ["account_id", "project_name", "deployment_id"],
         _PAGES_EDIT,
-        destructive=True,
     ),
     _cap(
         "cloudflare.pages.get_deployment_logs",
@@ -2845,7 +2811,6 @@ _PAGES_CAPABILITIES = [
         },
         ["account_id", "project_name", "name"],
         _PAGES_EDIT,
-        destructive=True,
     ),
     _cap(
         "cloudflare.pages.retry_domain_validation",
@@ -2860,7 +2825,6 @@ _PAGES_CAPABILITIES = [
         },
         ["account_id", "project_name", "domain_name"],
         _PAGES_EDIT,
-        destructive=True,
     ),
     _cap(
         "cloudflare.pages.delete_domain",
@@ -2915,7 +2879,6 @@ _R2_CAPABILITIES = [
         ),
         ["account_id", "name", "storage_class"],
         _R2_EDIT,
-        destructive=True,
     ),
     _cap(
         "cloudflare.r2.get_cors",
@@ -2930,7 +2893,6 @@ _R2_CAPABILITIES = [
         _bucket_props(rules=_R2_RULES),
         ["account_id", "name", "rules"],
         _R2_EDIT,
-        destructive=True,
     ),
     _cap(
         "cloudflare.r2.delete_cors",
@@ -3003,7 +2965,6 @@ _R2_CAPABILITIES = [
         ),
         ["account_id", "name", "domain", "zone_id"],
         _R2_EDIT,
-        destructive=True,
     ),
     _cap(
         "cloudflare.r2.update_custom_domain",
@@ -3015,7 +2976,6 @@ _R2_CAPABILITIES = [
         ),
         ["account_id", "name", "domain"],
         _R2_EDIT,
-        destructive=True,
     ),
     _cap(
         "cloudflare.r2.remove_custom_domain",
@@ -3038,7 +2998,6 @@ _R2_CAPABILITIES = [
         _bucket_props(enabled=_bool("Make the bucket public on r2.dev")),
         ["account_id", "name", "enabled"],
         _R2_EDIT,
-        destructive=True,
     ),
     _cap(
         "cloudflare.r2.get_metrics",
@@ -3096,7 +3055,6 @@ _KV_CAPABILITIES = [
         },
         ["account_id", "namespace_id", "title"],
         _KV_EDIT,
-        destructive=True,
     ),
     _cap(
         "cloudflare.kv.get_metadata",
@@ -3135,7 +3093,6 @@ _KV_CAPABILITIES = [
         },
         ["account_id", "namespace_id", "items"],
         _KV_EDIT,
-        destructive=True,
     ),
     _cap(
         "cloudflare.kv.bulk_delete",
@@ -3186,7 +3143,6 @@ _D1_CAPABILITIES = [
         },
         ["account_id", "name"],
         _D1_EDIT,
-        destructive=True,
     ),
     _cap(
         "cloudflare.d1.update_database",
@@ -3200,7 +3156,6 @@ _D1_CAPABILITIES = [
         },
         ["account_id", "database_id", "read_replication_mode"],
         _D1_EDIT,
-        destructive=True,
     ),
     _cap(
         "cloudflare.d1.delete_database",
@@ -3295,7 +3250,6 @@ _QUEUE_CAPABILITIES = [
         {"account_id": _account_id_prop(), "queue_name": _str("Queue name")},
         ["account_id", "queue_name"],
         _QUEUES_EDIT,
-        destructive=True,
     ),
     _cap(
         "cloudflare.queues.update",
@@ -3308,7 +3262,6 @@ _QUEUE_CAPABILITIES = [
         },
         ["account_id", "queue_id"],
         _QUEUES_EDIT,
-        destructive=True,
     ),
     _cap(
         "cloudflare.queues.delete",
@@ -3346,7 +3299,6 @@ _QUEUE_CAPABILITIES = [
         },
         ["account_id", "queue_id"],
         _QUEUES_EDIT,
-        destructive=True,
     ),
     _cap(
         "cloudflare.queues.update_consumer",
@@ -3359,7 +3311,6 @@ _QUEUE_CAPABILITIES = [
         },
         ["account_id", "queue_id", "consumer_id"],
         _QUEUES_EDIT,
-        destructive=True,
     ),
     _cap(
         "cloudflare.queues.delete_consumer",
@@ -3389,7 +3340,6 @@ _QUEUE_CAPABILITIES = [
         },
         ["account_id", "queue_id", "body"],
         _QUEUES_EDIT,
-        destructive=True,
     ),
     _cap(
         "cloudflare.queues.send_batch",
@@ -3405,7 +3355,6 @@ _QUEUE_CAPABILITIES = [
         },
         ["account_id", "queue_id", "messages"],
         _QUEUES_EDIT,
-        destructive=True,
     ),
     _cap(
         "cloudflare.queues.pull_messages",
@@ -3420,7 +3369,6 @@ _QUEUE_CAPABILITIES = [
         },
         ["account_id", "queue_id"],
         _QUEUES_EDIT,
-        destructive=True,
     ),
     _cap(
         "cloudflare.queues.peek_messages",
@@ -3507,7 +3455,6 @@ _HYPERDRIVE_CAPABILITIES = [
         },
         ["account_id", "name", "origin"],
         _HYPERDRIVE_EDIT,
-        destructive=True,
     ),
     _cap(
         "cloudflare.hyperdrive.update",
@@ -3524,7 +3471,6 @@ _HYPERDRIVE_CAPABILITIES = [
         },
         ["account_id", "hyperdrive_id"],
         _HYPERDRIVE_EDIT,
-        destructive=True,
     ),
     _cap(
         "cloudflare.hyperdrive.delete",
@@ -3574,7 +3520,6 @@ _VECTORIZE_CAPABILITIES = [
         },
         ["account_id", "index_name"],
         _VECTORIZE_EDIT,
-        destructive=True,
     ),
     _cap(
         "cloudflare.vectorize.delete_index",
@@ -3601,7 +3546,6 @@ _VECTORIZE_CAPABILITIES = [
         },
         ["account_id", "index_name", "vectors"],
         _VECTORIZE_EDIT,
-        destructive=True,
     ),
     _cap(
         "cloudflare.vectorize.upsert",
@@ -3613,7 +3557,6 @@ _VECTORIZE_CAPABILITIES = [
         },
         ["account_id", "index_name", "vectors"],
         _VECTORIZE_EDIT,
-        destructive=True,
     ),
     _cap(
         "cloudflare.vectorize.query",
@@ -3685,7 +3628,6 @@ _VECTORIZE_CAPABILITIES = [
         },
         ["account_id", "index_name", "property_name", "index_type"],
         _VECTORIZE_EDIT,
-        destructive=True,
     ),
     _cap(
         "cloudflare.vectorize.delete_metadata_index",
@@ -3738,7 +3680,6 @@ _ACCOUNT_CAPABILITIES = [
         },
         ["account_id", "name"],
         _SETTINGS_EDIT,
-        destructive=True,
     ),
     _cap(
         "cloudflare.members.get",
@@ -3814,7 +3755,6 @@ _ACCOUNT_CAPABILITIES = [
         },
         [],
         _USER_EDIT,
-        destructive=True,
     ),
     _cap(
         "cloudflare.user.list_tokens",
@@ -3875,7 +3815,6 @@ _ACCOUNT_CAPABILITIES = [
         },
         ["membership_id", "status"],
         _USER_MEMBERSHIPS_EDIT,
-        destructive=True,
     ),
     _cap(
         "cloudflare.memberships.delete",
@@ -3930,7 +3869,6 @@ _R2X_CAPABILITIES = [
         },
         ["account_id", "name", "queue_id", "rules"],
         _R2_EDIT,
-        destructive=True,
     ),
     _cap(
         "cloudflare.r2.delete_event_notification",
@@ -4020,7 +3958,6 @@ _R2X_CAPABILITIES = [
         },
         ["account_id", "name", "enabled"],
         _R2_EDIT,
-        destructive=True,
     ),
     _cap(
         "cloudflare.r2.get_sippy",
@@ -4049,7 +3986,6 @@ _R2X_CAPABILITIES = [
         },
         ["account_id", "name", "source", "destination"],
         _R2_EDIT,
-        destructive=True,
     ),
     _cap(
         "cloudflare.r2.disable_sippy",
@@ -4061,7 +3997,6 @@ _R2X_CAPABILITIES = [
         },
         ["account_id", "name"],
         _R2_EDIT,
-        destructive=True,
     ),
 ]
 
@@ -4113,7 +4048,6 @@ _QUEUESX_CAPABILITIES = [
         },
         ["account_id", "name", "events", "destination", "source"],
         _QUEUES_EDIT,
-        destructive=True,
     ),
     _cap(
         "cloudflare.queues.update_event_subscription",
@@ -4125,7 +4059,6 @@ _QUEUESX_CAPABILITIES = [
         },
         ["account_id", "subscription_id"],
         _QUEUES_EDIT,
-        destructive=True,
     ),
     _cap(
         "cloudflare.queues.delete_event_subscription",
@@ -4164,7 +4097,6 @@ _QUEUESX_CAPABILITIES = [
         },
         ["account_id", "queue_id", "lease_ids"],
         _QUEUES_EDIT,
-        destructive=True,
     ),
     _cap(
         "cloudflare.queues.purge_messages",
@@ -4194,7 +4126,6 @@ _D1X_CAPABILITIES = [
         },
         ["account_id", "database_id", "read_replication_mode"],
         _D1_EDIT,
-        destructive=True,
     ),
     _cap(
         "cloudflare.d1.export",
@@ -4235,7 +4166,6 @@ _D1X_CAPABILITIES = [
         },
         ["account_id", "database_id"],
         _D1_EDIT,
-        destructive=True,
     ),
 ]
 
@@ -4270,7 +4200,6 @@ _HYPERDRIVEX_CAPABILITIES = [
         },
         ["account_id", "hyperdrive_id"],
         _HYPERDRIVE_EDIT,
-        destructive=True,
     ),
 ]
 
@@ -4289,7 +4218,6 @@ _PAGESX_CAPABILITIES = [
         },
         ["account_id", "project_name", "type", "config"],
         _PAGES_EDIT,
-        destructive=True,
     ),
     _cap(
         "cloudflare.pages.disconnect_source",
@@ -4300,7 +4228,6 @@ _PAGESX_CAPABILITIES = [
         },
         ["account_id", "project_name"],
         _PAGES_EDIT,
-        destructive=True,
     ),
 ]
 
@@ -4367,7 +4294,6 @@ _ACCOUNTSX_CAPABILITIES = [
         },
         ["account_id"],
         _SETTINGS_EDIT,
-        destructive=True,
     ),
     _cap(
         "cloudflare.user.get_membership",
@@ -4427,7 +4353,6 @@ _ZONESX_CAPABILITIES = [
         },
         ["zone_id"],
         _CACHE_PURGE,
-        destructive=True,
     ),
     _cap(
         "cloudflare.zones.purge_environment_cache",
@@ -4463,7 +4388,6 @@ _ZONESX_CAPABILITIES = [
         },
         ["zone_id", "environment_id"],
         _ZONE_VERSIONING_EDIT,
-        destructive=True,
     ),
     _cap(
         "cloudflare.zones.delete_setting",
@@ -4496,7 +4420,6 @@ _ZONESX_CAPABILITIES = [
         },
         ["zone_id"],
         _ZONE_SETTINGS_EDIT,
-        destructive=True,
     ),
     _cap(
         "cloudflare.zones.reset_tracing_settings",
@@ -4565,7 +4488,6 @@ _SCRIPTSX_CAPABILITIES = [
         },
         ["account_id", "script_name", "script_content"],
         _WORKERS_EDIT,
-        destructive=True,
     ),
     _cap(
         "cloudflare.workers.bulk_update_secrets",
@@ -4601,7 +4523,6 @@ _SCRIPTSX_CAPABILITIES = [
         },
         ["account_id", "script_name"],
         _WORKERS_EDIT,
-        destructive=True,
     ),
     _cap(
         "cloudflare.workers.get_environment_content",
@@ -4637,7 +4558,6 @@ _SCRIPTSX_CAPABILITIES = [
         },
         ["account_id", "service_name", "environment_name", "script_content"],
         _WORKERS_EDIT,
-        destructive=True,
     ),
     _cap(
         "cloudflare.workers.get_environment_settings",
@@ -4677,7 +4597,6 @@ _SCRIPTSX_CAPABILITIES = [
         },
         ["account_id", "service_name", "environment_name"],
         _WORKERS_EDIT,
-        destructive=True,
     ),
     _cap(
         "cloudflare.workers.query_durable_object",
@@ -4760,7 +4679,6 @@ _DISPATCH_CAPABILITIES = [
         },
         ["account_id", "name"],
         _WORKERS_EDIT,
-        destructive=True,
     ),
     _cap(
         "cloudflare.dispatch.update_namespace",
@@ -4773,7 +4691,6 @@ _DISPATCH_CAPABILITIES = [
         },
         ["account_id", "dispatch_namespace"],
         _WORKERS_EDIT,
-        destructive=True,
     ),
     _cap(
         "cloudflare.dispatch.replace_namespace",
@@ -4851,7 +4768,6 @@ _DISPATCH_CAPABILITIES = [
         },
         ["account_id", "dispatch_namespace", "script_name", "script_content"],
         _WORKERS_EDIT,
-        destructive=True,
     ),
     _cap(
         "cloudflare.dispatch.delete_script",
@@ -4901,7 +4817,6 @@ _DISPATCH_CAPABILITIES = [
         },
         ["account_id", "dispatch_namespace", "script_name", "script_content"],
         _WORKERS_EDIT,
-        destructive=True,
     ),
     _cap(
         "cloudflare.dispatch.list_script_secrets",
@@ -4938,7 +4853,6 @@ _DISPATCH_CAPABILITIES = [
         },
         ["account_id", "dispatch_namespace", "script_name", "name", "text"],
         _WORKERS_EDIT,
-        destructive=True,
     ),
     _cap(
         "cloudflare.dispatch.bulk_update_secrets",
@@ -5000,7 +4914,6 @@ _DISPATCH_CAPABILITIES = [
         },
         ["account_id", "dispatch_namespace", "script_name"],
         _WORKERS_EDIT,
-        destructive=True,
     ),
     _cap(
         "cloudflare.dispatch.list_script_tags",
@@ -5037,7 +4950,6 @@ _DISPATCH_CAPABILITIES = [
         },
         ["account_id", "dispatch_namespace", "script_name", "tag"],
         _WORKERS_EDIT,
-        destructive=True,
     ),
     _cap(
         "cloudflare.dispatch.update_script_tag",
@@ -5051,7 +4963,6 @@ _DISPATCH_CAPABILITIES = [
         },
         ["account_id", "dispatch_namespace", "script_name", "tag", "value"],
         _WORKERS_EDIT,
-        destructive=True,
     ),
     _cap(
         "cloudflare.dispatch.delete_script_tag",
@@ -5150,7 +5061,6 @@ _WORKERS_V2_CAPABILITIES = [
         },
         ["account_id", "name"],
         _WORKERS_EDIT,
-        destructive=True,
     ),
     _cap(
         "cloudflare.workers.update_worker",
@@ -5163,7 +5073,6 @@ _WORKERS_V2_CAPABILITIES = [
         },
         ["account_id", "worker_id"],
         _WORKERS_EDIT,
-        destructive=True,
     ),
     _cap(
         "cloudflare.workers.replace_worker",
@@ -5233,7 +5142,6 @@ _WORKERS_V2_CAPABILITIES = [
         },
         ["account_id", "worker_id", "name"],
         _WORKERS_EDIT,
-        destructive=True,
     ),
     _cap(
         "cloudflare.workers.update_preview",
@@ -5247,7 +5155,6 @@ _WORKERS_V2_CAPABILITIES = [
         },
         ["account_id", "worker_id", "preview_id"],
         _WORKERS_EDIT,
-        destructive=True,
     ),
     _cap(
         "cloudflare.workers.replace_preview",
@@ -5315,7 +5222,6 @@ _WORKERS_V2_CAPABILITIES = [
         },
         ["account_id", "worker_id", "preview_id", "modules"],
         _WORKERS_EDIT,
-        destructive=True,
     ),
     _cap(
         "cloudflare.workers.update_latest_preview_deployment",
@@ -5329,7 +5235,6 @@ _WORKERS_V2_CAPABILITIES = [
         },
         ["account_id", "worker_id", "preview_id"],
         _WORKERS_EDIT,
-        destructive=True,
     ),
     _cap(
         "cloudflare.workers.delete_preview_deployment",
@@ -5397,7 +5302,6 @@ _BUILDS_CAPABILITIES = [
         },
         ["account_id", "script_tag", "git_repository", "production_settings"],
         _WORKERS_CI_EDIT,
-        destructive=True,
     ),
     _cap(
         "cloudflare.builds.update_config",
@@ -5415,7 +5319,6 @@ _BUILDS_CAPABILITIES = [
         },
         ["account_id", "script_tag"],
         _WORKERS_CI_EDIT,
-        destructive=True,
     ),
     _cap(
         "cloudflare.builds.delete_config",
@@ -5440,7 +5343,6 @@ _BUILDS_CAPABILITIES = [
         },
         ["account_id", "script_tag"],
         _WORKERS_CI_EDIT,
-        destructive=True,
     ),
     _cap(
         "cloudflare.builds.list_worker_builds",
@@ -5501,7 +5403,6 @@ _BUILDS_CAPABILITIES = [
         },
         ["account_id", "script_tag", "preview_id"],
         _WORKERS_CI_EDIT,
-        destructive=True,
     ),
     _cap(
         "cloudflare.builds.list_preview_builds",
@@ -5532,7 +5433,6 @@ _BUILDS_CAPABILITIES = [
         },
         ["account_id", "script_tag", "preview_id"],
         _WORKERS_CI_EDIT,
-        destructive=True,
     ),
     _cap(
         "cloudflare.builds.list_by_version",
@@ -5643,7 +5543,6 @@ _BUILDS_CAPABILITIES = [
         },
         ["account_id", "script_name", "deploy_hook_name", "branch"],
         _WORKERS_CI_EDIT,
-        destructive=True,
     ),
     _cap(
         "cloudflare.builds.update_deploy_hook",
@@ -5656,7 +5555,6 @@ _BUILDS_CAPABILITIES = [
         },
         ["account_id", "script_name", "deploy_hook_uuid", "deploy_hook_name", "branch"],
         _WORKERS_CI_EDIT,
-        destructive=True,
     ),
     _cap(
         "cloudflare.builds.delete_deploy_hook",
@@ -5678,7 +5576,6 @@ _BUILDS_CAPABILITIES = [
         },
         ["deploy_hook_uuid"],
         _WORKERS_CI_EDIT,
-        destructive=True,
     ),
 ]
 
@@ -5773,7 +5670,6 @@ _WORKFLOWS_CAPABILITIES = [
         },
         ["account_id", "workflow_name", "script_name", "class_name"],
         _WORKERS_EDIT,
-        destructive=True,
     ),
     _cap(
         "cloudflare.workflows.delete",
@@ -5839,7 +5735,6 @@ _WORKFLOWS_CAPABILITIES = [
         },
         ["account_id", "workflow_name"],
         _WORKERS_EDIT,
-        destructive=True,
     ),
     _cap(
         "cloudflare.workflows.batch_create_instances",
@@ -5854,7 +5749,6 @@ _WORKFLOWS_CAPABILITIES = [
         },
         ["account_id", "workflow_name", "instances"],
         _WORKERS_EDIT,
-        destructive=True,
     ),
     _cap(
         "cloudflare.workflows.batch_delete_instances",
@@ -5916,7 +5810,6 @@ _WORKFLOWS_CAPABILITIES = [
         },
         ["account_id", "workflow_name", "instance_id", "event_type"],
         _WORKERS_EDIT,
-        destructive=True,
     ),
     _cap(
         "cloudflare.workflows.update_instance_status",
@@ -6031,7 +5924,6 @@ _WORKFLOWS_CAPABILITIES = [
         },
         ["account_id", "name", "limit"],
         _WORKERS_EDIT,
-        destructive=True,
     ),
     _cap(
         "cloudflare.workflows.update_concurrency_key",
@@ -6043,7 +5935,6 @@ _WORKFLOWS_CAPABILITIES = [
         },
         ["account_id", "key_id", "limit"],
         _WORKERS_EDIT,
-        destructive=True,
     ),
     _cap(
         "cloudflare.workflows.delete_concurrency_key",
@@ -6074,7 +5965,6 @@ _WORKFLOWS_CAPABILITIES = [
         },
         ["account_id", "default_retention"],
         _WORKERS_EDIT,
-        destructive=True,
     ),
     _cap(
         "cloudflare.workflows.get_triggers",
@@ -6096,7 +5986,6 @@ _WORKFLOWS_CAPABILITIES = [
         },
         ["account_id", "script_name", "triggers"],
         _WORKERS_EDIT,
-        destructive=True,
     ),
     _cap(
         "cloudflare.workflows.replace_triggers",
@@ -6176,7 +6065,6 @@ _SECRETS_STORE_CAPABILITIES = [
         },
         ["account_id", "name"],
         _SECRETS_STORE_EDIT,
-        destructive=True,
     ),
     _cap(
         "cloudflare.secrets_store.delete_store",
@@ -6231,7 +6119,6 @@ _SECRETS_STORE_CAPABILITIES = [
         },
         ["account_id", "store_id", "secrets"],
         _SECRETS_STORE_EDIT,
-        destructive=True,
     ),
     _cap(
         "cloudflare.secrets_store.update_secret",
@@ -6246,7 +6133,6 @@ _SECRETS_STORE_CAPABILITIES = [
         },
         ["account_id", "store_id", "secret_id"],
         _SECRETS_STORE_EDIT,
-        destructive=True,
     ),
     _cap(
         "cloudflare.secrets_store.duplicate_secret",
@@ -6261,7 +6147,6 @@ _SECRETS_STORE_CAPABILITIES = [
         },
         ["account_id", "store_id", "secret_id", "name"],
         _SECRETS_STORE_EDIT,
-        destructive=True,
     ),
     _cap(
         "cloudflare.secrets_store.delete_secret",
@@ -6355,7 +6240,6 @@ _AI_CAPABILITIES = [
         },
         ["account_id", "model", "input"],
         _AI_READ,
-        destructive=True,
     ),
     _cap(
         "cloudflare.ai.run",
@@ -6372,7 +6256,6 @@ _AI_CAPABILITIES = [
         },
         ["account_id", "model", "input"],
         _AI_READ,
-        destructive=True,
     ),
     _cap(
         "cloudflare.ai.convert_to_markdown",
@@ -6386,7 +6269,6 @@ _AI_CAPABILITIES = [
         },
         ["account_id", "files"],
         _AI_READ,
-        destructive=True,
     ),
     _cap(
         "cloudflare.ai.list_markdown_formats",
@@ -6509,7 +6391,6 @@ _AI_GATEWAY_CAPABILITIES = [
         },
         ["account_id", "base_url", "name", "slug"],
         _AI_GATEWAY_EDIT,
-        destructive=True,
     ),
     _cap(
         "cloudflare.ai_gateway.list_provider_costs",
@@ -6552,7 +6433,6 @@ _AI_GATEWAY_CAPABILITIES = [
         },
         ["account_id", "account_provider_id", "model"],
         _AI_GATEWAY_EDIT,
-        destructive=True,
     ),
     _cap(
         "cloudflare.ai_gateway.delete_provider_cost",
@@ -6602,7 +6482,6 @@ _AI_GATEWAY_CAPABILITIES = [
         },
         ["account_id", "cost_id"],
         _AI_GATEWAY_EDIT,
-        destructive=True,
     ),
     _cap(
         "cloudflare.ai_gateway.delete_custom_provider",
@@ -6657,7 +6536,6 @@ _AI_GATEWAY_CAPABILITIES = [
         },
         ["account_id", "custom_provider_id"],
         _AI_GATEWAY_EDIT,
-        destructive=True,
     ),
     _cap(
         "cloudflare.ai_gateway.list_gateways",
@@ -6728,7 +6606,6 @@ _AI_GATEWAY_CAPABILITIES = [
             "rate_limiting_limit",
         ],
         _AI_GATEWAY_EDIT,
-        destructive=True,
     ),
     _cap(
         "cloudflare.ai_gateway.list_custom_domains",
@@ -6767,7 +6644,6 @@ _AI_GATEWAY_CAPABILITIES = [
         },
         ["account_id", "gateway_id", "domain", "body_zone_id"],
         _AI_GATEWAY_EDIT,
-        destructive=True,
     ),
     _cap(
         "cloudflare.ai_gateway.delete_custom_domain",
@@ -6930,7 +6806,6 @@ _AI_GATEWAY_CAPABILITIES = [
         },
         ["account_id", "gateway_id", "log_id"],
         _AI_GATEWAY_EDIT,
-        destructive=True,
     ),
     _cap(
         "cloudflare.ai_gateway.get_log_request",
@@ -7002,7 +6877,6 @@ _AI_GATEWAY_CAPABILITIES = [
         },
         ["account_id", "gateway_id", "alias", "default_config", "provider_slug"],
         _SECRETS_STORE_EDIT,
-        destructive=True,
     ),
     _cap(
         "cloudflare.ai_gateway.delete_provider_config",
@@ -7089,7 +6963,6 @@ _AI_GATEWAY_CAPABILITIES = [
         },
         ["account_id", "gateway_id", "elements", "name"],
         _AI_GATEWAY_EDIT,
-        destructive=True,
     ),
     _cap(
         "cloudflare.ai_gateway.delete_route",
@@ -7143,7 +7016,6 @@ _AI_GATEWAY_CAPABILITIES = [
         },
         ["account_id", "gateway_id", "route_id", "name"],
         _AI_GATEWAY_EDIT,
-        destructive=True,
     ),
     _cap(
         "cloudflare.ai_gateway.list_route_deployments",
@@ -7179,7 +7051,6 @@ _AI_GATEWAY_CAPABILITIES = [
         },
         ["account_id", "gateway_id", "route_id", "version_id"],
         _AI_GATEWAY_EDIT,
-        destructive=True,
     ),
     _cap(
         "cloudflare.ai_gateway.list_route_versions",
@@ -7215,7 +7086,6 @@ _AI_GATEWAY_CAPABILITIES = [
         },
         ["account_id", "gateway_id", "route_id", "elements"],
         _AI_GATEWAY_EDIT,
-        destructive=True,
     ),
     _cap(
         "cloudflare.ai_gateway.get_route_version",
@@ -7339,7 +7209,6 @@ _AI_GATEWAY_CAPABILITIES = [
             "rate_limiting_limit",
         ],
         _AI_GATEWAY_EDIT,
-        destructive=True,
     ),
 ]
 
@@ -7370,7 +7239,6 @@ _AI_SEARCH_CAPABILITIES = [
         },
         ["account_id", "name"],
         _AI_SEARCH_EDIT,
-        destructive=True,
     ),
     _cap(
         "cloudflare.ai_search.list_instances",
@@ -7448,7 +7316,6 @@ _AI_SEARCH_CAPABILITIES = [
         },
         ["account_id", "namespace", "id"],
         _AI_SEARCH_EDIT,
-        destructive=True,
     ),
     _cap(
         "cloudflare.ai_search.delete_instance",
@@ -7502,7 +7369,6 @@ _AI_SEARCH_CAPABILITIES = [
         },
         ["account_id", "namespace", "instance_id", "new_namespace"],
         _AI_SEARCH_EDIT,
-        destructive=True,
     ),
     _cap(
         "cloudflare.ai_search.update_instance",
@@ -7564,7 +7430,6 @@ _AI_SEARCH_CAPABILITIES = [
         },
         ["account_id", "namespace", "instance_id"],
         _AI_SEARCH_EDIT,
-        destructive=True,
     ),
     _cap(
         "cloudflare.ai_search.run_instance_chat",
@@ -7585,7 +7450,6 @@ _AI_SEARCH_CAPABILITIES = [
         },
         ["account_id", "namespace", "instance_id", "messages"],
         _AI_SEARCH_EDIT,
-        destructive=True,
     ),
     _cap(
         "cloudflare.ai_search.list_items",
@@ -7641,7 +7505,6 @@ _AI_SEARCH_CAPABILITIES = [
         },
         ["account_id", "namespace", "instance_id", "key", "next_action"],
         _AI_SEARCH_EDIT,
-        destructive=True,
     ),
     _cap(
         "cloudflare.ai_search.delete_item",
@@ -7708,7 +7571,6 @@ _AI_SEARCH_CAPABILITIES = [
         },
         ["account_id", "namespace", "instance_id", "item_id", "next_action"],
         _AI_SEARCH_EDIT,
-        destructive=True,
     ),
     _cap(
         "cloudflare.ai_search.list_item_chunks",
@@ -7792,7 +7654,6 @@ _AI_SEARCH_CAPABILITIES = [
         },
         ["account_id", "namespace", "instance_id"],
         _AI_SEARCH_EDIT,
-        destructive=True,
     ),
     _cap(
         "cloudflare.ai_search.get_job",
@@ -7957,7 +7818,6 @@ _AI_SEARCH_CAPABILITIES = [
         },
         ["account_id", "namespace"],
         _AI_SEARCH_EDIT,
-        destructive=True,
     ),
     _cap(
         "cloudflare.ai_search.run_namespace_chat",
@@ -7974,7 +7834,6 @@ _AI_SEARCH_CAPABILITIES = [
         },
         ["account_id", "namespace", "ai_search_options", "messages"],
         _AI_SEARCH_EDIT,
-        destructive=True,
     ),
     _cap(
         "cloudflare.ai_search.search_namespace",
@@ -8018,7 +7877,6 @@ _AI_SEARCH_CAPABILITIES = [
         },
         ["account_id", "cf_api_id", "cf_api_key", "name"],
         _AI_SEARCH_EDIT,
-        destructive=True,
     ),
     _cap(
         "cloudflare.ai_search.delete_token",
@@ -8063,7 +7921,6 @@ _AI_SEARCH_CAPABILITIES = [
         },
         ["account_id", "token_id", "cf_api_id", "cf_api_key", "name"],
         _AI_SEARCH_EDIT,
-        destructive=True,
     ),
     _cap(
         "cloudflare.ai_search.run_rag_search",
@@ -8113,7 +7970,6 @@ _AI_SEARCH_CAPABILITIES = [
         },
         ["account_id", "rag_name", "query"],
         _AI_SEARCH_EDIT,
-        destructive=True,
     ),
     _cap(
         "cloudflare.ai_search.list_rag_files",
@@ -8211,7 +8067,6 @@ _AI_SEARCH_CAPABILITIES = [
         },
         ["account_id", "rag_name"],
         _AI_SEARCH_EDIT,
-        destructive=True,
     ),
 ]
 
@@ -8259,7 +8114,6 @@ _CONTAINERS_CAPABILITIES = [
         },
         ["account_id"],
         _CONTAINERS_EDIT,
-        destructive=True,
     ),
     _cap(
         "cloudflare.containers.delete_application",
@@ -8309,7 +8163,6 @@ _CONTAINERS_CAPABILITIES = [
         },
         ["account_id", "application_id"],
         _CONTAINERS_EDIT,
-        destructive=True,
     ),
     _cap(
         "cloudflare.containers.list_instances",
@@ -8370,7 +8223,6 @@ _CONTAINERS_CAPABILITIES = [
         },
         ["account_id", "image"],
         _CONTAINERS_EDIT,
-        destructive=True,
     ),
     _cap(
         "cloudflare.containers.list_registries",
@@ -8397,7 +8249,6 @@ _CONTAINERS_CAPABILITIES = [
         },
         ["account_id", "auth", "domain", "kind"],
         _CONTAINERS_EDIT,
-        destructive=True,
     ),
     _cap(
         "cloudflare.containers.delete_registry",
@@ -8445,7 +8296,6 @@ _PIPELINES_CAPABILITIES = [
         },
         ["account_id", "name"],
         _PIPELINES_EDIT,
-        destructive=True,
     ),
     _cap(
         "cloudflare.pipelines.delete_k2_stream",
@@ -8491,7 +8341,6 @@ _PIPELINES_CAPABILITIES = [
         },
         ["account_id", "stream_id"],
         _PIPELINES_EDIT,
-        destructive=True,
     ),
     _cap(
         "cloudflare.pipelines.list_k2_subscriptions",
@@ -8528,7 +8377,6 @@ _PIPELINES_CAPABILITIES = [
         },
         ["account_id", "name", "sql"],
         _PIPELINES_EDIT,
-        destructive=True,
     ),
     _cap(
         "cloudflare.pipelines.delete_pipeline",
@@ -8588,7 +8436,6 @@ _PIPELINES_CAPABILITIES = [
         },
         ["account_id", "name", "type"],
         _PIPELINES_EDIT,
-        destructive=True,
     ),
     _cap(
         "cloudflare.pipelines.delete_sink",
@@ -8647,7 +8494,6 @@ _PIPELINES_CAPABILITIES = [
         },
         ["account_id", "name"],
         _PIPELINES_EDIT,
-        destructive=True,
     ),
     _cap(
         "cloudflare.pipelines.delete_stream",
@@ -8690,7 +8536,6 @@ _PIPELINES_CAPABILITIES = [
         },
         ["account_id", "stream_id"],
         _PIPELINES_EDIT,
-        destructive=True,
     ),
     _cap(
         "cloudflare.pipelines.validate_sql",
@@ -8754,7 +8599,6 @@ _BROWSER_CAPABILITIES = [
         },
         ["account_id"],
         _BROWSER_EDIT,
-        destructive=True,
     ),
     _cap(
         "cloudflare.browser.render_content",
@@ -8802,7 +8646,6 @@ _BROWSER_CAPABILITIES = [
         },
         ["account_id"],
         _BROWSER_EDIT,
-        destructive=True,
     ),
     _cap(
         "cloudflare.browser.start_crawl",
@@ -8870,7 +8713,6 @@ _BROWSER_CAPABILITIES = [
         },
         ["account_id"],
         _BROWSER_EDIT,
-        destructive=True,
     ),
     _cap(
         "cloudflare.browser.cancel_crawl",
@@ -8983,7 +8825,6 @@ _BROWSER_CAPABILITIES = [
         },
         ["account_id"],
         _BROWSER_EDIT,
-        destructive=True,
     ),
     _cap(
         "cloudflare.browser.extract_links",
@@ -9033,7 +8874,6 @@ _BROWSER_CAPABILITIES = [
         },
         ["account_id"],
         _BROWSER_EDIT,
-        destructive=True,
     ),
     _cap(
         "cloudflare.browser.render_markdown",
@@ -9081,7 +8921,6 @@ _BROWSER_CAPABILITIES = [
         },
         ["account_id"],
         _BROWSER_EDIT,
-        destructive=True,
     ),
     _cap(
         "cloudflare.browser.get_recording",
@@ -9152,7 +8991,6 @@ _BROWSER_CAPABILITIES = [
         },
         ["account_id", "elements"],
         _BROWSER_EDIT,
-        destructive=True,
     ),
     _cap(
         "cloudflare.browser.render_snapshot",
@@ -9202,7 +9040,6 @@ _BROWSER_CAPABILITIES = [
         },
         ["account_id"],
         _BROWSER_EDIT,
-        destructive=True,
     ),
 ]
 
@@ -9229,7 +9066,6 @@ _FINETUNES_CAPABILITIES = [
         },
         ["account_id", "model", "name"],
         _AI_EDIT,
-        destructive=True,
     ),
     _cap(
         "cloudflare.ai.list_public_finetunes",
@@ -9297,7 +9133,6 @@ _TURNSTILE_CAPABILITIES = [
         },
         ["account_id", "domains", "mode", "name"],
         _TURNSTILE_EDIT,
-        destructive=True,
     ),
     _cap(
         "cloudflare.turnstile.delete_widget",
@@ -9357,7 +9192,6 @@ _TURNSTILE_CAPABILITIES = [
         },
         ["account_id", "sitekey", "domains", "mode", "name"],
         _TURNSTILE_EDIT,
-        destructive=True,
     ),
     _cap(
         "cloudflare.turnstile.rotate_widget_secret",
@@ -9393,7 +9227,6 @@ _IMAGES_CAPABILITIES = [
         },
         ["account_id", "url"],
         _IMAGES_EDIT,
-        destructive=True,
     ),
     _cap(
         "cloudflare.images.list_signing_keys",
@@ -9449,7 +9282,6 @@ _IMAGES_CAPABILITIES = [
         },
         ["account_id", "id", "options"],
         _IMAGES_EDIT,
-        destructive=True,
     ),
     _cap(
         "cloudflare.images.delete_variant",
@@ -9494,7 +9326,6 @@ _IMAGES_CAPABILITIES = [
         },
         ["account_id", "variant_id", "options"],
         _IMAGES_EDIT,
-        destructive=True,
     ),
     _cap(
         "cloudflare.images.delete_image",
@@ -9529,7 +9360,6 @@ _IMAGES_CAPABILITIES = [
         },
         ["account_id", "image_id"],
         _IMAGES_EDIT,
-        destructive=True,
     ),
     _cap(
         "cloudflare.images.list_images",
@@ -9562,7 +9392,6 @@ _IMAGES_CAPABILITIES = [
         },
         ["account_id"],
         _IMAGES_EDIT,
-        destructive=True,
     ),
     _cap(
         "cloudflare.images.list_metadata_keys",
@@ -9602,7 +9431,6 @@ _IMAGES_CAPABILITIES = [
         },
         ["account_id", "source_id"],
         _IMAGES_EDIT,
-        destructive=True,
     ),
     _cap(
         "cloudflare.images.delete_migration",
@@ -9670,7 +9498,6 @@ _IMAGES_CAPABILITIES = [
         },
         ["account_id", "migration_id"],
         _IMAGES_EDIT,
-        destructive=True,
     ),
     _cap(
         "cloudflare.images.list_migration_logs",
@@ -9716,7 +9543,6 @@ _IMAGES_CAPABILITIES = [
         },
         ["account_id", "bucket", "name", "secret", "vendor"],
         _IMAGES_EDIT,
-        destructive=True,
     ),
     _cap(
         "cloudflare.images.check_source_connectivity",
@@ -9776,7 +9602,6 @@ _IMAGES_CAPABILITIES = [
         },
         ["account_id", "source_id", "name"],
         _IMAGES_EDIT,
-        destructive=True,
     ),
     _cap(
         "cloudflare.images.get_source_connectivity",
@@ -9896,7 +9721,6 @@ _STREAM_CAPABILITIES = [
             "start_time_seconds",
         ],
         _STREAM_EDIT,
-        destructive=True,
     ),
     _cap(
         "cloudflare.stream.copy_video",
@@ -9922,7 +9746,6 @@ _STREAM_CAPABILITIES = [
         },
         ["account_id"],
         _STREAM_EDIT,
-        destructive=True,
     ),
     _cap(
         "cloudflare.stream.create_direct_upload",
@@ -9951,7 +9774,6 @@ _STREAM_CAPABILITIES = [
         },
         ["account_id", "max_duration_seconds"],
         _STREAM_EDIT,
-        destructive=True,
     ),
     _cap(
         "cloudflare.stream.list_signing_keys",
@@ -10008,7 +9830,6 @@ _STREAM_CAPABILITIES = [
         },
         ["account_id"],
         _STREAM_EDIT,
-        destructive=True,
     ),
     _cap(
         "cloudflare.stream.delete_live_input",
@@ -10063,7 +9884,6 @@ _STREAM_CAPABILITIES = [
         },
         ["account_id", "live_input_id"],
         _STREAM_EDIT,
-        destructive=True,
     ),
     _cap(
         "cloudflare.stream.disable_live_input",
@@ -10077,7 +9897,6 @@ _STREAM_CAPABILITIES = [
         },
         ["account_id", "live_input_id"],
         _STREAM_EDIT,
-        destructive=True,
     ),
     _cap(
         "cloudflare.stream.enable_live_input",
@@ -10091,7 +9910,6 @@ _STREAM_CAPABILITIES = [
         },
         ["account_id", "live_input_id"],
         _STREAM_EDIT,
-        destructive=True,
     ),
     _cap(
         "cloudflare.stream.list_live_outputs",
@@ -10123,7 +9941,6 @@ _STREAM_CAPABILITIES = [
         },
         ["account_id", "live_input_id", "stream_key", "url"],
         _STREAM_EDIT,
-        destructive=True,
     ),
     _cap(
         "cloudflare.stream.delete_live_output",
@@ -10160,7 +9977,6 @@ _STREAM_CAPABILITIES = [
         },
         ["account_id", "live_input_id", "output_id", "enabled"],
         _STREAM_EDIT,
-        destructive=True,
     ),
     _cap(
         "cloudflare.stream.rotate_live_input_keys",
@@ -10251,7 +10067,6 @@ _STREAM_CAPABILITIES = [
         },
         ["account_id"],
         _STREAM_EDIT,
-        destructive=True,
     ),
     _cap(
         "cloudflare.stream.delete_video",
@@ -10314,7 +10129,6 @@ _STREAM_CAPABILITIES = [
         },
         ["account_id", "video_id"],
         _STREAM_EDIT,
-        destructive=True,
     ),
     _cap(
         "cloudflare.stream.list_audio_tracks",
@@ -10345,7 +10159,6 @@ _STREAM_CAPABILITIES = [
         },
         ["account_id", "video_id", "label"],
         _STREAM_EDIT,
-        destructive=True,
     ),
     _cap(
         "cloudflare.stream.delete_audio_track",
@@ -10387,7 +10200,6 @@ _STREAM_CAPABILITIES = [
         },
         ["account_id", "video_id", "audio_id"],
         _STREAM_EDIT,
-        destructive=True,
     ),
     _cap(
         "cloudflare.stream.list_captions",
@@ -10451,7 +10263,6 @@ _STREAM_CAPABILITIES = [
         },
         ["account_id", "video_id", "language", "vtt"],
         _STREAM_EDIT,
-        destructive=True,
     ),
     _cap(
         "cloudflare.stream.generate_caption",
@@ -10468,7 +10279,6 @@ _STREAM_CAPABILITIES = [
         },
         ["account_id", "video_id", "language"],
         _STREAM_EDIT,
-        destructive=True,
     ),
     _cap(
         "cloudflare.stream.get_caption_vtt",
@@ -10525,7 +10335,6 @@ _STREAM_CAPABILITIES = [
         },
         ["account_id", "video_id"],
         _STREAM_EDIT,
-        destructive=True,
     ),
     _cap(
         "cloudflare.stream.delete_typed_download",
@@ -10555,7 +10364,6 @@ _STREAM_CAPABILITIES = [
         },
         ["account_id", "video_id", "download_type"],
         _STREAM_EDIT,
-        destructive=True,
     ),
 ]
 
@@ -10583,7 +10391,6 @@ _EMAIL_ROUTING_CAPABILITIES = [
         },
         ["account_id", "email"],
         _EMAIL_ADDRESSES_EDIT,
-        destructive=True,
     ),
     _cap(
         "cloudflare.email_routing.delete_address",
@@ -10627,7 +10434,6 @@ _EMAIL_ROUTING_CAPABILITIES = [
         },
         ["account_id", "address_id", "status"],
         _EMAIL_ADDRESSES_EDIT,
-        destructive=True,
     ),
     _cap(
         "cloudflare.email_routing.list_account_rules",
@@ -10685,7 +10491,6 @@ _EMAIL_ROUTING_CAPABILITIES = [
         },
         ["zone_id"],
         _ZONE_SETTINGS_EDIT,
-        destructive=True,
     ),
     _cap(
         "cloudflare.email_routing.disable_routing",
@@ -10702,7 +10507,6 @@ _EMAIL_ROUTING_CAPABILITIES = [
         },
         ["zone_id"],
         _ZONE_SETTINGS_EDIT,
-        destructive=True,
     ),
     _cap(
         "cloudflare.email_routing.disable_dns",
@@ -10734,7 +10538,6 @@ _EMAIL_ROUTING_CAPABILITIES = [
         },
         ["zone_id"],
         _ZONE_SETTINGS_EDIT,
-        destructive=True,
     ),
     _cap(
         "cloudflare.email_routing.enable_dns",
@@ -10745,7 +10548,6 @@ _EMAIL_ROUTING_CAPABILITIES = [
         },
         ["zone_id"],
         _ZONE_SETTINGS_EDIT,
-        destructive=True,
     ),
     _cap(
         "cloudflare.email_routing.list_rules",
@@ -10778,7 +10580,6 @@ _EMAIL_ROUTING_CAPABILITIES = [
         },
         ["zone_id", "actions", "matchers"],
         _EMAIL_RULES_EDIT,
-        destructive=True,
     ),
     _cap(
         "cloudflare.email_routing.get_catch_all_rule",
@@ -10809,7 +10610,6 @@ _EMAIL_ROUTING_CAPABILITIES = [
         },
         ["zone_id", "actions", "matchers"],
         _EMAIL_RULES_EDIT,
-        destructive=True,
     ),
     _cap(
         "cloudflare.email_routing.delete_rule",
@@ -10861,7 +10661,6 @@ _EMAIL_ROUTING_CAPABILITIES = [
         },
         ["zone_id", "rule_id", "actions", "matchers"],
         _EMAIL_RULES_EDIT,
-        destructive=True,
     ),
 ]
 
@@ -10917,7 +10716,6 @@ _EMAIL_SENDING_CAPABILITIES = [
         },
         ["account_id", "from", "subject"],
         _EMAIL_SENDING_EDIT,
-        destructive=True,
     ),
     _cap(
         "cloudflare.email_sending.send_raw_email",
@@ -10930,7 +10728,6 @@ _EMAIL_SENDING_CAPABILITIES = [
         },
         ["account_id", "from", "mime_message", "recipients"],
         _EMAIL_SENDING_EDIT,
-        destructive=True,
     ),
     _cap(
         "cloudflare.email_sending.list_suppressions",
@@ -10966,7 +10763,6 @@ _EMAIL_SENDING_CAPABILITIES = [
         },
         ["account_id", "email"],
         _EMAIL_SENDING_EDIT,
-        destructive=True,
     ),
     _cap(
         "cloudflare.email_sending.create_suppressions",
@@ -10977,7 +10773,6 @@ _EMAIL_SENDING_CAPABILITIES = [
         },
         ["account_id", "items"],
         _EMAIL_SENDING_EDIT,
-        destructive=True,
     ),
     _cap(
         "cloudflare.email_sending.delete_suppression",
@@ -11021,7 +10816,6 @@ _EMAIL_SENDING_CAPABILITIES = [
         },
         ["account_id", "suppression_id"],
         _EMAIL_SENDING_EDIT,
-        destructive=True,
     ),
     _cap(
         "cloudflare.email_sending.list_subdomains",
@@ -11041,7 +10835,6 @@ _EMAIL_SENDING_CAPABILITIES = [
         },
         ["zone_id", "name"],
         _EMAIL_SENDING_EDIT,
-        destructive=True,
     ),
     _cap(
         "cloudflare.email_sending.preview_subdomain",
@@ -11098,7 +10891,6 @@ _EMAIL_SENDING_CAPABILITIES = [
         },
         ["zone_id", "subdomain_id"],
         _EMAIL_SENDING_EDIT,
-        destructive=True,
     ),
     _cap(
         "cloudflare.email_sending.get_subdomain_dns",
@@ -11125,7 +10917,6 @@ _EMAIL_SENDING_CAPABILITIES = [
         },
         ["zone_id", "subdomain_id"],
         _EMAIL_SENDING_EDIT,
-        destructive=True,
     ),
     _cap(
         "cloudflare.email_sending.get_subdomain_dns_status",
@@ -11256,7 +11047,6 @@ _CUSTOM_HOSTNAMES_CAPABILITIES = [
         },
         ["zone_id", "hostname"],
         _SSL_EDIT,
-        destructive=True,
     ),
     _cap(
         "cloudflare.custom_hostnames.delete_fallback_origin",
@@ -11288,7 +11078,6 @@ _CUSTOM_HOSTNAMES_CAPABILITIES = [
         },
         ["zone_id", "origin"],
         _SSL_EDIT,
-        destructive=True,
     ),
     _cap(
         "cloudflare.custom_hostnames.get_quota",
@@ -11337,7 +11126,6 @@ _CUSTOM_HOSTNAMES_CAPABILITIES = [
         },
         ["zone_id", "custom_hostname_id"],
         _SSL_EDIT,
-        destructive=True,
     ),
     _cap(
         "cloudflare.custom_hostnames.delete_certificate",
@@ -11372,7 +11160,6 @@ _CUSTOM_HOSTNAMES_CAPABILITIES = [
             "custom_key",
         ],
         _SSL_EDIT,
-        destructive=True,
     ),
 ]
 
@@ -11426,7 +11213,6 @@ _SSL_CAPABILITIES = [
             "state",
         ],
         _ACCOUNT_SSL_EDIT,
-        destructive=True,
     ),
     _cap(
         "cloudflare.ssl.delete_account_csr",
@@ -11479,7 +11265,6 @@ _SSL_CAPABILITIES = [
         },
         ["account_id", "ca", "certificates"],
         _ACCOUNT_SSL_EDIT,
-        destructive=True,
     ),
     _cap(
         "cloudflare.ssl.delete_mtls_certificate",
@@ -11551,7 +11336,6 @@ _SSL_CAPABILITIES = [
         },
         ["csr", "hostnames", "request_type"],
         _SSL_EDIT,
-        destructive=True,
     ),
     _cap(
         "cloudflare.ssl.revoke_origin_certificate",
@@ -11600,7 +11384,6 @@ _SSL_CAPABILITIES = [
         },
         ["zone_id", "certificate"],
         _SSL_EDIT,
-        destructive=True,
     ),
     _cap(
         "cloudflare.ssl.delete_trust_store_certificate",
@@ -11651,7 +11434,6 @@ _SSL_CAPABILITIES = [
         },
         ["zone_id", "enabled"],
         _SSL_EDIT,
-        destructive=True,
     ),
     _cap(
         "cloudflare.ssl.list_hostname_associations",
@@ -11714,7 +11496,6 @@ _SSL_CAPABILITIES = [
         },
         ["zone_id", "csr", "validity_days"],
         _SSL_EDIT,
-        destructive=True,
     ),
     _cap(
         "cloudflare.ssl.revoke_client_certificate",
@@ -11756,7 +11537,6 @@ _SSL_CAPABILITIES = [
         },
         ["zone_id", "client_certificate_id"],
         _SSL_EDIT,
-        destructive=True,
     ),
     _cap(
         "cloudflare.ssl.list_custom_certificates",
@@ -11801,7 +11581,6 @@ _SSL_CAPABILITIES = [
         },
         ["zone_id", "certificate"],
         _SSL_EDIT,
-        destructive=True,
     ),
     _cap(
         "cloudflare.ssl.update_custom_certificate_priority",
@@ -11812,7 +11591,6 @@ _SSL_CAPABILITIES = [
         },
         ["zone_id", "certificates"],
         _SSL_EDIT,
-        destructive=True,
     ),
     _cap(
         "cloudflare.ssl.delete_custom_certificate",
@@ -11871,7 +11649,6 @@ _SSL_CAPABILITIES = [
         },
         ["zone_id", "custom_certificate_id"],
         _SSL_EDIT,
-        destructive=True,
     ),
     _cap(
         "cloudflare.ssl.list_zone_csrs",
@@ -11915,7 +11692,6 @@ _SSL_CAPABILITIES = [
             "state",
         ],
         _SSL_EDIT,
-        destructive=True,
     ),
     _cap(
         "cloudflare.ssl.delete_zone_csr",
@@ -12014,7 +11790,6 @@ _SSL_CAPABILITIES = [
         },
         ["zone_id", "setting_id", "hostname", "value"],
         _SSL_EDIT,
-        destructive=True,
     ),
     _cap(
         "cloudflare.ssl.list_keyless_certificates",
@@ -12047,7 +11822,6 @@ _SSL_CAPABILITIES = [
         },
         ["zone_id", "certificate", "host", "port"],
         _SSL_EDIT,
-        destructive=True,
     ),
     _cap(
         "cloudflare.ssl.delete_keyless_certificate",
@@ -12097,7 +11871,6 @@ _SSL_CAPABILITIES = [
         },
         ["zone_id", "keyless_certificate_id"],
         _SSL_EDIT,
-        destructive=True,
     ),
     _cap(
         "cloudflare.ssl.list_aop_certificates",
@@ -12118,7 +11891,6 @@ _SSL_CAPABILITIES = [
         },
         ["zone_id", "certificate", "private_key"],
         _SSL_EDIT,
-        destructive=True,
     ),
     _cap(
         "cloudflare.ssl.list_hostname_aop",
@@ -12152,7 +11924,6 @@ _SSL_CAPABILITIES = [
         },
         ["zone_id", "config"],
         _SSL_EDIT,
-        destructive=True,
     ),
     _cap(
         "cloudflare.ssl.list_hostname_aop_certificates",
@@ -12173,7 +11944,6 @@ _SSL_CAPABILITIES = [
         },
         ["zone_id", "certificate", "private_key"],
         _SSL_EDIT,
-        destructive=True,
     ),
     _cap(
         "cloudflare.ssl.delete_hostname_aop_certificate",
@@ -12235,7 +12005,6 @@ _SSL_CAPABILITIES = [
         },
         ["zone_id", "enabled"],
         _SSL_EDIT,
-        destructive=True,
     ),
     _cap(
         "cloudflare.ssl.delete_aop_certificate",
@@ -12399,7 +12168,6 @@ _SSL_CAPABILITIES = [
         },
         ["zone_id", "certificate_pack_id"],
         _SSL_EDIT,
-        destructive=True,
     ),
     _cap(
         "cloudflare.ssl.get_universal_settings",
@@ -12419,7 +12187,6 @@ _SSL_CAPABILITIES = [
         },
         ["zone_id"],
         _SSL_EDIT,
-        destructive=True,
     ),
     _cap(
         "cloudflare.ssl.list_verifications",
@@ -12446,7 +12213,6 @@ _SSL_CAPABILITIES = [
         },
         ["zone_id", "certificate_pack_id", "validation_method"],
         _SSL_EDIT,
-        destructive=True,
     ),
 ]
 
@@ -12470,7 +12236,6 @@ _CACHE_CAPABILITIES = [
         },
         ["zone_id", "value"],
         _ZONE_SETTINGS_EDIT,
-        destructive=True,
     ),
     _cap(
         "cloudflare.cache.get_cache_reserve",
@@ -12492,7 +12257,6 @@ _CACHE_CAPABILITIES = [
         },
         ["zone_id", "value"],
         _ZONE_SETTINGS_EDIT,
-        destructive=True,
     ),
     _cap(
         "cloudflare.cache.get_cache_reserve_clear",
@@ -12533,7 +12297,6 @@ _CACHE_CAPABILITIES = [
         },
         ["zone_id", "value"],
         _ZONE_SETTINGS_EDIT,
-        destructive=True,
     ),
     _cap(
         "cloudflare.cache.delete_smart_tiered_cache",
@@ -12565,7 +12328,6 @@ _CACHE_CAPABILITIES = [
         },
         ["zone_id", "value"],
         _ZONE_SETTINGS_EDIT,
-        destructive=True,
     ),
     _cap(
         "cloudflare.cache.create_smart_tiered_cache",
@@ -12578,7 +12340,6 @@ _CACHE_CAPABILITIES = [
         },
         ["zone_id", "value"],
         _ZONE_SETTINGS_EDIT,
-        destructive=True,
     ),
     _cap(
         "cloudflare.cache.delete_variants",
@@ -12608,7 +12369,6 @@ _CACHE_CAPABILITIES = [
         },
         ["zone_id", "value"],
         _ZONE_SETTINGS_EDIT,
-        destructive=True,
     ),
     _cap(
         "cloudflare.cache.get_smart_shield_cache_reserve_clear",
@@ -12672,7 +12432,6 @@ _TUNNELS_CAPABILITIES = [
         },
         ["account_id", "name"],
         _TUNNEL_EDIT,
-        destructive=True,
     ),
     _cap(
         "cloudflare.tunnels.delete",
@@ -12708,7 +12467,6 @@ _TUNNELS_CAPABILITIES = [
         },
         ["account_id", "tunnel_id"],
         _TUNNEL_EDIT,
-        destructive=True,
     ),
     _cap(
         "cloudflare.tunnels.get_configuration",
@@ -12730,7 +12488,6 @@ _TUNNELS_CAPABILITIES = [
         },
         ["account_id", "tunnel_id"],
         _TUNNEL_EDIT,
-        destructive=True,
     ),
     _cap(
         "cloudflare.tunnels.delete_connections",
@@ -12806,7 +12563,6 @@ _TUNNELS_CAPABILITIES = [
         },
         ["account_id", "network", "tunnel_id"],
         _TUNNEL_EDIT,
-        destructive=True,
     ),
     _cap(
         "cloudflare.tunnels.get_route_for_ip",
@@ -12868,7 +12624,6 @@ _TUNNELS_CAPABILITIES = [
         },
         ["account_id", "route_id"],
         _TUNNEL_EDIT,
-        destructive=True,
     ),
     _cap(
         "cloudflare.tunnels.list_virtual_networks",
@@ -12900,7 +12655,6 @@ _TUNNELS_CAPABILITIES = [
         },
         ["account_id", "name"],
         _TUNNEL_EDIT,
-        destructive=True,
     ),
     _cap(
         "cloudflare.tunnels.delete_virtual_network",
@@ -12951,7 +12705,6 @@ _TUNNELS_CAPABILITIES = [
         },
         ["account_id", "virtual_network_id"],
         _TUNNEL_EDIT,
-        destructive=True,
     ),
     _cap(
         "cloudflare.tunnels.list_all",
@@ -13012,7 +12765,6 @@ _TUNNELS_CAPABILITIES = [
         },
         ["account_id", "name"],
         _TUNNEL_EDIT,
-        destructive=True,
     ),
     _cap(
         "cloudflare.tunnels.delete_warp_connector",
@@ -13057,7 +12809,6 @@ _TUNNELS_CAPABILITIES = [
         },
         ["account_id", "tunnel_id"],
         _TUNNEL_EDIT,
-        destructive=True,
     ),
     _cap(
         "cloudflare.tunnels.get_warp_connector_configuration",
@@ -13089,7 +12840,6 @@ _TUNNELS_CAPABILITIES = [
         },
         ["account_id", "tunnel_id", "ha_mode"],
         _TUNNEL_EDIT,
-        destructive=True,
     ),
     _cap(
         "cloudflare.tunnels.list_warp_connector_connections",
@@ -13131,7 +12881,6 @@ _TUNNELS_CAPABILITIES = [
         },
         ["account_id", "tunnel_id", "client_id"],
         _TUNNEL_EDIT,
-        destructive=True,
     ),
 ]
 
@@ -13168,7 +12917,6 @@ _CUSTOM_PAGES_CAPABILITIES = [
         },
         ["account_id", "description", "name", "url"],
         _ACCOUNT_CUSTOM_ERRORS_EDIT,
-        destructive=True,
     ),
     _cap(
         "cloudflare.custom_pages.delete_account_asset",
@@ -13211,7 +12959,6 @@ _CUSTOM_PAGES_CAPABILITIES = [
         },
         ["account_id", "asset_name", "description", "url"],
         _ACCOUNT_CUSTOM_ERRORS_EDIT,
-        destructive=True,
     ),
     _cap(
         "cloudflare.custom_pages.get_account_page",
@@ -13238,7 +12985,6 @@ _CUSTOM_PAGES_CAPABILITIES = [
         },
         ["account_id", "page_id", "state", "url"],
         _ACCOUNT_CUSTOM_PAGES_EDIT,
-        destructive=True,
     ),
     _cap(
         "cloudflare.custom_pages.list_zone_pages",
@@ -13271,7 +13017,6 @@ _CUSTOM_PAGES_CAPABILITIES = [
         },
         ["zone_id", "description", "name", "url"],
         _ZONE_CUSTOM_ERRORS_EDIT,
-        destructive=True,
     ),
     _cap(
         "cloudflare.custom_pages.delete_zone_asset",
@@ -13314,7 +13059,6 @@ _CUSTOM_PAGES_CAPABILITIES = [
         },
         ["zone_id", "asset_name", "description", "url"],
         _ZONE_CUSTOM_ERRORS_EDIT,
-        destructive=True,
     ),
     _cap(
         "cloudflare.custom_pages.get_zone_page",
@@ -13341,7 +13085,6 @@ _CUSTOM_PAGES_CAPABILITIES = [
         },
         ["zone_id", "page_id", "state", "url"],
         _CUSTOM_PAGES_EDIT,
-        destructive=True,
     ),
 ]
 
@@ -13452,7 +13195,6 @@ _LOGPUSH_CAPABILITIES = [
         },
         ["account_id", "destination_conf"],
         _LOGS_EDIT,
-        destructive=True,
     ),
     _cap(
         "cloudflare.logpush.delete_account_job",
@@ -13518,7 +13260,6 @@ _LOGPUSH_CAPABILITIES = [
         },
         ["account_id", "job_id"],
         _LOGS_EDIT,
-        destructive=True,
     ),
     _cap(
         "cloudflare.logpush.create_account_ownership_challenge",
@@ -13531,7 +13272,6 @@ _LOGPUSH_CAPABILITIES = [
         },
         ["account_id", "destination_conf"],
         _LOGS_EDIT,
-        destructive=True,
     ),
     _cap(
         "cloudflare.logpush.validate_account_ownership",
@@ -13568,7 +13308,6 @@ _LOGPUSH_CAPABILITIES = [
         },
         ["account_id", "code", "name"],
         _LOGS_EDIT,
-        destructive=True,
     ),
     _cap(
         "cloudflare.logpush.preview_transformer",
@@ -13623,7 +13362,6 @@ _LOGPUSH_CAPABILITIES = [
         },
         ["account_id", "transformer_id", "name"],
         _LOGS_EDIT,
-        destructive=True,
     ),
     _cap(
         "cloudflare.logpush.get_transformer_content",
@@ -13801,7 +13539,6 @@ _LOGPUSH_CAPABILITIES = [
         },
         ["zone_id", "destination_conf"],
         _LOGS_EDIT,
-        destructive=True,
     ),
     _cap(
         "cloudflare.logpush.delete_zone_job",
@@ -13867,7 +13604,6 @@ _LOGPUSH_CAPABILITIES = [
         },
         ["zone_id", "job_id"],
         _LOGS_EDIT,
-        destructive=True,
     ),
     _cap(
         "cloudflare.logpush.create_zone_ownership_challenge",
@@ -13880,7 +13616,6 @@ _LOGPUSH_CAPABILITIES = [
         },
         ["zone_id", "destination_conf"],
         _LOGS_EDIT,
-        destructive=True,
     ),
     _cap(
         "cloudflare.logpush.validate_zone_ownership",
@@ -14002,7 +13737,6 @@ _LOAD_BALANCERS_CAPABILITIES = [
         },
         ["account_id", "default_pools", "fallback_pool", "name"],
         _LB_ACCOUNT_EDIT,
-        destructive=True,
     ),
     _cap(
         "cloudflare.load_balancers.list_monitor_groups",
@@ -14023,7 +13757,6 @@ _LOAD_BALANCERS_CAPABILITIES = [
         },
         ["account_id", "description", "members"],
         _LB_POOLS_EDIT,
-        destructive=True,
     ),
     _cap(
         "cloudflare.load_balancers.delete_monitor_group",
@@ -14066,7 +13799,6 @@ _LOAD_BALANCERS_CAPABILITIES = [
         },
         ["account_id", "monitor_group_id", "description", "members"],
         _LB_POOLS_EDIT,
-        destructive=True,
     ),
     _cap(
         "cloudflare.load_balancers.replace_monitor_group",
@@ -14149,7 +13881,6 @@ _LOAD_BALANCERS_CAPABILITIES = [
         },
         ["account_id"],
         _LB_POOLS_EDIT,
-        destructive=True,
     ),
     _cap(
         "cloudflare.load_balancers.delete_account_monitor",
@@ -14225,7 +13956,6 @@ _LOAD_BALANCERS_CAPABILITIES = [
         },
         ["account_id", "monitor_id"],
         _LB_POOLS_EDIT,
-        destructive=True,
     ),
     _cap(
         "cloudflare.load_balancers.replace_account_monitor",
@@ -14358,7 +14088,6 @@ _LOAD_BALANCERS_CAPABILITIES = [
         },
         ["account_id"],
         _LB_POOLS_EDIT,
-        destructive=True,
     ),
     _cap(
         "cloudflare.load_balancers.create_account_pool",
@@ -14395,7 +14124,6 @@ _LOAD_BALANCERS_CAPABILITIES = [
         },
         ["account_id", "name", "origins"],
         _LB_POOLS_EDIT,
-        destructive=True,
     ),
     _cap(
         "cloudflare.load_balancers.delete_account_pool",
@@ -14465,7 +14193,6 @@ _LOAD_BALANCERS_CAPABILITIES = [
         },
         ["account_id", "pool_id"],
         _LB_POOLS_EDIT,
-        destructive=True,
     ),
     _cap(
         "cloudflare.load_balancers.replace_account_pool",
@@ -14737,7 +14464,6 @@ _LOAD_BALANCERS_CAPABILITIES = [
         },
         ["account_id", "load_balancer_id"],
         _LB_ACCOUNT_EDIT,
-        destructive=True,
     ),
     _cap(
         "cloudflare.load_balancers.replace_account_load_balancer",
@@ -14852,7 +14578,6 @@ _LOAD_BALANCERS_CAPABILITIES = [
         },
         [],
         _LB_POOLS_EDIT,
-        destructive=True,
     ),
     _cap(
         "cloudflare.load_balancers.delete_user_monitor",
@@ -14925,7 +14650,6 @@ _LOAD_BALANCERS_CAPABILITIES = [
         },
         ["monitor_id"],
         _LB_POOLS_EDIT,
-        destructive=True,
     ),
     _cap(
         "cloudflare.load_balancers.replace_user_monitor",
@@ -15053,7 +14777,6 @@ _LOAD_BALANCERS_CAPABILITIES = [
         },
         [],
         _LB_POOLS_EDIT,
-        destructive=True,
     ),
     _cap(
         "cloudflare.load_balancers.create_user_pool",
@@ -15092,7 +14815,6 @@ _LOAD_BALANCERS_CAPABILITIES = [
         },
         ["name", "origins"],
         _LB_POOLS_EDIT,
-        destructive=True,
     ),
     _cap(
         "cloudflare.load_balancers.delete_user_pool",
@@ -15159,7 +14881,6 @@ _LOAD_BALANCERS_CAPABILITIES = [
         },
         ["pool_id"],
         _LB_POOLS_EDIT,
-        destructive=True,
     ),
     _cap(
         "cloudflare.load_balancers.replace_user_pool",
@@ -15377,7 +15098,6 @@ _LOAD_BALANCERS_CAPABILITIES = [
         },
         ["zone_id", "default_pools", "fallback_pool", "name"],
         _LB_ZONE_EDIT,
-        destructive=True,
     ),
     _cap(
         "cloudflare.load_balancers.delete_zone_load_balancer",
@@ -15467,7 +15187,6 @@ _LOAD_BALANCERS_CAPABILITIES = [
         },
         ["zone_id", "load_balancer_id"],
         _LB_ZONE_EDIT,
-        destructive=True,
     ),
     _cap(
         "cloudflare.load_balancers.replace_zone_load_balancer",
@@ -15577,7 +15296,6 @@ _HEALTHCHECKS_CAPABILITIES = [
         },
         ["zone_id", "address", "name"],
         _HEALTHCHECKS_EDIT,
-        destructive=True,
     ),
     _cap(
         "cloudflare.healthchecks.preview_healthcheck",
@@ -15608,7 +15326,6 @@ _HEALTHCHECKS_CAPABILITIES = [
         },
         ["zone_id", "address", "name"],
         _HEALTHCHECKS_EDIT,
-        destructive=True,
     ),
     _cap(
         "cloudflare.healthchecks.delete_healthcheck_preview",
@@ -15691,7 +15408,6 @@ _HEALTHCHECKS_CAPABILITIES = [
         },
         ["zone_id", "healthcheck_id", "address", "name"],
         _HEALTHCHECKS_EDIT,
-        destructive=True,
     ),
     _cap(
         "cloudflare.healthchecks.replace_healthcheck",
@@ -15768,7 +15484,6 @@ _HEALTHCHECKS_CAPABILITIES = [
         },
         ["zone_id", "address", "name"],
         _HEALTHCHECKS_EDIT,
-        destructive=True,
     ),
     _cap(
         "cloudflare.healthchecks.delete_smart_shield_healthcheck",
@@ -15830,7 +15545,6 @@ _HEALTHCHECKS_CAPABILITIES = [
         },
         ["zone_id", "healthcheck_id", "address", "name"],
         _HEALTHCHECKS_EDIT,
-        destructive=True,
     ),
     _cap(
         "cloudflare.healthchecks.replace_smart_shield_healthcheck",
@@ -15984,7 +15698,6 @@ _WAITING_ROOMS_CAPABILITIES = [
         },
         ["zone_id", "host", "name", "new_users_per_minute", "total_active_users"],
         _WAITING_ROOMS_EDIT,
-        destructive=True,
     ),
     _cap(
         "cloudflare.waiting_rooms.preview_waiting_room",
@@ -16018,7 +15731,6 @@ _WAITING_ROOMS_CAPABILITIES = [
         },
         ["zone_id"],
         _WAITING_ROOMS_EDIT,
-        destructive=True,
     ),
     _cap(
         "cloudflare.waiting_rooms.replace_settings",
@@ -16179,7 +15891,6 @@ _WAITING_ROOMS_CAPABILITIES = [
             "total_active_users",
         ],
         _WAITING_ROOMS_EDIT,
-        destructive=True,
     ),
     _cap(
         "cloudflare.waiting_rooms.replace_waiting_room",
@@ -16370,7 +16081,6 @@ _WAITING_ROOMS_CAPABILITIES = [
         },
         ["zone_id", "waiting_room_id", "event_end_time", "event_start_time", "name"],
         _WAITING_ROOMS_EDIT,
-        destructive=True,
     ),
     _cap(
         "cloudflare.waiting_rooms.delete_event",
@@ -16471,7 +16181,6 @@ _WAITING_ROOMS_CAPABILITIES = [
             "name",
         ],
         _WAITING_ROOMS_EDIT,
-        destructive=True,
     ),
     _cap(
         "cloudflare.waiting_rooms.replace_event",
@@ -16590,7 +16299,6 @@ _WAITING_ROOMS_CAPABILITIES = [
         },
         ["zone_id", "waiting_room_id", "action", "expression"],
         _WAITING_ROOMS_EDIT,
-        destructive=True,
     ),
     _cap(
         "cloudflare.waiting_rooms.update_rules",
@@ -16651,7 +16359,6 @@ _WAITING_ROOMS_CAPABILITIES = [
         },
         ["zone_id", "waiting_room_id", "rule_id", "action", "expression"],
         _WAITING_ROOMS_EDIT,
-        destructive=True,
     ),
     _cap(
         "cloudflare.waiting_rooms.get_status",
@@ -16704,7 +16411,6 @@ _PAGE_RULES_CAPABILITIES = [
         },
         ["zone_id", "actions", "targets"],
         _PAGE_RULES_EDIT,
-        destructive=True,
     ),
     _cap(
         "cloudflare.page_rules.delete_pagerule",
@@ -16756,7 +16462,6 @@ _PAGE_RULES_CAPABILITIES = [
         },
         ["zone_id", "pagerule_id"],
         _PAGE_RULES_EDIT,
-        destructive=True,
     ),
     _cap(
         "cloudflare.page_rules.replace_pagerule",
@@ -16845,7 +16550,6 @@ _RULESETS_CAPABILITIES = [
         },
         ["account_id", "name", "kind", "phase"],
         _RULESETS_EDIT,
-        destructive=True,
     ),
     _cap(
         "cloudflare.rulesets.get_account_entrypoint",
@@ -16979,7 +16683,6 @@ _RULESETS_CAPABILITIES = [
         },
         ["account_id", "ruleset_id"],
         _RULESETS_EDIT,
-        destructive=True,
     ),
     _cap(
         "cloudflare.rulesets.create_account_rule",
@@ -17011,7 +16714,6 @@ _RULESETS_CAPABILITIES = [
         },
         ["account_id", "ruleset_id"],
         _RULESETS_EDIT,
-        destructive=True,
     ),
     _cap(
         "cloudflare.rulesets.delete_account_rule",
@@ -17062,7 +16764,6 @@ _RULESETS_CAPABILITIES = [
         },
         ["account_id", "ruleset_id", "rule_id"],
         _RULESETS_EDIT,
-        destructive=True,
     ),
     _cap(
         "cloudflare.rulesets.list_account_ruleset_versions",
@@ -17191,7 +16892,6 @@ _RULESETS_CAPABILITIES = [
         },
         ["zone_id", "name", "kind", "phase"],
         _RULESETS_EDIT,
-        destructive=True,
     ),
     _cap(
         "cloudflare.rulesets.get_zone_entrypoint",
@@ -17325,7 +17025,6 @@ _RULESETS_CAPABILITIES = [
         },
         ["zone_id", "ruleset_id"],
         _RULESETS_EDIT,
-        destructive=True,
     ),
     _cap(
         "cloudflare.rulesets.create_zone_rule",
@@ -17357,7 +17056,6 @@ _RULESETS_CAPABILITIES = [
         },
         ["zone_id", "ruleset_id"],
         _RULESETS_EDIT,
-        destructive=True,
     ),
     _cap(
         "cloudflare.rulesets.delete_zone_rule",
@@ -17408,7 +17106,6 @@ _RULESETS_CAPABILITIES = [
         },
         ["zone_id", "ruleset_id", "rule_id"],
         _RULESETS_EDIT,
-        destructive=True,
     ),
     _cap(
         "cloudflare.rulesets.list_zone_ruleset_versions",
@@ -17505,7 +17202,6 @@ _LISTS_CAPABILITIES = [
         },
         ["account_id", "kind", "name"],
         _FILTER_LISTS_EDIT,
-        destructive=True,
     ),
     _cap(
         "cloudflare.lists.get_bulk_operation",
@@ -17557,7 +17253,6 @@ _LISTS_CAPABILITIES = [
         },
         ["account_id", "list_id"],
         _FILTER_LISTS_EDIT,
-        destructive=True,
     ),
     _cap(
         "cloudflare.lists.delete_items",
@@ -17606,7 +17301,6 @@ _LISTS_CAPABILITIES = [
         },
         ["account_id", "list_id", "items"],
         _FILTER_LISTS_EDIT,
-        destructive=True,
     ),
     _cap(
         "cloudflare.lists.replace_items",
@@ -17723,7 +17417,6 @@ _SNIPPETS_CAPABILITIES = [
         },
         ["zone_id", "snippet_name", "content"],
         _SNIPPETS_EDIT,
-        destructive=True,
     ),
 ]
 
@@ -17850,7 +17543,6 @@ _SPECTRUM_CAPABILITIES = [
         },
         ["zone_id"],
         _ZONE_SETTINGS_EDIT,
-        destructive=True,
     ),
     _cap(
         "cloudflare.spectrum.delete_app",
@@ -17923,7 +17615,6 @@ _SPECTRUM_CAPABILITIES = [
         },
         ["zone_id", "app_id"],
         _ZONE_SETTINGS_EDIT,
-        destructive=True,
     ),
     _cap(
         "cloudflare.spectrum.list_protocols",
@@ -17995,7 +17686,6 @@ _NOTIFICATIONS_CAPABILITIES = [
         },
         ["account_id", "name", "url"],
         _NOTIFICATIONS_EDIT,
-        destructive=True,
     ),
     _cap(
         "cloudflare.notifications.delete_webhook",
@@ -18039,7 +17729,6 @@ _NOTIFICATIONS_CAPABILITIES = [
         },
         ["account_id", "webhook_id", "name", "url"],
         _NOTIFICATIONS_EDIT,
-        destructive=True,
     ),
     _cap(
         "cloudflare.notifications.list_history",
@@ -18082,7 +17771,6 @@ _NOTIFICATIONS_CAPABILITIES = [
         },
         ["account_id", "alert_type", "enabled", "mechanisms", "name"],
         _NOTIFICATIONS_EDIT,
-        destructive=True,
     ),
     _cap(
         "cloudflare.notifications.delete_policy",
@@ -18134,7 +17822,6 @@ _NOTIFICATIONS_CAPABILITIES = [
         },
         ["account_id", "policy_id"],
         _NOTIFICATIONS_EDIT,
-        destructive=True,
     ),
     _cap(
         "cloudflare.notifications.test_policy",
@@ -18152,7 +17839,6 @@ _NOTIFICATIONS_CAPABILITIES = [
         },
         ["account_id", "policy_id"],
         _NOTIFICATIONS_EDIT,
-        destructive=True,
     ),
     _cap(
         "cloudflare.notifications.list_silences",
@@ -18172,7 +17858,6 @@ _NOTIFICATIONS_CAPABILITIES = [
         },
         ["account_id", "silences"],
         _NOTIFICATIONS_EDIT,
-        destructive=True,
     ),
     _cap(
         "cloudflare.notifications.update_silences",
@@ -18183,7 +17868,6 @@ _NOTIFICATIONS_CAPABILITIES = [
         },
         ["account_id", "silences"],
         _NOTIFICATIONS_EDIT,
-        destructive=True,
     ),
     _cap(
         "cloudflare.notifications.delete_silence",
@@ -18543,7 +18227,6 @@ _REGISTRAR_CAPABILITIES = [
         },
         ["account_id", "domain_name"],
         _REGISTRAR_EDIT,
-        destructive=True,
     ),
     _cap(
         "cloudflare.registrar.get_sandbox_registration",
@@ -18571,7 +18254,6 @@ _REGISTRAR_CAPABILITIES = [
         },
         ["account_id", "domain_name"],
         _REGISTRAR_EDIT,
-        destructive=True,
     ),
     _cap(
         "cloudflare.registrar.get_sandbox_registration_status",
@@ -18669,7 +18351,6 @@ _REGISTRAR_CAPABILITIES = [
         },
         ["account_id", "domain_name"],
         _REGISTRAR_EDIT,
-        destructive=True,
     ),
     _cap(
         "cloudflare.registrar.get_registration_status",
@@ -18761,7 +18442,6 @@ _SECONDARY_DNS_CAPABILITIES = [
         },
         ["account_id", "ip_range", "name"],
         _SETTINGS_EDIT,
-        destructive=True,
     ),
     _cap(
         "cloudflare.secondary_dns.delete_acl",
@@ -18806,7 +18486,6 @@ _SECONDARY_DNS_CAPABILITIES = [
         },
         ["account_id", "acl_id", "ip_range", "name"],
         _SETTINGS_EDIT,
-        destructive=True,
     ),
     _cap(
         "cloudflare.secondary_dns.list_peers",
@@ -18826,7 +18505,6 @@ _SECONDARY_DNS_CAPABILITIES = [
         },
         ["account_id", "name"],
         _SETTINGS_EDIT,
-        destructive=True,
     ),
     _cap(
         "cloudflare.secondary_dns.delete_peer",
@@ -18880,7 +18558,6 @@ _SECONDARY_DNS_CAPABILITIES = [
         },
         ["account_id", "peer_id", "name"],
         _SETTINGS_EDIT,
-        destructive=True,
     ),
     _cap(
         "cloudflare.secondary_dns.list_tsigs",
@@ -18902,7 +18579,6 @@ _SECONDARY_DNS_CAPABILITIES = [
         },
         ["account_id", "algo", "name", "secret"],
         _SETTINGS_EDIT,
-        destructive=True,
     ),
     _cap(
         "cloudflare.secondary_dns.delete_tsig",
@@ -18946,7 +18622,6 @@ _SECONDARY_DNS_CAPABILITIES = [
         },
         ["account_id", "tsig_id", "algo", "name", "secret"],
         _SETTINGS_EDIT,
-        destructive=True,
     ),
     _cap(
         "cloudflare.secondary_dns.force_axfr",
@@ -18956,7 +18631,6 @@ _SECONDARY_DNS_CAPABILITIES = [
         },
         ["zone_id"],
         _ZONE_SETTINGS_EDIT,
-        destructive=True,
     ),
     _cap(
         "cloudflare.secondary_dns.delete_incoming",
@@ -18990,7 +18664,6 @@ _SECONDARY_DNS_CAPABILITIES = [
         },
         ["zone_id", "auto_refresh_seconds", "name", "peers"],
         _ZONE_SETTINGS_EDIT,
-        destructive=True,
     ),
     _cap(
         "cloudflare.secondary_dns.update_incoming",
@@ -19005,7 +18678,6 @@ _SECONDARY_DNS_CAPABILITIES = [
         },
         ["zone_id", "auto_refresh_seconds", "name", "peers"],
         _ZONE_SETTINGS_EDIT,
-        destructive=True,
     ),
     _cap(
         "cloudflare.secondary_dns.delete_outgoing",
@@ -19036,7 +18708,6 @@ _SECONDARY_DNS_CAPABILITIES = [
         },
         ["zone_id", "name", "peers"],
         _ZONE_SETTINGS_EDIT,
-        destructive=True,
     ),
     _cap(
         "cloudflare.secondary_dns.update_outgoing",
@@ -19048,7 +18719,6 @@ _SECONDARY_DNS_CAPABILITIES = [
         },
         ["zone_id", "name", "peers"],
         _ZONE_SETTINGS_EDIT,
-        destructive=True,
     ),
     _cap(
         "cloudflare.secondary_dns.disable_outgoing",
@@ -19058,7 +18728,6 @@ _SECONDARY_DNS_CAPABILITIES = [
         },
         ["zone_id"],
         _ZONE_SETTINGS_EDIT,
-        destructive=True,
     ),
     _cap(
         "cloudflare.secondary_dns.enable_outgoing",
@@ -19068,7 +18737,6 @@ _SECONDARY_DNS_CAPABILITIES = [
         },
         ["zone_id"],
         _ZONE_SETTINGS_EDIT,
-        destructive=True,
     ),
     _cap(
         "cloudflare.secondary_dns.force_notify",
@@ -19078,7 +18746,6 @@ _SECONDARY_DNS_CAPABILITIES = [
         },
         ["zone_id"],
         _ZONE_SETTINGS_EDIT,
-        destructive=True,
     ),
     _cap(
         "cloudflare.secondary_dns.get_outgoing_status",
@@ -19150,7 +18817,6 @@ _FIREWALL_CAPABILITIES = [
         },
         ["account_id", "configuration", "mode"],
         _ACCOUNT_FIREWALL_EDIT,
-        destructive=True,
     ),
     _cap(
         "cloudflare.firewall.delete_account_rule",
@@ -19205,7 +18871,6 @@ _FIREWALL_CAPABILITIES = [
         },
         ["account_id", "rule_id", "configuration", "mode"],
         _ACCOUNT_FIREWALL_EDIT,
-        destructive=True,
     ),
     _cap(
         "cloudflare.firewall.list_user_rules",
@@ -19262,7 +18927,6 @@ _FIREWALL_CAPABILITIES = [
         },
         ["configuration", "mode"],
         _ACCOUNT_FIREWALL_EDIT,
-        destructive=True,
     ),
     _cap(
         "cloudflare.firewall.delete_user_rule",
@@ -19313,7 +18977,6 @@ _FIREWALL_CAPABILITIES = [
         },
         ["rule_id"],
         _ACCOUNT_FIREWALL_EDIT,
-        destructive=True,
     ),
     _cap(
         "cloudflare.firewall.list_zone_rules",
@@ -19372,7 +19035,6 @@ _FIREWALL_CAPABILITIES = [
         },
         ["zone_id", "configuration", "mode"],
         _FIREWALL_EDIT,
-        destructive=True,
     ),
     _cap(
         "cloudflare.firewall.delete_zone_rule",
@@ -19417,7 +19079,6 @@ _FIREWALL_CAPABILITIES = [
         },
         ["zone_id", "rule_id"],
         _FIREWALL_EDIT,
-        destructive=True,
     ),
     _cap(
         "cloudflare.firewall.list_lockdowns",
@@ -19456,7 +19117,6 @@ _FIREWALL_CAPABILITIES = [
         },
         ["zone_id", "configurations", "urls"],
         _FIREWALL_EDIT,
-        destructive=True,
     ),
     _cap(
         "cloudflare.firewall.delete_lockdown",
@@ -19499,7 +19159,6 @@ _FIREWALL_CAPABILITIES = [
         },
         ["zone_id", "lock_downs_id", "configurations", "urls"],
         _FIREWALL_EDIT,
-        destructive=True,
     ),
     _cap(
         "cloudflare.firewall.list_ua_rules",
@@ -19536,7 +19195,6 @@ _FIREWALL_CAPABILITIES = [
         },
         ["zone_id", "configuration", "mode"],
         _FIREWALL_EDIT,
-        destructive=True,
     ),
     _cap(
         "cloudflare.firewall.delete_ua_rule",
@@ -19590,7 +19248,6 @@ _FIREWALL_CAPABILITIES = [
         },
         ["zone_id", "ua_rule_id", "configuration", "mode"],
         _FIREWALL_EDIT,
-        destructive=True,
     ),
 ]
 
@@ -19640,7 +19297,6 @@ _DNS_EXTRA_CAPABILITIES = [
         },
         ["account_id", "name", "upstream_ips"],
         _DNS_FIREWALL_EDIT,
-        destructive=True,
     ),
     _cap(
         "cloudflare.dns.delete_dns_firewall",
@@ -19703,7 +19359,6 @@ _DNS_EXTRA_CAPABILITIES = [
         },
         ["account_id", "dns_firewall_id"],
         _DNS_FIREWALL_EDIT,
-        destructive=True,
     ),
     _cap(
         "cloudflare.dns.get_reverse_dns",
@@ -19731,7 +19386,6 @@ _DNS_EXTRA_CAPABILITIES = [
         },
         ["account_id", "dns_firewall_id"],
         _DNS_FIREWALL_EDIT,
-        destructive=True,
     ),
     _cap(
         "cloudflare.dns.get_records_usage",
@@ -19763,7 +19417,6 @@ _DNS_EXTRA_CAPABILITIES = [
         },
         ["account_id"],
         _ACCOUNT_DNS_SETTINGS_EDIT,
-        destructive=True,
     ),
     _cap(
         "cloudflare.dns.list_views",
@@ -19798,7 +19451,6 @@ _DNS_EXTRA_CAPABILITIES = [
         },
         ["account_id", "name", "zones"],
         _DNS_VIEW_EDIT,
-        destructive=True,
     ),
     _cap(
         "cloudflare.dns.delete_view",
@@ -19838,7 +19490,6 @@ _DNS_EXTRA_CAPABILITIES = [
         },
         ["account_id", "view_id"],
         _DNS_VIEW_EDIT,
-        destructive=True,
     ),
     _cap(
         "cloudflare.dns.delete_dnssec",
@@ -19880,7 +19531,6 @@ _DNS_EXTRA_CAPABILITIES = [
         },
         ["zone_id"],
         _DNS_EDIT,
-        destructive=True,
     ),
     _cap(
         "cloudflare.dns.list_dnssec_zsks",
@@ -19928,7 +19578,6 @@ _TRANSFORMS_CAPABILITIES = [
         },
         ["zone_id"],
         _RULESETS_EDIT,
-        destructive=True,
     ),
     _cap(
         "cloudflare.transforms.delete_url_normalization",
@@ -19964,7 +19613,6 @@ _TRANSFORMS_CAPABILITIES = [
         },
         ["zone_id", "scope", "type"],
         _RULESETS_EDIT,
-        destructive=True,
     ),
 ]
 
@@ -20111,7 +19759,6 @@ _ACCESS_CAPABILITIES = [
         },
         ["account_id"],
         _ACCESS_APPS_EDIT,
-        destructive=True,
     ),
     _cap(
         "cloudflare.access.list_cas",
@@ -20277,7 +19924,6 @@ _ACCESS_CAPABILITIES = [
         },
         ["account_id", "app_id"],
         _ACCESS_APPS_EDIT,
-        destructive=True,
     ),
     _cap(
         "cloudflare.access.delete_app_ca",
@@ -20318,7 +19964,6 @@ _ACCESS_CAPABILITIES = [
         },
         ["account_id", "app_id"],
         _ACCESS_APPS_EDIT,
-        destructive=True,
     ),
     _cap(
         "cloudflare.access.list_app_policies",
@@ -20388,7 +20033,6 @@ _ACCESS_CAPABILITIES = [
         },
         ["account_id", "app_id"],
         _ACCESS_APPS_EDIT,
-        destructive=True,
     ),
     _cap(
         "cloudflare.access.delete_app_policy",
@@ -20482,7 +20126,6 @@ _ACCESS_CAPABILITIES = [
         },
         ["account_id", "app_id", "policy_id"],
         _ACCESS_APPS_EDIT,
-        destructive=True,
     ),
     _cap(
         "cloudflare.access.convert_app_policy_to_reusable",
@@ -20500,7 +20143,6 @@ _ACCESS_CAPABILITIES = [
         },
         ["account_id", "app_id", "policy_id"],
         _ACCESS_APPS_EDIT,
-        destructive=True,
     ),
     _cap(
         "cloudflare.access.revoke_app_tokens",
@@ -20532,7 +20174,6 @@ _ACCESS_CAPABILITIES = [
         },
         ["account_id", "app_id"],
         _ACCESS_APPS_EDIT,
-        destructive=True,
     ),
     _cap(
         "cloudflare.access.replace_app_settings",
@@ -20598,7 +20239,6 @@ _ACCESS_CAPABILITIES = [
         },
         ["account_id", "certificate", "name"],
         _ACCESS_CERTS_EDIT,
-        destructive=True,
     ),
     _cap(
         "cloudflare.access.list_certificate_settings",
@@ -20618,7 +20258,6 @@ _ACCESS_CAPABILITIES = [
         },
         ["account_id", "settings"],
         _ACCESS_CERTS_EDIT,
-        destructive=True,
     ),
     _cap(
         "cloudflare.access.delete_certificate",
@@ -20663,7 +20302,6 @@ _ACCESS_CAPABILITIES = [
         },
         ["account_id", "certificate_id", "associated_hostnames"],
         _ACCESS_CERTS_EDIT,
-        destructive=True,
     ),
     _cap(
         "cloudflare.access.list_custom_pages",
@@ -20695,7 +20333,6 @@ _ACCESS_CAPABILITIES = [
         },
         ["account_id", "custom_html", "name", "type"],
         _ACCESS_CUSTOM_PAGES_EDIT,
-        destructive=True,
     ),
     _cap(
         "cloudflare.access.validate_custom_page",
@@ -20764,7 +20401,6 @@ _ACCESS_CAPABILITIES = [
         },
         ["account_id", "custom_page_id", "custom_html", "name", "type"],
         _ACCESS_CUSTOM_PAGES_EDIT,
-        destructive=True,
     ),
     _cap(
         "cloudflare.access.list_groups",
@@ -20798,7 +20434,6 @@ _ACCESS_CAPABILITIES = [
         },
         ["account_id", "include", "name"],
         _ACCESS_ORG_EDIT,
-        destructive=True,
     ),
     _cap(
         "cloudflare.access.delete_group",
@@ -20850,7 +20485,6 @@ _ACCESS_CAPABILITIES = [
         },
         ["account_id", "group_id", "include", "name"],
         _ACCESS_ORG_EDIT,
-        destructive=True,
     ),
     _cap(
         "cloudflare.access.list_identity_providers",
@@ -20903,7 +20537,6 @@ _ACCESS_CAPABILITIES = [
         },
         ["account_id"],
         _ACCESS_ORG_EDIT,
-        destructive=True,
     ),
     _cap(
         "cloudflare.access.delete_identity_provider",
@@ -20975,7 +20608,6 @@ _ACCESS_CAPABILITIES = [
         },
         ["account_id", "identity_provider_id"],
         _ACCESS_ORG_EDIT,
-        destructive=True,
     ),
     _cap(
         "cloudflare.access.create_identity_provider_saml_certificate",
@@ -20989,7 +20621,6 @@ _ACCESS_CAPABILITIES = [
         },
         ["account_id", "identity_provider_id"],
         _ACCESS_ORG_EDIT,
-        destructive=True,
     ),
     _cap(
         "cloudflare.access.list_scim_groups",
@@ -21117,7 +20748,6 @@ _ACCESS_CAPABILITIES = [
         },
         ["account_id", "idp_id"],
         _ACCESS_ORG_EDIT,
-        destructive=True,
     ),
     _cap(
         "cloudflare.access.delete_idp_federation_grant",
@@ -21166,7 +20796,6 @@ _ACCESS_CAPABILITIES = [
         },
         ["account_id", "key_rotation_interval_days"],
         _ACCESS_ORG_EDIT,
-        destructive=True,
     ),
     _cap(
         "cloudflare.access.rotate_keys",
@@ -21342,7 +20971,6 @@ _ACCESS_CAPABILITIES = [
         },
         ["account_id"],
         _ACCESS_ORG_EDIT,
-        destructive=True,
     ),
     _cap(
         "cloudflare.access.update_organization",
@@ -21402,7 +21030,6 @@ _ACCESS_CAPABILITIES = [
         },
         ["account_id"],
         _ACCESS_ORG_EDIT,
-        destructive=True,
     ),
     _cap(
         "cloudflare.access.get_doh_settings",
@@ -21425,7 +21052,6 @@ _ACCESS_CAPABILITIES = [
         },
         ["account_id"],
         _ACCESS_ORG_EDIT,
-        destructive=True,
     ),
     _cap(
         "cloudflare.access.revoke_user",
@@ -21469,7 +21095,6 @@ _ACCESS_CAPABILITIES = [
         },
         ["account_id"],
         _ACCESS_ORG_EDIT,
-        destructive=True,
     ),
     _cap(
         "cloudflare.access.replace_trust_settings",
@@ -21546,7 +21171,6 @@ _ACCESS_CAPABILITIES = [
         },
         ["account_id", "decision", "include", "name"],
         _ACCESS_APPS_EDIT,
-        destructive=True,
     ),
     _cap(
         "cloudflare.access.delete_policy",
@@ -21627,7 +21251,6 @@ _ACCESS_CAPABILITIES = [
         },
         ["account_id", "policy_id", "decision", "include", "name"],
         _ACCESS_APPS_EDIT,
-        destructive=True,
     ),
     _cap(
         "cloudflare.access.create_policy_test",
@@ -21638,7 +21261,6 @@ _ACCESS_CAPABILITIES = [
         },
         ["account_id"],
         _ACCESS_APPS_EDIT,
-        destructive=True,
     ),
     _cap(
         "cloudflare.access.get_policy_test",
@@ -21716,7 +21338,6 @@ _ACCESS_CAPABILITIES = [
         },
         ["account_id", "seats"],
         _ZERO_TRUST_SEATS_EDIT,
-        destructive=True,
     ),
     _cap(
         "cloudflare.access.list_service_tokens",
@@ -21750,7 +21371,6 @@ _ACCESS_CAPABILITIES = [
         },
         ["account_id", "name"],
         _ACCESS_SERVICE_TOKENS_EDIT,
-        destructive=True,
     ),
     _cap(
         "cloudflare.access.delete_service_token",
@@ -21802,7 +21422,6 @@ _ACCESS_CAPABILITIES = [
         },
         ["account_id", "service_token_id"],
         _ACCESS_SERVICE_TOKENS_EDIT,
-        destructive=True,
     ),
     _cap(
         "cloudflare.access.refresh_service_token",
@@ -21816,7 +21435,6 @@ _ACCESS_CAPABILITIES = [
         },
         ["account_id", "service_token_id"],
         _ACCESS_SERVICE_TOKENS_EDIT,
-        destructive=True,
     ),
     _cap(
         "cloudflare.access.list_tags",
@@ -21838,7 +21456,6 @@ _ACCESS_CAPABILITIES = [
         },
         ["account_id"],
         _ACCESS_ORG_EDIT,
-        destructive=True,
     ),
     _cap(
         "cloudflare.access.delete_tag",
@@ -21882,7 +21499,6 @@ _ACCESS_CAPABILITIES = [
         },
         ["account_id", "tag_name", "name"],
         _ACCESS_ORG_EDIT,
-        destructive=True,
     ),
     _cap(
         "cloudflare.access.list_user_populations",
@@ -21904,7 +21520,6 @@ _ACCESS_CAPABILITIES = [
         },
         ["account_id", "name"],
         _ACCESS_ORG_EDIT,
-        destructive=True,
     ),
     _cap(
         "cloudflare.access.delete_user_population",
@@ -21946,7 +21561,6 @@ _ACCESS_CAPABILITIES = [
         },
         ["account_id", "user_population_id", "name"],
         _ACCESS_ORG_EDIT,
-        destructive=True,
     ),
     _cap(
         "cloudflare.access.list_user_population_users",
@@ -21988,7 +21602,6 @@ _ACCESS_CAPABILITIES = [
         },
         ["account_id", "user_population_id"],
         _ACCESS_ORG_EDIT,
-        destructive=True,
     ),
     _cap(
         "cloudflare.access.delete_user_population_user",
@@ -22047,7 +21660,6 @@ _ACCESS_CAPABILITIES = [
         },
         ["account_id", "user_population_id", "user_id", "operations"],
         _ACCESS_ORG_EDIT,
-        destructive=True,
     ),
     _cap(
         "cloudflare.access.replace_user_population_user",
@@ -22099,7 +21711,6 @@ _ACCESS_CAPABILITIES = [
         },
         ["account_id", "email"],
         _ZERO_TRUST_SEATS_EDIT,
-        destructive=True,
     ),
     _cap(
         "cloudflare.access.delete_user",
@@ -22142,7 +21753,6 @@ _ACCESS_CAPABILITIES = [
         },
         ["account_id", "user_id", "email", "name"],
         _ZERO_TRUST_SEATS_EDIT,
-        destructive=True,
     ),
     _cap(
         "cloudflare.access.list_user_active_sessions",
@@ -22300,7 +21910,6 @@ _ACCESS_CAPABILITIES = [
         },
         ["zone_id"],
         _ACCESS_APPS_EDIT,
-        destructive=True,
     ),
     _cap(
         "cloudflare.access.list_zone_cas",
@@ -22403,7 +22012,6 @@ _ACCESS_CAPABILITIES = [
         },
         ["zone_id", "app_id"],
         _ACCESS_APPS_EDIT,
-        destructive=True,
     ),
     _cap(
         "cloudflare.access.delete_zone_app_ca",
@@ -22444,7 +22052,6 @@ _ACCESS_CAPABILITIES = [
         },
         ["zone_id", "app_id"],
         _ACCESS_APPS_EDIT,
-        destructive=True,
     ),
     _cap(
         "cloudflare.access.list_zone_app_policies",
@@ -22502,7 +22109,6 @@ _ACCESS_CAPABILITIES = [
         },
         ["zone_id", "app_id", "decision", "include", "name"],
         _ACCESS_APPS_EDIT,
-        destructive=True,
     ),
     _cap(
         "cloudflare.access.delete_zone_app_policy",
@@ -22586,7 +22192,6 @@ _ACCESS_CAPABILITIES = [
         },
         ["zone_id", "app_id", "policy_id", "decision", "include", "name"],
         _ACCESS_APPS_EDIT,
-        destructive=True,
     ),
     _cap(
         "cloudflare.access.revoke_zone_app_tokens",
@@ -22618,7 +22223,6 @@ _ACCESS_CAPABILITIES = [
         },
         ["zone_id", "app_id"],
         _ACCESS_APPS_EDIT,
-        destructive=True,
     ),
     _cap(
         "cloudflare.access.replace_zone_app_settings",
@@ -22673,7 +22277,6 @@ _ACCESS_CAPABILITIES = [
         },
         ["zone_id", "certificate", "name"],
         _ACCESS_CERTS_EDIT,
-        destructive=True,
     ),
     _cap(
         "cloudflare.access.list_zone_certificate_settings",
@@ -22693,7 +22296,6 @@ _ACCESS_CAPABILITIES = [
         },
         ["zone_id", "settings"],
         _ACCESS_CERTS_EDIT,
-        destructive=True,
     ),
     _cap(
         "cloudflare.access.delete_zone_certificate",
@@ -22738,7 +22340,6 @@ _ACCESS_CAPABILITIES = [
         },
         ["zone_id", "certificate_id", "associated_hostnames"],
         _ACCESS_CERTS_EDIT,
-        destructive=True,
     ),
     _cap(
         "cloudflare.access.list_zone_groups",
@@ -22767,7 +22368,6 @@ _ACCESS_CAPABILITIES = [
         },
         ["zone_id", "include", "name"],
         _ACCESS_ORG_EDIT,
-        destructive=True,
     ),
     _cap(
         "cloudflare.access.delete_zone_group",
@@ -22818,7 +22418,6 @@ _ACCESS_CAPABILITIES = [
         },
         ["zone_id", "group_id", "include", "name"],
         _ACCESS_ORG_EDIT,
-        destructive=True,
     ),
     _cap(
         "cloudflare.access.list_zone_identity_providers",
@@ -22864,7 +22463,6 @@ _ACCESS_CAPABILITIES = [
         },
         ["zone_id"],
         _ACCESS_ORG_EDIT,
-        destructive=True,
     ),
     _cap(
         "cloudflare.access.delete_zone_identity_provider",
@@ -22932,7 +22530,6 @@ _ACCESS_CAPABILITIES = [
         },
         ["zone_id", "identity_provider_id"],
         _ACCESS_ORG_EDIT,
-        destructive=True,
     ),
     _cap(
         "cloudflare.access.get_zone_organization",
@@ -22968,7 +22565,6 @@ _ACCESS_CAPABILITIES = [
         },
         ["zone_id"],
         _ACCESS_ORG_EDIT,
-        destructive=True,
     ),
     _cap(
         "cloudflare.access.update_zone_organization",
@@ -22995,7 +22591,6 @@ _ACCESS_CAPABILITIES = [
         },
         ["zone_id"],
         _ACCESS_ORG_EDIT,
-        destructive=True,
     ),
     _cap(
         "cloudflare.access.revoke_zone_user",
@@ -23036,7 +22631,6 @@ _ACCESS_CAPABILITIES = [
         },
         ["zone_id", "name"],
         _ACCESS_SERVICE_TOKENS_EDIT,
-        destructive=True,
     ),
     _cap(
         "cloudflare.access.delete_zone_service_token",
@@ -23088,7 +22682,6 @@ _ACCESS_CAPABILITIES = [
         },
         ["zone_id", "service_token_id"],
         _ACCESS_SERVICE_TOKENS_EDIT,
-        destructive=True,
     ),
 ]
 
@@ -23111,7 +22704,6 @@ _GATEWAY_CAPABILITIES = [
         },
         ["account_id"],
         _ACCESS_SSH_AUDIT_EDIT,
-        destructive=True,
     ),
     _cap(
         "cloudflare.gateway.delete_ssh_ca",
@@ -23144,7 +22736,6 @@ _GATEWAY_CAPABILITIES = [
         },
         ["account_id"],
         _ZERO_TRUST_EDIT,
-        destructive=True,
     ),
     _cap(
         "cloudflare.gateway.list_app_types",
@@ -23181,7 +22772,6 @@ _GATEWAY_CAPABILITIES = [
         },
         ["account_id", "approved_apps", "in_review_apps", "unapproved_apps"],
         _ZERO_TRUST_EDIT,
-        destructive=True,
     ),
     _cap(
         "cloudflare.gateway.get_ssh_settings",
@@ -23203,7 +22793,6 @@ _GATEWAY_CAPABILITIES = [
         },
         ["account_id", "public_key"],
         _ZERO_TRUST_EDIT,
-        destructive=True,
     ),
     _cap(
         "cloudflare.gateway.rotate_ssh_seed",
@@ -23244,7 +22833,6 @@ _GATEWAY_CAPABILITIES = [
         },
         ["account_id"],
         _ZERO_TRUST_EDIT,
-        destructive=True,
     ),
     _cap(
         "cloudflare.gateway.delete_certificate",
@@ -23285,7 +22873,6 @@ _GATEWAY_CAPABILITIES = [
         },
         ["account_id", "certificate_id"],
         _ZERO_TRUST_EDIT,
-        destructive=True,
     ),
     _cap(
         "cloudflare.gateway.deactivate_certificate",
@@ -23299,7 +22886,6 @@ _GATEWAY_CAPABILITIES = [
         },
         ["account_id", "certificate_id"],
         _ZERO_TRUST_EDIT,
-        destructive=True,
     ),
     _cap(
         "cloudflare.gateway.get_configuration",
@@ -23319,7 +22905,6 @@ _GATEWAY_CAPABILITIES = [
         },
         ["account_id"],
         _ZERO_TRUST_EDIT,
-        destructive=True,
     ),
     _cap(
         "cloudflare.gateway.replace_configuration",
@@ -23409,7 +22994,6 @@ _GATEWAY_CAPABILITIES = [
         },
         ["account_id", "name", "type"],
         _ZERO_TRUST_EDIT,
-        destructive=True,
     ),
     _cap(
         "cloudflare.gateway.delete_list",
@@ -23531,7 +23115,6 @@ _GATEWAY_CAPABILITIES = [
         },
         ["account_id", "name"],
         _ZERO_TRUST_EDIT,
-        destructive=True,
     ),
     _cap(
         "cloudflare.gateway.delete_location",
@@ -23591,7 +23174,6 @@ _GATEWAY_CAPABILITIES = [
         },
         ["account_id", "location_id", "name"],
         _ZERO_TRUST_EDIT,
-        destructive=True,
     ),
     _cap(
         "cloudflare.gateway.get_logging_settings",
@@ -23614,7 +23196,6 @@ _GATEWAY_CAPABILITIES = [
         },
         ["account_id"],
         _ZERO_TRUST_EDIT,
-        destructive=True,
     ),
     _cap(
         "cloudflare.gateway.list_operations",
@@ -23661,7 +23242,6 @@ _GATEWAY_CAPABILITIES = [
         },
         ["account_id", "contents", "name"],
         _ZERO_TRUST_EDIT,
-        destructive=True,
     ),
     _cap(
         "cloudflare.gateway.delete_pac_file",
@@ -23705,7 +23285,6 @@ _GATEWAY_CAPABILITIES = [
         },
         ["account_id", "pacfile_id", "contents", "description", "name"],
         _ZERO_TRUST_EDIT,
-        destructive=True,
     ),
     _cap(
         "cloudflare.gateway.list_proxy_endpoints",
@@ -23735,7 +23314,6 @@ _GATEWAY_CAPABILITIES = [
         },
         ["account_id"],
         _ZERO_TRUST_EDIT,
-        destructive=True,
     ),
     _cap(
         "cloudflare.gateway.delete_proxy_endpoint",
@@ -23778,7 +23356,6 @@ _GATEWAY_CAPABILITIES = [
         },
         ["account_id", "proxy_endpoint_id"],
         _ZERO_TRUST_EDIT,
-        destructive=True,
     ),
     _cap(
         "cloudflare.gateway.list_rules",
@@ -23809,7 +23386,6 @@ _GATEWAY_CAPABILITIES = [
         },
         ["account_id", "rules"],
         _ZERO_TRUST_EDIT,
-        destructive=True,
     ),
     _cap(
         "cloudflare.gateway.create_rule",
@@ -23861,7 +23437,6 @@ _GATEWAY_CAPABILITIES = [
         },
         ["account_id", "action", "name"],
         _ZERO_TRUST_EDIT,
-        destructive=True,
     ),
     _cap(
         "cloudflare.gateway.list_tenant_rules",
@@ -23915,7 +23490,6 @@ _GATEWAY_CAPABILITIES = [
         },
         ["account_id", "rule_id"],
         _ZERO_TRUST_EDIT,
-        destructive=True,
     ),
     _cap(
         "cloudflare.gateway.replace_rule",
@@ -23985,7 +23559,6 @@ _GATEWAY_CAPABILITIES = [
         },
         ["account_id", "rule_id"],
         _ZERO_TRUST_EDIT,
-        destructive=True,
     ),
     _cap(
         "cloudflare.gateway.get_connectivity_settings",
@@ -24008,7 +23581,6 @@ _GATEWAY_CAPABILITIES = [
         },
         ["account_id"],
         _ZERO_TRUST_EDIT,
-        destructive=True,
     ),
     _cap(
         "cloudflare.gateway.list_hostname_routes",
@@ -24040,7 +23612,6 @@ _GATEWAY_CAPABILITIES = [
         },
         ["account_id"],
         _ZT_NETWORKS_EDIT,
-        destructive=True,
     ),
     _cap(
         "cloudflare.gateway.delete_hostname_route",
@@ -24084,7 +23655,6 @@ _GATEWAY_CAPABILITIES = [
         },
         ["account_id", "hostname_route_id"],
         _ZT_NETWORKS_EDIT,
-        destructive=True,
     ),
     _cap(
         "cloudflare.gateway.list_subnets",
@@ -24136,7 +23706,6 @@ _GATEWAY_CAPABILITIES = [
         },
         ["account_id", "address_family"],
         _ZT_NETWORKS_EDIT,
-        destructive=True,
     ),
     _cap(
         "cloudflare.gateway.get_initial_resolved_ip_subnet",
@@ -24162,7 +23731,6 @@ _GATEWAY_CAPABILITIES = [
         },
         ["account_id", "address_family"],
         _ZT_NETWORKS_EDIT,
-        destructive=True,
     ),
     _cap(
         "cloudflare.gateway.create_warp_subnet",
@@ -24180,7 +23748,6 @@ _GATEWAY_CAPABILITIES = [
         },
         ["account_id", "name", "network"],
         _ZT_NETWORKS_EDIT,
-        destructive=True,
     ),
     _cap(
         "cloudflare.gateway.delete_warp_subnet",
@@ -24220,7 +23787,6 @@ _GATEWAY_CAPABILITIES = [
         },
         ["account_id", "subnet_id"],
         _ZT_NETWORKS_EDIT,
-        destructive=True,
     ),
     _cap(
         "cloudflare.gateway.get_risk_behaviors",
@@ -24240,7 +23806,6 @@ _GATEWAY_CAPABILITIES = [
         },
         ["account_id", "behaviors"],
         _ZERO_TRUST_EDIT,
-        destructive=True,
     ),
     _cap(
         "cloudflare.gateway.list_risk_integrations",
@@ -24262,7 +23827,6 @@ _GATEWAY_CAPABILITIES = [
         },
         ["account_id", "integration_type", "tenant_url"],
         _ZERO_TRUST_EDIT,
-        destructive=True,
     ),
     _cap(
         "cloudflare.gateway.get_risk_integration_by_reference",
@@ -24316,7 +23880,6 @@ _GATEWAY_CAPABILITIES = [
         },
         ["account_id", "integration_id", "active", "tenant_url"],
         _ZERO_TRUST_EDIT,
-        destructive=True,
     ),
     _cap(
         "cloudflare.gateway.list_user_risk_scores",
@@ -24346,7 +23909,6 @@ _GATEWAY_CAPABILITIES = [
         },
         ["account_id", "user_id"],
         _ZERO_TRUST_EDIT,
-        destructive=True,
     ),
 ]
 
@@ -24406,7 +23968,6 @@ _DEVICES_CAPABILITIES = [
         },
         ["account_id", "match", "name", "precedence", "subnet_id"],
         _ZERO_TRUST_EDIT,
-        destructive=True,
     ),
     _cap(
         "cloudflare.devices.delete_ip_profile",
@@ -24453,7 +24014,6 @@ _DEVICES_CAPABILITIES = [
         },
         ["account_id", "profile_id"],
         _ZERO_TRUST_EDIT,
-        destructive=True,
     ),
     _cap(
         "cloudflare.devices.list_managed_networks",
@@ -24477,7 +24037,6 @@ _DEVICES_CAPABILITIES = [
         },
         ["account_id", "config", "name", "type"],
         _ZERO_TRUST_EDIT,
-        destructive=True,
     ),
     _cap(
         "cloudflare.devices.delete_managed_network",
@@ -24523,7 +24082,6 @@ _DEVICES_CAPABILITIES = [
         },
         ["account_id", "network_id"],
         _ZERO_TRUST_EDIT,
-        destructive=True,
     ),
     _cap(
         "cloudflare.devices.list_devices",
@@ -24618,7 +24176,6 @@ _DEVICES_CAPABILITIES = [
         },
         ["account_id", "device_id"],
         _ZERO_TRUST_EDIT,
-        destructive=True,
     ),
     _cap(
         "cloudflare.devices.list_profiles",
@@ -24703,7 +24260,6 @@ _DEVICES_CAPABILITIES = [
         },
         ["account_id"],
         _ZERO_TRUST_EDIT,
-        destructive=True,
     ),
     _cap(
         "cloudflare.devices.create_profile",
@@ -24778,7 +24334,6 @@ _DEVICES_CAPABILITIES = [
         },
         ["account_id", "name"],
         _ZERO_TRUST_EDIT,
-        destructive=True,
     ),
     _cap(
         "cloudflare.devices.reset_split_tunnel_exclude",
@@ -24809,7 +24364,6 @@ _DEVICES_CAPABILITIES = [
         },
         ["account_id", "policies"],
         _ZERO_TRUST_EDIT,
-        destructive=True,
     ),
     _cap(
         "cloudflare.devices.reset_fallback_domains",
@@ -24840,7 +24394,6 @@ _DEVICES_CAPABILITIES = [
         },
         ["account_id", "fallback_domains"],
         _ZERO_TRUST_EDIT,
-        destructive=True,
     ),
     _cap(
         "cloudflare.devices.get_split_tunnel_include",
@@ -24860,7 +24413,6 @@ _DEVICES_CAPABILITIES = [
         },
         ["account_id", "policies"],
         _ZERO_TRUST_EDIT,
-        destructive=True,
     ),
     _cap(
         "cloudflare.devices.delete_profile",
@@ -24953,7 +24505,6 @@ _DEVICES_CAPABILITIES = [
         },
         ["account_id", "policy_id"],
         _ZERO_TRUST_EDIT,
-        destructive=True,
     ),
     _cap(
         "cloudflare.devices.reset_profile_split_tunnel_exclude",
@@ -24987,7 +24538,6 @@ _DEVICES_CAPABILITIES = [
         },
         ["account_id", "policy_id", "policies"],
         _ZERO_TRUST_EDIT,
-        destructive=True,
     ),
     _cap(
         "cloudflare.devices.reset_profile_fallback_domains",
@@ -25021,7 +24571,6 @@ _DEVICES_CAPABILITIES = [
         },
         ["account_id", "policy_id", "fallback_domains"],
         _ZERO_TRUST_EDIT,
-        destructive=True,
     ),
     _cap(
         "cloudflare.devices.get_profile_split_tunnel_include",
@@ -25043,7 +24592,6 @@ _DEVICES_CAPABILITIES = [
         },
         ["account_id", "policy_id", "policies"],
         _ZERO_TRUST_EDIT,
-        destructive=True,
     ),
     _cap(
         "cloudflare.devices.list_posture_rules",
@@ -25099,7 +24647,6 @@ _DEVICES_CAPABILITIES = [
         },
         ["account_id", "name", "type"],
         _ZERO_TRUST_EDIT,
-        destructive=True,
     ),
     _cap(
         "cloudflare.devices.list_posture_integrations",
@@ -25136,7 +24683,6 @@ _DEVICES_CAPABILITIES = [
         },
         ["account_id", "config", "interval", "name", "type"],
         _ZERO_TRUST_EDIT,
-        destructive=True,
     ),
     _cap(
         "cloudflare.devices.delete_posture_integration",
@@ -25195,7 +24741,6 @@ _DEVICES_CAPABILITIES = [
         },
         ["account_id", "integration_id"],
         _ZERO_TRUST_EDIT,
-        destructive=True,
     ),
     _cap(
         "cloudflare.devices.delete_posture_rule",
@@ -25273,7 +24818,6 @@ _DEVICES_CAPABILITIES = [
         },
         ["account_id", "rule_id", "name", "type"],
         _ZERO_TRUST_EDIT,
-        destructive=True,
     ),
     _cap(
         "cloudflare.devices.delete_registrations",
@@ -25379,7 +24923,6 @@ _DEVICES_CAPABILITIES = [
         },
         ["account_id", "disconnect"],
         _ZERO_TRUST_RESILIENCE_EDIT,
-        destructive=True,
     ),
     _cap(
         "cloudflare.devices.reset_settings",
@@ -25429,7 +24972,6 @@ _DEVICES_CAPABILITIES = [
         },
         ["account_id"],
         _ZERO_TRUST_EDIT,
-        destructive=True,
     ),
     _cap(
         "cloudflare.devices.get_zone_certificate_provisioning",
@@ -25451,7 +24993,6 @@ _DEVICES_CAPABILITIES = [
         },
         ["zone_id", "enabled"],
         _SSL_EDIT,
-        destructive=True,
     ),
 ]
 
@@ -25516,7 +25057,6 @@ _DLP_CAPABILITIES = [
         },
         ["account_id", "enabled", "name", "topic"],
         _ZERO_TRUST_EDIT,
-        destructive=True,
     ),
     _cap(
         "cloudflare.dlp.delete_custom_prompt_topic",
@@ -25561,7 +25101,6 @@ _DLP_CAPABILITIES = [
         },
         ["account_id", "entry_id", "enabled", "name", "topic"],
         _ZERO_TRUST_EDIT,
-        destructive=True,
     ),
     _cap(
         "cloudflare.dlp.list_data_classes",
@@ -25585,7 +25124,6 @@ _DLP_CAPABILITIES = [
         },
         ["account_id", "data_tags", "expression", "name", "sensitivity_levels"],
         _ZERO_TRUST_EDIT,
-        destructive=True,
     ),
     _cap(
         "cloudflare.dlp.delete_data_class",
@@ -25631,7 +25169,6 @@ _DLP_CAPABILITIES = [
         },
         ["account_id", "data_class_id"],
         _ZERO_TRUST_EDIT,
-        destructive=True,
     ),
     _cap(
         "cloudflare.dlp.list_data_tag_categories",
@@ -25654,7 +25191,6 @@ _DLP_CAPABILITIES = [
         },
         ["account_id", "name"],
         _ZERO_TRUST_EDIT,
-        destructive=True,
     ),
     _cap(
         "cloudflare.dlp.delete_data_tag_category",
@@ -25698,7 +25234,6 @@ _DLP_CAPABILITIES = [
         },
         ["account_id", "category_id"],
         _ZERO_TRUST_EDIT,
-        destructive=True,
     ),
     _cap(
         "cloudflare.dlp.list_data_tags",
@@ -25727,7 +25262,6 @@ _DLP_CAPABILITIES = [
         },
         ["account_id", "category_id", "name"],
         _ZERO_TRUST_EDIT,
-        destructive=True,
     ),
     _cap(
         "cloudflare.dlp.delete_data_tag",
@@ -25782,7 +25316,6 @@ _DLP_CAPABILITIES = [
         },
         ["account_id", "category_id", "tag_id"],
         _ZERO_TRUST_EDIT,
-        destructive=True,
     ),
     _cap(
         "cloudflare.dlp.list_data_tag_category_templates",
@@ -25828,7 +25361,6 @@ _DLP_CAPABILITIES = [
         },
         ["account_id", "name"],
         _ZERO_TRUST_EDIT,
-        destructive=True,
     ),
     _cap(
         "cloudflare.dlp.delete_dataset",
@@ -25874,7 +25406,6 @@ _DLP_CAPABILITIES = [
         },
         ["account_id", "dataset_id"],
         _ZERO_TRUST_EDIT,
-        destructive=True,
     ),
     _cap(
         "cloudflare.dlp.create_dataset_version",
@@ -25888,7 +25419,6 @@ _DLP_CAPABILITIES = [
         },
         ["account_id", "dataset_id"],
         _ZERO_TRUST_EDIT,
-        destructive=True,
     ),
     _cap(
         "cloudflare.dlp.set_dataset_version_columns",
@@ -25904,7 +25434,6 @@ _DLP_CAPABILITIES = [
         },
         ["account_id", "dataset_id", "version", "versions"],
         _ZERO_TRUST_EDIT,
-        destructive=True,
     ),
     _cap(
         "cloudflare.dlp.list_document_fingerprints",
@@ -25926,7 +25455,6 @@ _DLP_CAPABILITIES = [
         },
         ["account_id", "match_percent", "name"],
         _ZERO_TRUST_EDIT,
-        destructive=True,
     ),
     _cap(
         "cloudflare.dlp.delete_document_fingerprint",
@@ -25970,7 +25498,6 @@ _DLP_CAPABILITIES = [
         },
         ["account_id", "document_fingerprint_id"],
         _ZERO_TRUST_EDIT,
-        destructive=True,
     ),
     _cap(
         "cloudflare.dlp.get_email_account_mapping",
@@ -25990,7 +25517,6 @@ _DLP_CAPABILITIES = [
         },
         ["account_id", "auth_requirements"],
         _ZERO_TRUST_EDIT,
-        destructive=True,
     ),
     _cap(
         "cloudflare.dlp.list_email_rules",
@@ -26010,7 +25536,6 @@ _DLP_CAPABILITIES = [
         },
         ["account_id", "new_priorities"],
         _ZERO_TRUST_EDIT,
-        destructive=True,
     ),
     _cap(
         "cloudflare.dlp.create_email_rule",
@@ -26025,7 +25550,6 @@ _DLP_CAPABILITIES = [
         },
         ["account_id", "action", "conditions", "enabled", "name"],
         _ZERO_TRUST_EDIT,
-        destructive=True,
     ),
     _cap(
         "cloudflare.dlp.delete_email_rule",
@@ -26071,7 +25595,6 @@ _DLP_CAPABILITIES = [
         },
         ["account_id", "rule_id", "action", "conditions", "enabled", "name"],
         _ZERO_TRUST_EDIT,
-        destructive=True,
     ),
     _cap(
         "cloudflare.dlp.list_entries",
@@ -26098,7 +25621,6 @@ _DLP_CAPABILITIES = [
         },
         ["account_id", "enabled", "name", "pattern"],
         _ZERO_TRUST_EDIT,
-        destructive=True,
     ),
     _cap(
         "cloudflare.dlp.update_custom_entry",
@@ -26116,7 +25638,6 @@ _DLP_CAPABILITIES = [
         },
         ["account_id", "entry_id", "name", "pattern", "enabled"],
         _ZERO_TRUST_EDIT,
-        destructive=True,
     ),
     _cap(
         "cloudflare.dlp.create_integration_entry",
@@ -26129,7 +25650,6 @@ _DLP_CAPABILITIES = [
         },
         ["account_id", "enabled", "entry_id"],
         _ZERO_TRUST_EDIT,
-        destructive=True,
     ),
     _cap(
         "cloudflare.dlp.delete_integration_entry",
@@ -26152,7 +25672,6 @@ _DLP_CAPABILITIES = [
         },
         ["account_id", "entry_id", "enabled"],
         _ZERO_TRUST_EDIT,
-        destructive=True,
     ),
     _cap(
         "cloudflare.dlp.create_predefined_entry",
@@ -26165,7 +25684,6 @@ _DLP_CAPABILITIES = [
         },
         ["account_id", "enabled", "entry_id"],
         _ZERO_TRUST_EDIT,
-        destructive=True,
     ),
     _cap(
         "cloudflare.dlp.delete_predefined_entry",
@@ -26188,7 +25706,6 @@ _DLP_CAPABILITIES = [
         },
         ["account_id", "entry_id", "enabled"],
         _ZERO_TRUST_EDIT,
-        destructive=True,
     ),
     _cap(
         "cloudflare.dlp.delete_entry",
@@ -26237,7 +25754,6 @@ _DLP_CAPABILITIES = [
         },
         ["account_id", "entry_id", "enabled"],
         _ZERO_TRUST_EDIT,
-        destructive=True,
     ),
     _cap(
         "cloudflare.dlp.get_limits",
@@ -26308,7 +25824,6 @@ _DLP_CAPABILITIES = [
         },
         ["account_id", "name"],
         _ZERO_TRUST_EDIT,
-        destructive=True,
     ),
     _cap(
         "cloudflare.dlp.delete_custom_profile",
@@ -26365,7 +25880,6 @@ _DLP_CAPABILITIES = [
         },
         ["account_id", "profile_id", "name"],
         _ZERO_TRUST_EDIT,
-        destructive=True,
     ),
     _cap(
         "cloudflare.dlp.delete_integration_profile",
@@ -26408,7 +25922,6 @@ _DLP_CAPABILITIES = [
         },
         ["account_id", "profile_id"],
         _ZERO_TRUST_EDIT,
-        destructive=True,
     ),
     _cap(
         "cloudflare.dlp.delete_predefined_profile",
@@ -26448,7 +25961,6 @@ _DLP_CAPABILITIES = [
         },
         ["account_id", "profile_id"],
         _ZERO_TRUST_EDIT,
-        destructive=True,
     ),
     _cap(
         "cloudflare.dlp.get_predefined_profile_config",
@@ -26475,7 +25987,6 @@ _DLP_CAPABILITIES = [
         },
         ["account_id", "profile_id"],
         _ZERO_TRUST_EDIT,
-        destructive=True,
     ),
     _cap(
         "cloudflare.dlp.update_predefined_profile_config",
@@ -26492,7 +26003,6 @@ _DLP_CAPABILITIES = [
         },
         ["account_id", "profile_id"],
         _ZERO_TRUST_EDIT,
-        destructive=True,
     ),
     _cap(
         "cloudflare.dlp.get_profile",
@@ -26528,7 +26038,6 @@ _DLP_CAPABILITIES = [
         },
         ["account_id", "name"],
         _ZERO_TRUST_EDIT,
-        destructive=True,
     ),
     _cap(
         "cloudflare.dlp.list_sensitivity_group_templates",
@@ -26594,7 +26103,6 @@ _DLP_CAPABILITIES = [
         },
         ["account_id", "sensitivity_group_id"],
         _ZERO_TRUST_EDIT,
-        destructive=True,
     ),
     _cap(
         "cloudflare.dlp.get_sensitivity_level_order",
@@ -26622,7 +26130,6 @@ _DLP_CAPABILITIES = [
         },
         ["account_id", "sensitivity_group_id", "level_ids"],
         _ZERO_TRUST_EDIT,
-        destructive=True,
     ),
     _cap(
         "cloudflare.dlp.list_sensitivity_levels",
@@ -26651,7 +26158,6 @@ _DLP_CAPABILITIES = [
         },
         ["account_id", "sensitivity_group_id", "name"],
         _ZERO_TRUST_EDIT,
-        destructive=True,
     ),
     _cap(
         "cloudflare.dlp.delete_sensitivity_level",
@@ -26706,7 +26212,6 @@ _DLP_CAPABILITIES = [
         },
         ["account_id", "sensitivity_group_id", "sensitivity_level_id"],
         _ZERO_TRUST_EDIT,
-        destructive=True,
     ),
     _cap(
         "cloudflare.dlp.reset_settings",
@@ -26742,7 +26247,6 @@ _DLP_CAPABILITIES = [
         },
         ["account_id"],
         _ZERO_TRUST_EDIT,
-        destructive=True,
     ),
     _cap(
         "cloudflare.dlp.replace_settings",
@@ -26796,7 +26300,6 @@ _DLP_CAPABILITIES = [
         },
         ["account_id", "name", "words"],
         _ZERO_TRUST_EDIT,
-        destructive=True,
     ),
     _cap(
         "cloudflare.dlp.delete_proximity_word_validator",
@@ -26842,7 +26345,6 @@ _DLP_CAPABILITIES = [
         },
         ["account_id", "validator_id", "name", "words"],
         _ZERO_TRUST_EDIT,
-        destructive=True,
     ),
     _cap(
         "cloudflare.dlp.list_worker_validators",
@@ -26866,7 +26368,6 @@ _DLP_CAPABILITIES = [
         },
         ["account_id", "name", "script_tag"],
         _ZERO_TRUST_EDIT,
-        destructive=True,
     ),
     _cap(
         "cloudflare.dlp.delete_worker_validator",
@@ -26912,7 +26413,6 @@ _DLP_CAPABILITIES = [
         },
         ["account_id", "validator_id", "name", "script_tag"],
         _ZERO_TRUST_EDIT,
-        destructive=True,
     ),
     _cap(
         "cloudflare.dlp.get_worker_validator_status",
@@ -26997,7 +26497,6 @@ _DEX_CAPABILITIES = [
         },
         ["account_id", "commands"],
         _DEX_EDIT,
-        destructive=True,
     ),
     _cap(
         "cloudflare.dex.list_command_devices",
@@ -27052,7 +26551,6 @@ _DEX_CAPABILITIES = [
         },
         ["account_id", "data", "enabled", "interval", "name"],
         _DEX_EDIT,
-        destructive=True,
     ),
     _cap(
         "cloudflare.dex.delete_test",
@@ -27104,7 +26602,6 @@ _DEX_CAPABILITIES = [
         },
         ["account_id", "dex_test_id", "data", "enabled", "interval", "name"],
         _DEX_EDIT,
-        destructive=True,
     ),
     _cap(
         "cloudflare.dex.get_device_live_status",
@@ -27268,7 +26765,6 @@ _DEX_CAPABILITIES = [
         },
         ["account_id", "match", "name"],
         _DEX_EDIT,
-        destructive=True,
     ),
     _cap(
         "cloudflare.dex.delete_rule",
@@ -27309,7 +26805,6 @@ _DEX_CAPABILITIES = [
         },
         ["account_id", "rule_id"],
         _DEX_EDIT,
-        destructive=True,
     ),
     _cap(
         "cloudflare.dex.get_tests_overview",
@@ -27626,7 +27121,6 @@ _DATA_SECURITY_CAPABILITIES = [
         },
         ["account_id", "dlp_profile_information"],
         _ZERO_TRUST_EDIT,
-        destructive=True,
     ),
     _cap(
         "cloudflare.data_security.list_exports",
@@ -27749,7 +27243,6 @@ _DATA_SECURITY_CAPABILITIES = [
             "severity",
         ],
         _ZERO_TRUST_EDIT,
-        destructive=True,
     ),
     _cap(
         "cloudflare.data_security.validate_finding_type",
@@ -27855,7 +27348,6 @@ _DATA_SECURITY_CAPABILITIES = [
         },
         ["account_id", "finding_type_id", "applies_to_all_integrations"],
         _ZERO_TRUST_EDIT,
-        destructive=True,
     ),
     _cap(
         "cloudflare.data_security.list_remediation_types",
@@ -27967,7 +27459,6 @@ _DATA_SECURITY_CAPABILITIES = [
         },
         ["account_id"],
         _ZERO_TRUST_EDIT,
-        destructive=True,
     ),
     _cap(
         "cloudflare.data_security.ignore_findings",
@@ -27978,7 +27469,6 @@ _DATA_SECURITY_CAPABILITIES = [
         },
         ["account_id", "checks"],
         _ZERO_TRUST_EDIT,
-        destructive=True,
     ),
     _cap(
         "cloudflare.data_security.unignore_findings",
@@ -27989,7 +27479,6 @@ _DATA_SECURITY_CAPABILITIES = [
         },
         ["account_id", "checks"],
         _ZERO_TRUST_EDIT,
-        destructive=True,
     ),
     _cap(
         "cloudflare.data_security.get_finding",
@@ -28053,7 +27542,6 @@ _DATA_SECURITY_CAPABILITIES = [
         },
         ["account_id", "finding_id", "check_instances"],
         _ZERO_TRUST_EDIT,
-        destructive=True,
     ),
     _cap(
         "cloudflare.data_security.unarchive_finding_instances",
@@ -28068,7 +27556,6 @@ _DATA_SECURITY_CAPABILITIES = [
         },
         ["account_id", "finding_id", "check_instances"],
         _ZERO_TRUST_EDIT,
-        destructive=True,
     ),
     _cap(
         "cloudflare.data_security.get_finding_instance",
@@ -28099,7 +27586,6 @@ _DATA_SECURITY_CAPABILITIES = [
         },
         ["account_id", "finding_id"],
         _ZERO_TRUST_EDIT,
-        destructive=True,
     ),
     _cap(
         "cloudflare.data_security.update_finding_severity",
@@ -28114,7 +27600,6 @@ _DATA_SECURITY_CAPABILITIES = [
         },
         ["account_id", "finding_id", "new_severity"],
         _ZERO_TRUST_EDIT,
-        destructive=True,
     ),
     _cap(
         "cloudflare.data_security.create_finding_instances_export",
@@ -28139,7 +27624,6 @@ _DATA_SECURITY_CAPABILITIES = [
         },
         ["account_id", "storage_namespace_id"],
         _ZERO_TRUST_EDIT,
-        destructive=True,
     ),
     _cap(
         "cloudflare.data_security.list_policies",
@@ -28177,7 +27661,6 @@ _DATA_SECURITY_CAPABILITIES = [
             "finding_type_id",
         ],
         _ZERO_TRUST_EDIT,
-        destructive=True,
     ),
     _cap(
         "cloudflare.data_security.delete_policy",
@@ -28235,7 +27718,6 @@ _DATA_SECURITY_CAPABILITIES = [
             "enabled",
         ],
         _ZERO_TRUST_EDIT,
-        destructive=True,
     ),
     _cap(
         "cloudflare.data_security.list_policy_logs",
@@ -28306,7 +27788,6 @@ _DATA_SECURITY_CAPABILITIES = [
         },
         ["account_id", "finding_instance_ids", "remediation_type_id"],
         _ZERO_TRUST_EDIT,
-        destructive=True,
     ),
     _cap(
         "cloudflare.data_security.create_remediation_jobs_export",
@@ -28328,7 +27809,6 @@ _DATA_SECURITY_CAPABILITIES = [
         },
         ["account_id"],
         _ZERO_TRUST_EDIT,
-        destructive=True,
     ),
     _cap(
         "cloudflare.data_security.list_webhooks",
@@ -28371,7 +27851,6 @@ _DATA_SECURITY_CAPABILITIES = [
         },
         ["account_id", "authentication_type", "destination_url", "label"],
         _ZERO_TRUST_EDIT,
-        destructive=True,
     ),
     _cap(
         "cloudflare.data_security.test_new_webhook",
@@ -28399,7 +27878,6 @@ _DATA_SECURITY_CAPABILITIES = [
         },
         ["account_id", "authentication_type", "destination_url"],
         _ZERO_TRUST_EDIT,
-        destructive=True,
     ),
     _cap(
         "cloudflare.data_security.create_webhook_jobs",
@@ -28413,7 +27891,6 @@ _DATA_SECURITY_CAPABILITIES = [
         },
         ["account_id", "finding_instance_ids", "webhook_ids"],
         _ZERO_TRUST_EDIT,
-        destructive=True,
     ),
     _cap(
         "cloudflare.data_security.delete_webhook",
@@ -28485,7 +27962,6 @@ _DATA_SECURITY_CAPABILITIES = [
             "status",
         ],
         _ZERO_TRUST_EDIT,
-        destructive=True,
     ),
     _cap(
         "cloudflare.data_security.test_webhook",
@@ -28499,7 +27975,6 @@ _DATA_SECURITY_CAPABILITIES = [
         },
         ["account_id", "webhook_id"],
         _ZERO_TRUST_EDIT,
-        destructive=True,
     ),
 ]
 
@@ -28533,7 +28008,6 @@ _BROWSER_EXTENSION_CAPABILITIES = [
         },
         ["account_id", "config"],
         _ZERO_TRUST_EDIT,
-        destructive=True,
     ),
     _cap(
         "cloudflare.browser_extension.update_config",
@@ -28544,7 +28018,6 @@ _BROWSER_EXTENSION_CAPABILITIES = [
         },
         ["account_id", "config"],
         _ZERO_TRUST_EDIT,
-        destructive=True,
     ),
     _cap(
         "cloudflare.browser_extension.list_inventories",
@@ -28670,7 +28143,6 @@ _INFRASTRUCTURE_CAPABILITIES = [
         },
         ["account_id", "hostname", "ip"],
         _ACCESS_APPS_EDIT,
-        destructive=True,
     ),
     _cap(
         "cloudflare.infrastructure.create_targets",
@@ -28681,7 +28153,6 @@ _INFRASTRUCTURE_CAPABILITIES = [
         },
         ["account_id", "targets"],
         _ACCESS_APPS_EDIT,
-        destructive=True,
     ),
     _cap(
         "cloudflare.infrastructure.delete_targets",
@@ -28747,7 +28218,6 @@ _INFRASTRUCTURE_CAPABILITIES = [
         },
         ["account_id", "target_id", "hostname", "ip"],
         _ACCESS_APPS_EDIT,
-        destructive=True,
     ),
 ]
 
@@ -28860,7 +28330,6 @@ _MCP_PORTALS_CAPABILITIES = [
         },
         ["account_id", "hostname", "id", "name"],
         _MCP_PORTALS_EDIT,
-        destructive=True,
     ),
     _cap(
         "cloudflare.mcp_portals.delete_portal",
@@ -28916,7 +28385,6 @@ _MCP_PORTALS_CAPABILITIES = [
         },
         ["account_id", "portal_id"],
         _MCP_PORTALS_EDIT,
-        destructive=True,
     ),
     _cap(
         "cloudflare.mcp_portals.get_server_redirect_uri",
@@ -28976,7 +28444,6 @@ _MCP_PORTALS_CAPABILITIES = [
         },
         ["account_id", "auth_type", "hostname", "id", "name"],
         _MCP_PORTALS_EDIT,
-        destructive=True,
     ),
     _cap(
         "cloudflare.mcp_portals.delete_server",
@@ -29035,7 +28502,6 @@ _MCP_PORTALS_CAPABILITIES = [
         },
         ["account_id", "server_id"],
         _MCP_PORTALS_EDIT,
-        destructive=True,
     ),
     _cap(
         "cloudflare.mcp_portals.sync_server",
@@ -29049,7 +28515,6 @@ _MCP_PORTALS_CAPABILITIES = [
         },
         ["account_id", "server_id"],
         _MCP_PORTALS_EDIT,
-        destructive=True,
     ),
 ]
 
@@ -29081,7 +28546,6 @@ _DEVICES_GROUPS_CAPABILITIES = [
         },
         ["account_id", "name", "version_config"],
         _ZERO_TRUST_EDIT,
-        destructive=True,
     ),
     _cap(
         "cloudflare.devices.delete_deployment_group",
@@ -29127,7 +28591,6 @@ _DEVICES_GROUPS_CAPABILITIES = [
         },
         ["account_id", "group_id"],
         _ZERO_TRUST_EDIT,
-        destructive=True,
     ),
 ]
 
@@ -29156,7 +28619,6 @@ _IAM_CAPABILITIES = [
         },
         ["account_id", "name", "scope"],
         _SETTINGS_EDIT,
-        destructive=True,
     ),
     _cap(
         "cloudflare.iam.delete_resource_group",
@@ -29201,7 +28663,6 @@ _IAM_CAPABILITIES = [
         },
         ["account_id", "resource_group_id"],
         _SETTINGS_EDIT,
-        destructive=True,
     ),
     _cap(
         "cloudflare.iam.list_user_groups",
@@ -29228,7 +28689,6 @@ _IAM_CAPABILITIES = [
         },
         ["account_id", "name"],
         _SETTINGS_EDIT,
-        destructive=True,
     ),
     _cap(
         "cloudflare.iam.delete_user_group",
@@ -29271,7 +28731,6 @@ _IAM_CAPABILITIES = [
         },
         ["account_id", "user_group_id"],
         _SETTINGS_EDIT,
-        destructive=True,
     ),
     _cap(
         "cloudflare.iam.list_user_group_members",
@@ -29303,7 +28762,6 @@ _IAM_CAPABILITIES = [
         },
         ["account_id", "user_group_id", "members"],
         _SETTINGS_EDIT,
-        destructive=True,
     ),
     _cap(
         "cloudflare.iam.replace_user_group_members",
@@ -29404,7 +28862,6 @@ _IAM_CAPABILITIES = [
             "token_endpoint_auth_method",
         ],
         _OAUTH_CLIENTS_EDIT,
-        destructive=True,
     ),
     _cap(
         "cloudflare.iam.delete_oauth_client",
@@ -29473,7 +28930,6 @@ _IAM_CAPABILITIES = [
         },
         ["account_id", "oauth_client_id"],
         _OAUTH_CLIENTS_EDIT,
-        destructive=True,
     ),
     _cap(
         "cloudflare.iam.delete_oauth_client_previous_secret",
@@ -29513,7 +28969,6 @@ _IAM_CAPABILITIES = [
         },
         ["account_id", "display_name"],
         _SETTINGS_EDIT,
-        destructive=True,
     ),
     _cap(
         "cloudflare.iam.delete_scim_group",
@@ -29556,7 +29011,6 @@ _IAM_CAPABILITIES = [
         },
         ["account_id", "group_id", "operations", "schemas"],
         _SETTINGS_EDIT,
-        destructive=True,
     ),
     _cap(
         "cloudflare.iam.replace_scim_group",
@@ -29666,7 +29120,6 @@ _IAM_CAPABILITIES = [
         },
         ["account_id", "active", "emails", "schemas", "user_name"],
         _SETTINGS_EDIT,
-        destructive=True,
     ),
     _cap(
         "cloudflare.iam.delete_scim_user",
@@ -29711,7 +29164,6 @@ _IAM_CAPABILITIES = [
         },
         ["account_id", "user_id", "operations", "schemas"],
         _SETTINGS_EDIT,
-        destructive=True,
     ),
     _cap(
         "cloudflare.iam.replace_scim_user",
@@ -29766,7 +29218,6 @@ _IAM_CAPABILITIES = [
         },
         ["account_id", "email_domain"],
         _SSO_EDIT,
-        destructive=True,
     ),
     _cap(
         "cloudflare.iam.delete_sso_connector",
@@ -29811,7 +29262,6 @@ _IAM_CAPABILITIES = [
         },
         ["account_id", "sso_connector_id"],
         _SSO_EDIT,
-        destructive=True,
     ),
     _cap(
         "cloudflare.iam.start_sso_connector_verification",
@@ -29825,7 +29275,6 @@ _IAM_CAPABILITIES = [
         },
         ["account_id", "sso_connector_id"],
         _SSO_EDIT,
-        destructive=True,
     ),
     _cap(
         "cloudflare.iam.list_oauth_scopes",
@@ -29858,7 +29307,6 @@ _API_SHIELD_CAPABILITIES = [
         },
         ["zone_id", "auth_id_characteristics"],
         _API_GATEWAY_EDIT,
-        destructive=True,
     ),
     _cap(
         "cloudflare.api_shield.list_discovered_schemas",
@@ -29911,7 +29359,6 @@ _API_SHIELD_CAPABILITIES = [
         },
         ["zone_id"],
         _API_GATEWAY_EDIT,
-        destructive=True,
     ),
     _cap(
         "cloudflare.api_shield.get_discovered_operation",
@@ -29941,7 +29388,6 @@ _API_SHIELD_CAPABILITIES = [
         },
         ["zone_id", "discovery_id"],
         _API_GATEWAY_EDIT,
-        destructive=True,
     ),
     _cap(
         "cloudflare.api_shield.list_labels",
@@ -30023,7 +29469,6 @@ _API_SHIELD_CAPABILITIES = [
         },
         ["zone_id", "labels"],
         _API_GATEWAY_EDIT,
-        destructive=True,
     ),
     _cap(
         "cloudflare.api_shield.delete_user_label",
@@ -30069,7 +29514,6 @@ _API_SHIELD_CAPABILITIES = [
         },
         ["zone_id", "label_name"],
         _API_GATEWAY_EDIT,
-        destructive=True,
     ),
     _cap(
         "cloudflare.api_shield.replace_user_label",
@@ -30142,7 +29586,6 @@ _API_SHIELD_CAPABILITIES = [
         },
         ["zone_id", "operations"],
         _API_GATEWAY_EDIT,
-        destructive=True,
     ),
     _cap(
         "cloudflare.api_shield.create_operation",
@@ -30168,7 +29611,6 @@ _API_SHIELD_CAPABILITIES = [
         },
         ["zone_id", "endpoint", "host", "method"],
         _API_GATEWAY_EDIT,
-        destructive=True,
     ),
     _cap(
         "cloudflare.api_shield.detach_labels_from_operations",
@@ -30181,7 +29623,6 @@ _API_SHIELD_CAPABILITIES = [
         },
         ["zone_id", "selector"],
         _API_GATEWAY_EDIT,
-        destructive=True,
     ),
     _cap(
         "cloudflare.api_shield.attach_labels_to_operations",
@@ -30194,7 +29635,6 @@ _API_SHIELD_CAPABILITIES = [
         },
         ["zone_id", "selector"],
         _API_GATEWAY_EDIT,
-        destructive=True,
     ),
     _cap(
         "cloudflare.api_shield.replace_labels_on_operations",
@@ -30254,7 +29694,6 @@ _API_SHIELD_CAPABILITIES = [
         },
         ["zone_id", "operation_id"],
         _API_GATEWAY_EDIT,
-        destructive=True,
     ),
     _cap(
         "cloudflare.api_shield.attach_operation_labels",
@@ -30270,7 +29709,6 @@ _API_SHIELD_CAPABILITIES = [
         },
         ["zone_id", "operation_id"],
         _API_GATEWAY_EDIT,
-        destructive=True,
     ),
     _cap(
         "cloudflare.api_shield.replace_operation_labels",
@@ -30329,7 +29767,6 @@ _API_SHIELD_CAPABILITIES = [
         },
         ["zone_id", "kind", "name", "source", "validation_enabled"],
         _API_GATEWAY_EDIT,
-        destructive=True,
     ),
     _cap(
         "cloudflare.api_shield.list_schema_hosts",
@@ -30387,7 +29824,6 @@ _API_SHIELD_CAPABILITIES = [
         },
         ["zone_id", "schema_id"],
         _API_GATEWAY_EDIT,
-        destructive=True,
     ),
     _cap(
         "cloudflare.api_shield.list_schema_operations",
@@ -30435,7 +29871,6 @@ _API_SHIELD_CAPABILITIES = [
         },
         ["zone_id"],
         _API_GATEWAY_EDIT,
-        destructive=True,
     ),
     _cap(
         "cloudflare.api_shield.replace_validation_settings",
@@ -30472,7 +29907,6 @@ _API_SHIELD_CAPABILITIES = [
         },
         ["zone_id"],
         _API_GATEWAY_EDIT,
-        destructive=True,
     ),
     _cap(
         "cloudflare.api_shield.delete_operation_validation_setting",
@@ -30516,7 +29950,6 @@ _API_SHIELD_CAPABILITIES = [
         },
         ["zone_id", "operation_id", "mitigation_action"],
         _API_GATEWAY_EDIT,
-        destructive=True,
     ),
     _cap(
         "cloudflare.api_shield.list_token_configs",
@@ -30551,7 +29984,6 @@ _API_SHIELD_CAPABILITIES = [
             "token_type",
         ],
         _API_GATEWAY_EDIT,
-        destructive=True,
     ),
     _cap(
         "cloudflare.api_shield.delete_token_config",
@@ -30595,7 +30027,6 @@ _API_SHIELD_CAPABILITIES = [
         },
         ["zone_id", "config_id"],
         _API_GATEWAY_EDIT,
-        destructive=True,
     ),
     _cap(
         "cloudflare.api_shield.update_token_config_keys",
@@ -30610,7 +30041,6 @@ _API_SHIELD_CAPABILITIES = [
         },
         ["zone_id", "config_id", "keys"],
         _API_GATEWAY_EDIT,
-        destructive=True,
     ),
     _cap(
         "cloudflare.api_shield.replace_token_config_keys",
@@ -30676,7 +30106,6 @@ _API_SHIELD_CAPABILITIES = [
             "title",
         ],
         _API_GATEWAY_EDIT,
-        destructive=True,
     ),
     _cap(
         "cloudflare.api_shield.update_token_rules",
@@ -30687,7 +30116,6 @@ _API_SHIELD_CAPABILITIES = [
         },
         ["zone_id", "rules"],
         _API_GATEWAY_EDIT,
-        destructive=True,
     ),
     _cap(
         "cloudflare.api_shield.create_token_rules",
@@ -30698,7 +30126,6 @@ _API_SHIELD_CAPABILITIES = [
         },
         ["zone_id", "rules"],
         _API_GATEWAY_EDIT,
-        destructive=True,
     ),
     _cap(
         "cloudflare.api_shield.preview_token_rule",
@@ -30772,7 +30199,6 @@ _API_SHIELD_CAPABILITIES = [
         },
         ["zone_id", "rule_id"],
         _API_GATEWAY_EDIT,
-        destructive=True,
     ),
 ]
 
@@ -30804,7 +30230,6 @@ _PAGE_SHIELD_CAPABILITIES = [
         },
         ["zone_id"],
         _PAGE_SHIELD_EDIT,
-        destructive=True,
     ),
     _cap(
         "cloudflare.page_shield.list_connections",
@@ -30910,7 +30335,6 @@ _PAGE_SHIELD_CAPABILITIES = [
         },
         ["zone_id", "action", "description", "enabled", "expression", "value"],
         _PAGE_SHIELD_EDIT,
-        destructive=True,
     ),
     _cap(
         "cloudflare.page_shield.delete_policy",
@@ -30959,7 +30383,6 @@ _PAGE_SHIELD_CAPABILITIES = [
         },
         ["zone_id", "policy_id"],
         _PAGE_SHIELD_EDIT,
-        destructive=True,
     ),
     _cap(
         "cloudflare.page_shield.list_scripts",
@@ -31087,7 +30510,6 @@ _BOT_MANAGEMENT_CAPABILITIES = [
         },
         ["zone_id"],
         _BOT_MANAGEMENT_EDIT,
-        destructive=True,
     ),
     _cap(
         "cloudflare.bot_management.list_feedback",
@@ -31133,7 +30555,6 @@ _BOT_MANAGEMENT_CAPABILITIES = [
             "type",
         ],
         _BOT_MANAGEMENT_EDIT,
-        destructive=True,
     ),
     _cap(
         "cloudflare.bot_management.get_fraud_detection_settings",
@@ -31162,7 +30583,6 @@ _BOT_MANAGEMENT_CAPABILITIES = [
         },
         ["zone_id"],
         _FRAUD_DETECTION_EDIT,
-        destructive=True,
     ),
 ]
 
@@ -31176,7 +30596,6 @@ _WAF_CAPABILITIES = [
         },
         ["zone_id"],
         _WAF_EDIT,
-        destructive=True,
     ),
     _cap(
         "cloudflare.waf.enable_content_scanning",
@@ -31186,7 +30605,6 @@ _WAF_CAPABILITIES = [
         },
         ["zone_id"],
         _WAF_EDIT,
-        destructive=True,
     ),
     _cap(
         "cloudflare.waf.list_content_scan_expressions",
@@ -31206,7 +30624,6 @@ _WAF_CAPABILITIES = [
         },
         ["zone_id", "payloads"],
         _WAF_EDIT,
-        destructive=True,
     ),
     _cap(
         "cloudflare.waf.delete_content_scan_expression",
@@ -31237,7 +30654,6 @@ _WAF_CAPABILITIES = [
         },
         ["zone_id", "expression_id", "payload"],
         _WAF_EDIT,
-        destructive=True,
     ),
     _cap(
         "cloudflare.waf.get_content_scanning_settings",
@@ -31259,7 +30675,6 @@ _WAF_CAPABILITIES = [
         },
         ["zone_id", "value"],
         _WAF_EDIT,
-        destructive=True,
     ),
     _cap(
         "cloudflare.waf.get_leaked_credentials_settings",
@@ -31281,7 +30696,6 @@ _WAF_CAPABILITIES = [
         },
         ["zone_id"],
         _WAF_EDIT,
-        destructive=True,
     ),
     _cap(
         "cloudflare.waf.list_leaked_credential_detections",
@@ -31306,7 +30720,6 @@ _WAF_CAPABILITIES = [
         },
         ["zone_id"],
         _WAF_EDIT,
-        destructive=True,
     ),
     _cap(
         "cloudflare.waf.delete_leaked_credential_detection",
@@ -31353,7 +30766,6 @@ _WAF_CAPABILITIES = [
         },
         ["zone_id", "detection_id"],
         _WAF_EDIT,
-        destructive=True,
     ),
 ]
 
@@ -31493,7 +30905,6 @@ _OBSERVATORY_CAPABILITIES = [
         },
         ["zone_id", "url"],
         _ZONE_SETTINGS_EDIT,
-        destructive=True,
     ),
     _cap(
         "cloudflare.observatory.get_test",
@@ -31676,7 +31087,6 @@ _OBSERVATORY_CAPABILITIES = [
         },
         ["zone_id", "url"],
         _ZONE_SETTINGS_EDIT,
-        destructive=True,
     ),
 ]
 
@@ -31691,7 +31101,6 @@ _URL_SCANNER_CAPABILITIES = [
         },
         ["account_id", "urlscanners"],
         _URL_SCANNER_EDIT,
-        destructive=True,
     ),
     _cap(
         "cloudflare.url_scanner.get_har",
@@ -31734,7 +31143,6 @@ _URL_SCANNER_CAPABILITIES = [
         },
         ["account_id", "url"],
         _URL_SCANNER_EDIT,
-        destructive=True,
     ),
     _cap(
         "cloudflare.url_scanner.search_scans",
@@ -31779,7 +31187,6 @@ _ZARAZ_CAPABILITIES = [
         },
         ["zone_id", "enabled", "endpoint", "hide_original_ip", "measurement_id"],
         _ZARAZ_EDIT,
-        destructive=True,
     ),
     _cap(
         "cloudflare.zaraz.get_config",
@@ -31883,7 +31290,6 @@ _ZARAZ_CAPABILITIES = [
         },
         ["zone_id"],
         _ZARAZ_ADMIN,
-        destructive=True,
     ),
     _cap(
         "cloudflare.zaraz.get_workflow",
@@ -31902,7 +31308,6 @@ _ZARAZ_CAPABILITIES = [
         },
         ["zone_id"],
         _ZARAZ_EDIT,
-        destructive=True,
     ),
 ]
 
@@ -31934,7 +31339,6 @@ _WEB3_CAPABILITIES = [
         },
         ["zone_id", "name", "target"],
         _WEB3_EDIT,
-        destructive=True,
     ),
     _cap(
         "cloudflare.web3.delete_hostname",
@@ -31977,7 +31381,6 @@ _WEB3_CAPABILITIES = [
         },
         ["zone_id", "hostname_id"],
         _WEB3_EDIT,
-        destructive=True,
     ),
     _cap(
         "cloudflare.web3.get_content_list",
@@ -32041,7 +31444,6 @@ _WEB3_CAPABILITIES = [
         },
         ["zone_id", "hostname_id", "content", "type"],
         _WEB3_EDIT,
-        destructive=True,
     ),
     _cap(
         "cloudflare.web3.delete_content_list_entry",
@@ -32102,7 +31504,6 @@ _WEB3_CAPABILITIES = [
         },
         ["zone_id", "hostname_id", "entry_id", "content", "type"],
         _WEB3_EDIT,
-        destructive=True,
     ),
 ]
 
@@ -32146,7 +31547,6 @@ _ZONES_EXTRA_CAPABILITIES = [
         },
         ["account_id", "value"],
         _ZONE_SETTINGS_EDIT,
-        destructive=True,
     ),
     _cap(
         "cloudflare.zones.count_user_smart_routing_zones",
@@ -32216,7 +31616,6 @@ _ZONES_EXTRA_CAPABILITIES = [
         },
         ["zone_id"],
         _ZONE_SETTINGS_EDIT,
-        destructive=True,
     ),
     _cap(
         "cloudflare.zones.get_argo_latency",
@@ -32258,7 +31657,6 @@ _ZONES_EXTRA_CAPABILITIES = [
         },
         ["zone_id", "value"],
         _ZONE_SETTINGS_EDIT,
-        destructive=True,
     ),
     _cap(
         "cloudflare.zones.list_cloud_connector_rules",
@@ -32307,7 +31705,6 @@ _ZONES_EXTRA_CAPABILITIES = [
         },
         ["zone_id", "environments"],
         _ZONE_VERSIONING_EDIT,
-        destructive=True,
     ),
     _cap(
         "cloudflare.zones.create_environment",
@@ -32318,7 +31715,6 @@ _ZONES_EXTRA_CAPABILITIES = [
         },
         ["zone_id", "environments"],
         _ZONE_VERSIONING_EDIT,
-        destructive=True,
     ),
     _cap(
         "cloudflare.zones.replace_environments",
@@ -32357,7 +31753,6 @@ _ZONES_EXTRA_CAPABILITIES = [
         },
         ["zone_id", "environment_id"],
         _ZONE_VERSIONING_EDIT,
-        destructive=True,
     ),
     _cap(
         "cloudflare.zones.list_origin_cloud_regions",
@@ -32390,7 +31785,6 @@ _ZONES_EXTRA_CAPABILITIES = [
         },
         ["zone_id", "cloud_regions"],
         _ZONE_SETTINGS_EDIT,
-        destructive=True,
     ),
     _cap(
         "cloudflare.zones.list_supported_cloud_regions",
@@ -32445,7 +31839,6 @@ _ZONES_EXTRA_CAPABILITIES = [
         },
         ["zone_id", "origin_ip", "new_origin_ip", "region", "vendor"],
         _ZONE_SETTINGS_EDIT,
-        destructive=True,
     ),
     _cap(
         "cloudflare.zones.delete_security_txt",
@@ -32483,7 +31876,6 @@ _ZONES_EXTRA_CAPABILITIES = [
         },
         ["zone_id"],
         _ZONE_SETTINGS_EDIT,
-        destructive=True,
     ),
     _cap(
         "cloudflare.zones.get_smart_shield",
@@ -32506,7 +31898,6 @@ _ZONES_EXTRA_CAPABILITIES = [
         },
         ["zone_id"],
         _ZONE_SETTINGS_EDIT,
-        destructive=True,
     ),
 ]
 
@@ -32583,7 +31974,6 @@ _OBSERVABILITY_CAPABILITIES = [
         },
         ["account_id", "configuration", "enabled", "name"],
         _OBSERVABILITY_EDIT,
-        destructive=True,
     ),
     _cap(
         "cloudflare.observability.delete_destination",
@@ -32613,7 +32003,6 @@ _OBSERVABILITY_CAPABILITIES = [
         },
         ["account_id", "slug", "enabled"],
         _OBSERVABILITY_EDIT,
-        destructive=True,
     ),
     _cap(
         "cloudflare.observability.list_issues",
@@ -32674,7 +32063,6 @@ _OBSERVABILITY_CAPABILITIES = [
         },
         ["account_id", "policy_id"],
         _OBSERVABILITY_EDIT,
-        destructive=True,
     ),
     _cap(
         "cloudflare.observability.delete_issue_automation",
@@ -32721,7 +32109,6 @@ _OBSERVABILITY_CAPABILITIES = [
         },
         ["account_id", "automation_id", "policy_id"],
         _OBSERVABILITY_EDIT,
-        destructive=True,
     ),
     _cap(
         "cloudflare.observability.create_issue_group",
@@ -32733,7 +32120,6 @@ _OBSERVABILITY_CAPABILITIES = [
         },
         ["account_id", "issue_ids", "title"],
         _OBSERVABILITY_EDIT,
-        destructive=True,
     ),
     _cap(
         "cloudflare.observability.delete_issue_group",
@@ -32756,7 +32142,6 @@ _OBSERVABILITY_CAPABILITIES = [
         },
         ["account_id", "group_id", "issue_ids"],
         _OBSERVABILITY_EDIT,
-        destructive=True,
     ),
     _cap(
         "cloudflare.observability.delete_issue_group_member",
@@ -32807,7 +32192,6 @@ _OBSERVABILITY_CAPABILITIES = [
         },
         ["account_id", "issue_id"],
         _OBSERVABILITY_EDIT,
-        destructive=True,
     ),
     _cap(
         "cloudflare.observability.send_issue_notification",
@@ -32822,7 +32206,6 @@ _OBSERVABILITY_CAPABILITIES = [
         },
         ["account_id", "issue_id"],
         _OBSERVABILITY_EDIT,
-        destructive=True,
     ),
     _cap(
         "cloudflare.observability.list_issue_occurrences",
@@ -32858,7 +32241,6 @@ _OBSERVABILITY_CAPABILITIES = [
         },
         ["account_id", "requester", "resources"],
         _OBSERVABILITY_EDIT,
-        destructive=True,
     ),
     _cap(
         "cloudflare.observability.list_saved_queries",
@@ -32884,7 +32266,6 @@ _OBSERVABILITY_CAPABILITIES = [
         },
         ["account_id", "description", "name", "parameters"],
         _OBSERVABILITY_EDIT,
-        destructive=True,
     ),
     _cap(
         "cloudflare.observability.delete_saved_query",
@@ -32928,7 +32309,6 @@ _OBSERVABILITY_CAPABILITIES = [
         },
         ["account_id", "query_id", "description", "name", "parameters"],
         _OBSERVABILITY_EDIT,
-        destructive=True,
     ),
     _cap(
         "cloudflare.observability.create_shared_query",
@@ -32987,7 +32367,6 @@ _OBSERVABILITY_CAPABILITIES = [
         },
         ["account_id", "query_id", "timeframe"],
         _OBSERVABILITY_EDIT,
-        destructive=True,
     ),
     _cap(
         "cloudflare.observability.get_shared_query",
@@ -33151,7 +32530,6 @@ _BUILDS_EXTRA_CAPABILITIES = [
             "repo_name",
         ],
         _WORKERS_CI_EDIT,
-        destructive=True,
     ),
     _cap(
         "cloudflare.builds.delete_repo_connection",
@@ -33217,7 +32595,6 @@ _BUILDS_EXTRA_CAPABILITIES = [
             "trigger_name",
         ],
         _WORKERS_CI_EDIT,
-        destructive=True,
     ),
     _cap(
         "cloudflare.builds.delete_trigger",
@@ -33255,7 +32632,6 @@ _BUILDS_EXTRA_CAPABILITIES = [
         },
         ["account_id", "trigger_uuid"],
         _WORKERS_CI_EDIT,
-        destructive=True,
     ),
     _cap(
         "cloudflare.builds.create_build",
@@ -33271,7 +32647,6 @@ _BUILDS_EXTRA_CAPABILITIES = [
         },
         ["account_id", "trigger_uuid"],
         _WORKERS_CI_EDIT,
-        destructive=True,
     ),
     _cap(
         "cloudflare.builds.list_variables",
@@ -33292,7 +32667,6 @@ _BUILDS_EXTRA_CAPABILITIES = [
         },
         ["account_id", "trigger_uuid"],
         _WORKERS_CI_EDIT,
-        destructive=True,
     ),
     _cap(
         "cloudflare.builds.delete_variable",
@@ -33383,7 +32757,6 @@ _WORKERS_VERSIONS_CAPABILITIES = [
         },
         ["account_id", "worker_id"],
         _WORKERS_EDIT,
-        destructive=True,
     ),
     _cap(
         "cloudflare.workers.get_latest_worker_version",
@@ -33445,7 +32818,6 @@ _WORKERS_VERSIONS_CAPABILITIES = [
         },
         ["account_id", "worker_id"],
         _WORKERS_EDIT,
-        destructive=True,
     ),
     _cap(
         "cloudflare.workers.delete_worker_version",
@@ -33500,7 +32872,6 @@ _AI_GATEWAY_EXTRA_CAPABILITIES = [
         },
         ["account_id"],
         _AI_GATEWAY_EDIT,
-        destructive=True,
     ),
 ]
 
@@ -33568,7 +32939,6 @@ _R2_CATALOG_CAPABILITIES = [
         },
         ["account_id", "bucket_name"],
         _R2_CATALOG_EDIT,
-        destructive=True,
     ),
     _cap(
         "cloudflare.r2_catalog.enable_catalog",
@@ -33583,7 +32953,6 @@ _R2_CATALOG_CAPABILITIES = [
         },
         ["account_id", "bucket_name"],
         _R2_CATALOG_EDIT,
-        destructive=True,
     ),
     _cap(
         "cloudflare.r2_catalog.get_maintenance_config",
@@ -33616,7 +32985,6 @@ _R2_CATALOG_CAPABILITIES = [
         },
         ["account_id", "bucket_name"],
         _R2_CATALOG_EDIT,
-        destructive=True,
     ),
     _cap(
         "cloudflare.r2_catalog.list_namespaces",
@@ -33729,7 +33097,6 @@ _R2_CATALOG_CAPABILITIES = [
         },
         ["account_id", "bucket_name", "namespace", "table_name"],
         _R2_CATALOG_EDIT,
-        destructive=True,
     ),
     _cap(
         "cloudflare.r2_catalog.trigger_table_maintenance",
@@ -33753,7 +33120,6 @@ _R2_CATALOG_CAPABILITIES = [
         },
         ["account_id", "bucket_name", "namespace", "table_name", "configuration_type"],
         _R2_CATALOG_EDIT,
-        destructive=True,
     ),
     _cap(
         "cloudflare.r2_catalog.list_table_maintenance_runs",
@@ -33804,7 +33170,6 @@ _SLURPER_CAPABILITIES = [
         },
         ["account_id"],
         _R2_EDIT,
-        destructive=True,
     ),
     _cap(
         "cloudflare.r2.abort_all_migration_jobs",
@@ -33884,7 +33249,6 @@ _SLURPER_CAPABILITIES = [
         },
         ["account_id", "job_id"],
         _R2_EDIT,
-        destructive=True,
     ),
     _cap(
         "cloudflare.r2.get_migration_job_progress",
@@ -33911,7 +33275,6 @@ _SLURPER_CAPABILITIES = [
         },
         ["account_id", "job_id"],
         _R2_EDIT,
-        destructive=True,
     ),
     _cap(
         "cloudflare.r2.check_migration_source",
@@ -33974,7 +33337,6 @@ _ARTIFACTS_CAPABILITIES = [
         },
         ["account_id", "namespace"],
         _ARTIFACTS_EDIT,
-        destructive=True,
     ),
     _cap(
         "cloudflare.artifacts.delete_namespace",
@@ -34040,7 +33402,6 @@ _ARTIFACTS_CAPABILITIES = [
         },
         ["account_id", "namespace", "name"],
         _ARTIFACTS_EDIT,
-        destructive=True,
     ),
     _cap(
         "cloudflare.artifacts.delete_repo",
@@ -34115,7 +33476,6 @@ _ARTIFACTS_CAPABILITIES = [
         },
         ["account_id", "namespace", "repo_name", "name"],
         _ARTIFACTS_EDIT,
-        destructive=True,
     ),
     _cap(
         "cloudflare.artifacts.import_repo",
@@ -34137,7 +33497,6 @@ _ARTIFACTS_CAPABILITIES = [
         },
         ["account_id", "namespace", "repo_name", "url"],
         _ARTIFACTS_EDIT,
-        destructive=True,
     ),
     _cap(
         "cloudflare.artifacts.list_commits",
@@ -34261,7 +33620,6 @@ _FLAGSHIP_CAPABILITIES = [
         },
         ["account_id", "name"],
         _FLAGSHIP_EDIT,
-        destructive=True,
     ),
     _cap(
         "cloudflare.flagship.delete_app",
@@ -34305,7 +33663,6 @@ _FLAGSHIP_CAPABILITIES = [
         },
         ["account_id", "app_id"],
         _FLAGSHIP_EDIT,
-        destructive=True,
     ),
     _cap(
         "cloudflare.flagship.get_definitions",
@@ -34402,7 +33759,6 @@ _FLAGSHIP_CAPABILITIES = [
             "variations",
         ],
         _FLAGSHIP_EDIT,
-        destructive=True,
     ),
     _cap(
         "cloudflare.flagship.delete_flag",
@@ -34463,7 +33819,6 @@ _FLAGSHIP_CAPABILITIES = [
         },
         ["account_id", "app_id", "flag_key"],
         _FLAGSHIP_EDIT,
-        destructive=True,
     ),
     _cap(
         "cloudflare.flagship.replace_flag",
@@ -38374,7 +37729,6 @@ _REALTIME_CAPABILITIES = [
         },
         ["account_id"],
         _CALLS_EDIT,
-        destructive=True,
     ),
     _cap(
         "cloudflare.realtime.delete_sfu_app",
@@ -38418,7 +37772,6 @@ _REALTIME_CAPABILITIES = [
         },
         ["account_id", "app_id"],
         _CALLS_EDIT,
-        destructive=True,
     ),
     _cap(
         "cloudflare.realtime.list_turn_keys",
@@ -38438,7 +37791,6 @@ _REALTIME_CAPABILITIES = [
         },
         ["account_id"],
         _CALLS_EDIT,
-        destructive=True,
     ),
     _cap(
         "cloudflare.realtime.delete_turn_key",
@@ -38480,7 +37832,6 @@ _REALTIME_CAPABILITIES = [
         },
         ["account_id", "key_id"],
         _CALLS_EDIT,
-        destructive=True,
     ),
     _cap(
         "cloudflare.realtime.list_kit_apps",
@@ -38508,7 +37859,6 @@ _REALTIME_CAPABILITIES = [
         },
         ["account_id", "name"],
         _REALTIME_EDIT,
-        destructive=True,
     ),
     _cap(
         "cloudflare.realtime.get_kit_app",
@@ -38698,7 +38048,6 @@ _REALTIME_CAPABILITIES = [
         },
         ["account_id", "app_id"],
         _REALTIME_EDIT,
-        destructive=True,
     ),
     _cap(
         "cloudflare.realtime.get_kit_meeting",
@@ -38755,7 +38104,6 @@ _REALTIME_CAPABILITIES = [
         },
         ["account_id", "app_id", "meeting_id"],
         _REALTIME_EDIT,
-        destructive=True,
     ),
     _cap(
         "cloudflare.realtime.replace_kit_meeting",
@@ -38824,7 +38172,6 @@ _REALTIME_CAPABILITIES = [
         },
         ["account_id", "app_id", "meeting_id"],
         _REALTIME_EDIT,
-        destructive=True,
     ),
     _cap(
         "cloudflare.realtime.get_kit_meeting_active_session",
@@ -38887,7 +38234,6 @@ _REALTIME_CAPABILITIES = [
         },
         ["account_id", "app_id", "meeting_id"],
         _REALTIME_EDIT,
-        destructive=True,
     ),
     _cap(
         "cloudflare.realtime.mute_all_kit_participants",
@@ -38905,7 +38251,6 @@ _REALTIME_CAPABILITIES = [
         },
         ["account_id", "app_id", "meeting_id"],
         _REALTIME_EDIT,
-        destructive=True,
     ),
     _cap(
         "cloudflare.realtime.create_kit_poll",
@@ -38926,7 +38271,6 @@ _REALTIME_CAPABILITIES = [
         },
         ["account_id", "app_id", "meeting_id", "options", "question"],
         _REALTIME_EDIT,
-        destructive=True,
     ),
     _cap(
         "cloudflare.realtime.get_kit_meeting_livestream",
@@ -38961,7 +38305,6 @@ _REALTIME_CAPABILITIES = [
         },
         ["account_id", "app_id", "meeting_id"],
         _REALTIME_EDIT,
-        destructive=True,
     ),
     _cap(
         "cloudflare.realtime.list_kit_participants",
@@ -39001,7 +38344,6 @@ _REALTIME_CAPABILITIES = [
         },
         ["account_id", "app_id", "meeting_id", "custom_participant_id", "preset_name"],
         _REALTIME_EDIT,
-        destructive=True,
     ),
     _cap(
         "cloudflare.realtime.delete_kit_participant",
@@ -39064,7 +38406,6 @@ _REALTIME_CAPABILITIES = [
         },
         ["account_id", "app_id", "meeting_id", "participant_id"],
         _REALTIME_EDIT,
-        destructive=True,
     ),
     _cap(
         "cloudflare.realtime.replace_kit_participant",
@@ -39148,7 +38489,6 @@ _REALTIME_CAPABILITIES = [
         },
         ["account_id", "app_id", "config", "name", "permissions", "ui"],
         _REALTIME_EDIT,
-        destructive=True,
     ),
     _cap(
         "cloudflare.realtime.delete_kit_preset",
@@ -39196,7 +38536,6 @@ _REALTIME_CAPABILITIES = [
         },
         ["account_id", "app_id", "preset_id"],
         _REALTIME_EDIT,
-        destructive=True,
     ),
     _cap(
         "cloudflare.realtime.replace_kit_preset",
@@ -39269,7 +38608,6 @@ _REALTIME_CAPABILITIES = [
         },
         ["account_id", "app_id", "meeting_id"],
         _REALTIME_EDIT,
-        destructive=True,
     ),
     _cap(
         "cloudflare.realtime.get_kit_active_recording",
@@ -39294,7 +38632,6 @@ _REALTIME_CAPABILITIES = [
         },
         ["account_id", "app_id", "meeting_id"],
         _REALTIME_EDIT,
-        destructive=True,
     ),
     _cap(
         "cloudflare.realtime.get_kit_recording",
@@ -39324,7 +38661,6 @@ _REALTIME_CAPABILITIES = [
         },
         ["account_id", "app_id", "recording_id", "action"],
         _REALTIME_EDIT,
-        destructive=True,
     ),
     _cap(
         "cloudflare.realtime.list_kit_sessions",
@@ -39506,7 +38842,6 @@ _REALTIME_CAPABILITIES = [
         },
         ["account_id", "app_id", "session_id"],
         _REALTIME_EDIT,
-        destructive=True,
     ),
     _cap(
         "cloudflare.realtime.get_kit_session_transcript",
@@ -39550,7 +38885,6 @@ _REALTIME_CAPABILITIES = [
         },
         ["account_id", "app_id", "events", "name", "url"],
         _REALTIME_EDIT,
-        destructive=True,
     ),
     _cap(
         "cloudflare.realtime.list_kit_webhook_events",
@@ -39608,7 +38942,6 @@ _REALTIME_CAPABILITIES = [
         },
         ["account_id", "app_id", "webhook_id"],
         _REALTIME_EDIT,
-        destructive=True,
     ),
     _cap(
         "cloudflare.realtime.replace_kit_webhook",
@@ -39664,7 +38997,6 @@ _MAGIC_CAPABILITIES = [
         },
         ["account_id", "account", "interconnect", "magic"],
         _MAGIC_EDIT,
-        destructive=True,
     ),
     _cap(
         "cloudflare.magic.delete_cni",
@@ -39722,7 +39054,6 @@ _MAGIC_CAPABILITIES = [
             "p2p_ip",
         ],
         _MAGIC_EDIT,
-        destructive=True,
     ),
     _cap(
         "cloudflare.magic.list_cni_interconnects",
@@ -39769,7 +39100,6 @@ _MAGIC_CAPABILITIES = [
         },
         ["account_id"],
         _MAGIC_EDIT,
-        destructive=True,
     ),
     _cap(
         "cloudflare.magic.delete_cni_interconnect",
@@ -39842,7 +39172,6 @@ _MAGIC_CAPABILITIES = [
         },
         ["account_id"],
         _MAGIC_EDIT,
-        destructive=True,
     ),
     _cap(
         "cloudflare.magic.list_cni_slots",
@@ -39896,7 +39225,6 @@ _MAGIC_CAPABILITIES = [
         },
         ["account_id", "check_type", "endpoint"],
         _MAGIC_EDIT,
-        destructive=True,
     ),
     _cap(
         "cloudflare.magic.delete_endpoint_healthcheck",
@@ -39940,7 +39268,6 @@ _MAGIC_CAPABILITIES = [
         },
         ["account_id", "endpoint_healthcheck_id", "check_type", "endpoint"],
         _MAGIC_EDIT,
-        destructive=True,
     ),
     _cap(
         "cloudflare.magic.run_traceroute",
@@ -39953,7 +39280,6 @@ _MAGIC_CAPABILITIES = [
         },
         ["account_id", "targets"],
         _MAGIC_EDIT,
-        destructive=True,
     ),
     _cap(
         "cloudflare.magic.list_apps",
@@ -39977,7 +39303,6 @@ _MAGIC_CAPABILITIES = [
         },
         ["account_id", "name", "type"],
         _MAGIC_EDIT,
-        destructive=True,
     ),
     _cap(
         "cloudflare.magic.delete_app",
@@ -40010,7 +39335,6 @@ _MAGIC_CAPABILITIES = [
         },
         ["account_id", "account_app_id"],
         _MAGIC_EDIT,
-        destructive=True,
     ),
     _cap(
         "cloudflare.magic.replace_app",
@@ -40055,7 +39379,6 @@ _MAGIC_CAPABILITIES = [
         },
         ["account_id", "match_action", "name", "targets"],
         _MAGIC_EDIT,
-        destructive=True,
     ),
     _cap(
         "cloudflare.magic.delete_filter_profile",
@@ -40103,7 +39426,6 @@ _MAGIC_CAPABILITIES = [
         },
         ["account_id", "profile_id"],
         _MAGIC_EDIT,
-        destructive=True,
     ),
     _cap(
         "cloudflare.magic.get_settings",
@@ -40126,7 +39448,6 @@ _MAGIC_CAPABILITIES = [
         },
         ["account_id"],
         _MAGIC_EDIT,
-        destructive=True,
     ),
     _cap(
         "cloudflare.magic.list_cf1_sites",
@@ -40146,7 +39467,6 @@ _MAGIC_CAPABILITIES = [
         },
         ["account_id", "cf1_sites"],
         _MAGIC_EDIT,
-        destructive=True,
     ),
     _cap(
         "cloudflare.magic.delete_cf1_site",
@@ -40192,7 +39512,6 @@ _MAGIC_CAPABILITIES = [
         },
         ["account_id", "cf1_site_id"],
         _MAGIC_EDIT,
-        destructive=True,
     ),
     _cap(
         "cloudflare.magic.list_ramps",
@@ -40220,7 +39539,6 @@ _MAGIC_CAPABILITIES = [
         },
         ["account_id", "cf1_site_id", "ramps"],
         _MAGIC_EDIT,
-        destructive=True,
     ),
     _cap(
         "cloudflare.magic.delete_ramp",
@@ -40274,7 +39592,6 @@ _MAGIC_CAPABILITIES = [
         },
         ["account_id"],
         _MAGIC_EDIT,
-        destructive=True,
     ),
     _cap(
         "cloudflare.magic.get_cf_interconnect",
@@ -40316,7 +39633,6 @@ _MAGIC_CAPABILITIES = [
         },
         ["account_id", "cf_interconnect_id"],
         _MAGIC_EDIT,
-        destructive=True,
     ),
     _cap(
         "cloudflare.magic.list_connectors",
@@ -40352,7 +39668,6 @@ _MAGIC_CAPABILITIES = [
         },
         ["account_id", "device"],
         _MAGIC_EDIT,
-        destructive=True,
     ),
     _cap(
         "cloudflare.magic.delete_connector",
@@ -40407,7 +39722,6 @@ _MAGIC_CAPABILITIES = [
         },
         ["account_id", "connector_id"],
         _MAGIC_EDIT,
-        destructive=True,
     ),
     _cap(
         "cloudflare.magic.replace_connector",
@@ -40465,7 +39779,6 @@ _MAGIC_CAPABILITIES = [
         },
         ["account_id", "connector_id"],
         _MAGIC_EDIT,
-        destructive=True,
     ),
     _cap(
         "cloudflare.magic.list_connector_events",
@@ -40605,7 +39918,6 @@ _MAGIC_CAPABILITIES = [
             "name",
         ],
         _MAGIC_EDIT,
-        destructive=True,
     ),
     _cap(
         "cloudflare.magic.update_gre_tunnels",
@@ -40615,7 +39927,6 @@ _MAGIC_CAPABILITIES = [
         },
         ["account_id"],
         _MAGIC_EDIT,
-        destructive=True,
     ),
     _cap(
         "cloudflare.magic.delete_gre_tunnel",
@@ -40681,7 +39992,6 @@ _MAGIC_CAPABILITIES = [
             "name",
         ],
         _MAGIC_EDIT,
-        destructive=True,
     ),
     _cap(
         "cloudflare.magic.list_ipsec_tunnels",
@@ -40724,7 +40034,6 @@ _MAGIC_CAPABILITIES = [
         },
         ["account_id", "cloudflare_endpoint", "interface_address", "name"],
         _MAGIC_EDIT,
-        destructive=True,
     ),
     _cap(
         "cloudflare.magic.update_ipsec_tunnels",
@@ -40734,7 +40043,6 @@ _MAGIC_CAPABILITIES = [
         },
         ["account_id"],
         _MAGIC_EDIT,
-        destructive=True,
     ),
     _cap(
         "cloudflare.magic.set_ipsec_tunnel_psks",
@@ -40819,7 +40127,6 @@ _MAGIC_CAPABILITIES = [
             "name",
         ],
         _MAGIC_EDIT,
-        destructive=True,
     ),
     _cap(
         "cloudflare.magic.list_redundancy_groups",
@@ -40841,7 +40148,6 @@ _MAGIC_CAPABILITIES = [
         },
         ["account_id", "name"],
         _MAGIC_EDIT,
-        destructive=True,
     ),
     _cap(
         "cloudflare.magic.delete_redundancy_group",
@@ -40885,7 +40191,6 @@ _MAGIC_CAPABILITIES = [
         },
         ["account_id", "redundancy_group_id", "name"],
         _MAGIC_EDIT,
-        destructive=True,
     ),
     _cap(
         "cloudflare.magic.delete_routes",
@@ -40923,7 +40228,6 @@ _MAGIC_CAPABILITIES = [
         },
         ["account_id", "nexthop", "prefix", "priority"],
         _MAGIC_EDIT,
-        destructive=True,
     ),
     _cap(
         "cloudflare.magic.update_routes",
@@ -40934,7 +40238,6 @@ _MAGIC_CAPABILITIES = [
         },
         ["account_id", "routes"],
         _MAGIC_EDIT,
-        destructive=True,
     ),
     _cap(
         "cloudflare.magic.delete_route",
@@ -40983,7 +40286,6 @@ _MAGIC_CAPABILITIES = [
         },
         ["account_id", "route_id", "nexthop", "prefix", "priority"],
         _MAGIC_EDIT,
-        destructive=True,
     ),
     _cap(
         "cloudflare.magic.list_sites",
@@ -41009,7 +40311,6 @@ _MAGIC_CAPABILITIES = [
         },
         ["account_id", "name"],
         _MAGIC_EDIT,
-        destructive=True,
     ),
     _cap(
         "cloudflare.magic.delete_site",
@@ -41056,7 +40357,6 @@ _MAGIC_CAPABILITIES = [
         },
         ["account_id", "site_id"],
         _MAGIC_EDIT,
-        destructive=True,
     ),
     _cap(
         "cloudflare.magic.replace_site",
@@ -41114,7 +40414,6 @@ _MAGIC_CAPABILITIES = [
         },
         ["account_id", "site_id", "lan_1", "lan_2", "name"],
         _MAGIC_EDIT,
-        destructive=True,
     ),
     _cap(
         "cloudflare.magic.delete_acl",
@@ -41175,7 +40474,6 @@ _MAGIC_CAPABILITIES = [
         },
         ["account_id", "site_id", "acl_id"],
         _MAGIC_EDIT,
-        destructive=True,
     ),
     _cap(
         "cloudflare.magic.replace_acl",
@@ -41239,7 +40537,6 @@ _MAGIC_CAPABILITIES = [
         },
         ["account_id", "site_id"],
         _MAGIC_EDIT,
-        destructive=True,
     ),
     _cap(
         "cloudflare.magic.delete_app_config",
@@ -41284,7 +40581,6 @@ _MAGIC_CAPABILITIES = [
         },
         ["account_id", "site_id", "app_config_id"],
         _MAGIC_EDIT,
-        destructive=True,
     ),
     _cap(
         "cloudflare.magic.replace_app_config",
@@ -41352,7 +40648,6 @@ _MAGIC_CAPABILITIES = [
         },
         ["account_id", "site_id"],
         _MAGIC_EDIT,
-        destructive=True,
     ),
     _cap(
         "cloudflare.magic.delete_lan",
@@ -41416,7 +40711,6 @@ _MAGIC_CAPABILITIES = [
         },
         ["account_id", "site_id", "lan_id"],
         _MAGIC_EDIT,
-        destructive=True,
     ),
     _cap(
         "cloudflare.magic.replace_lan",
@@ -41495,7 +40789,6 @@ _MAGIC_CAPABILITIES = [
         },
         ["account_id", "site_id"],
         _MAGIC_EDIT,
-        destructive=True,
     ),
     _cap(
         "cloudflare.magic.create_netflow_config",
@@ -41516,7 +40809,6 @@ _MAGIC_CAPABILITIES = [
         },
         ["account_id", "site_id"],
         _MAGIC_EDIT,
-        destructive=True,
     ),
     _cap(
         "cloudflare.magic.replace_netflow_config",
@@ -41580,7 +40872,6 @@ _MAGIC_CAPABILITIES = [
         },
         ["account_id", "site_id", "physport"],
         _MAGIC_EDIT,
-        destructive=True,
     ),
     _cap(
         "cloudflare.magic.delete_wan",
@@ -41646,7 +40937,6 @@ _MAGIC_CAPABILITIES = [
         },
         ["account_id", "site_id", "wan_id"],
         _MAGIC_EDIT,
-        destructive=True,
     ),
     _cap(
         "cloudflare.magic.replace_wan",
@@ -41709,7 +40999,6 @@ _MAGIC_CLOUD_CAPABILITIES = [
         },
         ["account_id", "destination_type", "name", "update_mode"],
         _MAGIC_EDIT,
-        destructive=True,
     ),
     _cap(
         "cloudflare.magic_cloud.list_prebuilt_policies",
@@ -41768,7 +41057,6 @@ _MAGIC_CLOUD_CAPABILITIES = [
         },
         ["account_id", "sync_id"],
         _MAGIC_EDIT,
-        destructive=True,
     ),
     _cap(
         "cloudflare.magic_cloud.replace_catalog_sync",
@@ -41800,7 +41088,6 @@ _MAGIC_CLOUD_CAPABILITIES = [
         },
         ["account_id", "sync_id"],
         _MAGIC_EDIT,
-        destructive=True,
     ),
     _cap(
         "cloudflare.magic_cloud.list_onramps",
@@ -41849,7 +41136,6 @@ _MAGIC_CLOUD_CAPABILITIES = [
             "type",
         ],
         _MAGIC_EDIT,
-        destructive=True,
     ),
     _cap(
         "cloudflare.magic_cloud.get_address_space",
@@ -41869,7 +41155,6 @@ _MAGIC_CLOUD_CAPABILITIES = [
         },
         ["account_id", "prefixes"],
         _MAGIC_EDIT,
-        destructive=True,
     ),
     _cap(
         "cloudflare.magic_cloud.replace_address_space",
@@ -41936,7 +41221,6 @@ _MAGIC_CLOUD_CAPABILITIES = [
         },
         ["account_id", "onramp_id"],
         _MAGIC_EDIT,
-        destructive=True,
     ),
     _cap(
         "cloudflare.magic_cloud.replace_onramp",
@@ -41973,7 +41257,6 @@ _MAGIC_CLOUD_CAPABILITIES = [
         },
         ["account_id", "onramp_id"],
         _MAGIC_EDIT,
-        destructive=True,
     ),
     _cap(
         "cloudflare.magic_cloud.plan_onramp",
@@ -42014,7 +41297,6 @@ _MAGIC_CLOUD_CAPABILITIES = [
         },
         ["account_id", "cloud_type", "friendly_name"],
         _MAGIC_EDIT,
-        destructive=True,
     ),
     _cap(
         "cloudflare.magic_cloud.discover_all_providers",
@@ -42024,7 +41306,6 @@ _MAGIC_CLOUD_CAPABILITIES = [
         },
         ["account_id"],
         _MAGIC_EDIT,
-        destructive=True,
     ),
     _cap(
         "cloudflare.magic_cloud.delete_provider",
@@ -42073,7 +41354,6 @@ _MAGIC_CLOUD_CAPABILITIES = [
         },
         ["account_id", "provider_id"],
         _MAGIC_EDIT,
-        destructive=True,
     ),
     _cap(
         "cloudflare.magic_cloud.replace_provider",
@@ -42109,7 +41389,6 @@ _MAGIC_CLOUD_CAPABILITIES = [
         },
         ["account_id", "provider_id"],
         _MAGIC_EDIT,
-        destructive=True,
     ),
     _cap(
         "cloudflare.magic_cloud.get_initial_setup",
@@ -42207,7 +41486,6 @@ _MNM_CAPABILITIES = [
         },
         ["account_id"],
         _MNM_EDIT,
-        destructive=True,
     ),
     _cap(
         "cloudflare.mnm.create_config",
@@ -42223,7 +41501,6 @@ _MNM_CAPABILITIES = [
         },
         ["account_id", "default_sampling", "name"],
         _MNM_EDIT,
-        destructive=True,
     ),
     _cap(
         "cloudflare.mnm.replace_config",
@@ -42290,7 +41567,6 @@ _MNM_CAPABILITIES = [
         },
         ["account_id", "automatic_advertisement", "name", "prefixes", "type"],
         _MNM_EDIT,
-        destructive=True,
     ),
     _cap(
         "cloudflare.mnm.update_rules",
@@ -42323,7 +41599,6 @@ _MNM_CAPABILITIES = [
         },
         ["account_id", "automatic_advertisement", "name", "prefixes", "type"],
         _MNM_EDIT,
-        destructive=True,
     ),
     _cap(
         "cloudflare.mnm.create_rules",
@@ -42334,7 +41609,6 @@ _MNM_CAPABILITIES = [
         },
         ["account_id", "rules"],
         _MNM_EDIT,
-        destructive=True,
     ),
     _cap(
         "cloudflare.mnm.replace_rules",
@@ -42413,7 +41687,6 @@ _MNM_CAPABILITIES = [
             "type",
         ],
         _MNM_EDIT,
-        destructive=True,
     ),
     _cap(
         "cloudflare.mnm.update_rule_advertisement",
@@ -42426,7 +41699,6 @@ _MNM_CAPABILITIES = [
         },
         ["account_id", "rule_id"],
         _MNM_EDIT,
-        destructive=True,
     ),
     _cap(
         "cloudflare.mnm.list_pcaps",
@@ -42460,7 +41732,6 @@ _MNM_CAPABILITIES = [
         },
         ["account_id"],
         _PCAP_EDIT,
-        destructive=True,
     ),
     _cap(
         "cloudflare.mnm.list_pcap_buckets",
@@ -42480,7 +41751,6 @@ _MNM_CAPABILITIES = [
         },
         ["account_id", "destination_conf"],
         _PCAP_EDIT,
-        destructive=True,
     ),
     _cap(
         "cloudflare.mnm.validate_pcap_bucket",
@@ -42532,7 +41802,6 @@ _MNM_CAPABILITIES = [
         },
         ["account_id", "pcap_id"],
         _PCAP_EDIT,
-        destructive=True,
     ),
 ]
 
@@ -42564,7 +41833,6 @@ _IPAM_CAPABILITIES = [
         },
         ["account_id"],
         _ADDRESSING_EDIT,
-        destructive=True,
     ),
     _cap(
         "cloudflare.addressing.delete_address_map",
@@ -42610,7 +41878,6 @@ _IPAM_CAPABILITIES = [
         },
         ["account_id", "address_map_id"],
         _ADDRESSING_EDIT,
-        destructive=True,
     ),
     _cap(
         "cloudflare.addressing.remove_address_map_account",
@@ -42640,7 +41907,6 @@ _IPAM_CAPABILITIES = [
         },
         ["account_id", "address_map_id", "member_account_id"],
         _ADDRESSING_EDIT,
-        destructive=True,
     ),
     _cap(
         "cloudflare.addressing.remove_address_map_ips",
@@ -42670,7 +41936,6 @@ _IPAM_CAPABILITIES = [
         },
         ["account_id", "address_map_id", "ips"],
         _ADDRESSING_EDIT,
-        destructive=True,
     ),
     _cap(
         "cloudflare.addressing.remove_address_map_ip",
@@ -42700,7 +41965,6 @@ _IPAM_CAPABILITIES = [
         },
         ["account_id", "address_map_id", "ip_address"],
         _ADDRESSING_EDIT,
-        destructive=True,
     ),
     _cap(
         "cloudflare.addressing.remove_address_map_zones",
@@ -42730,7 +41994,6 @@ _IPAM_CAPABILITIES = [
         },
         ["account_id", "address_map_id", "zones"],
         _ADDRESSING_EDIT,
-        destructive=True,
     ),
     _cap(
         "cloudflare.addressing.remove_address_map_zone",
@@ -42760,7 +42023,6 @@ _IPAM_CAPABILITIES = [
         },
         ["account_id", "address_map_id", "member_zone_id"],
         _ADDRESSING_EDIT,
-        destructive=True,
     ),
     _cap(
         "cloudflare.addressing.list_leases",
@@ -42806,7 +42068,6 @@ _IPAM_CAPABILITIES = [
         },
         ["account_id", "asn", "cidr"],
         _ADDRESSING_EDIT,
-        destructive=True,
     ),
     _cap(
         "cloudflare.addressing.delete_prefix",
@@ -42848,7 +42109,6 @@ _IPAM_CAPABILITIES = [
         },
         ["account_id", "prefix_id", "description"],
         _ADDRESSING_EDIT,
-        destructive=True,
     ),
     _cap(
         "cloudflare.addressing.list_bgp_prefixes",
@@ -42876,7 +42136,6 @@ _IPAM_CAPABILITIES = [
         },
         ["account_id", "prefix_id", "cidr"],
         _ADDRESSING_EDIT,
-        destructive=True,
     ),
     _cap(
         "cloudflare.addressing.delete_bgp_prefix",
@@ -42934,7 +42193,6 @@ _IPAM_CAPABILITIES = [
         },
         ["account_id", "prefix_id", "bgp_prefix_id"],
         _ADDRESSING_EDIT,
-        destructive=True,
     ),
     _cap(
         "cloudflare.addressing.list_service_bindings",
@@ -42963,7 +42221,6 @@ _IPAM_CAPABILITIES = [
         },
         ["account_id", "prefix_id", "cidr", "service_id"],
         _ADDRESSING_EDIT,
-        destructive=True,
     ),
     _cap(
         "cloudflare.addressing.delete_service_binding",
@@ -43029,7 +42286,6 @@ _IPAM_CAPABILITIES = [
         },
         ["account_id", "prefix_id", "cidr", "delegated_account_id"],
         _ADDRESSING_EDIT,
-        destructive=True,
     ),
     _cap(
         "cloudflare.addressing.delete_delegation",
@@ -43102,7 +42358,6 @@ _IPAM_CAPABILITIES = [
         },
         ["account_id", "cidr", "prefix_id", "region_key"],
         _ADDRESSING_EDIT,
-        destructive=True,
     ),
     _cap(
         "cloudflare.addressing.delete_regional_prefix_binding",
@@ -43146,7 +42401,6 @@ _IPAM_CAPABILITIES = [
         },
         ["account_id", "binding_id", "region_key"],
         _ADDRESSING_EDIT,
-        destructive=True,
     ),
     _cap(
         "cloudflare.addressing.list_dls_regions",
@@ -43197,7 +42451,6 @@ _IPAM_CAPABILITIES = [
         },
         ["zone_id", "hostname", "region_key"],
         _DNS_EDIT,
-        destructive=True,
     ),
     _cap(
         "cloudflare.addressing.delete_regional_hostname",
@@ -43239,7 +42492,6 @@ _IPAM_CAPABILITIES = [
         },
         ["zone_id", "hostname", "region_key"],
         _DNS_EDIT,
-        destructive=True,
     ),
 ]
 
@@ -43398,7 +42650,6 @@ _CLOUDFORCE_ONE_CAPABILITIES = [
         },
         ["account_id", "kill_chain", "name"],
         _CLOUDFORCE_ONE_EDIT,
-        destructive=True,
     ),
     _cap(
         "cloudflare.cloudforce_one.list_countries",
@@ -43438,7 +42689,6 @@ _CLOUDFORCE_ONE_CAPABILITIES = [
         },
         ["account_id", "category", "date", "event", "raw", "tlp"],
         _CLOUDFORCE_ONE_EDIT,
-        destructive=True,
     ),
     _cap(
         "cloudflare.cloudforce_one.create_events_bulk",
@@ -43453,7 +42703,6 @@ _CLOUDFORCE_ONE_CAPABILITIES = [
         },
         ["account_id", "data", "dataset_id"],
         _CLOUDFORCE_ONE_EDIT,
-        destructive=True,
     ),
     _cap(
         "cloudflare.cloudforce_one.list_datasets",
@@ -43486,7 +42735,6 @@ _CLOUDFORCE_ONE_CAPABILITIES = [
         },
         ["account_id", "description", "name"],
         _CLOUDFORCE_ONE_EDIT,
-        destructive=True,
     ),
     _cap(
         "cloudflare.cloudforce_one.delete_group",
@@ -43529,7 +42777,6 @@ _CLOUDFORCE_ONE_CAPABILITIES = [
         },
         ["account_id", "group_id", "description", "name"],
         _CLOUDFORCE_ONE_EDIT,
-        destructive=True,
     ),
     _cap(
         "cloudflare.cloudforce_one.list_group_members",
@@ -43558,7 +42805,6 @@ _CLOUDFORCE_ONE_CAPABILITIES = [
         },
         ["account_id", "group_id"],
         _CLOUDFORCE_ONE_EDIT,
-        destructive=True,
     ),
     _cap(
         "cloudflare.cloudforce_one.remove_group_member",
@@ -43588,7 +42834,6 @@ _CLOUDFORCE_ONE_CAPABILITIES = [
         },
         ["account_id", "is_public", "name"],
         _CLOUDFORCE_ONE_EDIT,
-        destructive=True,
     ),
     _cap(
         "cloudflare.cloudforce_one.delete_dataset",
@@ -43631,7 +42876,6 @@ _CLOUDFORCE_ONE_CAPABILITIES = [
         },
         ["account_id", "dataset_id", "is_public", "name"],
         _CLOUDFORCE_ONE_EDIT,
-        destructive=True,
     ),
     _cap(
         "cloudflare.cloudforce_one.copy_dataset",
@@ -43650,7 +42894,6 @@ _CLOUDFORCE_ONE_CAPABILITIES = [
         },
         ["account_id", "dataset_id", "dest_dataset_id", "event_ids"],
         _CLOUDFORCE_ONE_EDIT,
-        destructive=True,
     ),
     _cap(
         "cloudflare.cloudforce_one.get_event",
@@ -43682,7 +42925,6 @@ _CLOUDFORCE_ONE_CAPABILITIES = [
         },
         ["account_id", "dataset_id", "indicator_type"],
         _CLOUDFORCE_ONE_EDIT,
-        destructive=True,
     ),
     _cap(
         "cloudflare.cloudforce_one.delete_indicators",
@@ -43715,7 +42957,6 @@ _CLOUDFORCE_ONE_CAPABILITIES = [
         },
         ["account_id", "dataset_id", "indicators"],
         _CLOUDFORCE_ONE_EDIT,
-        destructive=True,
     ),
     _cap(
         "cloudflare.cloudforce_one.create_indicator",
@@ -43737,7 +42978,6 @@ _CLOUDFORCE_ONE_CAPABILITIES = [
         },
         ["account_id", "dataset_id", "indicator_type", "value"],
         _CLOUDFORCE_ONE_EDIT,
-        destructive=True,
     ),
     _cap(
         "cloudflare.cloudforce_one.list_indicator_tags",
@@ -43799,7 +43039,6 @@ _CLOUDFORCE_ONE_CAPABILITIES = [
         },
         ["account_id", "dataset_id", "indicator_id"],
         _CLOUDFORCE_ONE_EDIT,
-        destructive=True,
     ),
     _cap(
         "cloudflare.cloudforce_one.list_indicator_relationships",
@@ -43843,7 +43082,6 @@ _CLOUDFORCE_ONE_CAPABILITIES = [
             "type",
         ],
         _CLOUDFORCE_ONE_EDIT,
-        destructive=True,
     ),
     _cap(
         "cloudflare.cloudforce_one.delete_indicator_relationship",
@@ -43884,7 +43122,6 @@ _CLOUDFORCE_ONE_CAPABILITIES = [
         },
         ["account_id", "dataset_id", "indicator_id", "rel_uuid"],
         _CLOUDFORCE_ONE_EDIT,
-        destructive=True,
     ),
     _cap(
         "cloudflare.cloudforce_one.move_dataset",
@@ -43903,7 +43140,6 @@ _CLOUDFORCE_ONE_CAPABILITIES = [
         },
         ["account_id", "dataset_id", "dest_dataset_id", "event_ids"],
         _CLOUDFORCE_ONE_EDIT,
-        destructive=True,
     ),
     _cap(
         "cloudflare.cloudforce_one.list_dataset_permissions",
@@ -43933,7 +43169,6 @@ _CLOUDFORCE_ONE_CAPABILITIES = [
         },
         ["account_id", "dataset_id", "role", "subject_id", "subject_type"],
         _CLOUDFORCE_ONE_EDIT,
-        destructive=True,
     ),
     _cap(
         "cloudflare.cloudforce_one.delete_dataset_permission",
@@ -43970,7 +43205,6 @@ _CLOUDFORCE_ONE_CAPABILITIES = [
         },
         ["account_id", "dataset_id", "grant_id", "role"],
         _CLOUDFORCE_ONE_EDIT,
-        destructive=True,
     ),
     _cap(
         "cloudflare.cloudforce_one.list_dataset_target_industries",
@@ -43993,7 +43227,6 @@ _CLOUDFORCE_ONE_CAPABILITIES = [
         },
         ["account_id"],
         _CLOUDFORCE_ONE_EDIT,
-        destructive=True,
     ),
     _cap(
         "cloudflare.cloudforce_one.delete_dataset_events",
@@ -44053,7 +43286,6 @@ _CLOUDFORCE_ONE_CAPABILITIES = [
         },
         ["account_id", "category_id"],
         _CLOUDFORCE_ONE_EDIT,
-        destructive=True,
     ),
     _cap(
         "cloudflare.cloudforce_one.remove_event_tag",
@@ -44077,7 +43309,6 @@ _CLOUDFORCE_ONE_CAPABILITIES = [
         },
         ["account_id", "event_id", "tags"],
         _CLOUDFORCE_ONE_EDIT,
-        destructive=True,
     ),
     _cap(
         "cloudflare.cloudforce_one.get_event_graph",
@@ -44212,7 +43443,6 @@ _CLOUDFORCE_ONE_CAPABILITIES = [
         },
         ["account_id", "name", "query_json"],
         _CLOUDFORCE_ONE_EDIT,
-        destructive=True,
     ),
     _cap(
         "cloudflare.cloudforce_one.delete_event_query",
@@ -44259,7 +43489,6 @@ _CLOUDFORCE_ONE_CAPABILITIES = [
         },
         ["account_id", "query_id"],
         _CLOUDFORCE_ONE_EDIT,
-        destructive=True,
     ),
     _cap(
         "cloudflare.cloudforce_one.delete_event_relation",
@@ -44283,7 +43512,6 @@ _CLOUDFORCE_ONE_CAPABILITIES = [
         },
         ["account_id", "event_id", "events"],
         _CLOUDFORCE_ONE_EDIT,
-        destructive=True,
     ),
     _cap(
         "cloudflare.cloudforce_one.create_event_relationships",
@@ -44302,7 +43530,6 @@ _CLOUDFORCE_ONE_CAPABILITIES = [
         },
         ["account_id", "child_ids", "dataset_id", "parent_id", "relationship_type"],
         _CLOUDFORCE_ONE_EDIT,
-        destructive=True,
     ),
     _cap(
         "cloudflare.cloudforce_one.delete_tag_category",
@@ -44339,7 +43566,6 @@ _CLOUDFORCE_ONE_CAPABILITIES = [
         },
         ["account_id", "category_uuid"],
         _CLOUDFORCE_ONE_EDIT,
-        destructive=True,
     ),
     _cap(
         "cloudflare.cloudforce_one.list_tags",
@@ -44393,7 +43619,6 @@ _CLOUDFORCE_ONE_CAPABILITIES = [
         },
         ["account_id", "name"],
         _CLOUDFORCE_ONE_EDIT,
-        destructive=True,
     ),
     _cap(
         "cloudflare.cloudforce_one.create_tag",
@@ -44446,7 +43671,6 @@ _CLOUDFORCE_ONE_CAPABILITIES = [
         },
         ["account_id", "value"],
         _CLOUDFORCE_ONE_EDIT,
-        destructive=True,
     ),
     _cap(
         "cloudflare.cloudforce_one.delete_tag",
@@ -44530,7 +43754,6 @@ _CLOUDFORCE_ONE_CAPABILITIES = [
         },
         ["account_id", "tag_uuid"],
         _CLOUDFORCE_ONE_EDIT,
-        destructive=True,
     ),
     _cap(
         "cloudflare.cloudforce_one.list_tag_indicators",
@@ -44587,7 +43810,6 @@ _CLOUDFORCE_ONE_CAPABILITIES = [
         },
         ["account_id", "tag_uuid", "dataset_id", "target_id", "target_type", "type"],
         _CLOUDFORCE_ONE_EDIT,
-        destructive=True,
     ),
     _cap(
         "cloudflare.cloudforce_one.delete_tag_relationship",
@@ -44628,7 +43850,6 @@ _CLOUDFORCE_ONE_CAPABILITIES = [
         },
         ["account_id", "tag_uuid", "rel_uuid", "dataset_id"],
         _CLOUDFORCE_ONE_EDIT,
-        destructive=True,
     ),
     _cap(
         "cloudflare.cloudforce_one.list_target_industries",
@@ -44660,7 +43881,6 @@ _CLOUDFORCE_ONE_CAPABILITIES = [
         },
         ["account_id", "dataset_id", "event_ids", "updates"],
         _CLOUDFORCE_ONE_EDIT,
-        destructive=True,
     ),
     _cap(
         "cloudflare.cloudforce_one.update_event",
@@ -44688,7 +43908,6 @@ _CLOUDFORCE_ONE_CAPABILITIES = [
         },
         ["account_id", "event_id", "dataset_id"],
         _CLOUDFORCE_ONE_EDIT,
-        destructive=True,
     ),
     _cap(
         "cloudflare.cloudforce_one.get_event_raw",
@@ -44720,7 +43939,6 @@ _CLOUDFORCE_ONE_CAPABILITIES = [
         },
         ["account_id", "event_id", "raw_id"],
         _CLOUDFORCE_ONE_EDIT,
-        destructive=True,
     ),
     _cap(
         "cloudflare.cloudforce_one.search_requests",
@@ -44776,7 +43994,6 @@ _CLOUDFORCE_ONE_CAPABILITIES = [
         },
         ["account_id"],
         _CLOUDFORCE_ONE_EDIT,
-        destructive=True,
     ),
     _cap(
         "cloudflare.cloudforce_one.search_priority_requirements",
@@ -44804,7 +44021,6 @@ _CLOUDFORCE_ONE_CAPABILITIES = [
         },
         ["account_id", "labels", "priority", "requirement", "tlp"],
         _CLOUDFORCE_ONE_EDIT,
-        destructive=True,
     ),
     _cap(
         "cloudflare.cloudforce_one.get_priority_requirement_quota",
@@ -44852,7 +44068,6 @@ _CLOUDFORCE_ONE_CAPABILITIES = [
         },
         ["account_id", "priority_id", "labels", "priority", "requirement", "tlp"],
         _CLOUDFORCE_ONE_EDIT,
-        destructive=True,
     ),
     _cap(
         "cloudflare.cloudforce_one.get_request_quota",
@@ -44910,7 +44125,6 @@ _CLOUDFORCE_ONE_CAPABILITIES = [
         },
         ["account_id", "request_id"],
         _CLOUDFORCE_ONE_EDIT,
-        destructive=True,
     ),
     _cap(
         "cloudflare.cloudforce_one.search_request_assets",
@@ -44958,7 +44172,6 @@ _CLOUDFORCE_ONE_CAPABILITIES = [
         },
         ["account_id", "request_id", "asset_id"],
         _CLOUDFORCE_ONE_EDIT,
-        destructive=True,
     ),
     _cap(
         "cloudflare.cloudforce_one.search_request_messages",
@@ -44986,7 +44199,6 @@ _CLOUDFORCE_ONE_CAPABILITIES = [
         },
         ["account_id", "request_id"],
         _CLOUDFORCE_ONE_EDIT,
-        destructive=True,
     ),
     _cap(
         "cloudflare.cloudforce_one.delete_request_message",
@@ -45011,7 +44223,6 @@ _CLOUDFORCE_ONE_CAPABILITIES = [
         },
         ["account_id", "request_id", "message_id"],
         _CLOUDFORCE_ONE_EDIT,
-        destructive=True,
     ),
     _cap(
         "cloudflare.cloudforce_one.delete_rules",
@@ -45065,7 +44276,6 @@ _CLOUDFORCE_ONE_CAPABILITIES = [
         },
         ["account_id", "content", "name", "path"],
         _CLOUDFORCE_ONE_EDIT,
-        destructive=True,
     ),
     _cap(
         "cloudflare.cloudforce_one.list_rule_approvals",
@@ -45140,7 +44350,6 @@ _CLOUDFORCE_ONE_CAPABILITIES = [
         },
         ["account_id", "approval_id"],
         _CLOUDFORCE_ONE_EDIT,
-        destructive=True,
     ),
     _cap(
         "cloudflare.cloudforce_one.delete_rule_exemptions",
@@ -45175,7 +44384,6 @@ _CLOUDFORCE_ONE_CAPABILITIES = [
         },
         ["account_id"],
         _CLOUDFORCE_ONE_EDIT,
-        destructive=True,
     ),
     _cap(
         "cloudflare.cloudforce_one.update_rule_exemptions",
@@ -45188,7 +44396,6 @@ _CLOUDFORCE_ONE_CAPABILITIES = [
         },
         ["account_id"],
         _CLOUDFORCE_ONE_EDIT,
-        destructive=True,
     ),
     _cap(
         "cloudflare.cloudforce_one.list_managed_rules",
@@ -45269,7 +44476,6 @@ _CLOUDFORCE_ONE_CAPABILITIES = [
         },
         ["account_id", "condition", "name"],
         _CLOUDFORCE_ONE_EDIT,
-        destructive=True,
     ),
     _cap(
         "cloudflare.cloudforce_one.update_structured_rule_approval",
@@ -45292,7 +44498,6 @@ _CLOUDFORCE_ONE_CAPABILITIES = [
         },
         ["account_id", "approval_id", "condition", "name"],
         _CLOUDFORCE_ONE_EDIT,
-        destructive=True,
     ),
     _cap(
         "cloudflare.cloudforce_one.resubmit_structured_rule_approval",
@@ -45315,7 +44520,6 @@ _CLOUDFORCE_ONE_CAPABILITIES = [
         },
         ["account_id", "approval_id", "condition", "name"],
         _CLOUDFORCE_ONE_EDIT,
-        destructive=True,
     ),
     _cap(
         "cloudflare.cloudforce_one.get_structured_rule_schema",
@@ -45399,7 +44603,6 @@ _CLOUDFORCE_ONE_CAPABILITIES = [
         },
         ["account_id", "structured_id"],
         _CLOUDFORCE_ONE_EDIT,
-        destructive=True,
     ),
     _cap(
         "cloudflare.cloudforce_one.preview_structured_rule_matches",
@@ -45489,7 +44692,6 @@ _CLOUDFORCE_ONE_CAPABILITIES = [
         },
         ["account_id", "rule_id"],
         _CLOUDFORCE_ONE_EDIT,
-        destructive=True,
     ),
     _cap(
         "cloudflare.cloudforce_one.list_scan_configs",
@@ -45513,7 +44715,6 @@ _CLOUDFORCE_ONE_CAPABILITIES = [
         },
         ["account_id", "ips"],
         _CLOUDFORCE_ONE_EDIT,
-        destructive=True,
     ),
     _cap(
         "cloudflare.cloudforce_one.delete_scan_config",
@@ -45546,7 +44747,6 @@ _CLOUDFORCE_ONE_CAPABILITIES = [
         },
         ["account_id", "config_id"],
         _CLOUDFORCE_ONE_EDIT,
-        destructive=True,
     ),
     _cap(
         "cloudflare.cloudforce_one.get_scan_result",
@@ -45592,7 +44792,6 @@ _CLOUDFORCE_ONE_CAPABILITIES = [
         },
         ["account_id", "action"],
         _CLOUDFORCE_ONE_EDIT,
-        destructive=True,
     ),
     _cap(
         "cloudflare.cloudforce_one.list_brand_domain_queries",
@@ -45623,7 +44822,6 @@ _CLOUDFORCE_ONE_CAPABILITIES = [
         },
         ["account_id", "string_matches", "tag"],
         _CLOUDFORCE_ONE_EDIT,
-        destructive=True,
     ),
     _cap(
         "cloudflare.cloudforce_one.delete_brand_domain_query",
@@ -45660,7 +44858,6 @@ _CLOUDFORCE_ONE_CAPABILITIES = [
         },
         ["account_id", "query_id", "string_matches", "tag"],
         _CLOUDFORCE_ONE_EDIT,
-        destructive=True,
     ),
     _cap(
         "cloudflare.cloudforce_one.preview_brand_domain_matches",
@@ -45685,7 +44882,6 @@ _CLOUDFORCE_ONE_CAPABILITIES = [
         },
         ["account_id", "fields", "template_id"],
         _CLOUDFORCE_ONE_EDIT,
-        destructive=True,
     ),
     _cap(
         "cloudflare.cloudforce_one.list_letter_templates",
@@ -45708,7 +44904,6 @@ _CLOUDFORCE_ONE_CAPABILITIES = [
         },
         ["account_id", "body", "category", "name"],
         _CLOUDFORCE_ONE_EDIT,
-        destructive=True,
     ),
     _cap(
         "cloudflare.cloudforce_one.list_letter_template_examples",
@@ -45762,7 +44957,6 @@ _CLOUDFORCE_ONE_CAPABILITIES = [
         },
         ["account_id", "template_id"],
         _CLOUDFORCE_ONE_EDIT,
-        destructive=True,
     ),
     _cap(
         "cloudflare.cloudforce_one.list_brand_logo_matches",
@@ -45811,7 +45005,6 @@ _CLOUDFORCE_ONE_CAPABILITIES = [
         },
         ["account_id", "image_data", "similarity_threshold", "tag"],
         _CLOUDFORCE_ONE_EDIT,
-        destructive=True,
     ),
     _cap(
         "cloudflare.cloudforce_one.delete_brand_logo_query",
@@ -45857,7 +45050,6 @@ _CLOUDFORCE_ONE_CAPABILITIES = [
         },
         ["account_id", "query_id", "domain_id"],
         _CLOUDFORCE_ONE_EDIT,
-        destructive=True,
     ),
     _cap(
         "cloudflare.cloudforce_one.undismiss_brand_match",
@@ -45869,7 +45061,6 @@ _CLOUDFORCE_ONE_CAPABILITIES = [
         },
         ["account_id", "query_id", "domain_id"],
         _CLOUDFORCE_ONE_EDIT,
-        destructive=True,
     ),
     _cap(
         "cloudflare.cloudforce_one.list_takedown_notices",
@@ -45893,7 +45084,6 @@ _CLOUDFORCE_ONE_CAPABILITIES = [
         },
         ["account_id", "domain"],
         _CLOUDFORCE_ONE_EDIT,
-        destructive=True,
     ),
     _cap(
         "cloudflare.cloudforce_one.search_takedown_notices",
@@ -45951,7 +45141,6 @@ _CLOUDFORCE_ONE_CAPABILITIES = [
         },
         ["account_id", "notice_id"],
         _CLOUDFORCE_ONE_EDIT,
-        destructive=True,
     ),
     _cap(
         "cloudflare.cloudforce_one.list_takedown_letters",
@@ -45980,7 +45169,6 @@ _CLOUDFORCE_ONE_CAPABILITIES = [
         },
         ["account_id", "notice_id", "fields", "template_id"],
         _CLOUDFORCE_ONE_EDIT,
-        destructive=True,
     ),
     _cap(
         "cloudflare.cloudforce_one.delete_takedown_letter",
@@ -46052,7 +45240,6 @@ _CLOUDFORCE_ONE_CAPABILITIES = [
         },
         ["account_id"],
         _CLOUDFORCE_ONE_EDIT,
-        destructive=True,
     ),
     _cap(
         "cloudflare.cloudforce_one.delete_collection",
@@ -46095,7 +45282,6 @@ _CLOUDFORCE_ONE_CAPABILITIES = [
         },
         ["account_id", "collection_id"],
         _CLOUDFORCE_ONE_EDIT,
-        destructive=True,
     ),
     _cap(
         "cloudflare.cloudforce_one.create_collection_column",
@@ -46113,7 +45299,6 @@ _CLOUDFORCE_ONE_CAPABILITIES = [
         },
         ["account_id", "collection_id", "name", "type"],
         _CLOUDFORCE_ONE_EDIT,
-        destructive=True,
     ),
     _cap(
         "cloudflare.cloudforce_one.delete_collection_column",
@@ -46150,7 +45335,6 @@ _CLOUDFORCE_ONE_CAPABILITIES = [
         },
         ["account_id", "collection_id", "column_id"],
         _CLOUDFORCE_ONE_EDIT,
-        destructive=True,
     ),
     _cap(
         "cloudflare.cloudforce_one.export_collection",
@@ -46195,7 +45379,6 @@ _CLOUDFORCE_ONE_CAPABILITIES = [
         },
         ["account_id", "collection_id"],
         _CLOUDFORCE_ONE_EDIT,
-        destructive=True,
     ),
     _cap(
         "cloudflare.cloudforce_one.delete_collection_item",
@@ -46249,7 +45432,6 @@ _CLOUDFORCE_ONE_CAPABILITIES = [
         },
         ["account_id", "collection_id", "item_id", "data"],
         _CLOUDFORCE_ONE_EDIT,
-        destructive=True,
     ),
     _cap(
         "cloudflare.cloudforce_one.search_collection_items",
@@ -46289,7 +45471,6 @@ _CLOUDFORCE_ONE_CAPABILITIES = [
         },
         ["account_id", "domain"],
         _CLOUDFORCE_ONE_EDIT,
-        destructive=True,
     ),
     _cap(
         "cloudflare.cloudforce_one.remove_credential_monitor_domain",
@@ -46363,7 +45544,6 @@ _CLOUDFORCE_ONE_CAPABILITIES = [
         },
         ["account_id", "requirement"],
         _CLOUDFORCE_ONE_EDIT,
-        destructive=True,
     ),
     _cap(
         "cloudflare.cloudforce_one.get_priority_intelligence_constants",
@@ -46383,7 +45563,6 @@ _CLOUDFORCE_ONE_CAPABILITIES = [
         },
         ["account_id", "requirement"],
         _CLOUDFORCE_ONE_EDIT,
-        destructive=True,
     ),
     _cap(
         "cloudflare.cloudforce_one.list_priority_interests",
@@ -46423,7 +45602,6 @@ _CLOUDFORCE_ONE_CAPABILITIES = [
         },
         ["account_id", "dimension", "value"],
         _CLOUDFORCE_ONE_EDIT,
-        destructive=True,
     ),
     _cap(
         "cloudflare.cloudforce_one.create_interest_backtest",
@@ -46442,7 +45620,6 @@ _CLOUDFORCE_ONE_CAPABILITIES = [
         },
         ["account_id"],
         _CLOUDFORCE_ONE_EDIT,
-        destructive=True,
     ),
     _cap(
         "cloudflare.cloudforce_one.get_interest_backtest",
@@ -46470,7 +45647,6 @@ _CLOUDFORCE_ONE_CAPABILITIES = [
         },
         ["account_id"],
         _CLOUDFORCE_ONE_EDIT,
-        destructive=True,
     ),
     _cap(
         "cloudflare.cloudforce_one.get_interest_evaluation",
@@ -46510,7 +45686,6 @@ _CLOUDFORCE_ONE_CAPABILITIES = [
         },
         ["account_id", "interest_id"],
         _CLOUDFORCE_ONE_EDIT,
-        destructive=True,
     ),
     _cap(
         "cloudflare.cloudforce_one.get_priority_match_aggregate",
@@ -46562,7 +45737,6 @@ _CLOUDFORCE_ONE_CAPABILITIES = [
         },
         ["account_id", "profile"],
         _CLOUDFORCE_ONE_EDIT,
-        destructive=True,
     ),
     _cap(
         "cloudflare.cloudforce_one.get_priority_intelligence_quota",
@@ -46628,7 +45802,6 @@ _CLOUDFORCE_ONE_CAPABILITIES = [
         },
         ["account_id", "priority_id"],
         _CLOUDFORCE_ONE_EDIT,
-        destructive=True,
     ),
     _cap(
         "cloudflare.cloudforce_one.list_priority_matches",
@@ -46667,7 +45840,6 @@ _CLOUDFORCE_ONE_CAPABILITIES = [
         },
         ["account_id", "priority_id", "matches", "triage_state"],
         _CLOUDFORCE_ONE_EDIT,
-        destructive=True,
     ),
     _cap(
         "cloudflare.cloudforce_one.get_priority_matches_aggregate",
@@ -46827,7 +45999,6 @@ _CLOUDFORCE_ONE_CAPABILITIES = [
         },
         ["account_id", "project_type"],
         _CLOUDFORCE_ONE_EDIT,
-        destructive=True,
     ),
     _cap(
         "cloudflare.cloudforce_one.get_project_request_constants",
@@ -47021,7 +46192,6 @@ _CLOUDFORCE_ONE_CAPABILITIES = [
         },
         ["account_id", "project_type", "request_id"],
         _CLOUDFORCE_ONE_EDIT,
-        destructive=True,
     ),
     _cap(
         "cloudflare.cloudforce_one.list_project_request_assets",
@@ -47090,7 +46260,6 @@ _CLOUDFORCE_ONE_CAPABILITIES = [
         },
         ["account_id", "project_type", "request_id", "content"],
         _CLOUDFORCE_ONE_EDIT,
-        destructive=True,
     ),
     _cap(
         "cloudflare.cloudforce_one.get_project_request_message",
@@ -47141,7 +46310,6 @@ _CLOUDFORCE_ONE_CAPABILITIES = [
             "tlp",
         ],
         _CLOUDFORCE_ONE_EDIT,
-        destructive=True,
     ),
     _cap(
         "cloudflare.cloudforce_one.search_intelligence",
@@ -47209,7 +46377,6 @@ _CLOUDFORCE_ONE_CAPABILITIES = [
         },
         ["account_id", "article_ids", "read"],
         _CLOUDFORCE_ONE_EDIT,
-        destructive=True,
     ),
     _cap(
         "cloudflare.cloudforce_one.list_article_relevance_aggregates",
@@ -47270,7 +46437,6 @@ _CLOUDFORCE_ONE_CAPABILITIES = [
         },
         ["account_id", "article_id", "read"],
         _CLOUDFORCE_ONE_EDIT,
-        destructive=True,
     ),
     _cap(
         "cloudflare.cloudforce_one.list_article_skills",
@@ -47318,7 +46484,6 @@ _CLOUDFORCE_ONE_CAPABILITIES = [
         },
         ["account_id", "article_id", "skill_id"],
         _CLOUDFORCE_ONE_EDIT,
-        destructive=True,
     ),
     _cap(
         "cloudflare.cloudforce_one.generate_article_tags",
@@ -47332,7 +46497,6 @@ _CLOUDFORCE_ONE_CAPABILITIES = [
         },
         ["account_id", "article_id"],
         _CLOUDFORCE_ONE_EDIT,
-        destructive=True,
     ),
     _cap(
         "cloudflare.cloudforce_one.add_article_tag",
@@ -47349,7 +46513,6 @@ _CLOUDFORCE_ONE_CAPABILITIES = [
         },
         ["account_id", "article_id", "tag_id"],
         _CLOUDFORCE_ONE_EDIT,
-        destructive=True,
     ),
     _cap(
         "cloudflare.cloudforce_one.remove_article_tag",
@@ -47424,7 +46587,6 @@ _CLOUDFORCE_ONE_CAPABILITIES = [
         },
         ["account_id"],
         _CLOUDFORCE_ONE_EDIT,
-        destructive=True,
     ),
     _cap(
         "cloudflare.cloudforce_one.poll_threat_feeds",
@@ -47437,7 +46599,6 @@ _CLOUDFORCE_ONE_CAPABILITIES = [
         },
         ["account_id"],
         _CLOUDFORCE_ONE_EDIT,
-        destructive=True,
     ),
     _cap(
         "cloudflare.cloudforce_one.delete_threat_feed",
@@ -47482,7 +46643,6 @@ _CLOUDFORCE_ONE_CAPABILITIES = [
         },
         ["account_id", "feed_id"],
         _CLOUDFORCE_ONE_EDIT,
-        destructive=True,
     ),
     _cap(
         "cloudflare.cloudforce_one.list_feed_skills",
@@ -47510,7 +46670,6 @@ _CLOUDFORCE_ONE_CAPABILITIES = [
         },
         ["account_id", "feed_id", "skill_ids"],
         _CLOUDFORCE_ONE_EDIT,
-        destructive=True,
     ),
     _cap(
         "cloudflare.cloudforce_one.list_threat_indicators",
@@ -47573,7 +46732,6 @@ _CLOUDFORCE_ONE_CAPABILITIES = [
         },
         ["account_id", "name", "output_schema", "prompt"],
         _CLOUDFORCE_ONE_EDIT,
-        destructive=True,
     ),
     _cap(
         "cloudflare.cloudforce_one.delete_threat_skill",
@@ -47627,7 +46785,6 @@ _CLOUDFORCE_ONE_CAPABILITIES = [
         },
         ["account_id", "skill_id"],
         _CLOUDFORCE_ONE_EDIT,
-        destructive=True,
     ),
     _cap(
         "cloudflare.cloudforce_one.list_skill_tag_categories",
@@ -47843,7 +47000,6 @@ _INTEL_CAPABILITIES = [
         },
         ["account_id"],
         _INTEL_EDIT,
-        destructive=True,
     ),
     _cap(
         "cloudflare.intel.create_brand_query",
@@ -47861,7 +47017,6 @@ _INTEL_CAPABILITIES = [
         },
         ["account_id"],
         _INTEL_EDIT,
-        destructive=True,
     ),
     _cap(
         "cloudflare.intel.create_brand_queries_bulk",
@@ -47872,7 +47027,6 @@ _INTEL_CAPABILITIES = [
         },
         ["account_id"],
         _INTEL_EDIT,
-        destructive=True,
     ),
     _cap(
         "cloudflare.intel.dismiss_brand_query_match",
@@ -47884,7 +47038,6 @@ _INTEL_CAPABILITIES = [
         },
         ["account_id", "query_id", "domain_id"],
         _INTEL_EDIT,
-        destructive=True,
     ),
     _cap(
         "cloudflare.intel.undismiss_brand_query_match",
@@ -47896,7 +47049,6 @@ _INTEL_CAPABILITIES = [
         },
         ["account_id", "query_id", "domain_id"],
         _INTEL_EDIT,
-        destructive=True,
     ),
     _cap(
         "cloudflare.intel.list_recent_url_submissions",
@@ -48043,7 +47195,6 @@ _INTEL_CAPABILITIES = [
         },
         ["account_id"],
         _INTEL_EDIT,
-        destructive=True,
     ),
     _cap(
         "cloudflare.intel.add_indicator_feed_permission",
@@ -48057,7 +47208,6 @@ _INTEL_CAPABILITIES = [
         },
         ["account_id"],
         _INTEL_EDIT,
-        destructive=True,
     ),
     _cap(
         "cloudflare.intel.create_indicator_feed_provider",
@@ -48069,7 +47219,6 @@ _INTEL_CAPABILITIES = [
         },
         ["account_id", "new_account_id", "name"],
         _INTEL_EDIT,
-        destructive=True,
     ),
     _cap(
         "cloudflare.intel.remove_indicator_feed_permission",
@@ -48124,7 +47273,6 @@ _INTEL_CAPABILITIES = [
         },
         ["account_id", "feed_id"],
         _INTEL_EDIT,
-        destructive=True,
     ),
     _cap(
         "cloudflare.intel.get_indicator_feed_download",
@@ -48194,7 +47342,6 @@ _INTEL_CAPABILITIES = [
         },
         ["account_id"],
         _INTEL_EDIT,
-        destructive=True,
     ),
     _cap(
         "cloudflare.intel.list_sinkholes",
@@ -48217,7 +47364,6 @@ _INTEL_CAPABILITIES = [
         },
         ["account_id", "name"],
         _INTEL_EDIT,
-        destructive=True,
     ),
     _cap(
         "cloudflare.intel.delete_sinkhole",
@@ -48262,7 +47408,6 @@ _INTEL_CAPABILITIES = [
         },
         ["account_id", "sinkhole_id", "name"],
         _INTEL_EDIT,
-        destructive=True,
     ),
     _cap(
         "cloudflare.intel.list_sinkhole_ingresses",
@@ -48309,7 +47454,6 @@ _INTEL_CAPABILITIES = [
         },
         ["zone_id", "sinkhole_id", "cidr"],
         _INTEL_EDIT,
-        destructive=True,
     ),
     _cap(
         "cloudflare.intel.delete_sinkhole_ingress",
@@ -48347,7 +47491,6 @@ _INTEL_CAPABILITIES = [
         },
         ["zone_id", "sinkhole_id", "ingress_id", "cidr"],
         _INTEL_EDIT,
-        destructive=True,
     ),
 ]
 
@@ -48481,7 +47624,6 @@ _EMAIL_SECURITY_CAPABILITIES = [
         },
         ["account_id", "action", "search_params"],
         _EMAIL_SECURITY_EDIT,
-        destructive=True,
     ),
     _cap(
         "cloudflare.email_security.delete_bulk_job",
@@ -48606,7 +47748,6 @@ _EMAIL_SECURITY_CAPABILITIES = [
         },
         ["account_id", "ids"],
         _EMAIL_SECURITY_EDIT,
-        destructive=True,
     ),
     _cap(
         "cloudflare.email_security.get_message",
@@ -48787,7 +47928,6 @@ _EMAIL_SECURITY_CAPABILITIES = [
             "verify_sender",
         ],
         _EMAIL_SECURITY_EDIT,
-        destructive=True,
     ),
     _cap(
         "cloudflare.email_security.batch_allow_policies",
@@ -48866,7 +48006,6 @@ _EMAIL_SECURITY_CAPABILITIES = [
         },
         ["account_id", "policy_id"],
         _EMAIL_SECURITY_EDIT,
-        destructive=True,
     ),
     _cap(
         "cloudflare.email_security.replace_allow_policy",
@@ -48948,7 +48087,6 @@ _EMAIL_SECURITY_CAPABILITIES = [
         },
         ["account_id", "is_regex", "pattern", "pattern_type"],
         _EMAIL_SECURITY_EDIT,
-        destructive=True,
     ),
     _cap(
         "cloudflare.email_security.batch_blocked_senders",
@@ -49020,7 +48158,6 @@ _EMAIL_SECURITY_CAPABILITIES = [
         },
         ["account_id", "pattern_id"],
         _EMAIL_SECURITY_EDIT,
-        destructive=True,
     ),
     _cap(
         "cloudflare.email_security.replace_blocked_sender",
@@ -49078,7 +48215,6 @@ _EMAIL_SECURITY_CAPABILITIES = [
         },
         ["account_id", "enabled", "name", "pattern", "targets"],
         _EMAIL_SECURITY_EDIT,
-        destructive=True,
     ),
     _cap(
         "cloudflare.email_security.batch_content_policies",
@@ -49147,7 +48283,6 @@ _EMAIL_SECURITY_CAPABILITIES = [
         },
         ["account_id", "policy_id"],
         _EMAIL_SECURITY_EDIT,
-        destructive=True,
     ),
     _cap(
         "cloudflare.email_security.list_domains",
@@ -49204,7 +48339,6 @@ _EMAIL_SECURITY_CAPABILITIES = [
             "regions",
         ],
         _EMAIL_SECURITY_EDIT,
-        destructive=True,
     ),
     _cap(
         "cloudflare.email_security.batch_domains",
@@ -49281,7 +48415,6 @@ _EMAIL_SECURITY_CAPABILITIES = [
         },
         ["account_id", "domain_id"],
         _EMAIL_SECURITY_EDIT,
-        destructive=True,
     ),
     _cap(
         "cloudflare.email_security.replace_domain",
@@ -49384,7 +48517,6 @@ _EMAIL_SECURITY_CAPABILITIES = [
         },
         ["account_id", "email", "is_email_regex", "name"],
         _EMAIL_SECURITY_EDIT,
-        destructive=True,
     ),
     _cap(
         "cloudflare.email_security.delete_impersonation_registry",
@@ -49447,7 +48579,6 @@ _EMAIL_SECURITY_CAPABILITIES = [
         },
         ["account_id", "impersonation_registry_id"],
         _EMAIL_SECURITY_EDIT,
-        destructive=True,
     ),
     _cap(
         "cloudflare.email_security.list_sending_domain_restrictions",
@@ -49474,7 +48605,6 @@ _EMAIL_SECURITY_CAPABILITIES = [
         },
         ["account_id", "domain", "exclude"],
         _EMAIL_SECURITY_EDIT,
-        destructive=True,
     ),
     _cap(
         "cloudflare.email_security.batch_sending_domain_restrictions",
@@ -49531,7 +48661,6 @@ _EMAIL_SECURITY_CAPABILITIES = [
         },
         ["account_id", "sending_domain_restriction_id"],
         _EMAIL_SECURITY_EDIT,
-        destructive=True,
     ),
     _cap(
         "cloudflare.email_security.list_trusted_domains",
@@ -49569,7 +48698,6 @@ _EMAIL_SECURITY_CAPABILITIES = [
         },
         ["account_id", "is_recent", "is_regex", "is_similarity", "pattern"],
         _EMAIL_SECURITY_EDIT,
-        destructive=True,
     ),
     _cap(
         "cloudflare.email_security.batch_trusted_domains",
@@ -49643,7 +48771,6 @@ _EMAIL_SECURITY_CAPABILITIES = [
         },
         ["account_id", "trusted_domain_id"],
         _EMAIL_SECURITY_EDIT,
-        destructive=True,
     ),
     _cap(
         "cloudflare.email_security.replace_trusted_domain",
@@ -49702,7 +48829,6 @@ _EMAIL_SECURITY_CAPABILITIES = [
         },
         ["account_id", "pattern"],
         _EMAIL_SECURITY_EDIT,
-        destructive=True,
     ),
     _cap(
         "cloudflare.email_security.batch_url_ignore_patterns",
@@ -49771,7 +48897,6 @@ _EMAIL_SECURITY_CAPABILITIES = [
         },
         ["account_id", "pattern_id"],
         _EMAIL_SECURITY_EDIT,
-        destructive=True,
     ),
     _cap(
         "cloudflare.email_security.list_submissions",
@@ -49832,7 +48957,6 @@ _EMAIL_SECURITY_CAPABILITIES = [
         },
         ["account_id"],
         _EMAIL_SECURITY_EDIT,
-        destructive=True,
     ),
 ]
 
@@ -49928,7 +49052,6 @@ _DDOS_CAPABILITIES = [
             "scope",
         ],
         _DDOS_EDIT,
-        destructive=True,
     ),
     _cap(
         "cloudflare.ddos.delete_dns_protection_rule",
@@ -49976,7 +49099,6 @@ _DDOS_CAPABILITIES = [
         },
         ["account_id", "rule_id"],
         _DDOS_EDIT,
-        destructive=True,
     ),
     _cap(
         "cloudflare.ddos.delete_allowlist_prefixes",
@@ -50012,7 +49134,6 @@ _DDOS_CAPABILITIES = [
         },
         ["account_id", "comment", "enabled", "prefix"],
         _DDOS_EDIT,
-        destructive=True,
     ),
     _cap(
         "cloudflare.ddos.delete_allowlist_prefix",
@@ -50055,7 +49176,6 @@ _DDOS_CAPABILITIES = [
         },
         ["account_id", "prefix_id"],
         _DDOS_EDIT,
-        destructive=True,
     ),
     _cap(
         "cloudflare.ddos.delete_prefixes",
@@ -50091,7 +49211,6 @@ _DDOS_CAPABILITIES = [
         },
         ["account_id", "comment", "excluded", "prefix"],
         _DDOS_EDIT,
-        destructive=True,
     ),
     _cap(
         "cloudflare.ddos.create_prefixes_bulk",
@@ -50102,7 +49221,6 @@ _DDOS_CAPABILITIES = [
         },
         ["account_id", "prefixes"],
         _DDOS_EDIT,
-        destructive=True,
     ),
     _cap(
         "cloudflare.ddos.delete_prefix",
@@ -50145,7 +49263,6 @@ _DDOS_CAPABILITIES = [
         },
         ["account_id", "prefix_id"],
         _DDOS_EDIT,
-        destructive=True,
     ),
     _cap(
         "cloudflare.ddos.delete_syn_protection_filters",
@@ -50181,7 +49298,6 @@ _DDOS_CAPABILITIES = [
         },
         ["account_id", "expression", "mode"],
         _DDOS_EDIT,
-        destructive=True,
     ),
     _cap(
         "cloudflare.ddos.delete_syn_protection_filter",
@@ -50224,7 +49340,6 @@ _DDOS_CAPABILITIES = [
         },
         ["account_id", "filter_id"],
         _DDOS_EDIT,
-        destructive=True,
     ),
     _cap(
         "cloudflare.ddos.delete_syn_protection_rules",
@@ -50270,7 +49385,6 @@ _DDOS_CAPABILITIES = [
             "scope",
         ],
         _DDOS_EDIT,
-        destructive=True,
     ),
     _cap(
         "cloudflare.ddos.delete_syn_protection_rule",
@@ -50315,7 +49429,6 @@ _DDOS_CAPABILITIES = [
         },
         ["account_id", "rule_id"],
         _DDOS_EDIT,
-        destructive=True,
     ),
     _cap(
         "cloudflare.ddos.delete_tcp_flow_protection_filters",
@@ -50351,7 +49464,6 @@ _DDOS_CAPABILITIES = [
         },
         ["account_id", "expression", "mode"],
         _DDOS_EDIT,
-        destructive=True,
     ),
     _cap(
         "cloudflare.ddos.delete_tcp_flow_protection_filter",
@@ -50394,7 +49506,6 @@ _DDOS_CAPABILITIES = [
         },
         ["account_id", "filter_id"],
         _DDOS_EDIT,
-        destructive=True,
     ),
     _cap(
         "cloudflare.ddos.delete_tcp_flow_protection_rules",
@@ -50439,7 +49550,6 @@ _DDOS_CAPABILITIES = [
             "scope",
         ],
         _DDOS_EDIT,
-        destructive=True,
     ),
     _cap(
         "cloudflare.ddos.delete_tcp_flow_protection_rule",
@@ -50483,7 +49593,6 @@ _DDOS_CAPABILITIES = [
         },
         ["account_id", "rule_id"],
         _DDOS_EDIT,
-        destructive=True,
     ),
     _cap(
         "cloudflare.ddos.get_tcp_protection_status",
@@ -50503,7 +49612,6 @@ _DDOS_CAPABILITIES = [
         },
         ["account_id", "enabled"],
         _DDOS_EDIT,
-        destructive=True,
     ),
 ]
 
@@ -50615,7 +49723,6 @@ _SECURITY_CENTER_CAPABILITIES = [
         },
         ["account_id"],
         _SECURITY_CENTER_EDIT,
-        destructive=True,
     ),
     _cap(
         "cloudflare.security_center.get_insight_counts_by_severity",
@@ -50698,7 +49805,6 @@ _SECURITY_CENTER_CAPABILITIES = [
         },
         ["account_id", "issue_id"],
         _SECURITY_CENTER_EDIT,
-        destructive=True,
     ),
     _cap(
         "cloudflare.security_center.get_insight_context",
@@ -50726,7 +49832,6 @@ _SECURITY_CENTER_CAPABILITIES = [
         },
         ["account_id", "issue_id"],
         _SECURITY_CENTER_EDIT,
-        destructive=True,
     ),
     _cap(
         "cloudflare.security_center.get_partner_settings",
@@ -50750,7 +49855,6 @@ _SECURITY_CENTER_CAPABILITIES = [
         },
         ["account_id", "partner", "enabled"],
         _SECURITY_CENTER_EDIT,
-        destructive=True,
     ),
     _cap(
         "cloudflare.security_center.list_partner_shadow_zones",
@@ -50798,7 +49902,6 @@ _SECURITY_CENTER_CAPABILITIES = [
         },
         ["account_id", "scans_enabled"],
         _SECURITY_CENTER_EDIT,
-        destructive=True,
     ),
     _cap(
         "cloudflare.security_center.list_zone_insights",
@@ -50906,7 +50009,6 @@ _SECURITY_CENTER_CAPABILITIES = [
         },
         ["zone_id"],
         _ZONE_SETTINGS_EDIT,
-        destructive=True,
     ),
     _cap(
         "cloudflare.security_center.get_zone_insight_counts_by_severity",
@@ -50989,7 +50091,6 @@ _SECURITY_CENTER_CAPABILITIES = [
         },
         ["zone_id", "issue_id"],
         _ZONE_SETTINGS_EDIT,
-        destructive=True,
     ),
     _cap(
         "cloudflare.security_center.archive_zone_insight",
@@ -51004,7 +50105,6 @@ _SECURITY_CENTER_CAPABILITIES = [
         },
         ["zone_id", "issue_id"],
         _ZONE_SETTINGS_EDIT,
-        destructive=True,
     ),
     _cap(
         "cloudflare.security_center.list_zone_shadow_hosts",
@@ -51050,7 +50150,6 @@ _LOGS_EXTRA_CAPABILITIES = [
         },
         ["account_id", "public_key"],
         _RULESETS_EDIT,
-        destructive=True,
     ),
     _cap(
         "cloudflare.logs.delete_cmb_config",
@@ -51081,7 +50180,6 @@ _LOGS_EXTRA_CAPABILITIES = [
         },
         ["account_id"],
         _LOGS_EDIT,
-        destructive=True,
     ),
     _cap(
         "cloudflare.logs.list_account_datasets",
@@ -51111,7 +50209,6 @@ _LOGS_EXTRA_CAPABILITIES = [
         },
         ["account_id", "dataset"],
         _LOGS_EDIT,
-        destructive=True,
     ),
     _cap(
         "cloudflare.logs.list_account_available_datasets",
@@ -51177,7 +50274,6 @@ _LOGS_EXTRA_CAPABILITIES = [
         },
         ["account_id", "dataset_id", "enabled"],
         _LOGS_EDIT,
-        destructive=True,
     ),
     _cap(
         "cloudflare.logs.search_account_logs",
@@ -51246,7 +50342,6 @@ _LOGS_EXTRA_CAPABILITIES = [
         },
         ["zone_id", "public_key"],
         _WAF_EDIT,
-        destructive=True,
     ),
     _cap(
         "cloudflare.logs.get_retention_flag",
@@ -51266,7 +50361,6 @@ _LOGS_EXTRA_CAPABILITIES = [
         },
         ["zone_id"],
         _LOGS_EDIT,
-        destructive=True,
     ),
     _cap(
         "cloudflare.logs.list_zone_datasets",
@@ -51293,7 +50387,6 @@ _LOGS_EXTRA_CAPABILITIES = [
         },
         ["zone_id", "dataset"],
         _LOGS_EDIT,
-        destructive=True,
     ),
     _cap(
         "cloudflare.logs.list_zone_available_datasets",
@@ -51359,7 +50452,6 @@ _LOGS_EXTRA_CAPABILITIES = [
         },
         ["zone_id", "dataset_id", "enabled"],
         _LOGS_EDIT,
-        destructive=True,
     ),
     _cap(
         "cloudflare.logs.search_zone_logs",
@@ -51488,7 +50580,6 @@ _RUM_CAPABILITIES = [
         },
         ["account_id"],
         _SETTINGS_EDIT,
-        destructive=True,
     ),
     _cap(
         "cloudflare.web_analytics.list_sites",
@@ -51572,7 +50663,6 @@ _RUM_CAPABILITIES = [
         },
         ["account_id", "site_id"],
         _SETTINGS_EDIT,
-        destructive=True,
     ),
     _cap(
         "cloudflare.web_analytics.create_rule",
@@ -51589,7 +50679,6 @@ _RUM_CAPABILITIES = [
         },
         ["account_id", "ruleset_id"],
         _SETTINGS_EDIT,
-        destructive=True,
     ),
     _cap(
         "cloudflare.web_analytics.delete_rule",
@@ -51619,7 +50708,6 @@ _RUM_CAPABILITIES = [
         },
         ["account_id", "ruleset_id", "rule_id"],
         _SETTINGS_EDIT,
-        destructive=True,
     ),
     _cap(
         "cloudflare.web_analytics.list_rules",
@@ -51642,7 +50730,6 @@ _RUM_CAPABILITIES = [
         },
         ["account_id", "ruleset_id"],
         _SETTINGS_EDIT,
-        destructive=True,
     ),
 ]
 
@@ -51687,7 +50774,6 @@ _SHARING_CAPABILITIES = [
         },
         ["account_id", "name", "recipients", "resources"],
         _SHARING_EDIT,
-        destructive=True,
     ),
     _cap(
         "cloudflare.shares.delete_share",
@@ -51733,7 +50819,6 @@ _SHARING_CAPABILITIES = [
         },
         ["account_id", "share_id", "name"],
         _SHARING_EDIT,
-        destructive=True,
     ),
     _cap(
         "cloudflare.shares.list_excluded_recipients",
@@ -51765,7 +50850,6 @@ _SHARING_CAPABILITIES = [
         },
         ["account_id", "share_id", "new_account_id"],
         _SHARING_EDIT,
-        destructive=True,
     ),
     _cap(
         "cloudflare.shares.update_excluded_recipients",
@@ -51850,7 +50934,6 @@ _SHARING_CAPABILITIES = [
         },
         ["account_id", "share_id"],
         _SHARING_EDIT,
-        destructive=True,
     ),
     _cap(
         "cloudflare.shares.update_recipients",
@@ -51968,7 +51051,6 @@ _SHARING_CAPABILITIES = [
             "resource_type",
         ],
         _SHARING_EDIT,
-        destructive=True,
     ),
     _cap(
         "cloudflare.shares.delete_resource",
@@ -52022,7 +51104,6 @@ _SHARING_CAPABILITIES = [
         },
         ["account_id", "share_id", "share_resource_id", "meta"],
         _SHARING_EDIT,
-        destructive=True,
     ),
     _cap(
         "cloudflare.shares.list_organization_shares",
@@ -52135,7 +51216,6 @@ _TAGGING_CAPABILITIES = [
         },
         ["account_id"],
         _TAGGING_EDIT,
-        destructive=True,
     ),
     _cap(
         "cloudflare.tags.list_tag_keys",
@@ -52273,7 +51353,6 @@ _TAGGING_CAPABILITIES = [
         },
         ["zone_id"],
         _TAGGING_EDIT,
-        destructive=True,
     ),
 ]
 
@@ -52326,7 +51405,6 @@ _ORGANIZATIONS_CAPABILITIES = [
         },
         ["name"],
         _USER_EDIT,
-        destructive=True,
     ),
     _cap(
         "cloudflare.organizations.delete_organization",
@@ -52367,7 +51445,6 @@ _ORGANIZATIONS_CAPABILITIES = [
         },
         ["organization_id", "name"],
         _USER_EDIT,
-        destructive=True,
     ),
     _cap(
         "cloudflare.organizations.list_organization_accounts",
@@ -52430,7 +51507,6 @@ _ORGANIZATIONS_CAPABILITIES = [
         },
         ["organization_id", "member_code", "status"],
         _USER_EDIT,
-        destructive=True,
     ),
     _cap(
         "cloudflare.organizations.list_organization_members",
@@ -52471,7 +51547,6 @@ _ORGANIZATIONS_CAPABILITIES = [
         },
         ["organization_id", "member"],
         _USER_EDIT,
-        destructive=True,
     ),
     _cap(
         "cloudflare.organizations.delete_organization_member",
@@ -52518,7 +51593,6 @@ _ORGANIZATIONS_CAPABILITIES = [
         },
         ["organization_id", "members"],
         _USER_EDIT,
-        destructive=True,
     ),
     _cap(
         "cloudflare.organizations.get_organization_profile",
@@ -52555,7 +51629,6 @@ _ORGANIZATIONS_CAPABILITIES = [
             "external_metadata",
         ],
         _USER_EDIT,
-        destructive=True,
     ),
 ]
 
@@ -52680,7 +51753,6 @@ _BILLING_CAPABILITIES = [
         },
         ["account_id"],
         _BILLING_EDIT,
-        destructive=True,
     ),
     _cap(
         "cloudflare.billing.update_profile",
@@ -52707,7 +51779,6 @@ _BILLING_CAPABILITIES = [
         },
         ["account_id"],
         _BILLING_EDIT,
-        destructive=True,
     ),
     _cap(
         "cloudflare.billing.list_unpaid_invoices",
@@ -52756,7 +51827,6 @@ _BILLING_CAPABILITIES = [
         },
         ["account_id"],
         _BILLING_EDIT,
-        destructive=True,
     ),
     _cap(
         "cloudflare.billing.list_account_media_usage",
@@ -52847,7 +51917,6 @@ _BILLING_CAPABILITIES = [
         },
         ["account_id", "subscription_identifier"],
         _BILLING_EDIT,
-        destructive=True,
     ),
     _cap(
         "cloudflare.billing.check_billing_address",
@@ -53001,7 +52070,6 @@ _CWS_CAPABILITIES = [
         },
         ["account_id", "username"],
         _CWS_EDIT,
-        destructive=True,
     ),
     _cap(
         "cloudflare.cws.delete_basic_auth_credential",
@@ -53065,7 +52133,6 @@ _CWS_CAPABILITIES = [
         },
         ["account_id", "credential_id", "password"],
         _CWS_EDIT,
-        destructive=True,
     ),
     _cap(
         "cloudflare.cws.delete_basic_auth_secret",
@@ -53154,7 +52221,6 @@ _CWS_CAPABILITIES = [
             "policy_set_ids",
         ],
         _CWS_EDIT,
-        destructive=True,
     ),
     _cap(
         "cloudflare.cws.delete_deployment",
@@ -53221,7 +52287,6 @@ _CWS_CAPABILITIES = [
             "policy_set_ids",
         ],
         _CWS_EDIT,
-        destructive=True,
     ),
     _cap(
         "cloudflare.cws.list_domain_acls",
@@ -53259,7 +52324,6 @@ _CWS_CAPABILITIES = [
         },
         ["account_id", "default_action", "entries", "name"],
         _CWS_EDIT,
-        destructive=True,
     ),
     _cap(
         "cloudflare.cws.delete_domain_acl",
@@ -53348,7 +52412,6 @@ _CWS_CAPABILITIES = [
         },
         ["account_id", "entrypoint", "filter", "name", "rego_source"],
         _CWS_EDIT,
-        destructive=True,
     ),
     _cap(
         "cloudflare.cws.delete_policy",
@@ -53399,7 +52462,6 @@ _CWS_CAPABILITIES = [
         },
         ["account_id", "policy_id", "entrypoint", "filter", "name", "rego_source"],
         _CWS_EDIT,
-        destructive=True,
     ),
     _cap(
         "cloudflare.cws.list_policy_sets",
@@ -53438,7 +52500,6 @@ _CWS_CAPABILITIES = [
         },
         ["account_id", "name", "policies"],
         _CWS_EDIT,
-        destructive=True,
     ),
     _cap(
         "cloudflare.cws.delete_policy_set",
@@ -53488,7 +52549,6 @@ _CWS_CAPABILITIES = [
         },
         ["account_id", "policy_set_id", "name", "policies"],
         _CWS_EDIT,
-        destructive=True,
     ),
     _cap(
         "cloudflare.cws.list_rego_metadatas",
@@ -53527,7 +52587,6 @@ _CWS_CAPABILITIES = [
         },
         ["account_id", "data", "import_path", "name"],
         _CWS_EDIT,
-        destructive=True,
     ),
     _cap(
         "cloudflare.cws.delete_rego_metadata",
@@ -53575,7 +52634,6 @@ _CWS_CAPABILITIES = [
         },
         ["account_id", "rego_metadata_id", "data", "import_path", "name"],
         _CWS_EDIT,
-        destructive=True,
     ),
     _cap(
         "cloudflare.cws.list_rego_modules",
@@ -53611,7 +52669,6 @@ _CWS_CAPABILITIES = [
         },
         ["account_id", "name", "rego_source"],
         _CWS_EDIT,
-        destructive=True,
     ),
     _cap(
         "cloudflare.cws.delete_rego_module",
@@ -53656,7 +52713,6 @@ _CWS_CAPABILITIES = [
         },
         ["account_id", "rego_module_id", "name", "rego_source"],
         _CWS_EDIT,
-        destructive=True,
     ),
     _cap(
         "cloudflare.cws.list_tenant_structures",
@@ -53695,7 +52751,6 @@ _CWS_CAPABILITIES = [
         },
         ["account_id", "application", "name"],
         _CWS_EDIT,
-        destructive=True,
     ),
     _cap(
         "cloudflare.cws.delete_tenant_structure",
@@ -53743,7 +52798,6 @@ _CWS_CAPABILITIES = [
         },
         ["account_id", "structure_id", "application", "name"],
         _CWS_EDIT,
-        destructive=True,
     ),
     _cap(
         "cloudflare.cws.list_tenant_nodes",
@@ -53787,7 +52841,6 @@ _CWS_CAPABILITIES = [
         },
         ["account_id", "structure_id", "native_id", "node_kind"],
         _CWS_EDIT,
-        destructive=True,
     ),
     _cap(
         "cloudflare.cws.batch_tenant_nodes",
@@ -53872,7 +52925,6 @@ _CWS_CAPABILITIES = [
         },
         ["account_id", "structure_id", "node_id", "native_id", "node_kind"],
         _CWS_EDIT,
-        destructive=True,
     ),
     _cap(
         "cloudflare.cws.list_workloads",
@@ -53906,7 +52958,6 @@ _CWS_CAPABILITIES = [
         },
         ["account_id", "filter", "name"],
         _CWS_EDIT,
-        destructive=True,
     ),
     _cap(
         "cloudflare.cws.delete_workload",
@@ -53953,7 +53004,6 @@ _CWS_CAPABILITIES = [
         },
         ["account_id", "workload_id", "filter", "name"],
         _CWS_EDIT,
-        destructive=True,
     ),
     _cap(
         "cloudflare.cws.list_category_apis",
@@ -54071,7 +53121,6 @@ _VULN_CAPABILITIES = [
         },
         ["account_id", "name"],
         _VULN_SCANNER_EDIT,
-        destructive=True,
     ),
     _cap(
         "cloudflare.vuln_scanner.get_discovery_repo",
@@ -54138,7 +53187,6 @@ _VULN_CAPABILITIES = [
         },
         ["account_id", "repos"],
         _VULN_SCANNER_EDIT,
-        destructive=True,
     ),
     _cap(
         "cloudflare.vuln_scanner.get_discovery_scan",
@@ -54186,7 +53234,6 @@ _VULN_CAPABILITIES = [
         },
         ["account_id", "name"],
         _VULN_SCANNER_EDIT,
-        destructive=True,
     ),
     _cap(
         "cloudflare.vuln_scanner.delete_credential_set",
@@ -54228,7 +53275,6 @@ _VULN_CAPABILITIES = [
         },
         ["account_id", "credential_set_id"],
         _VULN_SCANNER_EDIT,
-        destructive=True,
     ),
     _cap(
         "cloudflare.vuln_scanner.replace_credential_set",
@@ -54288,7 +53334,6 @@ _VULN_CAPABILITIES = [
             "value",
         ],
         _VULN_SCANNER_EDIT,
-        destructive=True,
     ),
     _cap(
         "cloudflare.vuln_scanner.delete_credential",
@@ -54350,7 +53395,6 @@ _VULN_CAPABILITIES = [
         },
         ["account_id", "credential_set_id", "credential_id"],
         _VULN_SCANNER_EDIT,
-        destructive=True,
     ),
     _cap(
         "cloudflare.vuln_scanner.replace_credential",
@@ -54416,7 +53460,6 @@ _VULN_CAPABILITIES = [
             "target_environment_id",
         ],
         _VULN_SCANNER_EDIT,
-        destructive=True,
     ),
     _cap(
         "cloudflare.vuln_scanner.delete_scan",
@@ -54467,7 +53510,6 @@ _VULN_CAPABILITIES = [
         },
         ["account_id", "name", "target"],
         _VULN_SCANNER_EDIT,
-        destructive=True,
     ),
     _cap(
         "cloudflare.vuln_scanner.delete_target_environment",
@@ -54511,7 +53553,6 @@ _VULN_CAPABILITIES = [
         },
         ["account_id", "target_environment_id"],
         _VULN_SCANNER_EDIT,
-        destructive=True,
     ),
     _cap(
         "cloudflare.vuln_scanner.replace_target_environment",
@@ -54556,7 +53597,6 @@ _AGENT_MEMORY_CAPABILITIES = [
         },
         ["account_id", "name"],
         _AGENT_MEMORY_EDIT,
-        destructive=True,
     ),
     _cap(
         "cloudflare.agent_memory.delete_namespace",
@@ -54638,7 +53678,6 @@ _AGENT_MEMORY_CAPABILITIES = [
         },
         ["account_id", "namespace_name", "profile_name", "messages"],
         _AGENT_MEMORY_EDIT,
-        destructive=True,
     ),
     _cap(
         "cloudflare.agent_memory.list_memories",
@@ -54752,7 +53791,6 @@ _AGENT_MEMORY_CAPABILITIES = [
         },
         ["account_id", "namespace_name", "profile_name", "content"],
         _AGENT_MEMORY_EDIT,
-        destructive=True,
     ),
     _cap(
         "cloudflare.agent_memory.delete_session",
@@ -54817,7 +53855,6 @@ _MOQ_CAPABILITIES = [
         },
         ["account_id", "name"],
         _MOQ_EDIT,
-        destructive=True,
     ),
     _cap(
         "cloudflare.moq.delete_relay",
@@ -54860,7 +53897,6 @@ _MOQ_CAPABILITIES = [
         },
         ["account_id", "relay_id"],
         _MOQ_EDIT,
-        destructive=True,
     ),
     _cap(
         "cloudflare.moq.list_tokens",
@@ -54981,7 +54017,6 @@ _MONETIZATION_CAPABILITIES = [
         },
         ["account_id", "zones"],
         _SETTINGS_EDIT,
-        destructive=True,
     ),
     _cap(
         "cloudflare.monetization.get_pay_per_crawl_zones_can_be_enabled",
@@ -55026,7 +54061,6 @@ _MONETIZATION_CAPABILITIES = [
         },
         ["account_id"],
         _SETTINGS_EDIT,
-        destructive=True,
     ),
     _cap(
         "cloudflare.monetization.replace_operator_configuration",
@@ -55064,7 +54098,6 @@ _MONETIZATION_CAPABILITIES = [
         },
         ["account_id", "action", "price_id"],
         _SETTINGS_EDIT,
-        destructive=True,
     ),
     _cap(
         "cloudflare.monetization.get_account_usage_stats",
@@ -55092,7 +54125,6 @@ _MONETIZATION_CAPABILITIES = [
         },
         ["account_id", "zones"],
         _SETTINGS_EDIT,
-        destructive=True,
     ),
     _cap(
         "cloudflare.monetization.get_zone_monetization",
@@ -55140,7 +54172,6 @@ _MONETIZATION_CAPABILITIES = [
         },
         ["zone_id", "rules"],
         _ZONE_SETTINGS_EDIT,
-        destructive=True,
     ),
     _cap(
         "cloudflare.monetization.delete_payment_rule",
@@ -55193,7 +54224,6 @@ _MONETIZATION_CAPABILITIES = [
         },
         ["zone_id", "rule_id"],
         _ZONE_SETTINGS_EDIT,
-        destructive=True,
     ),
     _cap(
         "cloudflare.monetization.get_pay_per_crawl_can_be_enabled",
@@ -55226,7 +54256,6 @@ _MONETIZATION_CAPABILITIES = [
         },
         ["zone_id"],
         _ZONE_SETTINGS_EDIT,
-        destructive=True,
     ),
     _cap(
         "cloudflare.monetization.create_pay_per_crawl_configuration",
@@ -55241,7 +54270,6 @@ _MONETIZATION_CAPABILITIES = [
         },
         ["zone_id", "bot_overrides", "enabled", "price_usd_microcents"],
         _ZONE_SETTINGS_EDIT,
-        destructive=True,
     ),
     _cap(
         "cloudflare.monetization.get_pay_per_use_can_be_enabled",
@@ -55270,7 +54298,6 @@ _MONETIZATION_CAPABILITIES = [
         },
         ["zone_id"],
         _ZONE_SETTINGS_EDIT,
-        destructive=True,
     ),
     _cap(
         "cloudflare.monetization.list_pay_per_use_operators",
@@ -55311,7 +54338,6 @@ _MONETIZATION_CAPABILITIES = [
         },
         ["zone_id", "operator_id"],
         _ZONE_SETTINGS_EDIT,
-        destructive=True,
     ),
     _cap(
         "cloudflare.monetization.get_zone_usage_stats",
@@ -55513,7 +54539,6 @@ _ABUSE_CAPABILITIES = [
         },
         ["account_id", "report_id"],
         _TRUST_SAFETY_EDIT,
-        destructive=True,
     ),
     _cap(
         "cloudflare.abuse_reports.get_abuse_report",
@@ -55550,7 +54575,6 @@ _REPORTING_CAPABILITIES = [
         },
         ["account_id", "industry"],
         _REPORTS_EDIT,
-        destructive=True,
     ),
     _cap(
         "cloudflare.reporting.list_policies",
@@ -55720,7 +54744,6 @@ _ONE_APPS_CAPABILITIES = [
         },
         ["account_id", "application", "credentials", "name", "use_cases"],
         _ZERO_TRUST_EDIT,
-        destructive=True,
     ),
     _cap(
         "cloudflare.one.delete_integration",
@@ -55770,7 +54793,6 @@ _ONE_APPS_CAPABILITIES = [
         },
         ["account_id", "integration_id"],
         _ZERO_TRUST_EDIT,
-        destructive=True,
     ),
     _cap(
         "cloudflare.one.pause_integration",
@@ -55784,7 +54806,6 @@ _ONE_APPS_CAPABILITIES = [
         },
         ["account_id", "integration_id"],
         _ZERO_TRUST_EDIT,
-        destructive=True,
     ),
     _cap(
         "cloudflare.one.resume_integration",
@@ -55798,7 +54819,6 @@ _ONE_APPS_CAPABILITIES = [
         },
         ["account_id", "integration_id"],
         _ZERO_TRUST_EDIT,
-        destructive=True,
     ),
     _cap(
         "cloudflare.one.list_applications",
@@ -55838,7 +54858,6 @@ _ONE_APPS_CAPABILITIES = [
         },
         ["account_id", "category_id", "human_id", "name"],
         _ZERO_TRUST_EDIT,
-        destructive=True,
     ),
     _cap(
         "cloudflare.one.search_applications",
@@ -55900,7 +54919,6 @@ _ONE_APPS_CAPABILITIES = [
         },
         ["account_id", "application_id"],
         _ZERO_TRUST_EDIT,
-        destructive=True,
     ),
     _cap(
         "cloudflare.one.list_application_categories",
@@ -56083,7 +55101,6 @@ _ACCOUNTS_EXTRA_CAPABILITIES = [
         },
         ["account_id", "ns_name"],
         _SETTINGS_EDIT,
-        destructive=True,
     ),
     _cap(
         "cloudflare.accounts.delete_custom_nameserver",
@@ -56179,7 +55196,6 @@ _DNS_NAMESERVER_SETS_CAPABILITIES = [
         },
         ["account_id", "name", "nameservers"],
         _ACCOUNT_DNS_SETTINGS_EDIT,
-        destructive=True,
     ),
     _cap(
         "cloudflare.dns.delete_nameserver_set",
@@ -56221,7 +55237,6 @@ _DNS_NAMESERVER_SETS_CAPABILITIES = [
         },
         ["account_id", "nameserver_set_id"],
         _ACCOUNT_DNS_SETTINGS_EDIT,
-        destructive=True,
     ),
 ]
 
@@ -56259,7 +55274,6 @@ _USER_EXTRA_CAPABILITIES = [
         },
         [],
         _USER_EDIT,
-        destructive=True,
     ),
     _cap(
         "cloudflare.user.list_invites",
@@ -56295,7 +55309,6 @@ _USER_EXTRA_CAPABILITIES = [
         },
         ["invite_id", "status"],
         _USER_MEMBERSHIPS_EDIT,
-        destructive=True,
     ),
 ]
 
@@ -56356,7 +55369,6 @@ _CONTAINERS_ROLLOUTS_CAPABILITIES = [
             "target_configuration",
         ],
         _CONTAINERS_EDIT,
-        destructive=True,
     ),
 ]
 
@@ -56383,7 +55395,6 @@ _CT_ALERTING_CAPABILITIES = [
         },
         ["zone_id", "enabled"],
         _SSL_EDIT,
-        destructive=True,
     ),
 ]
 
@@ -56417,7 +55428,6 @@ _CONNECTIVITY_CAPABILITIES = [
         },
         ["account_id"],
         _CONNECTIVITY_EDIT,
-        destructive=True,
     ),
     _cap(
         "cloudflare.connectivity.delete_service",
@@ -56466,7 +55476,6 @@ _CONNECTIVITY_CAPABILITIES = [
         },
         ["account_id", "service_id"],
         _CONNECTIVITY_EDIT,
-        destructive=True,
     ),
 ]
 
@@ -56499,7 +55508,6 @@ _EMAIL_DOMAINS_CAPABILITIES = [
         },
         ["account_id", "hostname"],
         _EMAIL_SENDING_EDIT,
-        destructive=True,
     ),
     _cap(
         "cloudflare.email_domains.delete_domain",
@@ -56564,7 +55572,6 @@ _EMAIL_AUTH_CAPABILITIES = [
         },
         ["zone_id"],
         _EMAIL_RULES_EDIT,
-        destructive=True,
     ),
     _cap(
         "cloudflare.email_auth.inspect_spf_record",
@@ -56644,7 +55651,6 @@ _PRECURSOR_CAPABILITIES = [
         },
         ["zone_id"],
         _BOT_MANAGEMENT_EDIT,
-        destructive=True,
     ),
 ]
 
@@ -56797,3 +55803,8 @@ for _option in _SCOPE_OPTIONS:
         for cap in CAPABILITIES
         if _option["scope"] in cap.get("required_scopes", [])
     ]
+
+from annotations import ANNOTATIONS
+from clawband_connector import annotations as _annotations
+
+CAPABILITIES = _annotations.apply(CAPABILITIES, ANNOTATIONS)

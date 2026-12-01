@@ -82,7 +82,8 @@ Capability map:
 
 Notes:
     - Auth: Bearer API key from the dashboard. Pass as ``access_token``.
-    - ``request_send_money`` is destructive — gated by the SDK servicer.
+    - ``request_send_money`` is marked ``write`` in annotations.py: it only
+      requests a payment, which still needs approval in Mercury.
 """
 
 from typing import Any

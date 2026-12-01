@@ -137,7 +137,6 @@ _CONFIRM = {
 
 _CALENDAR_ID_RESOLVED = {
     "type": "string",
-    "default": "primary",
     "x-enum-from": "google_calendar.list_calendars",
 }
 
@@ -444,6 +443,7 @@ CAPABILITIES = [
                 "timezone": {"type": "string"},
                 **_EVENT_FILTERS,
             },
+            "required": ["calendar_id"],
         },
         "required_scopes": _READ,
         "scope_options": _SCOPE_OPTIONS,
@@ -462,7 +462,7 @@ CAPABILITIES = [
                     "description": "IANA time zone for the returned times. Defaults to the calendar's.",
                 },
             },
-            "required": ["event_id"],
+            "required": ["calendar_id", "event_id"],
         },
         "required_scopes": _READ,
         "scope_options": _SCOPE_OPTIONS,
@@ -470,7 +470,6 @@ CAPABILITIES = [
     {
         "capability_id": "google_calendar.create_event",
         "provider": "google_calendar",
-        "destructive": True,
         "description": "Create an event",
         "parameter_schema": {
             "type": "object",
@@ -526,7 +525,7 @@ CAPABILITIES = [
                 },
                 **_EVENT_EXTRAS,
             },
-            "required": ["summary"],
+            "required": ["calendar_id", "summary"],
         },
         "required_scopes": _RW,
         "scope_options": _SCOPE_OPTIONS,
@@ -534,7 +533,6 @@ CAPABILITIES = [
     {
         "capability_id": "google_calendar.update_event",
         "provider": "google_calendar",
-        "destructive": True,
         "description": "Patch fields on an event",
         "parameter_schema": {
             "type": "object",
@@ -590,7 +588,7 @@ CAPABILITIES = [
                 },
                 **_event_extras("event_type", "birthday_properties"),
             },
-            "required": ["event_id"],
+            "required": ["calendar_id", "event_id"],
         },
         "required_scopes": _RW,
         "scope_options": _SCOPE_OPTIONS,
@@ -607,7 +605,7 @@ CAPABILITIES = [
                 "calendar_id": _CALENDAR_ID_RESOLVED,
                 "send_updates": _send_updates(),
             },
-            "required": ["event_id"],
+            "required": ["calendar_id", "event_id"],
         },
         "required_scopes": _RW,
         "scope_options": _SCOPE_OPTIONS,
@@ -615,7 +613,6 @@ CAPABILITIES = [
     {
         "capability_id": "google_calendar.move_event",
         "provider": "google_calendar",
-        "destructive": True,
         "description": "Move an event between calendars",
         "parameter_schema": {
             "type": "object",
@@ -628,7 +625,7 @@ CAPABILITIES = [
                 },
                 "send_updates": _send_updates(),
             },
-            "required": ["event_id", "destination_calendar_id"],
+            "required": ["calendar_id", "event_id", "destination_calendar_id"],
         },
         "required_scopes": _RW,
         "scope_options": _SCOPE_OPTIONS,
@@ -636,7 +633,6 @@ CAPABILITIES = [
     {
         "capability_id": "google_calendar.respond_event",
         "provider": "google_calendar",
-        "destructive": True,
         "description": "RSVP to an invitation by patching the attendees array",
         "parameter_schema": {
             "type": "object",
@@ -654,7 +650,7 @@ CAPABILITIES = [
                 "comment": {"type": "string"},
                 "send_updates": _send_updates(),
             },
-            "required": ["event_id", "response"],
+            "required": ["calendar_id", "event_id", "response"],
         },
         "required_scopes": _RW,
         "scope_options": _SCOPE_OPTIONS,
@@ -712,6 +708,7 @@ CAPABILITIES = [
                 },
                 "page_token": {"type": "string"},
             },
+            "required": ["calendar_id"],
         },
         "required_scopes": _READ,
         "scope_options": _SCOPE_OPTIONS,
@@ -744,7 +741,7 @@ CAPABILITIES = [
                     "description": "IANA time zone for the returned times. Defaults to the calendar's.",
                 },
             },
-            "required": ["event_id"],
+            "required": ["calendar_id", "event_id"],
         },
         "required_scopes": _READ,
         "scope_options": _SCOPE_OPTIONS,
@@ -752,7 +749,6 @@ CAPABILITIES = [
     {
         "capability_id": "google_calendar.quick_add_event",
         "provider": "google_calendar",
-        "destructive": True,
         "description": "Create an event from a free-form text description",
         "parameter_schema": {
             "type": "object",
@@ -761,7 +757,7 @@ CAPABILITIES = [
                 "calendar_id": _CALENDAR_ID_RESOLVED,
                 "send_updates": _send_updates(),
             },
-            "required": ["text"],
+            "required": ["calendar_id", "text"],
         },
         "required_scopes": _RW,
         "scope_options": _SCOPE_OPTIONS,
@@ -784,6 +780,7 @@ CAPABILITIES = [
                 "show_deleted": {"type": "boolean"},
                 "sync_token": _SYNC_TOKEN,
             },
+            "required": ["calendar_id"],
         },
         "required_scopes": ["https://www.googleapis.com/auth/calendar.acls.readonly"],
         "scope_options": _SCOPE_OPTIONS,
@@ -828,9 +825,10 @@ CAPABILITIES = [
             "properties": {
                 "calendar_id": {
                     **_CALENDAR_ID_RESOLVED,
-                    "description": "Calendar ID from list_calendars. Defaults to primary.",
+                    "description": "Calendar ID from list_calendars, or primary.",
                 },
             },
+            "required": ["calendar_id"],
         },
         "required_scopes": _READ,
         "scope_options": _SCOPE_OPTIONS,
@@ -839,7 +837,6 @@ CAPABILITIES = [
         "capability_id": "google_calendar.create_calendar",
         "provider": "google_calendar",
         "description": "Create a new secondary calendar owned by the user",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": _CALENDAR_FIELDS,
@@ -852,7 +849,6 @@ CAPABILITIES = [
         "capability_id": "google_calendar.update_calendar",
         "provider": "google_calendar",
         "description": "Change a calendar's title, description, location, time zone, or event labels",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -906,6 +902,7 @@ CAPABILITIES = [
                     "description": "Google only supports clearing the primary calendar.",
                 },
             },
+            "required": ["calendar_id"],
         },
         "required_scopes": _CALENDARS,
         "scope_options": _SCOPE_OPTIONS,
@@ -956,7 +953,6 @@ CAPABILITIES = [
         "capability_id": "google_calendar.subscribe_calendar",
         "provider": "google_calendar",
         "description": "Add an existing calendar to the user's calendar list",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -975,7 +971,6 @@ CAPABILITIES = [
         "capability_id": "google_calendar.update_calendar_list_entry",
         "provider": "google_calendar",
         "description": "Change how a calendar appears in the user's list (name, color, hidden, reminders)",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -995,7 +990,6 @@ CAPABILITIES = [
         "capability_id": "google_calendar.unsubscribe_calendar",
         "provider": "google_calendar",
         "description": "Remove a calendar from the user's calendar list without deleting it",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -1014,7 +1008,6 @@ CAPABILITIES = [
         "capability_id": "google_calendar.watch_calendar_list",
         "provider": "google_calendar",
         "description": "Send push notifications to a webhook when the calendar list changes",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -1039,13 +1032,12 @@ CAPABILITIES = [
         "capability_id": "google_calendar.import_event",
         "provider": "google_calendar",
         "description": "Import a private copy of an existing event by its iCalendar UID",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
                 "calendar_id": {
                     **_CALENDAR_ID_RESOLVED,
-                    "description": "Calendar ID from list_calendars. Defaults to primary.",
+                    "description": "Calendar ID from list_calendars, or primary.",
                 },
                 "ical_uid": {
                     "type": "string",
@@ -1094,7 +1086,7 @@ CAPABILITIES = [
                     "working_location_properties",
                 ),
             },
-            "required": ["ical_uid"],
+            "required": ["calendar_id", "ical_uid"],
         },
         "required_scopes": _RW,
         "scope_options": _SCOPE_OPTIONS,
@@ -1103,13 +1095,12 @@ CAPABILITIES = [
         "capability_id": "google_calendar.watch_events",
         "provider": "google_calendar",
         "description": "Send push notifications to a webhook when events on a calendar change",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
                 "calendar_id": {
                     **_CALENDAR_ID_RESOLVED,
-                    "description": "Calendar ID from list_calendars. Defaults to primary.",
+                    "description": "Calendar ID from list_calendars, or primary.",
                 },
                 **_CHANNEL,
                 "single_events": {
@@ -1122,7 +1113,7 @@ CAPABILITIES = [
                 },
                 **_EVENT_FILTERS,
             },
-            "required": ["channel_id", "address"],
+            "required": ["calendar_id", "channel_id", "address"],
         },
         "required_scopes": _READ,
         "scope_options": _SCOPE_OPTIONS,
@@ -1137,11 +1128,11 @@ CAPABILITIES = [
             "properties": {
                 "calendar_id": {
                     **_CALENDAR_ID_RESOLVED,
-                    "description": "Calendar ID from list_calendars. Defaults to primary.",
+                    "description": "Calendar ID from list_calendars, or primary.",
                 },
                 "rule_id": _RULE_ID_RESOLVED,
             },
-            "required": ["rule_id"],
+            "required": ["calendar_id", "rule_id"],
         },
         "required_scopes": _ACLS_RO,
         "scope_options": _SCOPE_OPTIONS,
@@ -1150,13 +1141,12 @@ CAPABILITIES = [
         "capability_id": "google_calendar.create_acl_rule",
         "provider": "google_calendar",
         "description": "Share a calendar with a user, group, domain, or the public",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
                 "calendar_id": {
                     **_CALENDAR_ID_RESOLVED,
-                    "description": "Calendar ID from list_calendars. Defaults to primary.",
+                    "description": "Calendar ID from list_calendars, or primary.",
                 },
                 "role": _ACL_ROLE,
                 "scope_type": {
@@ -1170,7 +1160,7 @@ CAPABILITIES = [
                 },
                 "send_notifications": _SEND_NOTIFICATIONS,
             },
-            "required": ["role", "scope_type"],
+            "required": ["calendar_id", "role", "scope_type"],
         },
         "required_scopes": _ACLS,
         "scope_options": _SCOPE_OPTIONS,
@@ -1179,19 +1169,18 @@ CAPABILITIES = [
         "capability_id": "google_calendar.update_acl_rule",
         "provider": "google_calendar",
         "description": "Change the access role on an existing calendar sharing rule",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
                 "calendar_id": {
                     **_CALENDAR_ID_RESOLVED,
-                    "description": "Calendar ID from list_calendars. Defaults to primary.",
+                    "description": "Calendar ID from list_calendars, or primary.",
                 },
                 "rule_id": _RULE_ID_RESOLVED,
                 "role": _ACL_ROLE,
                 "send_notifications": _SEND_NOTIFICATIONS,
             },
-            "required": ["rule_id", "role"],
+            "required": ["calendar_id", "rule_id", "role"],
         },
         "required_scopes": _ACLS,
         "scope_options": _SCOPE_OPTIONS,
@@ -1206,11 +1195,11 @@ CAPABILITIES = [
             "properties": {
                 "calendar_id": {
                     **_CALENDAR_ID_RESOLVED,
-                    "description": "Calendar ID from list_calendars. Defaults to primary.",
+                    "description": "Calendar ID from list_calendars, or primary.",
                 },
                 "rule_id": _RULE_ID_RESOLVED,
             },
-            "required": ["rule_id"],
+            "required": ["calendar_id", "rule_id"],
         },
         "required_scopes": _ACLS,
         "scope_options": _SCOPE_OPTIONS,
@@ -1219,13 +1208,12 @@ CAPABILITIES = [
         "capability_id": "google_calendar.watch_acl",
         "provider": "google_calendar",
         "description": "Send push notifications to a webhook when a calendar's sharing rules change",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
                 "calendar_id": {
                     **_CALENDAR_ID_RESOLVED,
-                    "description": "Calendar ID from list_calendars. Defaults to primary.",
+                    "description": "Calendar ID from list_calendars, or primary.",
                 },
                 **_CHANNEL,
                 "show_deleted": {
@@ -1233,7 +1221,7 @@ CAPABILITIES = [
                     "description": "Also report deleted rules.",
                 },
             },
-            "required": ["channel_id", "address"],
+            "required": ["calendar_id", "channel_id", "address"],
         },
         "required_scopes": _ACLS_RO,
         "scope_options": _SCOPE_OPTIONS,
@@ -1261,7 +1249,6 @@ CAPABILITIES = [
         "capability_id": "google_calendar.watch_settings",
         "provider": "google_calendar",
         "description": "Send push notifications to a webhook when user settings change",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": _CHANNEL,
@@ -1294,3 +1281,8 @@ CAPABILITIES = [
         "scope_options": _SCOPE_OPTIONS,
     },
 ]
+
+from annotations import ANNOTATIONS
+from clawband_connector import annotations as _annotations
+
+CAPABILITIES = _annotations.apply(CAPABILITIES, ANNOTATIONS)

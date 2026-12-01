@@ -1886,12 +1886,14 @@ class SentryAdapter:
         return {"file": data or {}}
 
     def _update_release_file(self, params: dict, credentials: dict) -> dict:
+        self._require(params, "project_slug")
         path = self._release_file_path(params, credentials)
         self._require(params, "name")
         data = self._request("PUT", path, credentials, json={"name": params["name"]})
         return {"file": data or {}}
 
     def _delete_release_file(self, params: dict, credentials: dict) -> dict:
+        self._require(params, "project_slug")
         self._request(
             "DELETE", self._release_file_path(params, credentials), credentials
         )

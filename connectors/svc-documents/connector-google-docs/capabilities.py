@@ -253,7 +253,6 @@ def _write_cap(
         },
         "required_scopes": _RW,
         "scope_options": _SCOPE_OPTIONS,
-        "destructive": True,
     }
 
 
@@ -1134,3 +1133,8 @@ CAPABILITIES += _READ_CAPABILITIES + _WRITE_CAPABILITIES
 
 _SCOPE_OPTIONS[0]["capabilities"] += [c["capability_id"] for c in _READ_CAPABILITIES]
 _SCOPE_OPTIONS[1]["capabilities"] += [c["capability_id"] for c in _WRITE_CAPABILITIES]
+
+from annotations import ANNOTATIONS
+from clawband_connector import annotations as _annotations
+
+CAPABILITIES = _annotations.apply(CAPABILITIES, ANNOTATIONS)

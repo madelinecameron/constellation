@@ -1375,7 +1375,6 @@ CAPABILITIES = [
         "redaction_rules": ["$.message.body", "$.message.to", "$.message.from"],
         "required_scopes": [],
         "scope_options": _SCOPE_OPTIONS,
-        "destructive": True,
     },
     {
         "capability_id": "twilio.send_whatsapp",
@@ -1447,7 +1446,6 @@ CAPABILITIES = [
         "redaction_rules": ["$.message.body", "$.message.to", "$.message.from"],
         "required_scopes": [],
         "scope_options": _SCOPE_OPTIONS,
-        "destructive": True,
     },
     {
         "capability_id": "twilio.list_messages",
@@ -1643,7 +1641,6 @@ CAPABILITIES = [
         "redaction_rules": ["$.call.to", "$.call.from"],
         "required_scopes": [],
         "scope_options": _SCOPE_OPTIONS,
-        "destructive": True,
     },
     {
         "capability_id": "twilio.list_calls",
@@ -1824,7 +1821,6 @@ CAPABILITIES = [
         "redaction_rules": [],
         "required_scopes": [],
         "scope_options": _SCOPE_OPTIONS,
-        "destructive": True,
     },
     {
         "capability_id": "twilio.update_account",
@@ -2056,7 +2052,6 @@ CAPABILITIES = [
         "redaction_rules": ["$.message.body", "$.message.to", "$.message.from"],
         "required_scopes": [],
         "scope_options": _SCOPE_OPTIONS,
-        "destructive": True,
     },
     {
         "capability_id": "twilio.get_balance",
@@ -2202,7 +2197,6 @@ CAPABILITIES = [
         ],
         "required_scopes": [],
         "scope_options": _SCOPE_OPTIONS,
-        "destructive": True,
     },
     {
         "capability_id": "twilio.update_address",
@@ -2268,7 +2262,6 @@ CAPABILITIES = [
         ],
         "required_scopes": [],
         "scope_options": _SCOPE_OPTIONS,
-        "destructive": True,
     },
     {
         "capability_id": "twilio.delete_address",
@@ -2459,7 +2452,6 @@ CAPABILITIES = [
         "redaction_rules": [],
         "required_scopes": [],
         "scope_options": _SCOPE_OPTIONS,
-        "destructive": True,
     },
     {
         "capability_id": "twilio.update_application",
@@ -2567,7 +2559,6 @@ CAPABILITIES = [
         "redaction_rules": [],
         "required_scopes": [],
         "scope_options": _SCOPE_OPTIONS,
-        "destructive": True,
     },
     {
         "capability_id": "twilio.delete_application",
@@ -2755,7 +2746,6 @@ CAPABILITIES = [
         ],
         "required_scopes": [],
         "scope_options": _SCOPE_OPTIONS,
-        "destructive": True,
     },
     {
         "capability_id": "twilio.delete_connect_app",
@@ -3267,7 +3257,6 @@ CAPABILITIES = [
         ],
         "required_scopes": [],
         "scope_options": _SCOPE_OPTIONS,
-        "destructive": True,
     },
     {
         "capability_id": "twilio.remove_phone_number_add_on",
@@ -3477,7 +3466,6 @@ CAPABILITIES = [
         "redaction_rules": [],
         "required_scopes": [],
         "scope_options": _SCOPE_OPTIONS,
-        "destructive": True,
     },
     {
         "capability_id": "twilio.list_outgoing_caller_ids",
@@ -3560,7 +3548,6 @@ CAPABILITIES = [
         ],
         "required_scopes": [],
         "scope_options": _SCOPE_OPTIONS,
-        "destructive": True,
     },
     {
         "capability_id": "twilio.delete_outgoing_caller_id",
@@ -3632,7 +3619,6 @@ CAPABILITIES = [
         ],
         "required_scopes": [],
         "scope_options": _SCOPE_OPTIONS,
-        "destructive": True,
     },
     {
         "capability_id": "twilio.delete_message",
@@ -3688,7 +3674,6 @@ CAPABILITIES = [
         "redaction_rules": [],
         "required_scopes": [],
         "scope_options": _SCOPE_OPTIONS,
-        "destructive": True,
     },
     {
         "capability_id": "twilio.list_message_media",
@@ -4091,7 +4076,6 @@ CAPABILITIES = [
         "redaction_rules": [],
         "required_scopes": [],
         "scope_options": _SCOPE_OPTIONS,
-        "destructive": True,
     },
     {
         "capability_id": "twilio.get_call_recording",
@@ -4171,7 +4155,6 @@ CAPABILITIES = [
         "redaction_rules": [],
         "required_scopes": [],
         "scope_options": _SCOPE_OPTIONS,
-        "destructive": True,
     },
     {
         "capability_id": "twilio.delete_call_recording",
@@ -4487,7 +4470,6 @@ CAPABILITIES = [
         "redaction_rules": [],
         "required_scopes": [],
         "scope_options": _SCOPE_OPTIONS,
-        "destructive": True,
     },
     {
         "capability_id": "twilio.stop_call_transcription",
@@ -4524,7 +4506,6 @@ CAPABILITIES = [
         "redaction_rules": [],
         "required_scopes": [],
         "scope_options": _SCOPE_OPTIONS,
-        "destructive": True,
     },
     {
         "capability_id": "twilio.start_call_siprec",
@@ -4584,7 +4565,6 @@ CAPABILITIES = [
         "redaction_rules": [],
         "required_scopes": [],
         "scope_options": _SCOPE_OPTIONS,
-        "destructive": True,
     },
     {
         "capability_id": "twilio.stop_call_siprec",
@@ -4621,7 +4601,6 @@ CAPABILITIES = [
         "redaction_rules": [],
         "required_scopes": [],
         "scope_options": _SCOPE_OPTIONS,
-        "destructive": True,
     },
     {
         "capability_id": "twilio.start_call_stream",
@@ -4682,7 +4661,6 @@ CAPABILITIES = [
         "redaction_rules": [],
         "required_scopes": [],
         "scope_options": _SCOPE_OPTIONS,
-        "destructive": True,
     },
     {
         "capability_id": "twilio.stop_call_stream",
@@ -4719,7 +4697,6 @@ CAPABILITIES = [
         "redaction_rules": [],
         "required_scopes": [],
         "scope_options": _SCOPE_OPTIONS,
-        "destructive": True,
     },
     {
         "capability_id": "twilio.send_call_user_message",
@@ -4752,7 +4729,6 @@ CAPABILITIES = [
         "redaction_rules": [],
         "required_scopes": [],
         "scope_options": _SCOPE_OPTIONS,
-        "destructive": True,
     },
     {
         "capability_id": "twilio.create_call_message_subscription",
@@ -4793,7 +4769,6 @@ CAPABILITIES = [
         "redaction_rules": [],
         "required_scopes": [],
         "scope_options": _SCOPE_OPTIONS,
-        "destructive": True,
     },
     {
         "capability_id": "twilio.delete_call_message_subscription",
@@ -5057,7 +5032,6 @@ CAPABILITIES = [
         "redaction_rules": [],
         "required_scopes": [],
         "scope_options": _SCOPE_OPTIONS,
-        "destructive": True,
     },
     {
         "capability_id": "twilio.delete_conference_recording",
@@ -5459,7 +5433,6 @@ CAPABILITIES = [
         "redaction_rules": [],
         "required_scopes": [],
         "scope_options": _SCOPE_OPTIONS,
-        "destructive": True,
     },
     {
         "capability_id": "twilio.update_conference_participant",
@@ -5551,7 +5524,6 @@ CAPABILITIES = [
         "redaction_rules": [],
         "required_scopes": [],
         "scope_options": _SCOPE_OPTIONS,
-        "destructive": True,
     },
     {
         "capability_id": "twilio.remove_conference_participant",
@@ -5646,7 +5618,6 @@ CAPABILITIES = [
         "redaction_rules": [],
         "required_scopes": [],
         "scope_options": _SCOPE_OPTIONS,
-        "destructive": True,
     },
     {
         "capability_id": "twilio.update_queue",
@@ -5678,7 +5649,6 @@ CAPABILITIES = [
         "redaction_rules": [],
         "required_scopes": [],
         "scope_options": _SCOPE_OPTIONS,
-        "destructive": True,
     },
     {
         "capability_id": "twilio.delete_queue",
@@ -5803,7 +5773,6 @@ CAPABILITIES = [
         "redaction_rules": [],
         "required_scopes": [],
         "scope_options": _SCOPE_OPTIONS,
-        "destructive": True,
     },
     {
         "capability_id": "twilio.list_recordings",
@@ -6416,7 +6385,6 @@ CAPABILITIES = [
         ],
         "required_scopes": [],
         "scope_options": _SCOPE_OPTIONS,
-        "destructive": True,
     },
     {
         "capability_id": "twilio.delete_api_key",
@@ -6506,7 +6474,6 @@ CAPABILITIES = [
         "redaction_rules": [],
         "required_scopes": [],
         "scope_options": _SCOPE_OPTIONS,
-        "destructive": True,
     },
     {
         "capability_id": "twilio.delete_signing_key",
@@ -6659,7 +6626,6 @@ CAPABILITIES = [
         ],
         "required_scopes": [],
         "scope_options": _SCOPE_OPTIONS,
-        "destructive": True,
     },
     {
         "capability_id": "twilio.update_usage_trigger",
@@ -6701,7 +6667,6 @@ CAPABILITIES = [
         ],
         "required_scopes": [],
         "scope_options": _SCOPE_OPTIONS,
-        "destructive": True,
     },
     {
         "capability_id": "twilio.delete_usage_trigger",
@@ -6856,7 +6821,6 @@ CAPABILITIES = [
         ],
         "required_scopes": [],
         "scope_options": _SCOPE_OPTIONS,
-        "destructive": True,
     },
     {
         "capability_id": "twilio.update_sip_domain",
@@ -6948,7 +6912,6 @@ CAPABILITIES = [
         ],
         "required_scopes": [],
         "scope_options": _SCOPE_OPTIONS,
-        "destructive": True,
     },
     {
         "capability_id": "twilio.delete_sip_domain",
@@ -7031,7 +6994,6 @@ CAPABILITIES = [
         "redaction_rules": [],
         "required_scopes": [],
         "scope_options": _SCOPE_OPTIONS,
-        "destructive": True,
     },
     {
         "capability_id": "twilio.update_sip_credential_list",
@@ -7060,7 +7022,6 @@ CAPABILITIES = [
         "redaction_rules": [],
         "required_scopes": [],
         "scope_options": _SCOPE_OPTIONS,
-        "destructive": True,
     },
     {
         "capability_id": "twilio.delete_sip_credential_list",
@@ -7180,7 +7141,6 @@ CAPABILITIES = [
         ],
         "required_scopes": [],
         "scope_options": _SCOPE_OPTIONS,
-        "destructive": True,
     },
     {
         "capability_id": "twilio.update_sip_credential",
@@ -7218,7 +7178,6 @@ CAPABILITIES = [
         ],
         "required_scopes": [],
         "scope_options": _SCOPE_OPTIONS,
-        "destructive": True,
     },
     {
         "capability_id": "twilio.delete_sip_credential",
@@ -7309,7 +7268,6 @@ CAPABILITIES = [
         "redaction_rules": [],
         "required_scopes": [],
         "scope_options": _SCOPE_OPTIONS,
-        "destructive": True,
     },
     {
         "capability_id": "twilio.update_sip_ip_access_control_list",
@@ -7338,7 +7296,6 @@ CAPABILITIES = [
         "redaction_rules": [],
         "required_scopes": [],
         "scope_options": _SCOPE_OPTIONS,
-        "destructive": True,
     },
     {
         "capability_id": "twilio.delete_sip_ip_access_control_list",
@@ -7456,7 +7413,6 @@ CAPABILITIES = [
         "redaction_rules": [],
         "required_scopes": [],
         "scope_options": _SCOPE_OPTIONS,
-        "destructive": True,
     },
     {
         "capability_id": "twilio.update_sip_ip_address",
@@ -7500,7 +7456,6 @@ CAPABILITIES = [
         "redaction_rules": [],
         "required_scopes": [],
         "scope_options": _SCOPE_OPTIONS,
-        "destructive": True,
     },
     {
         "capability_id": "twilio.delete_sip_ip_address",
@@ -7617,7 +7572,6 @@ CAPABILITIES = [
         "redaction_rules": [],
         "required_scopes": [],
         "scope_options": _SCOPE_OPTIONS,
-        "destructive": True,
     },
     {
         "capability_id": "twilio.delete_sip_domain_credential_list_mapping",
@@ -7734,7 +7688,6 @@ CAPABILITIES = [
         "redaction_rules": [],
         "required_scopes": [],
         "scope_options": _SCOPE_OPTIONS,
-        "destructive": True,
     },
     {
         "capability_id": "twilio.delete_sip_domain_ip_acl_mapping",
@@ -7857,7 +7810,6 @@ CAPABILITIES = [
         ],
         "required_scopes": [],
         "scope_options": _SCOPE_OPTIONS,
-        "destructive": True,
     },
     {
         "capability_id": "twilio.delete_sip_call_auth_credential_list_mapping",
@@ -7980,7 +7932,6 @@ CAPABILITIES = [
         ],
         "required_scopes": [],
         "scope_options": _SCOPE_OPTIONS,
-        "destructive": True,
     },
     {
         "capability_id": "twilio.delete_sip_call_auth_ip_acl_mapping",
@@ -8103,7 +8054,6 @@ CAPABILITIES = [
         ],
         "required_scopes": [],
         "scope_options": _SCOPE_OPTIONS,
-        "destructive": True,
     },
     {
         "capability_id": "twilio.delete_sip_registration_auth_credential_list_mapping",
@@ -8294,7 +8244,6 @@ CAPABILITIES = [
         "redaction_rules": [],
         "required_scopes": [],
         "scope_options": _SCOPE_OPTIONS,
-        "destructive": True,
     },
     {
         "capability_id": "twilio.update_verify_service",
@@ -8422,7 +8371,6 @@ CAPABILITIES = [
         "redaction_rules": [],
         "required_scopes": [],
         "scope_options": _SCOPE_OPTIONS,
-        "destructive": True,
     },
     {
         "capability_id": "twilio.delete_verify_service",
@@ -8552,7 +8500,6 @@ CAPABILITIES = [
         ],
         "required_scopes": [],
         "scope_options": _SCOPE_OPTIONS,
-        "destructive": True,
     },
     {
         "capability_id": "twilio.get_verification",
@@ -8678,7 +8625,6 @@ CAPABILITIES = [
         ],
         "required_scopes": [],
         "scope_options": _SCOPE_OPTIONS,
-        "destructive": True,
     },
     {
         "capability_id": "twilio.list_verification_attempts",
@@ -8935,7 +8881,6 @@ CAPABILITIES = [
         "redaction_rules": [],
         "required_scopes": [],
         "scope_options": _SCOPE_OPTIONS,
-        "destructive": True,
     },
     {
         "capability_id": "twilio.update_verify_messaging_configuration",
@@ -8975,7 +8920,6 @@ CAPABILITIES = [
         "redaction_rules": [],
         "required_scopes": [],
         "scope_options": _SCOPE_OPTIONS,
-        "destructive": True,
     },
     {
         "capability_id": "twilio.delete_verify_messaging_configuration",
@@ -9096,7 +9040,6 @@ CAPABILITIES = [
         "redaction_rules": [],
         "required_scopes": [],
         "scope_options": _SCOPE_OPTIONS,
-        "destructive": True,
     },
     {
         "capability_id": "twilio.update_verify_rate_limit",
@@ -9132,7 +9075,6 @@ CAPABILITIES = [
         "redaction_rules": [],
         "required_scopes": [],
         "scope_options": _SCOPE_OPTIONS,
-        "destructive": True,
     },
     {
         "capability_id": "twilio.delete_verify_rate_limit",
@@ -9278,7 +9220,6 @@ CAPABILITIES = [
         "redaction_rules": [],
         "required_scopes": [],
         "scope_options": _SCOPE_OPTIONS,
-        "destructive": True,
     },
     {
         "capability_id": "twilio.update_verify_rate_limit_bucket",
@@ -9326,7 +9267,6 @@ CAPABILITIES = [
         "redaction_rules": [],
         "required_scopes": [],
         "scope_options": _SCOPE_OPTIONS,
-        "destructive": True,
     },
     {
         "capability_id": "twilio.delete_verify_rate_limit_bucket",
@@ -9457,7 +9397,6 @@ CAPABILITIES = [
         ],
         "required_scopes": [],
         "scope_options": _SCOPE_OPTIONS,
-        "destructive": True,
     },
     {
         "capability_id": "twilio.delete_verify_entity",
@@ -9675,7 +9614,6 @@ CAPABILITIES = [
         ],
         "required_scopes": [],
         "scope_options": _SCOPE_OPTIONS,
-        "destructive": True,
     },
     {
         "capability_id": "twilio.update_verify_factor",
@@ -9759,7 +9697,6 @@ CAPABILITIES = [
         ],
         "required_scopes": [],
         "scope_options": _SCOPE_OPTIONS,
-        "destructive": True,
     },
     {
         "capability_id": "twilio.delete_verify_factor",
@@ -9968,7 +9905,6 @@ CAPABILITIES = [
         ],
         "required_scopes": [],
         "scope_options": _SCOPE_OPTIONS,
-        "destructive": True,
     },
     {
         "capability_id": "twilio.update_verify_challenge",
@@ -10021,7 +9957,6 @@ CAPABILITIES = [
         ],
         "required_scopes": [],
         "scope_options": _SCOPE_OPTIONS,
-        "destructive": True,
     },
     {
         "capability_id": "twilio.create_verify_challenge_notification",
@@ -10067,7 +10002,6 @@ CAPABILITIES = [
         ],
         "required_scopes": [],
         "scope_options": _SCOPE_OPTIONS,
-        "destructive": True,
     },
     {
         "capability_id": "twilio.list_verify_webhooks",
@@ -10181,7 +10115,6 @@ CAPABILITIES = [
         "redaction_rules": [],
         "required_scopes": [],
         "scope_options": _SCOPE_OPTIONS,
-        "destructive": True,
     },
     {
         "capability_id": "twilio.update_verify_webhook",
@@ -10244,7 +10177,6 @@ CAPABILITIES = [
         "redaction_rules": [],
         "required_scopes": [],
         "scope_options": _SCOPE_OPTIONS,
-        "destructive": True,
     },
     {
         "capability_id": "twilio.delete_verify_webhook",
@@ -10299,7 +10231,6 @@ CAPABILITIES = [
         ],
         "required_scopes": [],
         "scope_options": _SCOPE_OPTIONS,
-        "destructive": True,
     },
     {
         "capability_id": "twilio.get_verify_safelist_number",
@@ -10383,7 +10314,6 @@ CAPABILITIES = [
         ],
         "required_scopes": [],
         "scope_options": _SCOPE_OPTIONS,
-        "destructive": True,
     },
     {
         "capability_id": "twilio.verify_verify_passkey_factor",
@@ -10438,7 +10368,6 @@ CAPABILITIES = [
         ],
         "required_scopes": [],
         "scope_options": _SCOPE_OPTIONS,
-        "destructive": True,
     },
     {
         "capability_id": "twilio.create_verify_passkey_challenge",
@@ -10475,7 +10404,6 @@ CAPABILITIES = [
         ],
         "required_scopes": [],
         "scope_options": _SCOPE_OPTIONS,
-        "destructive": True,
     },
     {
         "capability_id": "twilio.approve_verify_passkey_challenge",
@@ -10535,7 +10463,6 @@ CAPABILITIES = [
         ],
         "required_scopes": [],
         "scope_options": _SCOPE_OPTIONS,
-        "destructive": True,
     },
     {
         "capability_id": "twilio.list_messaging_services",
@@ -10650,7 +10577,6 @@ CAPABILITIES = [
         "redaction_rules": [],
         "required_scopes": [],
         "scope_options": _SCOPE_OPTIONS,
-        "destructive": True,
     },
     {
         "capability_id": "twilio.update_messaging_service",
@@ -10734,7 +10660,6 @@ CAPABILITIES = [
         "redaction_rules": [],
         "required_scopes": [],
         "scope_options": _SCOPE_OPTIONS,
-        "destructive": True,
     },
     {
         "capability_id": "twilio.delete_messaging_service",
@@ -10843,7 +10768,6 @@ CAPABILITIES = [
         "redaction_rules": [],
         "required_scopes": [],
         "scope_options": _SCOPE_OPTIONS,
-        "destructive": True,
     },
     {
         "capability_id": "twilio.remove_messaging_service_phone_number",
@@ -10960,7 +10884,6 @@ CAPABILITIES = [
         "redaction_rules": [],
         "required_scopes": [],
         "scope_options": _SCOPE_OPTIONS,
-        "destructive": True,
     },
     {
         "capability_id": "twilio.remove_messaging_service_short_code",
@@ -11077,7 +11000,6 @@ CAPABILITIES = [
         "redaction_rules": [],
         "required_scopes": [],
         "scope_options": _SCOPE_OPTIONS,
-        "destructive": True,
     },
     {
         "capability_id": "twilio.remove_messaging_service_alpha_sender",
@@ -11202,7 +11124,6 @@ CAPABILITIES = [
         "redaction_rules": [],
         "required_scopes": [],
         "scope_options": _SCOPE_OPTIONS,
-        "destructive": True,
     },
     {
         "capability_id": "twilio.remove_messaging_service_destination_alpha_sender",
@@ -11319,7 +11240,6 @@ CAPABILITIES = [
         "redaction_rules": [],
         "required_scopes": [],
         "scope_options": _SCOPE_OPTIONS,
-        "destructive": True,
     },
     {
         "capability_id": "twilio.remove_messaging_service_channel_sender",
@@ -11609,7 +11529,6 @@ CAPABILITIES = [
         "redaction_rules": [],
         "required_scopes": [],
         "scope_options": _SCOPE_OPTIONS,
-        "destructive": True,
     },
     {
         "capability_id": "twilio.delete_us_a2p_campaign",
@@ -11701,7 +11620,6 @@ CAPABILITIES = [
         "redaction_rules": [],
         "required_scopes": [],
         "scope_options": _SCOPE_OPTIONS,
-        "destructive": True,
     },
     {
         "capability_id": "twilio.list_brand_registrations",
@@ -11804,7 +11722,6 @@ CAPABILITIES = [
         "redaction_rules": [],
         "required_scopes": [],
         "scope_options": _SCOPE_OPTIONS,
-        "destructive": True,
     },
     {
         "capability_id": "twilio.create_brand_registration_otp",
@@ -11828,7 +11745,6 @@ CAPABILITIES = [
         "redaction_rules": [],
         "required_scopes": [],
         "scope_options": _SCOPE_OPTIONS,
-        "destructive": True,
     },
     {
         "capability_id": "twilio.list_brand_vettings",
@@ -11929,7 +11845,6 @@ CAPABILITIES = [
         "redaction_rules": [],
         "required_scopes": [],
         "scope_options": _SCOPE_OPTIONS,
-        "destructive": True,
     },
     {
         "capability_id": "twilio.list_tollfree_verifications",
@@ -12234,7 +12149,6 @@ CAPABILITIES = [
         "redaction_rules": [],
         "required_scopes": [],
         "scope_options": _SCOPE_OPTIONS,
-        "destructive": True,
     },
     {
         "capability_id": "twilio.update_tollfree_verification",
@@ -12462,7 +12376,6 @@ CAPABILITIES = [
         "redaction_rules": [],
         "required_scopes": [],
         "scope_options": _SCOPE_OPTIONS,
-        "destructive": True,
     },
     {
         "capability_id": "twilio.delete_tollfree_verification",
@@ -12560,7 +12473,6 @@ CAPABILITIES = [
         "redaction_rules": [],
         "required_scopes": [],
         "scope_options": _SCOPE_OPTIONS,
-        "destructive": True,
     },
     {
         "capability_id": "twilio.get_messaging_service_domain_config",
@@ -12649,7 +12561,6 @@ CAPABILITIES = [
         "redaction_rules": [],
         "required_scopes": [],
         "scope_options": _SCOPE_OPTIONS,
-        "destructive": True,
     },
     {
         "capability_id": "twilio.delete_link_shortening_domain_cert",
@@ -12691,7 +12602,6 @@ CAPABILITIES = [
         "redaction_rules": [],
         "required_scopes": [],
         "scope_options": _SCOPE_OPTIONS,
-        "destructive": True,
     },
     {
         "capability_id": "twilio.add_link_shortening_messaging_service",
@@ -12720,7 +12630,6 @@ CAPABILITIES = [
         "redaction_rules": [],
         "required_scopes": [],
         "scope_options": _SCOPE_OPTIONS,
-        "destructive": True,
     },
     {
         "capability_id": "twilio.remove_link_shortening_messaging_service",
@@ -12793,7 +12702,6 @@ CAPABILITIES = [
         "redaction_rules": [],
         "required_scopes": [],
         "scope_options": _SCOPE_OPTIONS,
-        "destructive": True,
     },
     {
         "capability_id": "twilio.get_lookup_rate_limits",
@@ -12872,7 +12780,6 @@ CAPABILITIES = [
         "redaction_rules": [],
         "required_scopes": [],
         "scope_options": _SCOPE_OPTIONS,
-        "destructive": True,
     },
     {
         "capability_id": "twilio.delete_lookup_field_rate_limit",
@@ -12971,7 +12878,6 @@ CAPABILITIES = [
         "redaction_rules": [],
         "required_scopes": [],
         "scope_options": _SCOPE_OPTIONS,
-        "destructive": True,
     },
     {
         "capability_id": "twilio.update_lookup_override",
@@ -13019,7 +12925,6 @@ CAPABILITIES = [
         "redaction_rules": [],
         "required_scopes": [],
         "scope_options": _SCOPE_OPTIONS,
-        "destructive": True,
     },
     {
         "capability_id": "twilio.delete_lookup_override",
@@ -13383,7 +13288,6 @@ CAPABILITIES = [
         ],
         "required_scopes": [],
         "scope_options": _SCOPE_OPTIONS,
-        "destructive": True,
     },
     {
         "capability_id": "twilio.create_accounts_bulk_contacts",
@@ -13409,7 +13313,6 @@ CAPABILITIES = [
         ],
         "required_scopes": [],
         "scope_options": _SCOPE_OPTIONS,
-        "destructive": True,
     },
     {
         "capability_id": "twilio.list_accounts_credential_aws",
@@ -13457,7 +13360,6 @@ CAPABILITIES = [
         ],
         "required_scopes": [],
         "scope_options": _SCOPE_OPTIONS,
-        "destructive": True,
     },
     {
         "capability_id": "twilio.get_accounts_credential_aws",
@@ -13512,7 +13414,6 @@ CAPABILITIES = [
         ],
         "required_scopes": [],
         "scope_options": _SCOPE_OPTIONS,
-        "destructive": True,
     },
     {
         "capability_id": "twilio.delete_accounts_credential_aws",
@@ -13584,7 +13485,6 @@ CAPABILITIES = [
         ],
         "required_scopes": [],
         "scope_options": _SCOPE_OPTIONS,
-        "destructive": True,
     },
     {
         "capability_id": "twilio.get_accounts_credential_public_key",
@@ -13639,7 +13539,6 @@ CAPABILITIES = [
         ],
         "required_scopes": [],
         "scope_options": _SCOPE_OPTIONS,
-        "destructive": True,
     },
     {
         "capability_id": "twilio.delete_accounts_credential_public_key",
@@ -13704,7 +13603,6 @@ CAPABILITIES = [
         "redaction_rules": [],
         "required_scopes": [],
         "scope_options": _SCOPE_OPTIONS,
-        "destructive": True,
     },
     {
         "capability_id": "twilio.get_accounts_safelist",
@@ -13746,7 +13644,6 @@ CAPABILITIES = [
         ],
         "required_scopes": [],
         "scope_options": _SCOPE_OPTIONS,
-        "destructive": True,
     },
     {
         "capability_id": "twilio.delete_accounts_safelist",
@@ -13892,7 +13789,6 @@ CAPABILITIES = [
         "redaction_rules": [],
         "required_scopes": [],
         "scope_options": _SCOPE_OPTIONS,
-        "destructive": True,
     },
     {
         "capability_id": "twilio.list_bulk_export_custom_jobs",
@@ -13962,7 +13858,6 @@ CAPABILITIES = [
         "redaction_rules": [],
         "required_scopes": [],
         "scope_options": _SCOPE_OPTIONS,
-        "destructive": True,
     },
     {
         "capability_id": "twilio.get_bulk_export_job",
@@ -14044,7 +13939,6 @@ CAPABILITIES = [
         "redaction_rules": [],
         "required_scopes": [],
         "scope_options": _SCOPE_OPTIONS,
-        "destructive": True,
     },
     {
         "capability_id": "twilio.get_content_approvals",
@@ -14122,7 +14016,6 @@ CAPABILITIES = [
         "redaction_rules": [],
         "required_scopes": [],
         "scope_options": _SCOPE_OPTIONS,
-        "destructive": True,
     },
     {
         "capability_id": "twilio.delete_content",
@@ -14177,7 +14070,6 @@ CAPABILITIES = [
         "redaction_rules": [],
         "required_scopes": [],
         "scope_options": _SCOPE_OPTIONS,
-        "destructive": True,
     },
     {
         "capability_id": "twilio.list_legacy_contents",
@@ -14354,7 +14246,6 @@ CAPABILITIES = [
         "redaction_rules": [],
         "required_scopes": [],
         "scope_options": _SCOPE_OPTIONS,
-        "destructive": True,
     },
     {
         "capability_id": "twilio.list_conversations_configuration_addresses",
@@ -14470,7 +14361,6 @@ CAPABILITIES = [
         ],
         "required_scopes": [],
         "scope_options": _SCOPE_OPTIONS,
-        "destructive": True,
     },
     {
         "capability_id": "twilio.get_conversations_configuration_address",
@@ -14569,7 +14459,6 @@ CAPABILITIES = [
         ],
         "required_scopes": [],
         "scope_options": _SCOPE_OPTIONS,
-        "destructive": True,
     },
     {
         "capability_id": "twilio.delete_conversations_configuration_address",
@@ -14646,7 +14535,6 @@ CAPABILITIES = [
         "redaction_rules": [],
         "required_scopes": [],
         "scope_options": _SCOPE_OPTIONS,
-        "destructive": True,
     },
     {
         "capability_id": "twilio.list_conversations",
@@ -14763,7 +14651,6 @@ CAPABILITIES = [
         ],
         "required_scopes": [],
         "scope_options": _SCOPE_OPTIONS,
-        "destructive": True,
     },
     {
         "capability_id": "twilio.get_conversation",
@@ -15015,7 +14902,6 @@ CAPABILITIES = [
         ],
         "required_scopes": [],
         "scope_options": _SCOPE_OPTIONS,
-        "destructive": True,
     },
     {
         "capability_id": "twilio.get_conversation_message",
@@ -15116,7 +15002,6 @@ CAPABILITIES = [
         ],
         "required_scopes": [],
         "scope_options": _SCOPE_OPTIONS,
-        "destructive": True,
     },
     {
         "capability_id": "twilio.delete_conversation_message",
@@ -15327,7 +15212,6 @@ CAPABILITIES = [
         ],
         "required_scopes": [],
         "scope_options": _SCOPE_OPTIONS,
-        "destructive": True,
     },
     {
         "capability_id": "twilio.get_conversation_participant",
@@ -15438,7 +15322,6 @@ CAPABILITIES = [
         ],
         "required_scopes": [],
         "scope_options": _SCOPE_OPTIONS,
-        "destructive": True,
     },
     {
         "capability_id": "twilio.delete_conversation_participant",
@@ -15572,7 +15455,6 @@ CAPABILITIES = [
         "redaction_rules": [],
         "required_scopes": [],
         "scope_options": _SCOPE_OPTIONS,
-        "destructive": True,
     },
     {
         "capability_id": "twilio.get_conversation_scoped_webhook",
@@ -15665,7 +15547,6 @@ CAPABILITIES = [
         "redaction_rules": [],
         "required_scopes": [],
         "scope_options": _SCOPE_OPTIONS,
-        "destructive": True,
     },
     {
         "capability_id": "twilio.delete_conversation_scoped_webhook",
@@ -15779,7 +15660,6 @@ CAPABILITIES = [
         ],
         "required_scopes": [],
         "scope_options": _SCOPE_OPTIONS,
-        "destructive": True,
     },
     {
         "capability_id": "twilio.list_conversations_credentials",
@@ -15853,7 +15733,6 @@ CAPABILITIES = [
         ],
         "required_scopes": [],
         "scope_options": _SCOPE_OPTIONS,
-        "destructive": True,
     },
     {
         "capability_id": "twilio.get_conversations_credential",
@@ -15937,7 +15816,6 @@ CAPABILITIES = [
         ],
         "required_scopes": [],
         "scope_options": _SCOPE_OPTIONS,
-        "destructive": True,
     },
     {
         "capability_id": "twilio.delete_conversations_credential",
@@ -16057,7 +15935,6 @@ CAPABILITIES = [
         ],
         "required_scopes": [],
         "scope_options": _SCOPE_OPTIONS,
-        "destructive": True,
     },
     {
         "capability_id": "twilio.get_conversations_role",
@@ -16116,7 +15993,6 @@ CAPABILITIES = [
         ],
         "required_scopes": [],
         "scope_options": _SCOPE_OPTIONS,
-        "destructive": True,
     },
     {
         "capability_id": "twilio.delete_conversations_role",
@@ -16185,7 +16061,6 @@ CAPABILITIES = [
         ],
         "required_scopes": [],
         "scope_options": _SCOPE_OPTIONS,
-        "destructive": True,
     },
     {
         "capability_id": "twilio.get_conversations_service",
@@ -16416,7 +16291,6 @@ CAPABILITIES = [
         "redaction_rules": [],
         "required_scopes": [],
         "scope_options": _SCOPE_OPTIONS,
-        "destructive": True,
     },
     {
         "capability_id": "twilio.list_conversations_service_conversations",
@@ -16553,7 +16427,6 @@ CAPABILITIES = [
         ],
         "required_scopes": [],
         "scope_options": _SCOPE_OPTIONS,
-        "destructive": True,
     },
     {
         "capability_id": "twilio.get_conversations_service_conversation",
@@ -16845,7 +16718,6 @@ CAPABILITIES = [
         ],
         "required_scopes": [],
         "scope_options": _SCOPE_OPTIONS,
-        "destructive": True,
     },
     {
         "capability_id": "twilio.get_conversations_service_conversation_message",
@@ -16962,7 +16834,6 @@ CAPABILITIES = [
         ],
         "required_scopes": [],
         "scope_options": _SCOPE_OPTIONS,
-        "destructive": True,
     },
     {
         "capability_id": "twilio.delete_conversations_service_conversation_message",
@@ -17213,7 +17084,6 @@ CAPABILITIES = [
         ],
         "required_scopes": [],
         "scope_options": _SCOPE_OPTIONS,
-        "destructive": True,
     },
     {
         "capability_id": "twilio.get_conversations_service_conversation_participant",
@@ -17340,7 +17210,6 @@ CAPABILITIES = [
         ],
         "required_scopes": [],
         "scope_options": _SCOPE_OPTIONS,
-        "destructive": True,
     },
     {
         "capability_id": "twilio.delete_conversations_service_conversation_participant",
@@ -17498,7 +17367,6 @@ CAPABILITIES = [
         "redaction_rules": [],
         "required_scopes": [],
         "scope_options": _SCOPE_OPTIONS,
-        "destructive": True,
     },
     {
         "capability_id": "twilio.get_conversations_service_conversation_scoped_webhook",
@@ -17607,7 +17475,6 @@ CAPABILITIES = [
         "redaction_rules": [],
         "required_scopes": [],
         "scope_options": _SCOPE_OPTIONS,
-        "destructive": True,
     },
     {
         "capability_id": "twilio.delete_conversations_service_conversation_scoped_webhook",
@@ -17739,7 +17606,6 @@ CAPABILITIES = [
         ],
         "required_scopes": [],
         "scope_options": _SCOPE_OPTIONS,
-        "destructive": True,
     },
     {
         "capability_id": "twilio.get_conversations_service_notification",
@@ -17838,7 +17704,6 @@ CAPABILITIES = [
         "redaction_rules": [],
         "required_scopes": [],
         "scope_options": _SCOPE_OPTIONS,
-        "destructive": True,
     },
     {
         "capability_id": "twilio.list_conversations_service_participant_conversations",
@@ -17962,7 +17827,6 @@ CAPABILITIES = [
         ],
         "required_scopes": [],
         "scope_options": _SCOPE_OPTIONS,
-        "destructive": True,
     },
     {
         "capability_id": "twilio.get_conversations_service_role",
@@ -18037,7 +17901,6 @@ CAPABILITIES = [
         ],
         "required_scopes": [],
         "scope_options": _SCOPE_OPTIONS,
-        "destructive": True,
     },
     {
         "capability_id": "twilio.delete_conversations_service_role",
@@ -18152,7 +18015,6 @@ CAPABILITIES = [
         ],
         "required_scopes": [],
         "scope_options": _SCOPE_OPTIONS,
-        "destructive": True,
     },
     {
         "capability_id": "twilio.get_conversations_service_user",
@@ -18239,7 +18101,6 @@ CAPABILITIES = [
         ],
         "required_scopes": [],
         "scope_options": _SCOPE_OPTIONS,
-        "destructive": True,
     },
     {
         "capability_id": "twilio.delete_conversations_service_user",
@@ -18378,7 +18239,6 @@ CAPABILITIES = [
         ],
         "required_scopes": [],
         "scope_options": _SCOPE_OPTIONS,
-        "destructive": True,
     },
     {
         "capability_id": "twilio.delete_conversations_service_user_conversation",
@@ -18526,7 +18386,6 @@ CAPABILITIES = [
         "redaction_rules": [],
         "required_scopes": [],
         "scope_options": _SCOPE_OPTIONS,
-        "destructive": True,
     },
     {
         "capability_id": "twilio.list_conversations_users",
@@ -18591,7 +18450,6 @@ CAPABILITIES = [
         ],
         "required_scopes": [],
         "scope_options": _SCOPE_OPTIONS,
-        "destructive": True,
     },
     {
         "capability_id": "twilio.get_conversations_user",
@@ -18662,7 +18520,6 @@ CAPABILITIES = [
         ],
         "required_scopes": [],
         "scope_options": _SCOPE_OPTIONS,
-        "destructive": True,
     },
     {
         "capability_id": "twilio.delete_conversations_user",
@@ -18777,7 +18634,6 @@ CAPABILITIES = [
         ],
         "required_scopes": [],
         "scope_options": _SCOPE_OPTIONS,
-        "destructive": True,
     },
     {
         "capability_id": "twilio.delete_conversations_user_conversation",
@@ -19016,7 +18872,6 @@ CAPABILITIES = [
         "redaction_rules": [],
         "required_scopes": [],
         "scope_options": _SCOPE_OPTIONS,
-        "destructive": True,
     },
     {
         "capability_id": "twilio.delete_events_sink",
@@ -19100,7 +18955,6 @@ CAPABILITIES = [
         "redaction_rules": [],
         "required_scopes": [],
         "scope_options": _SCOPE_OPTIONS,
-        "destructive": True,
     },
     {
         "capability_id": "twilio.create_events_sink_test",
@@ -19124,7 +18978,6 @@ CAPABILITIES = [
         "redaction_rules": [],
         "required_scopes": [],
         "scope_options": _SCOPE_OPTIONS,
-        "destructive": True,
     },
     {
         "capability_id": "twilio.create_events_sink_validate",
@@ -19153,7 +19006,6 @@ CAPABILITIES = [
         "redaction_rules": [],
         "required_scopes": [],
         "scope_options": _SCOPE_OPTIONS,
-        "destructive": True,
     },
     {
         "capability_id": "twilio.list_events_subscribed_events",
@@ -19211,7 +19063,6 @@ CAPABILITIES = [
         "redaction_rules": [],
         "required_scopes": [],
         "scope_options": _SCOPE_OPTIONS,
-        "destructive": True,
     },
     {
         "capability_id": "twilio.get_events_subscribed_event",
@@ -19278,7 +19129,6 @@ CAPABILITIES = [
         "redaction_rules": [],
         "required_scopes": [],
         "scope_options": _SCOPE_OPTIONS,
-        "destructive": True,
     },
     {
         "capability_id": "twilio.delete_events_subscribed_event",
@@ -19363,7 +19213,6 @@ CAPABILITIES = [
         "redaction_rules": [],
         "required_scopes": [],
         "scope_options": _SCOPE_OPTIONS,
-        "destructive": True,
     },
     {
         "capability_id": "twilio.get_events_subscription",
@@ -19414,7 +19263,6 @@ CAPABILITIES = [
         "redaction_rules": [],
         "required_scopes": [],
         "scope_options": _SCOPE_OPTIONS,
-        "destructive": True,
     },
     {
         "capability_id": "twilio.delete_events_subscription",
@@ -19516,7 +19364,6 @@ CAPABILITIES = [
         "redaction_rules": [],
         "required_scopes": [],
         "scope_options": _SCOPE_OPTIONS,
-        "destructive": True,
     },
     {
         "capability_id": "twilio.get_flex_channel",
@@ -19601,7 +19448,6 @@ CAPABILITIES = [
         "redaction_rules": [],
         "required_scopes": [],
         "scope_options": _SCOPE_OPTIONS,
-        "destructive": True,
     },
     {
         "capability_id": "twilio.list_flex_configured_plugins",
@@ -19789,7 +19635,6 @@ CAPABILITIES = [
         ],
         "required_scopes": [],
         "scope_options": _SCOPE_OPTIONS,
-        "destructive": True,
     },
     {
         "capability_id": "twilio.get_flex_flow",
@@ -19924,7 +19769,6 @@ CAPABILITIES = [
         ],
         "required_scopes": [],
         "scope_options": _SCOPE_OPTIONS,
-        "destructive": True,
     },
     {
         "capability_id": "twilio.delete_flex_flow",
@@ -20033,7 +19877,6 @@ CAPABILITIES = [
         "redaction_rules": [],
         "required_scopes": [],
         "scope_options": _SCOPE_OPTIONS,
-        "destructive": True,
     },
     {
         "capability_id": "twilio.update_flex_insights_assessments",
@@ -20072,7 +19915,6 @@ CAPABILITIES = [
         "redaction_rules": [],
         "required_scopes": [],
         "scope_options": _SCOPE_OPTIONS,
-        "destructive": True,
     },
     {
         "capability_id": "twilio.list_flex_insights_assessments_comments",
@@ -20141,7 +19983,6 @@ CAPABILITIES = [
         "redaction_rules": [],
         "required_scopes": [],
         "scope_options": _SCOPE_OPTIONS,
-        "destructive": True,
     },
     {
         "capability_id": "twilio.list_flex_insights_conversations",
@@ -20215,7 +20056,6 @@ CAPABILITIES = [
         "redaction_rules": [],
         "required_scopes": [],
         "scope_options": _SCOPE_OPTIONS,
-        "destructive": True,
     },
     {
         "capability_id": "twilio.get_flex_insights_questionnaires",
@@ -20282,7 +20122,6 @@ CAPABILITIES = [
         "redaction_rules": [],
         "required_scopes": [],
         "scope_options": _SCOPE_OPTIONS,
-        "destructive": True,
     },
     {
         "capability_id": "twilio.delete_flex_insights_questionnaires",
@@ -20342,7 +20181,6 @@ CAPABILITIES = [
         "redaction_rules": [],
         "required_scopes": [],
         "scope_options": _SCOPE_OPTIONS,
-        "destructive": True,
     },
     {
         "capability_id": "twilio.update_flex_insights_questionnaires_category",
@@ -20371,7 +20209,6 @@ CAPABILITIES = [
         "redaction_rules": [],
         "required_scopes": [],
         "scope_options": _SCOPE_OPTIONS,
-        "destructive": True,
     },
     {
         "capability_id": "twilio.delete_flex_insights_questionnaires_category",
@@ -20457,7 +20294,6 @@ CAPABILITIES = [
         "redaction_rules": [],
         "required_scopes": [],
         "scope_options": _SCOPE_OPTIONS,
-        "destructive": True,
     },
     {
         "capability_id": "twilio.update_flex_insights_questionnaires_question",
@@ -20502,7 +20338,6 @@ CAPABILITIES = [
         "redaction_rules": [],
         "required_scopes": [],
         "scope_options": _SCOPE_OPTIONS,
-        "destructive": True,
     },
     {
         "capability_id": "twilio.delete_flex_insights_questionnaires_question",
@@ -20565,7 +20400,6 @@ CAPABILITIES = [
         "redaction_rules": [],
         "required_scopes": [],
         "scope_options": _SCOPE_OPTIONS,
-        "destructive": True,
     },
     {
         "capability_id": "twilio.get_flex_insights_settings_answersets",
@@ -20646,7 +20480,6 @@ CAPABILITIES = [
         "redaction_rules": [],
         "required_scopes": [],
         "scope_options": _SCOPE_OPTIONS,
-        "destructive": True,
     },
     {
         "capability_id": "twilio.create_flex_interaction",
@@ -20679,7 +20512,6 @@ CAPABILITIES = [
         "redaction_rules": [],
         "required_scopes": [],
         "scope_options": _SCOPE_OPTIONS,
-        "destructive": True,
     },
     {
         "capability_id": "twilio.get_flex_interaction_channel",
@@ -20835,7 +20667,6 @@ CAPABILITIES = [
         "redaction_rules": [],
         "required_scopes": [],
         "scope_options": _SCOPE_OPTIONS,
-        "destructive": True,
     },
     {
         "capability_id": "twilio.list_flex_interaction_channel_participants",
@@ -20915,7 +20746,6 @@ CAPABILITIES = [
         "redaction_rules": [],
         "required_scopes": [],
         "scope_options": _SCOPE_OPTIONS,
-        "destructive": True,
     },
     {
         "capability_id": "twilio.update_flex_interaction_channel_participant",
@@ -20995,7 +20825,6 @@ CAPABILITIES = [
         "redaction_rules": [],
         "required_scopes": [],
         "scope_options": _SCOPE_OPTIONS,
-        "destructive": True,
     },
     {
         "capability_id": "twilio.get_flex_interaction_transfer",
@@ -21067,7 +20896,6 @@ CAPABILITIES = [
         "redaction_rules": [],
         "required_scopes": [],
         "scope_options": _SCOPE_OPTIONS,
-        "destructive": True,
     },
     {
         "capability_id": "twilio.list_flex_plugins",
@@ -21119,7 +20947,6 @@ CAPABILITIES = [
         ],
         "required_scopes": [],
         "scope_options": _SCOPE_OPTIONS,
-        "destructive": True,
     },
     {
         "capability_id": "twilio.get_flex_plugin",
@@ -21182,7 +21009,6 @@ CAPABILITIES = [
         ],
         "required_scopes": [],
         "scope_options": _SCOPE_OPTIONS,
-        "destructive": True,
     },
     {
         "capability_id": "twilio.update_flex_plugin_archive",
@@ -21261,7 +21087,6 @@ CAPABILITIES = [
         ],
         "required_scopes": [],
         "scope_options": _SCOPE_OPTIONS,
-        "destructive": True,
     },
     {
         "capability_id": "twilio.get_flex_plugin_configuration",
@@ -21348,7 +21173,6 @@ CAPABILITIES = [
         "redaction_rules": [],
         "required_scopes": [],
         "scope_options": _SCOPE_OPTIONS,
-        "destructive": True,
     },
     {
         "capability_id": "twilio.get_flex_plugin_release",
@@ -21452,7 +21276,6 @@ CAPABILITIES = [
         ],
         "required_scopes": [],
         "scope_options": _SCOPE_OPTIONS,
-        "destructive": True,
     },
     {
         "capability_id": "twilio.get_flex_plugin_version",
@@ -21595,7 +21418,6 @@ CAPABILITIES = [
         "redaction_rules": [],
         "required_scopes": [],
         "scope_options": _SCOPE_OPTIONS,
-        "destructive": True,
     },
     {
         "capability_id": "twilio.get_flex_web_channel",
@@ -21653,7 +21475,6 @@ CAPABILITIES = [
         "redaction_rules": [],
         "required_scopes": [],
         "scope_options": _SCOPE_OPTIONS,
-        "destructive": True,
     },
     {
         "capability_id": "twilio.delete_flex_web_channel",
@@ -21740,7 +21561,6 @@ CAPABILITIES = [
         "redaction_rules": [],
         "required_scopes": [],
         "scope_options": _SCOPE_OPTIONS,
-        "destructive": True,
     },
     {
         "capability_id": "twilio.create_flex_webchat",
@@ -21782,7 +21602,6 @@ CAPABILITIES = [
         ],
         "required_scopes": [],
         "scope_options": _SCOPE_OPTIONS,
-        "destructive": True,
     },
     {
         "capability_id": "twilio.list_iam_keys",
@@ -21863,7 +21682,6 @@ CAPABILITIES = [
         ],
         "required_scopes": [],
         "scope_options": _SCOPE_OPTIONS,
-        "destructive": True,
     },
     {
         "capability_id": "twilio.delete_iam_key",
@@ -21955,7 +21773,6 @@ CAPABILITIES = [
         "redaction_rules": [],
         "required_scopes": [],
         "scope_options": _SCOPE_OPTIONS,
-        "destructive": True,
     },
     {
         "capability_id": "twilio.delete_iam_oauth_app",
@@ -22019,7 +21836,6 @@ CAPABILITIES = [
         "redaction_rules": [],
         "required_scopes": [],
         "scope_options": _SCOPE_OPTIONS,
-        "destructive": True,
     },
     {
         "capability_id": "twilio.get_insights_annotation",
@@ -22107,7 +21923,6 @@ CAPABILITIES = [
         "redaction_rules": [],
         "required_scopes": [],
         "scope_options": _SCOPE_OPTIONS,
-        "destructive": True,
     },
     {
         "capability_id": "twilio.get_insights_call",
@@ -22755,7 +22570,6 @@ CAPABILITIES = [
         "redaction_rules": [],
         "required_scopes": [],
         "scope_options": _SCOPE_OPTIONS,
-        "destructive": True,
     },
     {
         "capability_id": "twilio.get_insights_account_report",
@@ -22806,7 +22620,6 @@ CAPABILITIES = [
         "redaction_rules": [],
         "required_scopes": [],
         "scope_options": _SCOPE_OPTIONS,
-        "destructive": True,
     },
     {
         "capability_id": "twilio.list_insights_inbound_phone_numbers_reports",
@@ -22861,7 +22674,6 @@ CAPABILITIES = [
         "redaction_rules": [],
         "required_scopes": [],
         "scope_options": _SCOPE_OPTIONS,
-        "destructive": True,
     },
     {
         "capability_id": "twilio.list_insights_outbound_phone_numbers_reports",
@@ -22947,7 +22759,6 @@ CAPABILITIES = [
         "redaction_rules": [],
         "required_scopes": [],
         "scope_options": _SCOPE_OPTIONS,
-        "destructive": True,
     },
     {
         "capability_id": "twilio.get_intelligence_custom_operator",
@@ -23008,7 +22819,6 @@ CAPABILITIES = [
         "redaction_rules": [],
         "required_scopes": [],
         "scope_options": _SCOPE_OPTIONS,
-        "destructive": True,
     },
     {
         "capability_id": "twilio.delete_intelligence_custom_operator",
@@ -23199,7 +23009,6 @@ CAPABILITIES = [
         "redaction_rules": [],
         "required_scopes": [],
         "scope_options": _SCOPE_OPTIONS,
-        "destructive": True,
     },
     {
         "capability_id": "twilio.delete_intelligence_operator_attachment",
@@ -23530,7 +23339,6 @@ CAPABILITIES = [
         "redaction_rules": [],
         "required_scopes": [],
         "scope_options": _SCOPE_OPTIONS,
-        "destructive": True,
     },
     {
         "capability_id": "twilio.get_intelligence_service",
@@ -23622,7 +23430,6 @@ CAPABILITIES = [
         "redaction_rules": [],
         "required_scopes": [],
         "scope_options": _SCOPE_OPTIONS,
-        "destructive": True,
     },
     {
         "capability_id": "twilio.delete_intelligence_service",
@@ -23727,7 +23534,6 @@ CAPABILITIES = [
         "redaction_rules": [],
         "required_scopes": [],
         "scope_options": _SCOPE_OPTIONS,
-        "destructive": True,
     },
     {
         "capability_id": "twilio.get_intelligence_transcript",
@@ -23917,7 +23723,6 @@ CAPABILITIES = [
         "redaction_rules": [],
         "required_scopes": [],
         "scope_options": _SCOPE_OPTIONS,
-        "destructive": True,
     },
     {
         "capability_id": "twilio.get_marketplace_installed_add_on",
@@ -23972,7 +23777,6 @@ CAPABILITIES = [
         "redaction_rules": [],
         "required_scopes": [],
         "scope_options": _SCOPE_OPTIONS,
-        "destructive": True,
     },
     {
         "capability_id": "twilio.delete_marketplace_installed_add_on",
@@ -24089,7 +23893,6 @@ CAPABILITIES = [
         "redaction_rules": [],
         "required_scopes": [],
         "scope_options": _SCOPE_OPTIONS,
-        "destructive": True,
     },
     {
         "capability_id": "twilio.create_messaging_typing_indicator",
@@ -24118,7 +23921,6 @@ CAPABILITIES = [
         "redaction_rules": [],
         "required_scopes": [],
         "scope_options": _SCOPE_OPTIONS,
-        "destructive": True,
     },
     {
         "capability_id": "twilio.list_messaging_senders",
@@ -24177,7 +23979,6 @@ CAPABILITIES = [
         "redaction_rules": [],
         "required_scopes": [],
         "scope_options": _SCOPE_OPTIONS,
-        "destructive": True,
     },
     {
         "capability_id": "twilio.get_messaging_sender",
@@ -24240,7 +24041,6 @@ CAPABILITIES = [
         "redaction_rules": [],
         "required_scopes": [],
         "scope_options": _SCOPE_OPTIONS,
-        "destructive": True,
     },
     {
         "capability_id": "twilio.delete_messaging_sender",
@@ -24285,7 +24085,6 @@ CAPABILITIES = [
         "redaction_rules": [],
         "required_scopes": [],
         "scope_options": _SCOPE_OPTIONS,
-        "destructive": True,
     },
     {
         "capability_id": "twilio.list_monitor_alarms",
@@ -24385,7 +24184,6 @@ CAPABILITIES = [
         "redaction_rules": [],
         "required_scopes": [],
         "scope_options": _SCOPE_OPTIONS,
-        "destructive": True,
     },
     {
         "capability_id": "twilio.get_monitor_alarm",
@@ -24487,7 +24285,6 @@ CAPABILITIES = [
         "redaction_rules": [],
         "required_scopes": [],
         "scope_options": _SCOPE_OPTIONS,
-        "destructive": True,
     },
     {
         "capability_id": "twilio.delete_monitor_alarm",
@@ -24534,7 +24331,6 @@ CAPABILITIES = [
         "redaction_rules": [],
         "required_scopes": [],
         "scope_options": _SCOPE_OPTIONS,
-        "destructive": True,
     },
     {
         "capability_id": "twilio.create_numbers_bulk_eligibility",
@@ -24555,7 +24351,6 @@ CAPABILITIES = [
         "redaction_rules": [],
         "required_scopes": [],
         "scope_options": _SCOPE_OPTIONS,
-        "destructive": True,
     },
     {
         "capability_id": "twilio.get_numbers_bulk_eligibility",
@@ -24596,7 +24391,6 @@ CAPABILITIES = [
         "redaction_rules": [],
         "required_scopes": [],
         "scope_options": _SCOPE_OPTIONS,
-        "destructive": True,
     },
     {
         "capability_id": "twilio.create_numbers_porting_port_in",
@@ -24668,7 +24462,6 @@ CAPABILITIES = [
         "redaction_rules": [],
         "required_scopes": [],
         "scope_options": _SCOPE_OPTIONS,
-        "destructive": True,
     },
     {
         "capability_id": "twilio.get_numbers_porting_port_in",
@@ -24862,7 +24655,6 @@ CAPABILITIES = [
         "redaction_rules": [],
         "required_scopes": [],
         "scope_options": _SCOPE_OPTIONS,
-        "destructive": True,
     },
     {
         "capability_id": "twilio.delete_numbers_porting_webhook_configuration",
@@ -24927,7 +24719,6 @@ CAPABILITIES = [
         "redaction_rules": [],
         "required_scopes": [],
         "scope_options": _SCOPE_OPTIONS,
-        "destructive": True,
     },
     {
         "capability_id": "twilio.create_numbers_sender_id_registration",
@@ -24980,7 +24771,6 @@ CAPABILITIES = [
         "redaction_rules": [],
         "required_scopes": [],
         "scope_options": _SCOPE_OPTIONS,
-        "destructive": True,
     },
     {
         "capability_id": "twilio.create_numbers_caller_id_sms_verification",
@@ -25009,7 +24799,6 @@ CAPABILITIES = [
         "redaction_rules": [],
         "required_scopes": [],
         "scope_options": _SCOPE_OPTIONS,
-        "destructive": True,
     },
     {
         "capability_id": "twilio.check_numbers_caller_id_sms_verification",
@@ -25039,7 +24828,6 @@ CAPABILITIES = [
         "redaction_rules": [],
         "required_scopes": [],
         "scope_options": _SCOPE_OPTIONS,
-        "destructive": True,
     },
     {
         "capability_id": "twilio.create_numbers_caller_id_voice_verification",
@@ -25096,7 +24884,6 @@ CAPABILITIES = [
         "redaction_rules": [],
         "required_scopes": [],
         "scope_options": _SCOPE_OPTIONS,
-        "destructive": True,
     },
     {
         "capability_id": "twilio.get_numbers_authorization_document",
@@ -25235,7 +25022,6 @@ CAPABILITIES = [
         ],
         "required_scopes": [],
         "scope_options": _SCOPE_OPTIONS,
-        "destructive": True,
     },
     {
         "capability_id": "twilio.get_numbers_bulk_hosted_number_order",
@@ -25288,7 +25074,6 @@ CAPABILITIES = [
         ],
         "required_scopes": [],
         "scope_options": _SCOPE_OPTIONS,
-        "destructive": True,
     },
     {
         "capability_id": "twilio.list_numbers_bundles",
@@ -25429,7 +25214,6 @@ CAPABILITIES = [
         "redaction_rules": [],
         "required_scopes": [],
         "scope_options": _SCOPE_OPTIONS,
-        "destructive": True,
     },
     {
         "capability_id": "twilio.get_numbers_bundle",
@@ -25500,7 +25284,6 @@ CAPABILITIES = [
         "redaction_rules": [],
         "required_scopes": [],
         "scope_options": _SCOPE_OPTIONS,
-        "destructive": True,
     },
     {
         "capability_id": "twilio.delete_numbers_bundle",
@@ -25561,7 +25344,6 @@ CAPABILITIES = [
         "redaction_rules": [],
         "required_scopes": [],
         "scope_options": _SCOPE_OPTIONS,
-        "destructive": True,
     },
     {
         "capability_id": "twilio.list_numbers_bundle_copies",
@@ -25614,7 +25396,6 @@ CAPABILITIES = [
         "redaction_rules": [],
         "required_scopes": [],
         "scope_options": _SCOPE_OPTIONS,
-        "destructive": True,
     },
     {
         "capability_id": "twilio.list_numbers_dependent_hosted_number_orders",
@@ -25721,7 +25502,6 @@ CAPABILITIES = [
         ],
         "required_scopes": [],
         "scope_options": _SCOPE_OPTIONS,
-        "destructive": True,
     },
     {
         "capability_id": "twilio.get_numbers_end_user",
@@ -25780,7 +25560,6 @@ CAPABILITIES = [
         ],
         "required_scopes": [],
         "scope_options": _SCOPE_OPTIONS,
-        "destructive": True,
     },
     {
         "capability_id": "twilio.delete_numbers_end_user",
@@ -25891,7 +25670,6 @@ CAPABILITIES = [
         "redaction_rules": [],
         "required_scopes": [],
         "scope_options": _SCOPE_OPTIONS,
-        "destructive": True,
     },
     {
         "capability_id": "twilio.get_numbers_evaluation",
@@ -26004,7 +25782,6 @@ CAPABILITIES = [
         ],
         "required_scopes": [],
         "scope_options": _SCOPE_OPTIONS,
-        "destructive": True,
     },
     {
         "capability_id": "twilio.delete_numbers_hosted_number_order",
@@ -26190,7 +25967,6 @@ CAPABILITIES = [
         ],
         "required_scopes": [],
         "scope_options": _SCOPE_OPTIONS,
-        "destructive": True,
     },
     {
         "capability_id": "twilio.list_numbers_item_assignments",
@@ -26244,7 +26020,6 @@ CAPABILITIES = [
         "redaction_rules": [],
         "required_scopes": [],
         "scope_options": _SCOPE_OPTIONS,
-        "destructive": True,
     },
     {
         "capability_id": "twilio.get_numbers_item_assignment",
@@ -26447,7 +26222,6 @@ CAPABILITIES = [
         ],
         "required_scopes": [],
         "scope_options": _SCOPE_OPTIONS,
-        "destructive": True,
     },
     {
         "capability_id": "twilio.get_numbers_supporting_document",
@@ -26506,7 +26280,6 @@ CAPABILITIES = [
         ],
         "required_scopes": [],
         "scope_options": _SCOPE_OPTIONS,
-        "destructive": True,
     },
     {
         "capability_id": "twilio.delete_numbers_supporting_document",
@@ -26648,7 +26421,6 @@ CAPABILITIES = [
         "redaction_rules": [],
         "required_scopes": [],
         "scope_options": _SCOPE_OPTIONS,
-        "destructive": True,
     },
     {
         "capability_id": "twilio.get_numbers_short_code_application",
@@ -26787,7 +26559,6 @@ CAPABILITIES = [
         ],
         "required_scopes": [],
         "scope_options": _SCOPE_OPTIONS,
-        "destructive": True,
     },
     {
         "capability_id": "twilio.get_proxy_interaction",
@@ -26992,7 +26763,6 @@ CAPABILITIES = [
         ],
         "required_scopes": [],
         "scope_options": _SCOPE_OPTIONS,
-        "destructive": True,
     },
     {
         "capability_id": "twilio.get_proxy_message_interaction",
@@ -27208,7 +26978,6 @@ CAPABILITIES = [
         ],
         "required_scopes": [],
         "scope_options": _SCOPE_OPTIONS,
-        "destructive": True,
     },
     {
         "capability_id": "twilio.list_proxy_phone_numbers",
@@ -27269,7 +27038,6 @@ CAPABILITIES = [
         "redaction_rules": [],
         "required_scopes": [],
         "scope_options": _SCOPE_OPTIONS,
-        "destructive": True,
     },
     {
         "capability_id": "twilio.get_proxy_phone_number",
@@ -27336,7 +27104,6 @@ CAPABILITIES = [
         "redaction_rules": [],
         "required_scopes": [],
         "scope_options": _SCOPE_OPTIONS,
-        "destructive": True,
     },
     {
         "capability_id": "twilio.delete_proxy_phone_number",
@@ -27457,7 +27224,6 @@ CAPABILITIES = [
         "redaction_rules": [],
         "required_scopes": [],
         "scope_options": _SCOPE_OPTIONS,
-        "destructive": True,
     },
     {
         "capability_id": "twilio.delete_proxy_service",
@@ -27555,7 +27321,6 @@ CAPABILITIES = [
         "redaction_rules": [],
         "required_scopes": [],
         "scope_options": _SCOPE_OPTIONS,
-        "destructive": True,
     },
     {
         "capability_id": "twilio.get_proxy_session",
@@ -27637,7 +27402,6 @@ CAPABILITIES = [
         "redaction_rules": [],
         "required_scopes": [],
         "scope_options": _SCOPE_OPTIONS,
-        "destructive": True,
     },
     {
         "capability_id": "twilio.delete_proxy_session",
@@ -27757,7 +27521,6 @@ CAPABILITIES = [
         "redaction_rules": [],
         "required_scopes": [],
         "scope_options": _SCOPE_OPTIONS,
-        "destructive": True,
     },
     {
         "capability_id": "twilio.get_routes_sip_domain",
@@ -27806,7 +27569,6 @@ CAPABILITIES = [
         "redaction_rules": [],
         "required_scopes": [],
         "scope_options": _SCOPE_OPTIONS,
-        "destructive": True,
     },
     {
         "capability_id": "twilio.get_routes_trunk",
@@ -27855,7 +27617,6 @@ CAPABILITIES = [
         "redaction_rules": [],
         "required_scopes": [],
         "scope_options": _SCOPE_OPTIONS,
-        "destructive": True,
     },
     {
         "capability_id": "twilio.get_routes_phone_number",
@@ -27908,7 +27669,6 @@ CAPABILITIES = [
         "redaction_rules": [],
         "required_scopes": [],
         "scope_options": _SCOPE_OPTIONS,
-        "destructive": True,
     },
     {
         "capability_id": "twilio.get_routes_short_code",
@@ -27967,7 +27727,6 @@ CAPABILITIES = [
         "redaction_rules": [],
         "required_scopes": [],
         "scope_options": _SCOPE_OPTIONS,
-        "destructive": True,
     },
     {
         "capability_id": "twilio.list_serverless_assets",
@@ -28025,7 +27784,6 @@ CAPABILITIES = [
         ],
         "required_scopes": [],
         "scope_options": _SCOPE_OPTIONS,
-        "destructive": True,
     },
     {
         "capability_id": "twilio.get_serverless_asset",
@@ -28097,7 +27855,6 @@ CAPABILITIES = [
         ],
         "required_scopes": [],
         "scope_options": _SCOPE_OPTIONS,
-        "destructive": True,
     },
     {
         "capability_id": "twilio.delete_serverless_asset",
@@ -28276,7 +28033,6 @@ CAPABILITIES = [
         "redaction_rules": [],
         "required_scopes": [],
         "scope_options": _SCOPE_OPTIONS,
-        "destructive": True,
     },
     {
         "capability_id": "twilio.get_serverless_build",
@@ -28443,7 +28199,6 @@ CAPABILITIES = [
         "redaction_rules": [],
         "required_scopes": [],
         "scope_options": _SCOPE_OPTIONS,
-        "destructive": True,
     },
     {
         "capability_id": "twilio.get_serverless_deployment",
@@ -28548,7 +28303,6 @@ CAPABILITIES = [
         ],
         "required_scopes": [],
         "scope_options": _SCOPE_OPTIONS,
-        "destructive": True,
     },
     {
         "capability_id": "twilio.get_serverless_environment",
@@ -28673,7 +28427,6 @@ CAPABILITIES = [
         ],
         "required_scopes": [],
         "scope_options": _SCOPE_OPTIONS,
-        "destructive": True,
     },
     {
         "capability_id": "twilio.get_serverless_function",
@@ -28745,7 +28498,6 @@ CAPABILITIES = [
         ],
         "required_scopes": [],
         "scope_options": _SCOPE_OPTIONS,
-        "destructive": True,
     },
     {
         "capability_id": "twilio.delete_serverless_function",
@@ -29031,7 +28783,6 @@ CAPABILITIES = [
         ],
         "required_scopes": [],
         "scope_options": _SCOPE_OPTIONS,
-        "destructive": True,
     },
     {
         "capability_id": "twilio.get_serverless_service",
@@ -29096,7 +28847,6 @@ CAPABILITIES = [
         ],
         "required_scopes": [],
         "scope_options": _SCOPE_OPTIONS,
-        "destructive": True,
     },
     {
         "capability_id": "twilio.delete_serverless_service",
@@ -29201,7 +28951,6 @@ CAPABILITIES = [
         ],
         "required_scopes": [],
         "scope_options": _SCOPE_OPTIONS,
-        "destructive": True,
     },
     {
         "capability_id": "twilio.get_serverless_variable",
@@ -29294,7 +29043,6 @@ CAPABILITIES = [
         ],
         "required_scopes": [],
         "scope_options": _SCOPE_OPTIONS,
-        "destructive": True,
     },
     {
         "capability_id": "twilio.delete_serverless_variable",
@@ -29419,7 +29167,6 @@ CAPABILITIES = [
         ],
         "required_scopes": [],
         "scope_options": _SCOPE_OPTIONS,
-        "destructive": True,
     },
     {
         "capability_id": "twilio.get_studio_execution",
@@ -29737,7 +29484,6 @@ CAPABILITIES = [
         "redaction_rules": [],
         "required_scopes": [],
         "scope_options": _SCOPE_OPTIONS,
-        "destructive": True,
     },
     {
         "capability_id": "twilio.get_studio_flow",
@@ -29809,7 +29555,6 @@ CAPABILITIES = [
         "redaction_rules": [],
         "required_scopes": [],
         "scope_options": _SCOPE_OPTIONS,
-        "destructive": True,
     },
     {
         "capability_id": "twilio.delete_studio_flow",
@@ -29928,7 +29673,6 @@ CAPABILITIES = [
         "redaction_rules": [],
         "required_scopes": [],
         "scope_options": _SCOPE_OPTIONS,
-        "destructive": True,
     },
     {
         "capability_id": "twilio.get_studio_test_user",
@@ -30186,7 +29930,6 @@ CAPABILITIES = [
         "redaction_rules": [],
         "required_scopes": [],
         "scope_options": _SCOPE_OPTIONS,
-        "destructive": True,
     },
     {
         "capability_id": "twilio.get_supersim_fleet",
@@ -30269,7 +30012,6 @@ CAPABILITIES = [
         "redaction_rules": [],
         "required_scopes": [],
         "scope_options": _SCOPE_OPTIONS,
-        "destructive": True,
     },
     {
         "capability_id": "twilio.list_supersim_ip_commands",
@@ -30365,7 +30107,6 @@ CAPABILITIES = [
         ],
         "required_scopes": [],
         "scope_options": _SCOPE_OPTIONS,
-        "destructive": True,
     },
     {
         "capability_id": "twilio.get_supersim_ip_command",
@@ -30480,7 +30221,6 @@ CAPABILITIES = [
         "redaction_rules": [],
         "required_scopes": [],
         "scope_options": _SCOPE_OPTIONS,
-        "destructive": True,
     },
     {
         "capability_id": "twilio.get_supersim_network_access_profile",
@@ -30531,7 +30271,6 @@ CAPABILITIES = [
         "redaction_rules": [],
         "required_scopes": [],
         "scope_options": _SCOPE_OPTIONS,
-        "destructive": True,
     },
     {
         "capability_id": "twilio.list_supersim_network_access_profile_networks",
@@ -30585,7 +30324,6 @@ CAPABILITIES = [
         "redaction_rules": [],
         "required_scopes": [],
         "scope_options": _SCOPE_OPTIONS,
-        "destructive": True,
     },
     {
         "capability_id": "twilio.get_supersim_network_access_profile_network",
@@ -30741,7 +30479,6 @@ CAPABILITIES = [
         ],
         "required_scopes": [],
         "scope_options": _SCOPE_OPTIONS,
-        "destructive": True,
     },
     {
         "capability_id": "twilio.get_supersim_sim",
@@ -30930,7 +30667,6 @@ CAPABILITIES = [
         ],
         "required_scopes": [],
         "scope_options": _SCOPE_OPTIONS,
-        "destructive": True,
     },
     {
         "capability_id": "twilio.get_supersim_sms_command",
@@ -31096,7 +30832,6 @@ CAPABILITIES = [
         ],
         "required_scopes": [],
         "scope_options": _SCOPE_OPTIONS,
-        "destructive": True,
     },
     {
         "capability_id": "twilio.delete_sync_document",
@@ -31202,7 +30937,6 @@ CAPABILITIES = [
         ],
         "required_scopes": [],
         "scope_options": _SCOPE_OPTIONS,
-        "destructive": True,
     },
     {
         "capability_id": "twilio.get_sync_document_permission",
@@ -31300,7 +31034,6 @@ CAPABILITIES = [
         ],
         "required_scopes": [],
         "scope_options": _SCOPE_OPTIONS,
-        "destructive": True,
     },
     {
         "capability_id": "twilio.delete_sync_document_permission",
@@ -31459,7 +31192,6 @@ CAPABILITIES = [
         ],
         "required_scopes": [],
         "scope_options": _SCOPE_OPTIONS,
-        "destructive": True,
     },
     {
         "capability_id": "twilio.delete_sync_service",
@@ -31549,7 +31281,6 @@ CAPABILITIES = [
         ],
         "required_scopes": [],
         "scope_options": _SCOPE_OPTIONS,
-        "destructive": True,
     },
     {
         "capability_id": "twilio.create_sync_stream_message",
@@ -31588,7 +31319,6 @@ CAPABILITIES = [
         ],
         "required_scopes": [],
         "scope_options": _SCOPE_OPTIONS,
-        "destructive": True,
     },
     {
         "capability_id": "twilio.get_sync_list",
@@ -31665,7 +31395,6 @@ CAPABILITIES = [
         ],
         "required_scopes": [],
         "scope_options": _SCOPE_OPTIONS,
-        "destructive": True,
     },
     {
         "capability_id": "twilio.delete_sync_list",
@@ -31769,7 +31498,6 @@ CAPABILITIES = [
         ],
         "required_scopes": [],
         "scope_options": _SCOPE_OPTIONS,
-        "destructive": True,
     },
     {
         "capability_id": "twilio.get_sync_list_item",
@@ -31874,7 +31602,6 @@ CAPABILITIES = [
         ],
         "required_scopes": [],
         "scope_options": _SCOPE_OPTIONS,
-        "destructive": True,
     },
     {
         "capability_id": "twilio.delete_sync_list_item",
@@ -32031,7 +31758,6 @@ CAPABILITIES = [
         ],
         "required_scopes": [],
         "scope_options": _SCOPE_OPTIONS,
-        "destructive": True,
     },
     {
         "capability_id": "twilio.get_sync_list_permission",
@@ -32129,7 +31855,6 @@ CAPABILITIES = [
         ],
         "required_scopes": [],
         "scope_options": _SCOPE_OPTIONS,
-        "destructive": True,
     },
     {
         "capability_id": "twilio.delete_sync_list_permission",
@@ -32286,7 +32011,6 @@ CAPABILITIES = [
         ],
         "required_scopes": [],
         "scope_options": _SCOPE_OPTIONS,
-        "destructive": True,
     },
     {
         "capability_id": "twilio.delete_sync_map",
@@ -32390,7 +32114,6 @@ CAPABILITIES = [
         ],
         "required_scopes": [],
         "scope_options": _SCOPE_OPTIONS,
-        "destructive": True,
     },
     {
         "capability_id": "twilio.get_sync_map_item",
@@ -32497,7 +32220,6 @@ CAPABILITIES = [
         ],
         "required_scopes": [],
         "scope_options": _SCOPE_OPTIONS,
-        "destructive": True,
     },
     {
         "capability_id": "twilio.delete_sync_map_item",
@@ -32661,7 +32383,6 @@ CAPABILITIES = [
         ],
         "required_scopes": [],
         "scope_options": _SCOPE_OPTIONS,
-        "destructive": True,
     },
     {
         "capability_id": "twilio.get_sync_map_permission",
@@ -32759,7 +32480,6 @@ CAPABILITIES = [
         ],
         "required_scopes": [],
         "scope_options": _SCOPE_OPTIONS,
-        "destructive": True,
     },
     {
         "capability_id": "twilio.delete_sync_map_permission",
@@ -32912,7 +32632,6 @@ CAPABILITIES = [
         ],
         "required_scopes": [],
         "scope_options": _SCOPE_OPTIONS,
-        "destructive": True,
     },
     {
         "capability_id": "twilio.delete_sync_stream",
@@ -33012,7 +32731,6 @@ CAPABILITIES = [
         ],
         "required_scopes": [],
         "scope_options": _SCOPE_OPTIONS,
-        "destructive": True,
     },
     {
         "capability_id": "twilio.get_taskrouter_activity",
@@ -33079,7 +32797,6 @@ CAPABILITIES = [
         "redaction_rules": [],
         "required_scopes": [],
         "scope_options": _SCOPE_OPTIONS,
-        "destructive": True,
     },
     {
         "capability_id": "twilio.delete_taskrouter_activity",
@@ -33177,7 +32894,6 @@ CAPABILITIES = [
         "redaction_rules": [],
         "required_scopes": [],
         "scope_options": _SCOPE_OPTIONS,
-        "destructive": True,
     },
     {
         "capability_id": "twilio.get_taskrouter_event",
@@ -33380,7 +33096,6 @@ CAPABILITIES = [
         ],
         "required_scopes": [],
         "scope_options": _SCOPE_OPTIONS,
-        "destructive": True,
     },
     {
         "capability_id": "twilio.delete_taskrouter_task",
@@ -33548,7 +33263,6 @@ CAPABILITIES = [
         ],
         "required_scopes": [],
         "scope_options": _SCOPE_OPTIONS,
-        "destructive": True,
     },
     {
         "capability_id": "twilio.get_taskrouter_task_channel",
@@ -33619,7 +33333,6 @@ CAPABILITIES = [
         "redaction_rules": [],
         "required_scopes": [],
         "scope_options": _SCOPE_OPTIONS,
-        "destructive": True,
     },
     {
         "capability_id": "twilio.delete_taskrouter_task_channel",
@@ -33714,7 +33427,6 @@ CAPABILITIES = [
         "redaction_rules": [],
         "required_scopes": [],
         "scope_options": _SCOPE_OPTIONS,
-        "destructive": True,
     },
     {
         "capability_id": "twilio.get_taskrouter_task_queue",
@@ -33809,7 +33521,6 @@ CAPABILITIES = [
         ],
         "required_scopes": [],
         "scope_options": _SCOPE_OPTIONS,
-        "destructive": True,
     },
     {
         "capability_id": "twilio.delete_taskrouter_task_queue",
@@ -33939,7 +33650,6 @@ CAPABILITIES = [
         ],
         "required_scopes": [],
         "scope_options": _SCOPE_OPTIONS,
-        "destructive": True,
     },
     {
         "capability_id": "twilio.create_taskrouter_task_queue_bulk_real_time_statistics",
@@ -33968,7 +33678,6 @@ CAPABILITIES = [
         "redaction_rules": [],
         "required_scopes": [],
         "scope_options": _SCOPE_OPTIONS,
-        "destructive": True,
     },
     {
         "capability_id": "twilio.get_taskrouter_task_queue_cumulative_statistics",
@@ -34563,7 +34272,6 @@ CAPABILITIES = [
         "redaction_rules": [],
         "required_scopes": [],
         "scope_options": _SCOPE_OPTIONS,
-        "destructive": True,
     },
     {
         "capability_id": "twilio.list_taskrouter_workers",
@@ -34663,7 +34371,6 @@ CAPABILITIES = [
         ],
         "required_scopes": [],
         "scope_options": _SCOPE_OPTIONS,
-        "destructive": True,
     },
     {
         "capability_id": "twilio.get_taskrouter_worker",
@@ -34752,7 +34459,6 @@ CAPABILITIES = [
         ],
         "required_scopes": [],
         "scope_options": _SCOPE_OPTIONS,
-        "destructive": True,
     },
     {
         "capability_id": "twilio.delete_taskrouter_worker",
@@ -34908,7 +34614,6 @@ CAPABILITIES = [
         "redaction_rules": [],
         "required_scopes": [],
         "scope_options": _SCOPE_OPTIONS,
-        "destructive": True,
     },
     {
         "capability_id": "twilio.get_taskrouter_worker_instance_statistics",
@@ -35347,7 +35052,6 @@ CAPABILITIES = [
         "redaction_rules": [],
         "required_scopes": [],
         "scope_options": _SCOPE_OPTIONS,
-        "destructive": True,
     },
     {
         "capability_id": "twilio.get_taskrouter_worker_statistics",
@@ -35555,7 +35259,6 @@ CAPABILITIES = [
         ],
         "required_scopes": [],
         "scope_options": _SCOPE_OPTIONS,
-        "destructive": True,
     },
     {
         "capability_id": "twilio.delete_taskrouter_workflow",
@@ -35666,7 +35369,6 @@ CAPABILITIES = [
         ],
         "required_scopes": [],
         "scope_options": _SCOPE_OPTIONS,
-        "destructive": True,
     },
     {
         "capability_id": "twilio.get_taskrouter_workflow_cumulative_statistics",
@@ -35886,7 +35588,6 @@ CAPABILITIES = [
         ],
         "required_scopes": [],
         "scope_options": _SCOPE_OPTIONS,
-        "destructive": True,
     },
     {
         "capability_id": "twilio.delete_taskrouter_workspace",
@@ -35978,7 +35679,6 @@ CAPABILITIES = [
         ],
         "required_scopes": [],
         "scope_options": _SCOPE_OPTIONS,
-        "destructive": True,
     },
     {
         "capability_id": "twilio.get_taskrouter_workspace_cumulative_statistics",
@@ -36208,7 +35908,6 @@ CAPABILITIES = [
         "redaction_rules": [],
         "required_scopes": [],
         "scope_options": _SCOPE_OPTIONS,
-        "destructive": True,
     },
     {
         "capability_id": "twilio.get_trunking_ip_access_control_list",
@@ -36325,7 +36024,6 @@ CAPABILITIES = [
         "redaction_rules": [],
         "required_scopes": [],
         "scope_options": _SCOPE_OPTIONS,
-        "destructive": True,
     },
     {
         "capability_id": "twilio.get_trunking_origination_url",
@@ -36412,7 +36110,6 @@ CAPABILITIES = [
         ],
         "required_scopes": [],
         "scope_options": _SCOPE_OPTIONS,
-        "destructive": True,
     },
     {
         "capability_id": "twilio.delete_trunking_origination_url",
@@ -36522,7 +36219,6 @@ CAPABILITIES = [
         ],
         "required_scopes": [],
         "scope_options": _SCOPE_OPTIONS,
-        "destructive": True,
     },
     {
         "capability_id": "twilio.get_trunking_phone_number",
@@ -36645,7 +36341,6 @@ CAPABILITIES = [
         ],
         "required_scopes": [],
         "scope_options": _SCOPE_OPTIONS,
-        "destructive": True,
     },
     {
         "capability_id": "twilio.get_trunking_recording",
@@ -36711,7 +36406,6 @@ CAPABILITIES = [
         "redaction_rules": [],
         "required_scopes": [],
         "scope_options": _SCOPE_OPTIONS,
-        "destructive": True,
     },
     {
         "capability_id": "twilio.get_trunking_trunk",
@@ -36807,7 +36501,6 @@ CAPABILITIES = [
         ],
         "required_scopes": [],
         "scope_options": _SCOPE_OPTIONS,
-        "destructive": True,
     },
     {
         "capability_id": "twilio.delete_trunking_trunk",
@@ -36909,7 +36602,6 @@ CAPABILITIES = [
         ],
         "required_scopes": [],
         "scope_options": _SCOPE_OPTIONS,
-        "destructive": True,
     },
     {
         "capability_id": "twilio.create_trusthub_a2p_brand_registration",
@@ -37043,7 +36735,6 @@ CAPABILITIES = [
         "redaction_rules": [],
         "required_scopes": [],
         "scope_options": _SCOPE_OPTIONS,
-        "destructive": True,
     },
     {
         "capability_id": "twilio.create_trusthub_a2p_campaign_registration",
@@ -37178,7 +36869,6 @@ CAPABILITIES = [
         "redaction_rules": [],
         "required_scopes": [],
         "scope_options": _SCOPE_OPTIONS,
-        "destructive": True,
     },
     {
         "capability_id": "twilio.create_trusthub_compliance_inquiry",
@@ -37204,7 +36894,6 @@ CAPABILITIES = [
         "redaction_rules": [],
         "required_scopes": [],
         "scope_options": _SCOPE_OPTIONS,
-        "destructive": True,
     },
     {
         "capability_id": "twilio.update_trusthub_compliance_inquiry",
@@ -37234,7 +36923,6 @@ CAPABILITIES = [
         "redaction_rules": [],
         "required_scopes": [],
         "scope_options": _SCOPE_OPTIONS,
-        "destructive": True,
     },
     {
         "capability_id": "twilio.create_trusthub_compliance_registration",
@@ -37430,7 +37118,6 @@ CAPABILITIES = [
         "redaction_rules": [],
         "required_scopes": [],
         "scope_options": _SCOPE_OPTIONS,
-        "destructive": True,
     },
     {
         "capability_id": "twilio.update_trusthub_compliance_registration",
@@ -37459,7 +37146,6 @@ CAPABILITIES = [
         "redaction_rules": [],
         "required_scopes": [],
         "scope_options": _SCOPE_OPTIONS,
-        "destructive": True,
     },
     {
         "capability_id": "twilio.create_trusthub_compliance_tollfree_inquiry",
@@ -37652,7 +37338,6 @@ CAPABILITIES = [
         "redaction_rules": [],
         "required_scopes": [],
         "scope_options": _SCOPE_OPTIONS,
-        "destructive": True,
     },
     {
         "capability_id": "twilio.list_trusthub_customer_profiles",
@@ -37721,7 +37406,6 @@ CAPABILITIES = [
         "redaction_rules": [],
         "required_scopes": [],
         "scope_options": _SCOPE_OPTIONS,
-        "destructive": True,
     },
     {
         "capability_id": "twilio.get_trusthub_customer_profile",
@@ -37791,7 +37475,6 @@ CAPABILITIES = [
         "redaction_rules": [],
         "required_scopes": [],
         "scope_options": _SCOPE_OPTIONS,
-        "destructive": True,
     },
     {
         "capability_id": "twilio.delete_trusthub_customer_profile",
@@ -37882,7 +37565,6 @@ CAPABILITIES = [
         "redaction_rules": [],
         "required_scopes": [],
         "scope_options": _SCOPE_OPTIONS,
-        "destructive": True,
     },
     {
         "capability_id": "twilio.get_trusthub_customer_profile_channel_endpoint_assignment",
@@ -38003,7 +37685,6 @@ CAPABILITIES = [
         "redaction_rules": [],
         "required_scopes": [],
         "scope_options": _SCOPE_OPTIONS,
-        "destructive": True,
     },
     {
         "capability_id": "twilio.get_trusthub_customer_profile_entity_assignment",
@@ -38120,7 +37801,6 @@ CAPABILITIES = [
         "redaction_rules": [],
         "required_scopes": [],
         "scope_options": _SCOPE_OPTIONS,
-        "destructive": True,
     },
     {
         "capability_id": "twilio.get_trusthub_customer_profile_evaluation",
@@ -38198,7 +37878,6 @@ CAPABILITIES = [
         "redaction_rules": [],
         "required_scopes": [],
         "scope_options": _SCOPE_OPTIONS,
-        "destructive": True,
     },
     {
         "capability_id": "twilio.list_trusthub_end_users",
@@ -38247,7 +37926,6 @@ CAPABILITIES = [
         ],
         "required_scopes": [],
         "scope_options": _SCOPE_OPTIONS,
-        "destructive": True,
     },
     {
         "capability_id": "twilio.get_trusthub_end_user",
@@ -38306,7 +37984,6 @@ CAPABILITIES = [
         ],
         "required_scopes": [],
         "scope_options": _SCOPE_OPTIONS,
-        "destructive": True,
     },
     {
         "capability_id": "twilio.delete_trusthub_end_user",
@@ -38455,7 +38132,6 @@ CAPABILITIES = [
         ],
         "required_scopes": [],
         "scope_options": _SCOPE_OPTIONS,
-        "destructive": True,
     },
     {
         "capability_id": "twilio.get_trusthub_supporting_document",
@@ -38514,7 +38190,6 @@ CAPABILITIES = [
         ],
         "required_scopes": [],
         "scope_options": _SCOPE_OPTIONS,
-        "destructive": True,
     },
     {
         "capability_id": "twilio.delete_trusthub_supporting_document",
@@ -38645,7 +38320,6 @@ CAPABILITIES = [
         "redaction_rules": [],
         "required_scopes": [],
         "scope_options": _SCOPE_OPTIONS,
-        "destructive": True,
     },
     {
         "capability_id": "twilio.get_trusthub_trust_product",
@@ -38715,7 +38389,6 @@ CAPABILITIES = [
         "redaction_rules": [],
         "required_scopes": [],
         "scope_options": _SCOPE_OPTIONS,
-        "destructive": True,
     },
     {
         "capability_id": "twilio.delete_trusthub_trust_product",
@@ -38806,7 +38479,6 @@ CAPABILITIES = [
         "redaction_rules": [],
         "required_scopes": [],
         "scope_options": _SCOPE_OPTIONS,
-        "destructive": True,
     },
     {
         "capability_id": "twilio.get_trusthub_trust_product_channel_endpoint_assignment",
@@ -38927,7 +38599,6 @@ CAPABILITIES = [
         "redaction_rules": [],
         "required_scopes": [],
         "scope_options": _SCOPE_OPTIONS,
-        "destructive": True,
     },
     {
         "capability_id": "twilio.get_trusthub_trust_product_entity_assignment",
@@ -39044,7 +38715,6 @@ CAPABILITIES = [
         "redaction_rules": [],
         "required_scopes": [],
         "scope_options": _SCOPE_OPTIONS,
-        "destructive": True,
     },
     {
         "capability_id": "twilio.get_trusthub_trust_product_evaluation",
@@ -39122,7 +38792,6 @@ CAPABILITIES = [
         "redaction_rules": [],
         "required_scopes": [],
         "scope_options": _SCOPE_OPTIONS,
-        "destructive": True,
     },
     {
         "capability_id": "twilio.get_video_composition",
@@ -39291,7 +38960,6 @@ CAPABILITIES = [
         ],
         "required_scopes": [],
         "scope_options": _SCOPE_OPTIONS,
-        "destructive": True,
     },
     {
         "capability_id": "twilio.get_video_composition_hook",
@@ -39401,7 +39069,6 @@ CAPABILITIES = [
         ],
         "required_scopes": [],
         "scope_options": _SCOPE_OPTIONS,
-        "destructive": True,
     },
     {
         "capability_id": "twilio.delete_video_composition_hook",
@@ -39535,7 +39202,6 @@ CAPABILITIES = [
         ],
         "required_scopes": [],
         "scope_options": _SCOPE_OPTIONS,
-        "destructive": True,
     },
     {
         "capability_id": "twilio.get_video_composition_settings",
@@ -39942,7 +39608,6 @@ CAPABILITIES = [
         "redaction_rules": [],
         "required_scopes": [],
         "scope_options": _SCOPE_OPTIONS,
-        "destructive": True,
     },
     {
         "capability_id": "twilio.get_video_room_participant",
@@ -40231,7 +39896,6 @@ CAPABILITIES = [
         "redaction_rules": [],
         "required_scopes": [],
         "scope_options": _SCOPE_OPTIONS,
-        "destructive": True,
     },
     {
         "capability_id": "twilio.get_video_room_participant_subscribed_track",
@@ -40464,7 +40128,6 @@ CAPABILITIES = [
         "redaction_rules": [],
         "required_scopes": [],
         "scope_options": _SCOPE_OPTIONS,
-        "destructive": True,
     },
     {
         "capability_id": "twilio.get_video_room_transcriptions",
@@ -40544,7 +40207,6 @@ CAPABILITIES = [
         ],
         "required_scopes": [],
         "scope_options": _SCOPE_OPTIONS,
-        "destructive": True,
     },
     {
         "capability_id": "twilio.list_video_room_transcriptions",
@@ -40601,7 +40263,6 @@ CAPABILITIES = [
         ],
         "required_scopes": [],
         "scope_options": _SCOPE_OPTIONS,
-        "destructive": True,
     },
     {
         "capability_id": "twilio.delete_voice_archived_call",
@@ -40716,7 +40377,6 @@ CAPABILITIES = [
         ],
         "required_scopes": [],
         "scope_options": _SCOPE_OPTIONS,
-        "destructive": True,
     },
     {
         "capability_id": "twilio.get_voice_byoc_trunk",
@@ -40823,7 +40483,6 @@ CAPABILITIES = [
         ],
         "required_scopes": [],
         "scope_options": _SCOPE_OPTIONS,
-        "destructive": True,
     },
     {
         "capability_id": "twilio.delete_voice_byoc_trunk",
@@ -40880,7 +40539,6 @@ CAPABILITIES = [
         "redaction_rules": [],
         "required_scopes": [],
         "scope_options": _SCOPE_OPTIONS,
-        "destructive": True,
     },
     {
         "capability_id": "twilio.get_voice_connection_policy",
@@ -40931,7 +40589,6 @@ CAPABILITIES = [
         "redaction_rules": [],
         "required_scopes": [],
         "scope_options": _SCOPE_OPTIONS,
-        "destructive": True,
     },
     {
         "capability_id": "twilio.delete_voice_connection_policy",
@@ -41029,7 +40686,6 @@ CAPABILITIES = [
         ],
         "required_scopes": [],
         "scope_options": _SCOPE_OPTIONS,
-        "destructive": True,
     },
     {
         "capability_id": "twilio.get_voice_connection_policy_target",
@@ -41116,7 +40772,6 @@ CAPABILITIES = [
         ],
         "required_scopes": [],
         "scope_options": _SCOPE_OPTIONS,
-        "destructive": True,
     },
     {
         "capability_id": "twilio.delete_voice_connection_policy_target",
@@ -41286,7 +40941,6 @@ CAPABILITIES = [
         "redaction_rules": [],
         "required_scopes": [],
         "scope_options": _SCOPE_OPTIONS,
-        "destructive": True,
     },
     {
         "capability_id": "twilio.list_voice_ip_records",
@@ -41334,7 +40988,6 @@ CAPABILITIES = [
         ],
         "required_scopes": [],
         "scope_options": _SCOPE_OPTIONS,
-        "destructive": True,
     },
     {
         "capability_id": "twilio.get_voice_ip_record",
@@ -41389,7 +41042,6 @@ CAPABILITIES = [
         ],
         "required_scopes": [],
         "scope_options": _SCOPE_OPTIONS,
-        "destructive": True,
     },
     {
         "capability_id": "twilio.delete_voice_ip_record",
@@ -41454,7 +41106,6 @@ CAPABILITIES = [
         "redaction_rules": [],
         "required_scopes": [],
         "scope_options": _SCOPE_OPTIONS,
-        "destructive": True,
     },
     {
         "capability_id": "twilio.get_voice_source_ip_mapping",
@@ -41506,7 +41157,6 @@ CAPABILITIES = [
         "redaction_rules": [],
         "required_scopes": [],
         "scope_options": _SCOPE_OPTIONS,
-        "destructive": True,
     },
     {
         "capability_id": "twilio.delete_voice_source_ip_mapping",
@@ -41559,7 +41209,6 @@ CAPABILITIES = [
         "redaction_rules": [],
         "required_scopes": [],
         "scope_options": _SCOPE_OPTIONS,
-        "destructive": True,
     },
     {
         "capability_id": "twilio.get_voice_recording_configuration",
@@ -41613,7 +41262,6 @@ CAPABILITIES = [
         "redaction_rules": [],
         "required_scopes": [],
         "scope_options": _SCOPE_OPTIONS,
-        "destructive": True,
     },
     {
         "capability_id": "twilio.delete_voice_recording_configuration",
@@ -41663,7 +41311,6 @@ CAPABILITIES = [
         "redaction_rules": [],
         "required_scopes": [],
         "scope_options": _SCOPE_OPTIONS,
-        "destructive": True,
     },
     {
         "capability_id": "twilio.get_voice_transcription_configuration",
@@ -41717,7 +41364,6 @@ CAPABILITIES = [
         "redaction_rules": [],
         "required_scopes": [],
         "scope_options": _SCOPE_OPTIONS,
-        "destructive": True,
     },
     {
         "capability_id": "twilio.delete_voice_transcription_configuration",
@@ -41801,7 +41447,6 @@ CAPABILITIES = [
         "redaction_rules": [],
         "required_scopes": [],
         "scope_options": _SCOPE_OPTIONS,
-        "destructive": True,
     },
     {
         "capability_id": "twilio.delete_voice_configuration",
@@ -41860,7 +41505,6 @@ CAPABILITIES = [
         "redaction_rules": [],
         "required_scopes": [],
         "scope_options": _SCOPE_OPTIONS,
-        "destructive": True,
     },
     {
         "capability_id": "twilio.get_voice_default_configuration",
@@ -41905,7 +41549,6 @@ CAPABILITIES = [
         "redaction_rules": [],
         "required_scopes": [],
         "scope_options": _SCOPE_OPTIONS,
-        "destructive": True,
     },
     {
         "capability_id": "twilio.get_voice_account_default_configuration",
@@ -41954,7 +41597,6 @@ CAPABILITIES = [
         "redaction_rules": [],
         "required_scopes": [],
         "scope_options": _SCOPE_OPTIONS,
-        "destructive": True,
     },
     {
         "capability_id": "twilio.update_voice_account_default_configuration",
@@ -41983,7 +41625,6 @@ CAPABILITIES = [
         "redaction_rules": [],
         "required_scopes": [],
         "scope_options": _SCOPE_OPTIONS,
-        "destructive": True,
     },
     {
         "capability_id": "twilio.delete_voice_account_default_configuration",
@@ -42041,7 +41682,6 @@ CAPABILITIES = [
         "redaction_rules": [],
         "required_scopes": [],
         "scope_options": _SCOPE_OPTIONS,
-        "destructive": True,
     },
     {
         "capability_id": "twilio.update_voice_account_default_recording_configuration",
@@ -42066,7 +41706,6 @@ CAPABILITIES = [
         "redaction_rules": [],
         "required_scopes": [],
         "scope_options": _SCOPE_OPTIONS,
-        "destructive": True,
     },
     {
         "capability_id": "twilio.delete_voice_account_default_recording_configuration",
@@ -42173,7 +41812,6 @@ CAPABILITIES = [
         "redaction_rules": [],
         "required_scopes": [],
         "scope_options": _SCOPE_OPTIONS,
-        "destructive": True,
     },
     {
         "capability_id": "twilio.list_wireless_account_usage_records",
@@ -42357,7 +41995,6 @@ CAPABILITIES = [
         ],
         "required_scopes": [],
         "scope_options": _SCOPE_OPTIONS,
-        "destructive": True,
     },
     {
         "capability_id": "twilio.list_wireless_data_sessions",
@@ -42466,7 +42103,6 @@ CAPABILITIES = [
         "redaction_rules": [],
         "required_scopes": [],
         "scope_options": _SCOPE_OPTIONS,
-        "destructive": True,
     },
     {
         "capability_id": "twilio.get_wireless_rate_plan",
@@ -42521,7 +42157,6 @@ CAPABILITIES = [
         "redaction_rules": [],
         "required_scopes": [],
         "scope_options": _SCOPE_OPTIONS,
-        "destructive": True,
     },
     {
         "capability_id": "twilio.delete_wireless_rate_plan",
@@ -42914,7 +42549,6 @@ CAPABILITIES = [
         "redaction_rules": [],
         "required_scopes": [],
         "scope_options": _SCOPE_OPTIONS,
-        "destructive": True,
     },
     {
         "capability_id": "twilio.get_orchestrator_configuration",
@@ -43016,7 +42650,6 @@ CAPABILITIES = [
         "redaction_rules": [],
         "required_scopes": [],
         "scope_options": _SCOPE_OPTIONS,
-        "destructive": True,
     },
     {
         "capability_id": "twilio.patch_orchestrator_configuration",
@@ -43091,7 +42724,6 @@ CAPABILITIES = [
         "redaction_rules": [],
         "required_scopes": [],
         "scope_options": _SCOPE_OPTIONS,
-        "destructive": True,
     },
     {
         "capability_id": "twilio.delete_orchestrator_configuration",
@@ -43190,7 +42822,6 @@ CAPABILITIES = [
         "redaction_rules": [],
         "required_scopes": [],
         "scope_options": _SCOPE_OPTIONS,
-        "destructive": True,
     },
     {
         "capability_id": "twilio.get_orchestrator_conversation",
@@ -43357,7 +42988,6 @@ CAPABILITIES = [
         "redaction_rules": [],
         "required_scopes": [],
         "scope_options": _SCOPE_OPTIONS,
-        "destructive": True,
     },
     {
         "capability_id": "twilio.get_orchestrator_conversation_action",
@@ -43461,7 +43091,6 @@ CAPABILITIES = [
         "redaction_rules": [],
         "required_scopes": [],
         "scope_options": _SCOPE_OPTIONS,
-        "destructive": True,
     },
     {
         "capability_id": "twilio.get_orchestrator_participant",
@@ -43550,7 +43179,6 @@ CAPABILITIES = [
         "redaction_rules": [],
         "required_scopes": [],
         "scope_options": _SCOPE_OPTIONS,
-        "destructive": True,
     },
     {
         "capability_id": "twilio.list_orchestrator_communications",
@@ -43633,7 +43261,6 @@ CAPABILITIES = [
         "redaction_rules": [],
         "required_scopes": [],
         "scope_options": _SCOPE_OPTIONS,
-        "destructive": True,
     },
     {
         "capability_id": "twilio.get_orchestrator_communication",
@@ -43732,7 +43359,6 @@ CAPABILITIES = [
         "redaction_rules": [],
         "required_scopes": [],
         "scope_options": _SCOPE_OPTIONS,
-        "destructive": True,
     },
     {
         "capability_id": "twilio.get_intelligence_v3_configuration",
@@ -43796,7 +43422,6 @@ CAPABILITIES = [
         "redaction_rules": [],
         "required_scopes": [],
         "scope_options": _SCOPE_OPTIONS,
-        "destructive": True,
     },
     {
         "capability_id": "twilio.delete_intelligence_v3_configuration",
@@ -43910,7 +43535,6 @@ CAPABILITIES = [
         "redaction_rules": [],
         "required_scopes": [],
         "scope_options": _SCOPE_OPTIONS,
-        "destructive": True,
     },
     {
         "capability_id": "twilio.get_intelligence_v3_operator",
@@ -44020,7 +43644,6 @@ CAPABILITIES = [
         "redaction_rules": [],
         "required_scopes": [],
         "scope_options": _SCOPE_OPTIONS,
-        "destructive": True,
     },
     {
         "capability_id": "twilio.delete_intelligence_v3_operator",
@@ -44297,7 +43920,6 @@ CAPABILITIES = [
         "redaction_rules": [],
         "required_scopes": [],
         "scope_options": _SCOPE_OPTIONS,
-        "destructive": True,
     },
     {
         "capability_id": "twilio.get_insights_query_results",
@@ -44347,7 +43969,6 @@ CAPABILITIES = [
         "redaction_rules": [],
         "required_scopes": [],
         "scope_options": _SCOPE_OPTIONS,
-        "destructive": True,
     },
     {
         "capability_id": "twilio.get_insights_metadata",
@@ -44414,7 +44035,6 @@ CAPABILITIES = [
         "redaction_rules": [],
         "required_scopes": [],
         "scope_options": _SCOPE_OPTIONS,
-        "destructive": True,
     },
     {
         "capability_id": "twilio.get_insights_query_job_status",
@@ -44523,7 +44143,6 @@ CAPABILITIES = [
         "redaction_rules": [],
         "required_scopes": [],
         "scope_options": _SCOPE_OPTIONS,
-        "destructive": True,
     },
     {
         "capability_id": "twilio.get_insights_custom_field_mapping",
@@ -44578,7 +44197,6 @@ CAPABILITIES = [
         "redaction_rules": [],
         "required_scopes": [],
         "scope_options": _SCOPE_OPTIONS,
-        "destructive": True,
     },
     {
         "capability_id": "twilio.get_insights_custom_field_mapping_capacity",
@@ -44657,7 +44275,6 @@ CAPABILITIES = [
         "redaction_rules": [],
         "required_scopes": [],
         "scope_options": _SCOPE_OPTIONS,
-        "destructive": True,
     },
     {
         "capability_id": "twilio.search_knowledge_base",
@@ -44700,7 +44317,6 @@ CAPABILITIES = [
         "redaction_rules": [],
         "required_scopes": [],
         "scope_options": _SCOPE_OPTIONS,
-        "destructive": True,
     },
     {
         "capability_id": "twilio.get_knowledge_source",
@@ -44780,7 +44396,6 @@ CAPABILITIES = [
         "redaction_rules": [],
         "required_scopes": [],
         "scope_options": _SCOPE_OPTIONS,
-        "destructive": True,
     },
     {
         "capability_id": "twilio.delete_knowledge_source",
@@ -44898,7 +44513,6 @@ CAPABILITIES = [
         "redaction_rules": [],
         "required_scopes": [],
         "scope_options": _SCOPE_OPTIONS,
-        "destructive": True,
     },
     {
         "capability_id": "twilio.get_knowledge_base",
@@ -44957,7 +44571,6 @@ CAPABILITIES = [
         "redaction_rules": [],
         "required_scopes": [],
         "scope_options": _SCOPE_OPTIONS,
-        "destructive": True,
     },
     {
         "capability_id": "twilio.delete_knowledge_base",
@@ -45060,7 +44673,6 @@ CAPABILITIES = [
         "redaction_rules": [],
         "required_scopes": [],
         "scope_options": _SCOPE_OPTIONS,
-        "destructive": True,
     },
     {
         "capability_id": "twilio.delete_memory_profile",
@@ -45117,7 +44729,6 @@ CAPABILITIES = [
         "redaction_rules": [],
         "required_scopes": [],
         "scope_options": _SCOPE_OPTIONS,
-        "destructive": True,
     },
     {
         "capability_id": "twilio.list_memory_profile_identifiers",
@@ -45178,7 +44789,6 @@ CAPABILITIES = [
         "redaction_rules": [],
         "required_scopes": [],
         "scope_options": _SCOPE_OPTIONS,
-        "destructive": True,
     },
     {
         "capability_id": "twilio.get_memory_profile_identifier",
@@ -45254,7 +44864,6 @@ CAPABILITIES = [
         "redaction_rules": [],
         "required_scopes": [],
         "scope_options": _SCOPE_OPTIONS,
-        "destructive": True,
     },
     {
         "capability_id": "twilio.delete_memory_profile_identifier",
@@ -45355,7 +44964,6 @@ CAPABILITIES = [
         "redaction_rules": [],
         "required_scopes": [],
         "scope_options": _SCOPE_OPTIONS,
-        "destructive": True,
     },
     {
         "capability_id": "twilio.list_memory_profile_observations",
@@ -45440,7 +45048,6 @@ CAPABILITIES = [
         "redaction_rules": [],
         "required_scopes": [],
         "scope_options": _SCOPE_OPTIONS,
-        "destructive": True,
     },
     {
         "capability_id": "twilio.get_memory_profile_observation",
@@ -45526,7 +45133,6 @@ CAPABILITIES = [
         "redaction_rules": [],
         "required_scopes": [],
         "scope_options": _SCOPE_OPTIONS,
-        "destructive": True,
     },
     {
         "capability_id": "twilio.delete_memory_profile_observation",
@@ -45660,7 +45266,6 @@ CAPABILITIES = [
         "redaction_rules": [],
         "required_scopes": [],
         "scope_options": _SCOPE_OPTIONS,
-        "destructive": True,
     },
     {
         "capability_id": "twilio.list_memory_profiles",
@@ -45715,7 +45320,6 @@ CAPABILITIES = [
         "redaction_rules": [],
         "required_scopes": [],
         "scope_options": _SCOPE_OPTIONS,
-        "destructive": True,
     },
     {
         "capability_id": "twilio.upsert_memory_profiles",
@@ -45743,7 +45347,6 @@ CAPABILITIES = [
         "redaction_rules": [],
         "required_scopes": [],
         "scope_options": _SCOPE_OPTIONS,
-        "destructive": True,
     },
     {
         "capability_id": "twilio.list_memory_profile_traits",
@@ -45835,7 +45438,6 @@ CAPABILITIES = [
         "redaction_rules": [],
         "required_scopes": [],
         "scope_options": _SCOPE_OPTIONS,
-        "destructive": True,
     },
     {
         "capability_id": "twilio.get_memory_store",
@@ -45888,7 +45490,6 @@ CAPABILITIES = [
         "redaction_rules": [],
         "required_scopes": [],
         "scope_options": _SCOPE_OPTIONS,
-        "destructive": True,
     },
     {
         "capability_id": "twilio.delete_memory_store",
@@ -46043,7 +45644,6 @@ CAPABILITIES = [
         "redaction_rules": [],
         "required_scopes": [],
         "scope_options": _SCOPE_OPTIONS,
-        "destructive": True,
     },
     {
         "capability_id": "twilio.get_memory_trait_group",
@@ -46242,7 +45842,6 @@ CAPABILITIES = [
         "redaction_rules": [],
         "required_scopes": [],
         "scope_options": _SCOPE_OPTIONS,
-        "destructive": True,
     },
     {
         "capability_id": "twilio.get_memory_data_mapping",
@@ -46319,7 +45918,6 @@ CAPABILITIES = [
         "redaction_rules": [],
         "required_scopes": [],
         "scope_options": _SCOPE_OPTIONS,
-        "destructive": True,
     },
     {
         "capability_id": "twilio.delete_memory_data_mapping",
@@ -46431,7 +46029,6 @@ CAPABILITIES = [
         "redaction_rules": [],
         "required_scopes": [],
         "scope_options": _SCOPE_OPTIONS,
-        "destructive": True,
     },
     {
         "capability_id": "twilio.delete_memory_profile_conversation_summary",
@@ -46536,7 +46133,6 @@ CAPABILITIES = [
         "redaction_rules": [],
         "required_scopes": [],
         "scope_options": _SCOPE_OPTIONS,
-        "destructive": True,
     },
     {
         "capability_id": "twilio.get_memory_profile_import",
@@ -46584,3 +46180,8 @@ CAPABILITIES = [
         "scope_options": _SCOPE_OPTIONS,
     },
 ]
+
+from annotations import ANNOTATIONS
+from clawband_connector import annotations as _annotations
+
+CAPABILITIES = _annotations.apply(CAPABILITIES, ANNOTATIONS)

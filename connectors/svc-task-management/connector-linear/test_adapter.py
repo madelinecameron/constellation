@@ -825,7 +825,7 @@ class TestVerify:
 
     def test_probe_capability_is_declared_and_not_destructive(self):
         cap = next(c for c in CAPABILITIES if c["capability_id"] == "linear.viewer")
-        assert not cap.get("destructive", False)
+        assert cap["effect"] == "read"
 
 
 class TestProjectMutations:
@@ -2713,7 +2713,7 @@ class TestCapabilityDeclarations:
             except ExecutionError as exc:
                 assert "unknown capability" not in exc.message, cid
 
-    def test_writes_are_destructive(self):
+    def test_writes_are_not_read(self):
         from capabilities import CAPABILITIES
 
         for cap in CAPABILITIES:
@@ -2722,7 +2722,7 @@ class TestCapabilityDeclarations:
             is_write = scope in {"write", "timeSchedule:write"} or (
                 scope == "admin" and verb not in {"list", "get"}
             )
-            assert bool(cap.get("destructive")) == is_write, cap["capability_id"]
+            assert (cap["effect"] != "read") == is_write, cap["capability_id"]
 
     def test_param_descriptions_are_short_ui_copy(self):
         from capabilities import CAPABILITIES

@@ -545,7 +545,7 @@ class TestSslAndPricing:
 class TestCapabilityDeclarations:
     """Verify Phase 1 SDK invariants on capability declarations."""
 
-    EXPECTED_DESTRUCTIVE: ClassVar[set[str]] = {
+    EXPECTED_MUTATIONS: ClassVar[set[str]] = {
         "porkbun.delete_dns_record",
         "porkbun.delete_dns_records_by_type",
         "porkbun.delete_url_forward",
@@ -600,13 +600,23 @@ class TestCapabilityDeclarations:
         "porkbun.cloudflare_create_record",
         "porkbun.cloudflare_update_record",
         "porkbun.cloudflare_delete_record",
+        "porkbun.add_url_forward",
+        "porkbun.create_dns_record",
+        "porkbun.create_dnssec_record",
+        "porkbun.update_dns_record",
+        "porkbun.update_dns_records_by_type",
+        "porkbun.update_domain_nameservers",
     }
 
-    def test_destructive_set_matches_expectations(self):
+    def test_expected_mutations_are_not_reads(self):
+        by_id = {c["capability_id"]: c for c in CAPABILITIES}
+        for cap_id, cap in by_id.items():
+            expected_read = cap_id not in self.EXPECTED_MUTATIONS
+            assert (cap["effect"] == "read") == expected_read, cap_id
         flagged = {
             c["capability_id"] for c in CAPABILITIES if c.get("destructive") is True
         }
-        assert flagged == self.EXPECTED_DESTRUCTIVE
+        assert flagged <= self.EXPECTED_MUTATIONS
 
 
 # ---- New endpoint coverage --------------------------------------------------

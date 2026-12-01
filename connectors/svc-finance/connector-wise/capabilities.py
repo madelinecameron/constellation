@@ -563,7 +563,6 @@ CAPABILITIES = [
         "capability_id": "wise.create_recipient",
         "provider": "wise",
         "description": "Create a recipient account",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -728,7 +727,6 @@ CAPABILITIES = [
             "idempotency_key": _idempotency(),
         },
         required=["profile_id", "currency", "idempotency_key"],
-        destructive=True,
     ),
     _cap(
         "wise.delete_balance",
@@ -778,7 +776,6 @@ CAPABILITIES = [
             "recipient_id": _recipient_id(),
         },
         required=["profile_id", "recipient_id"],
-        destructive=True,
     ),
     _cap(
         "wise.list_hold_limit_breaches",
@@ -885,14 +882,12 @@ CAPABILITIES = [
             "currency": _str("ISO 4217 currency code to get account details for"),
         },
         required=["profile_id", "currency"],
-        destructive=True,
     ),
     _cap(
         "wise.create_bank_details",
         "Issue bank account details on an existing balance",
         {"profile_id": _profile_id(), "balance_id": _balance_id()},
         required=["profile_id", "balance_id"],
-        destructive=True,
     ),
     _cap(
         "wise.return_account_details_payment",
@@ -961,7 +956,6 @@ CAPABILITIES = [
             "payment_metadata": _obj("Extra metadata such as transferNature for BRL"),
         },
         required=["profile_id", "quote_id"],
-        destructive=True,
     ),
     _cap(
         "wise.get_quote_account_requirements",
@@ -1010,7 +1004,6 @@ CAPABILITIES = [
             "accepted_outcomes": _bool("Accept the outcomes shown", default=True),
         },
         required=["recipient_id"],
-        destructive=True,
     ),
     _cap(
         "wise.deactivate_recipient",
@@ -1107,7 +1100,6 @@ CAPABILITIES = [
             "payin_session_id": _str("Payin session ID from the Wise payin flow"),
         },
         required=["profile_id", "payin_session_id"],
-        destructive=True,
     ),
     _cap(
         "wise.create_batch_group",
@@ -1120,7 +1112,6 @@ CAPABILITIES = [
             "name": _str("Your label for the batch"),
         },
         required=["profile_id", "source_currency", "name"],
-        destructive=True,
     ),
     _cap(
         "wise.get_batch_group",
@@ -1169,7 +1160,6 @@ CAPABILITIES = [
             "quote_uuid",
             "customer_transaction_id",
         ],
-        destructive=True,
     ),
     _cap(
         "wise.fund_batch_group",
@@ -1240,7 +1230,6 @@ CAPABILITIES = [
             "details": _obj("Bank details: accountNumber, routingNumber, accountType"),
         },
         required=["profile_id", "details"],
-        destructive=True,
     ),
     _cap("wise.get_me", "Fetch the user who owns the access token", {}),
     _cap(
@@ -1263,7 +1252,6 @@ CAPABILITIES = [
             "email": _str("New contact email address"),
         },
         required=["user_id", "email"],
-        destructive=True,
     ),
     _cap(
         "wise.list_addresses",
@@ -1288,7 +1276,6 @@ CAPABILITIES = [
             "details": _obj("Address: country, firstLine, postCode, city, state"),
         },
         required=["profile_id", "details"],
-        destructive=True,
     ),
     _cap(
         "wise.get_address_requirements",
@@ -1329,7 +1316,6 @@ CAPABILITIES = [
             "version": _str("Event payload version, e.g. 2.0.0", default="2.0.0"),
         },
         required=["profile_id", "name", "trigger_on", "url"],
-        destructive=True,
     ),
     _cap(
         "wise.delete_profile_webhook",
@@ -1379,7 +1365,6 @@ CAPABILITIES = [
         "Reset wrong PIN attempts so the card works again",
         {"profile_id": _profile_id(), "card_token": _card_token()},
         required=["profile_id", "card_token"],
-        destructive=True,
     ),
     _cap(
         "wise.get_card_permissions",
@@ -1416,7 +1401,6 @@ CAPABILITIES = [
             ),
         },
         required=["profile_id", "card_token", "permissions"],
-        destructive=True,
     ),
     _cap(
         "wise.get_card_production",
@@ -1433,7 +1417,6 @@ CAPABILITIES = [
             "kiosk_id": _str("Kiosk identifier, e.g. WIS00001"),
         },
         required=["profile_id", "card_token", "kiosk_id"],
-        destructive=True,
     ),
     _cap(
         "wise.list_card_payment_tokens",
@@ -1511,7 +1494,6 @@ CAPABILITIES = [
             "idempotency_key": _idempotency(),
         },
         required=["profile_id", "program", "card_holder_name", "idempotency_key"],
-        destructive=True,
     ),
     _cap(
         "wise.list_card_programs",
@@ -1598,7 +1580,6 @@ CAPABILITIES = [
             "lifetime": _num("Maximum over the card's lifetime"),
         },
         required=["profile_id", "card_token", "currency"],
-        destructive=True,
     ),
     _cap(
         "wise.delete_card_spend_limit",
@@ -1628,7 +1609,6 @@ CAPABILITIES = [
             "monthly": _num("Maximum per month"),
         },
         required=["profile_id", "type", "currency", "daily", "monthly"],
-        destructive=True,
     ),
     _cap(
         "wise.list_dispute_reasons",
@@ -1672,7 +1652,6 @@ CAPABILITIES = [
             "files": _obj("File field names mapped to uploaded dispute file IDs"),
         },
         required=["profile_id", "scheme", "reason", "transaction_id"],
-        destructive=True,
     ),
     _cap(
         "wise.withdraw_dispute",
@@ -1692,7 +1671,6 @@ CAPABILITIES = [
             ),
         },
         required=["profile_id", "transaction_reference", "challenge_status"],
-        destructive=True,
     ),
     _cap(
         "wise.create_personal_profile",
@@ -1709,14 +1687,12 @@ CAPABILITIES = [
             "contact_details",
             "idempotency_key",
         ],
-        destructive=True,
     ),
     _cap(
         "wise.update_personal_profile",
         "Update a personal profile (open an update window first if verified)",
         {"profile_id": _profile_id(), **_personal_props()},
         required=["profile_id"],
-        destructive=True,
     ),
     _cap(
         "wise.create_business_profile",
@@ -1730,14 +1706,12 @@ CAPABILITIES = [
             "idempotency_key": _idempotency(),
         },
         required=["business_name", "company_type", "address", "idempotency_key"],
-        destructive=True,
     ),
     _cap(
         "wise.update_business_profile",
         "Update a business profile (open an update window first if verified)",
         {"profile_id": _profile_id(), **_business_props()},
         required=["profile_id"],
-        destructive=True,
     ),
     _cap(
         "wise.get_business_representative",
@@ -1776,7 +1750,6 @@ CAPABILITIES = [
         "Append directors to a business profile; returns the full director list",
         {"profile_id": _profile_id(), "directors": _people_prop("Directors to add")},
         required=["profile_id", "directors"],
-        destructive=True,
     ),
     _cap(
         "wise.replace_directors",
@@ -1799,7 +1772,6 @@ CAPABILITIES = [
         "Add ultimate beneficial owners to a business profile",
         {"profile_id": _profile_id(), "ubos": _people_prop("Owners to add")},
         required=["profile_id", "ubos"],
-        destructive=True,
     ),
     _cap(
         "wise.replace_ubos",
@@ -1813,21 +1785,18 @@ CAPABILITIES = [
         "Open a window to edit a verified profile's details",
         {"profile_id": _profile_id()},
         required=["profile_id"],
-        destructive=True,
     ),
     _cap(
         "wise.close_profile_update_window",
         "Close the profile update window and resubmit for checks",
         {"profile_id": _profile_id()},
         required=["profile_id"],
-        destructive=True,
     ),
     _cap(
         "wise.create_verification_document",
         "Add an identity document to a profile",
         {"profile_id": _profile_id(), **_document_props()},
         required=["profile_id", "type"],
-        destructive=True,
     ),
     _cap(
         "wise.update_verification_document",
@@ -1840,7 +1809,6 @@ CAPABILITIES = [
             "place_of_birth": _str("Place of birth as stated on the document"),
         },
         required=["profile_id", "client_id", "type"],
-        destructive=True,
     ),
     _cap(
         "wise.check_verification_status",
@@ -1880,7 +1848,6 @@ CAPABILITIES = [
             "main_source_of_funding": _str("Main funding source for a business"),
         },
         required=["profile_id"],
-        destructive=True,
     ),
     _cap(
         "wise.list_kyc_reviews",
@@ -1910,7 +1877,6 @@ CAPABILITIES = [
             "trigger_id": _str("ID of the quote or card order that needs KYC"),
         },
         required=["profile_id", "type"],
-        destructive=True,
     ),
     _cap(
         "wise.update_kyc_review",
@@ -1921,7 +1887,6 @@ CAPABILITIES = [
             "redirect_url": _str("HTTPS URL Wise sends the user back to"),
         },
         required=["profile_id", "kyc_review_id", "redirect_url"],
-        destructive=True,
     ),
     _cap(
         "wise.simulate_balance_topup",
@@ -1934,7 +1899,6 @@ CAPABILITIES = [
             "channel": _str("Top-up channel", enum=["TRANSFER", "CARD"]),
         },
         required=["profile_id", "balance_id", "currency", "amount"],
-        destructive=True,
     ),
     _cap(
         "wise.simulate_transfer_state",
@@ -1953,7 +1917,6 @@ CAPABILITIES = [
             ),
         },
         required=["transfer_id", "status"],
-        destructive=True,
     ),
     _cap(
         "wise.simulate_transfer_payout_failure",
@@ -1963,7 +1926,6 @@ CAPABILITIES = [
             "failure_reason_code": _str("Failure reason; random when omitted"),
         },
         required=["transfer_id"],
-        destructive=True,
     ),
     _cap(
         "wise.simulate_incoming_bank_transfer",
@@ -1983,7 +1945,6 @@ CAPABILITIES = [
             ),
         },
         required=["profile_id", "currency", "amount"],
-        destructive=True,
     ),
     _cap(
         "wise.simulate_incoming_swift",
@@ -2000,20 +1961,17 @@ CAPABILITIES = [
             "payment_reference": _str("Payment reference"),
         },
         required=["profile_id", "currency", "amount"],
-        destructive=True,
     ),
     _cap(
         "wise.simulate_profile_verification",
         "Sandbox only: mark one profile as verified",
         {"profile_id": _profile_id()},
         required=["profile_id"],
-        destructive=True,
     ),
     _cap(
         "wise.simulate_verify_all_profiles",
         "Sandbox only: mark all of the user's profiles as verified",
         {},
-        destructive=True,
     ),
     _cap(
         "wise.simulate_card_production",
@@ -2025,7 +1983,6 @@ CAPABILITIES = [
             "error_code": _str("Error code when status is PRODUCTION_ERROR"),
         },
         required=["profile_id", "card_token"],
-        destructive=True,
     ),
     _cap(
         "wise.simulate_card_authorisation",
@@ -2040,21 +1997,18 @@ CAPABILITIES = [
             "mcc": _int("Merchant category code"),
         },
         required=["profile_id", "card_token", "amount", "currency"],
-        destructive=True,
     ),
     _cap(
         "wise.simulate_card_clearing",
         "Sandbox only: clear an authorised test card payment",
         _settlement_props(),
         required=["profile_id", "card_token", "amount", "currency", "ref"],
-        destructive=True,
     ),
     _cap(
         "wise.simulate_card_reversal",
         "Sandbox only: reverse an authorised test card payment",
         _settlement_props(),
         required=["profile_id", "card_token", "amount", "currency", "ref"],
-        destructive=True,
     ),
     _cap(
         "wise.list_simulated_card_transactions",
@@ -2086,7 +2040,6 @@ CAPABILITIES = [
             "requested_action": _str("Simulated outcome", enum=["APPROVE", "REJECT"]),
         },
         required=["profile_id", "kyc_review_id"],
-        destructive=True,
     ),
     _cap(
         "wise.simulate_kyc_requirement_submit",
@@ -2099,7 +2052,6 @@ CAPABILITIES = [
             ),
         },
         required=["profile_id", "kyc_review_id", "requirement"],
-        destructive=True,
     ),
     _cap(
         "wise.simulate_kyc_review_verify",
@@ -2113,7 +2065,6 @@ CAPABILITIES = [
             ),
         },
         required=["profile_id", "kyc_review_id"],
-        destructive=True,
     ),
     _cap(
         "wise.get_account_details",
@@ -2150,7 +2101,6 @@ CAPABILITIES = [
             ),
         },
         required=["profile_id", "card_holder_profile_id", "currency"],
-        destructive=True,
     ),
     _cap(
         "wise.delete_cardholder_spend_limits",
@@ -2183,7 +2133,6 @@ CAPABILITIES = [
             ),
         },
         required=["profile_id", "type", "account_number"],
-        destructive=True,
     ),
     _cap(
         "wise.get_payment_instrument",
@@ -2202,7 +2151,6 @@ CAPABILITIES = [
             "payment_instrument_id": _payment_instrument_id(),
         },
         required=["profile_id", "payment_instrument_id"],
-        destructive=True,
     ),
     _cap(
         "wise.list_payment_instrument_payins",
@@ -2236,7 +2184,6 @@ CAPABILITIES = [
             "scenario": _str("Simulated status", enum=["DISCONNECTED"]),
         },
         required=["profile_id", "payment_instrument_id", "scenario"],
-        destructive=True,
     ),
     _cap(
         "wise.simulate_payin_status",
@@ -2251,7 +2198,6 @@ CAPABILITIES = [
             "scenario": _str("Simulated outcome", enum=["FAILED", "SETTLED"]),
         },
         required=["profile_id", "payment_instrument_id", "payin_id", "scenario"],
-        destructive=True,
     ),
     _cap(
         "wise.create_recipient_link_request",
@@ -2264,7 +2210,6 @@ CAPABILITIES = [
             ),
         },
         required=["profile_id", "redirect_url"],
-        destructive=True,
     ),
     _cap(
         "wise.create_payment_instrument_link_request",
@@ -2275,7 +2220,6 @@ CAPABILITIES = [
             "method": _str("Direct debit scheme", enum=["BACS", "SEPA", "ACH", "EFT"]),
         },
         required=["profile_id", "redirect_url", "method"],
-        destructive=True,
     ),
     _cap(
         "wise.create_kyc_review_link_request",
@@ -2286,7 +2230,6 @@ CAPABILITIES = [
             "kyc_review_id": _kyc_review_id(),
         },
         required=["profile_id", "redirect_url", "kyc_review_id"],
-        destructive=True,
     ),
     _cap(
         "wise.get_embedded_link_request",
@@ -2323,7 +2266,6 @@ CAPABILITIES = [
             "estimated_delivery_at": _str("Estimated delivery time, ISO 8601"),
         },
         required=["transfer_id", "delivery_update"],
-        destructive=True,
     ),
     _cap(
         "wise.simulate_sanction_case",
@@ -2349,6 +2291,10 @@ CAPABILITIES = [
             ),
         },
         required=["transfer_id", "profile_id", "status"],
-        destructive=True,
     ),
 ]
+
+from annotations import ANNOTATIONS
+from clawband_connector import annotations as _annotations
+
+CAPABILITIES = _annotations.apply(CAPABILITIES, ANNOTATIONS)

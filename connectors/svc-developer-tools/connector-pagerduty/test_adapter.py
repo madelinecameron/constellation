@@ -2504,10 +2504,10 @@ class TestCapabilityRegistry:
             assert props <= _consumed(op), (cid, props - _consumed(op))
             assert set(op.required_body) <= required, cid
 
-    def test_destructive_matches_scope(self):
+    def test_write_scope_is_not_annotated_read(self):
         for cid, cap in CAPS.items():
             if cap["required_scopes"] == ["write"]:
-                assert cap.get("destructive") is True, cid
+                assert cap["effect"] != "read", cid
 
     def test_every_scoped_capability_is_in_a_scope_option(self):
         listed = {

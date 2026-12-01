@@ -1387,7 +1387,7 @@ class TestCapabilityDeclarations:
             except ExecutionError as exc:
                 assert "unknown capability" not in str(exc), cap["capability_id"]
 
-    def test_writes_are_destructive(self):
+    def test_writes_are_not_read(self):
         from capabilities import CAPABILITIES
 
         write_verbs = (
@@ -1413,9 +1413,9 @@ class TestCapabilityDeclarations:
         for cap in CAPABILITIES:
             name = cap["capability_id"].split(".", 1)[1]
             if name.startswith(write_verbs):
-                assert cap.get("destructive") is True, cap["capability_id"]
+                assert cap["effect"] in ("write", "destructive"), cap["capability_id"]
             else:
-                assert not cap.get("destructive"), cap["capability_id"]
+                assert cap["effect"] == "read", cap["capability_id"]
 
 
 INSIGHTS = "https://api.track.toggl.com/insights/api/v1"

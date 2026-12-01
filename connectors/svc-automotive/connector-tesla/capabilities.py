@@ -378,11 +378,7 @@ CAPABILITIES = [
     },
     # ---- Writes: charging ------------------------------------------------
     _cmd("tesla.charge_start", "Start charging"),
-    _cmd(
-        "tesla.charge_stop",
-        "Stop charging",
-        destructive=True,
-    ),
+    _cmd("tesla.charge_stop", "Stop charging"),
     _cmd(
         "tesla.set_charge_limit",
         "Set the SoC charge limit",
@@ -447,7 +443,7 @@ CAPABILITIES = [
     ),
     # ---- Writes: vehicle commands ---------------------------------------
     _cmd("tesla.wake_up", "Wake the vehicle from sleep (exempt from signing)"),
-    _cmd("tesla.lock", "Lock all doors", destructive=True),
+    _cmd("tesla.lock", "Lock all doors"),
     _cmd(
         "tesla.unlock",
         "Unlock all doors",
@@ -463,11 +459,7 @@ CAPABILITIES = [
     _cmd("tesla.honk_horn", "Honk the horn"),
     _cmd("tesla.flash_lights", "Flash the headlights"),
     _cmd("tesla.climate_start", "Turn on HVAC"),
-    _cmd(
-        "tesla.climate_stop",
-        "Turn off HVAC",
-        destructive=True,
-    ),
+    _cmd("tesla.climate_stop", "Turn off HVAC"),
     _cmd(
         "tesla.set_temps",
         "Set HVAC driver and passenger setpoints",
@@ -536,7 +528,6 @@ CAPABILITIES = [
             },
         },
         extra_required=["on"],
-        destructive=True,
     ),
     _cmd(
         "tesla.reset_valet_pin",
@@ -940,7 +931,6 @@ CAPABILITIES = [
     _cmd(
         "tesla.charge_port_door_close",
         "Close the charge port door",
-        destructive=True,
         confirm_action="close the charge port door",
     ),
     # ---- Writes: vehicle command extras ----------------------------------
@@ -1348,11 +1338,7 @@ CAPABILITIES = [
         "Open the Cybertruck tonneau cover",
         destructive=True,
     ),
-    _cmd(
-        "tesla.close_tonneau",
-        "Close the Cybertruck tonneau cover",
-        destructive=True,
-    ),
+    _cmd("tesla.close_tonneau", "Close the Cybertruck tonneau cover"),
     _cmd(
         "tesla.stop_tonneau",
         "Stop the Cybertruck tonneau cover mid-travel",
@@ -1443,3 +1429,8 @@ CAPABILITIES = [
         confirm_action="admin-clear the Parental Controls PIN",
     ),
 ]
+
+from annotations import ANNOTATIONS
+from clawband_connector import annotations as _annotations
+
+CAPABILITIES = _annotations.apply(CAPABILITIES, ANNOTATIONS)

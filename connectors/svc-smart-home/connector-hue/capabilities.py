@@ -503,7 +503,6 @@ def _write_cap(
             "required": required,
         },
         "required_scopes": [],
-        "destructive": True,
     }
 
 
@@ -547,7 +546,6 @@ CAPABILITIES = [
             "required": ["rid"],
         },
         "required_scopes": [],
-        "destructive": True,
     },
     {
         "capability_id": "hue.list_groups",
@@ -573,7 +571,6 @@ CAPABILITIES = [
             "required": ["rid"],
         },
         "required_scopes": [],
-        "destructive": True,
     },
     {
         "capability_id": "hue.list_rooms",
@@ -619,7 +616,6 @@ CAPABILITIES = [
             "required": ["rid"],
         },
         "required_scopes": [],
-        "destructive": True,
     },
     {
         "capability_id": "hue.list_devices",
@@ -1527,3 +1523,8 @@ CAPABILITIES.extend(
         ),
     ]
 )
+
+from annotations import ANNOTATIONS
+from clawband_connector import annotations as _annotations
+
+CAPABILITIES = _annotations.apply(CAPABILITIES, ANNOTATIONS)

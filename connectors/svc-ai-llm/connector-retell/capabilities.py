@@ -865,7 +865,6 @@ CAPABILITIES = [
             "Provision a new voice agent. Cost: no direct charge to create, "
             "but the agent becomes callable and bills per-minute on every call."
         ),
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -964,7 +963,6 @@ CAPABILITIES = [
         "capability_id": "retell.update_agent",
         "provider": "retell",
         "description": "Patch agent config; pass only the fields to change",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -1038,7 +1036,6 @@ CAPABILITIES = [
             "Create a Retell-managed LLM (a reusable prompt + tool config "
             "attached to one or more agents)."
         ),
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -1089,7 +1086,6 @@ CAPABILITIES = [
             "$0.07-$0.31/min) against the Retell prepaid balance. Per-call "
             "ceilings must be set at the permissioning layer."
         ),
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -1172,7 +1168,6 @@ CAPABILITIES = [
             "frontend feeds into Retell's client SDK. Bills per-minute once "
             "the browser connects."
         ),
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -1269,7 +1264,6 @@ CAPABILITIES = [
         "capability_id": "retell.end_call",
         "provider": "retell",
         "description": "Hang up an ongoing call",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -1359,7 +1353,6 @@ CAPABILITIES = [
         "capability_id": "retell.update_phone_number",
         "provider": "retell",
         "description": "Attach a different inbound/outbound agent to an existing number",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -1431,7 +1424,6 @@ CAPABILITIES = [
             "(campaign dialer). Bills per-minute per task; total cost scales "
             "linearly with task count."
         ),
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -1496,7 +1488,6 @@ CAPABILITIES = [
         },
         required=["agent_id", "base_version"],
         scope="retell:manage_agents",
-        destructive=True,
     ),
     _cap(
         "retell.publish_agent",
@@ -1518,7 +1509,6 @@ CAPABILITIES = [
         },
         required=["agent_id", "version"],
         scope="retell:manage_agents",
-        destructive=True,
     ),
     _cap(
         "retell.delete_agent_version",
@@ -1584,7 +1574,6 @@ CAPABILITIES = [
         },
         required=["response_engine"],
         scope="retell:manage_agents",
-        destructive=True,
     ),
     _cap(
         "retell.update_chat_agent",
@@ -1603,7 +1592,6 @@ CAPABILITIES = [
         },
         required=["agent_id"],
         scope="retell:manage_agents",
-        destructive=True,
     ),
     _cap(
         "retell.delete_chat_agent",
@@ -1633,7 +1621,6 @@ CAPABILITIES = [
         },
         required=["agent_id", "base_version"],
         scope="retell:manage_agents",
-        destructive=True,
     ),
     _cap(
         "retell.publish_chat_agent",
@@ -1658,7 +1645,6 @@ CAPABILITIES = [
         },
         required=["agent_id", "version"],
         scope="retell:manage_agents",
-        destructive=True,
     ),
     _cap(
         "retell.delete_chat_agent_version",
@@ -1724,7 +1710,6 @@ CAPABILITIES = [
         },
         required=["provider_voice_id", "voice_name"],
         scope="retell:manage_voices",
-        destructive=True,
         scope_option={
             "scope": "retell:manage_voices",
             "label": "Add community voices to the account",
@@ -1778,7 +1763,6 @@ CAPABILITIES = [
         },
         required=["llm_id"],
         scope="retell:manage_agents",
-        destructive=True,
     ),
     _cap(
         "retell.delete_llm",
@@ -1829,7 +1813,6 @@ CAPABILITIES = [
         },
         required=["nodes", "start_speaker"],
         scope="retell:manage_agents",
-        destructive=True,
     ),
     _cap(
         "retell.update_conversation_flow",
@@ -1853,7 +1836,6 @@ CAPABILITIES = [
         },
         required=["conversation_flow_id"],
         scope="retell:manage_agents",
-        destructive=True,
     ),
     _cap(
         "retell.delete_conversation_flow",
@@ -1901,7 +1883,6 @@ CAPABILITIES = [
         },
         required=["name", "nodes"],
         scope="retell:manage_agents",
-        destructive=True,
     ),
     _cap(
         "retell.update_conversation_flow_component",
@@ -1920,7 +1901,6 @@ CAPABILITIES = [
         },
         required=["conversation_flow_component_id"],
         scope="retell:manage_agents",
-        destructive=True,
     ),
     _cap(
         "retell.delete_conversation_flow_component",
@@ -1998,7 +1978,6 @@ CAPABILITIES = [
         },
         required=["knowledge_base_name"],
         scope="retell:manage_knowledge_bases",
-        destructive=True,
         scope_option={
             "scope": "retell:manage_knowledge_bases",
             "label": "Create, edit, and delete knowledge bases",
@@ -2037,7 +2016,6 @@ CAPABILITIES = [
         },
         required=["knowledge_base_id"],
         scope="retell:manage_knowledge_bases",
-        destructive=True,
     ),
     _cap(
         "retell.delete_knowledge_base_source",
@@ -2081,7 +2059,6 @@ CAPABILITIES = [
         },
         required=["agent_id"],
         scope="retell:place_calls",
-        destructive=True,
     ),
     _cap(
         "retell.update_live_call",
@@ -2114,7 +2091,6 @@ CAPABILITIES = [
         },
         required=["call_id"],
         scope="retell:place_calls",
-        destructive=True,
     ),
     _cap(
         "retell.update_call",
@@ -2133,7 +2109,6 @@ CAPABILITIES = [
         },
         required=["call_id"],
         scope="retell:manage_call_records",
-        destructive=True,
         scope_option={
             "scope": "retell:manage_call_records",
             "label": "Edit, re-analyse, and delete call and chat records",
@@ -2162,7 +2137,6 @@ CAPABILITIES = [
         {"call_id": {**_CALL_REF, "description": "Call id from list_calls"}},
         required=["call_id"],
         scope="retell:manage_call_records",
-        destructive=True,
     ),
     # -- Chats ----------------------------------------------------------------
     _cap(
@@ -2185,7 +2159,6 @@ CAPABILITIES = [
         },
         required=["agent_id"],
         scope="retell:place_calls",
-        destructive=True,
     ),
     _cap(
         "retell.create_sms_chat",
@@ -2219,7 +2192,6 @@ CAPABILITIES = [
         },
         required=["from_number", "to_number"],
         scope="retell:place_calls",
-        destructive=True,
     ),
     _cap(
         "retell.create_chat_completion",
@@ -2230,7 +2202,6 @@ CAPABILITIES = [
         },
         required=["chat_id", "content"],
         scope="retell:place_calls",
-        destructive=True,
     ),
     _cap(
         "retell.get_chat",
@@ -2276,7 +2247,6 @@ CAPABILITIES = [
         },
         required=["chat_id"],
         scope="retell:manage_call_records",
-        destructive=True,
     ),
     _cap(
         "retell.end_chat",
@@ -2284,7 +2254,6 @@ CAPABILITIES = [
         {"chat_id": {**_CHAT_REF, "description": "Chat id from list_chats"}},
         required=["chat_id"],
         scope="retell:place_calls",
-        destructive=True,
     ),
     _cap(
         "retell.delete_chat",
@@ -2300,7 +2269,6 @@ CAPABILITIES = [
         {"chat_id": {**_CHAT_REF, "description": "Chat id from list_chats"}},
         required=["chat_id"],
         scope="retell:manage_call_records",
-        destructive=True,
     ),
     _cap(
         "retell.agent_playground_completion",
@@ -2350,7 +2318,6 @@ CAPABILITIES = [
         },
         required=["agent_id", "messages"],
         scope="retell:manage_agents",
-        destructive=True,
     ),
     # -- Phone numbers --------------------------------------------------------
     _cap(
@@ -2395,7 +2362,6 @@ CAPABILITIES = [
         },
         required=["phone_number", "termination_uri"],
         scope="retell:manage_phone_numbers",
-        destructive=True,
     ),
     # -- Contacts -------------------------------------------------------------
     _cap(
@@ -2463,7 +2429,6 @@ CAPABILITIES = [
         },
         required=["phone_number"],
         scope="retell:manage_contacts",
-        destructive=True,
         scope_option={
             "scope": "retell:manage_contacts",
             "label": "Create, edit, delete, and backfill contacts",
@@ -2488,7 +2453,6 @@ CAPABILITIES = [
         },
         required=["contact_id"],
         scope="retell:manage_contacts",
-        destructive=True,
     ),
     _cap(
         "retell.delete_contact",
@@ -2577,7 +2541,6 @@ CAPABILITIES = [
         },
         required=["provider", "type"],
         scope="retell:manage_integrations",
-        destructive=True,
         scope_option={
             "scope": "retell:manage_integrations",
             "label": "Connect apps, manage CRM sync, and test app credentials",
@@ -2598,7 +2561,6 @@ CAPABILITIES = [
         {"app_id": {**_APP_REF, "description": "App id from list_apps"}, **_APP_PROPS},
         required=["app_id"],
         scope="retell:manage_integrations",
-        destructive=True,
     ),
     _cap(
         "retell.delete_app",
@@ -2740,7 +2702,6 @@ CAPABILITIES = [
         },
         required=["name", "response_engine", "user_prompt", "metrics"],
         scope="retell:manage_agents",
-        destructive=True,
     ),
     _cap(
         "retell.update_test_case_definition",
@@ -2759,7 +2720,6 @@ CAPABILITIES = [
         },
         required=["test_case_definition_id"],
         scope="retell:manage_agents",
-        destructive=True,
     ),
     _cap(
         "retell.delete_test_case_definition",
@@ -2788,7 +2748,6 @@ CAPABILITIES = [
         },
         required=["response_engine", "test_case_definition_ids"],
         scope="retell:manage_agents",
-        destructive=True,
     ),
     _cap(
         "retell.get_batch_test",
@@ -2861,3 +2820,8 @@ CAPABILITIES = [
         {**_PAGINATION_PROPS},
     ),
 ]
+
+from annotations import ANNOTATIONS
+from clawband_connector import annotations as _annotations
+
+CAPABILITIES = _annotations.apply(CAPABILITIES, ANNOTATIONS)

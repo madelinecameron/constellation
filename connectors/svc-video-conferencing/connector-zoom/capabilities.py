@@ -159,7 +159,6 @@ CAPABILITIES = [
         "capability_id": "zoom.create_meeting",
         "provider": "zoom",
         "description": "Create or schedule a new Zoom meeting",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -202,7 +201,6 @@ CAPABILITIES = [
         "capability_id": "zoom.update_meeting",
         "provider": "zoom",
         "description": "Patch fields on an existing Zoom meeting (mutates state)",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -731,7 +729,6 @@ MEETING_CAPABILITIES = [
         "meeting:write:invite_links:admin",
         {"meeting_id": _MEETING_ID, "attendees": _INVITE_ATTENDEES, "ttl": _INVITE_TTL},
         ("meeting_id", "attendees"),
-        destructive=True,
     ),
     _cap(
         "zoom.get_past_meeting",
@@ -796,7 +793,6 @@ MEETING_CAPABILITIES = [
             },
         },
         ("meeting_id", "name"),
-        destructive=True,
     ),
     _cap(
         "zoom.list_meeting_registrants",
@@ -817,7 +813,6 @@ MEETING_CAPABILITIES = [
         "meeting:write:registrant:admin",
         _registrant_properties("meeting_id", _MEETING_ID),
         ("meeting_id", "email", "first_name"),
-        destructive=True,
     ),
     _cap(
         "zoom.get_meeting_registrant",
@@ -872,7 +867,6 @@ MEETING_CAPABILITIES = [
             },
         },
         ("meeting_id", "registrants"),
-        destructive=True,
     ),
     _cap(
         "zoom.list_meeting_registration_questions",
@@ -908,7 +902,6 @@ MEETING_CAPABILITIES = [
         "meeting:write:poll:admin",
         {"meeting_id": _MEETING_ID, **_POLL_PROPERTIES},
         ("meeting_id", "questions"),
-        destructive=True,
     ),
     _cap(
         "zoom.get_meeting_poll",
@@ -946,7 +939,6 @@ MEETING_CAPABILITIES = [
         "meeting:update:survey:admin",
         {"meeting_id": _MEETING_ID, **_SURVEY_PROPERTIES},
         _M,
-        destructive=True,
     ),
     _cap(
         "zoom.delete_meeting_survey",
@@ -969,7 +961,6 @@ MEETING_CAPABILITIES = [
         "meeting:update:livestream:admin",
         {"meeting_id": _MEETING_ID, **_LIVESTREAM_PROPERTIES},
         ("meeting_id", "stream_url", "stream_key", "page_url"),
-        destructive=True,
     ),
     _cap(
         "zoom.update_meeting_livestream_status",
@@ -988,7 +979,6 @@ MEETING_CAPABILITIES = [
             },
         },
         ("meeting_id", "action"),
-        destructive=True,
     ),
     _cap(
         "zoom.list_meeting_summaries",
@@ -1094,7 +1084,6 @@ RECORDING_CAPABILITIES = [
             }
         },
         _M,
-        destructive=True,
     ),
     _cap(
         "zoom.recover_recording_file",
@@ -1102,7 +1091,6 @@ RECORDING_CAPABILITIES = [
         "cloud_recording:update:recover_single_recording:admin",
         {"meeting_id": _MEETING_ID_RECORDING, "recording_id": _RECORDING_FILE_ID},
         ("meeting_id", "recording_id"),
-        destructive=True,
     ),
     _cap(
         "zoom.get_recording_settings",
@@ -1166,7 +1154,6 @@ RECORDING_CAPABILITIES = [
             },
         },
         _M,
-        destructive=True,
     ),
     _cap(
         "zoom.get_recording_analytics_summary",
@@ -1215,7 +1202,6 @@ RECORDING_CAPABILITIES = [
         "cloud_recording:write:recording_registrant:admin",
         _registrant_properties("meeting_id", _MEETING_ID_RECORDING, occurrences=False),
         ("meeting_id", "email", "first_name"),
-        destructive=True,
     ),
     _cap(
         "zoom.update_recording_registrant_status",
@@ -1264,7 +1250,6 @@ WEBINAR_CAPABILITIES = [
                 "x-enum-from": "zoom.list_webinar_templates",
             },
         },
-        destructive=True,
     ),
     _cap(
         "zoom.get_webinar",
@@ -1290,7 +1275,6 @@ WEBINAR_CAPABILITIES = [
             **_WEBINAR_PROPERTIES,
         },
         _W,
-        destructive=True,
     ),
     _cap(
         "zoom.delete_webinar",
@@ -1338,7 +1322,6 @@ WEBINAR_CAPABILITIES = [
         "webinar:write:registrant:admin",
         _registrant_properties("webinar_id", _WEBINAR_ID, webinar=True),
         ("webinar_id", "email", "first_name"),
-        destructive=True,
     ),
     _cap(
         "zoom.get_webinar_registrant",
@@ -1393,7 +1376,6 @@ WEBINAR_CAPABILITIES = [
             },
         },
         ("webinar_id", "registrants"),
-        destructive=True,
     ),
     _cap(
         "zoom.list_webinar_registration_questions",
@@ -1437,7 +1419,6 @@ WEBINAR_CAPABILITIES = [
             },
         },
         ("webinar_id", "panelists"),
-        destructive=True,
     ),
     _cap(
         "zoom.remove_webinar_panelist",
@@ -1480,7 +1461,6 @@ WEBINAR_CAPABILITIES = [
         "webinar:write:poll:admin",
         {"webinar_id": _WEBINAR_ID, **_POLL_PROPERTIES},
         ("webinar_id", "questions"),
-        destructive=True,
     ),
     _cap(
         "zoom.get_webinar_poll",
@@ -1525,7 +1505,6 @@ WEBINAR_CAPABILITIES = [
             },
         },
         _W,
-        destructive=True,
     ),
     _cap(
         "zoom.delete_webinar_survey",
@@ -1548,7 +1527,6 @@ WEBINAR_CAPABILITIES = [
         "webinar:update:livestream:admin",
         {"webinar_id": _WEBINAR_ID, **_LIVESTREAM_PROPERTIES},
         ("webinar_id", "stream_url", "stream_key", "page_url"),
-        destructive=True,
     ),
     _cap(
         "zoom.update_webinar_livestream_status",
@@ -1567,7 +1545,6 @@ WEBINAR_CAPABILITIES = [
             },
         },
         ("webinar_id", "action"),
-        destructive=True,
     ),
     _cap(
         "zoom.create_webinar_invite_links",
@@ -1575,7 +1552,6 @@ WEBINAR_CAPABILITIES = [
         "webinar:write:invite_links:admin",
         {"webinar_id": _WEBINAR_ID, "attendees": _INVITE_ATTENDEES, "ttl": _INVITE_TTL},
         ("webinar_id", "attendees"),
-        destructive=True,
     ),
     _cap(
         "zoom.list_webinar_tracking_sources",
@@ -1608,7 +1584,6 @@ WEBINAR_CAPABILITIES = [
             },
         },
         ("webinar_id", "name"),
-        destructive=True,
     ),
     _cap(
         "zoom.list_past_webinar_instances",
@@ -1706,7 +1681,6 @@ USER_CAPABILITIES = [
             "display_name": {"type": "string", "description": "User's display name."},
         },
         ("email",),
-        destructive=True,
     ),
     _cap(
         "zoom.update_user",
@@ -1757,7 +1731,6 @@ USER_CAPABILITIES = [
             "linkedin_url": {"type": "string", "description": "LinkedIn profile URL."},
         },
         ("user_id",),
-        destructive=True,
     ),
     _cap(
         "zoom.delete_user",
@@ -1793,7 +1766,6 @@ USER_CAPABILITIES = [
             },
         },
         ("user_id", "action"),
-        destructive=True,
     ),
     _cap(
         "zoom.update_user_email",
@@ -1856,7 +1828,6 @@ USER_CAPABILITIES = [
             },
         },
         ("settings",),
-        destructive=True,
     ),
     _cap(
         "zoom.get_user_permissions",
@@ -1895,7 +1866,6 @@ USER_CAPABILITIES = [
             },
         },
         ("assistants",),
-        destructive=True,
     ),
     _cap(
         "zoom.delete_user_assistant",
@@ -1968,7 +1938,6 @@ USER_CAPABILITIES = [
             },
         },
         ("status",),
-        destructive=True,
     ),
     _cap(
         "zoom.list_collaboration_devices",
@@ -2041,7 +2010,6 @@ GROUP_CAPABILITIES = [
         "group:write:group:admin",
         {"name": {"type": "string", "description": "Name of the new group."}},
         ("name",),
-        destructive=True,
     ),
     _cap(
         "zoom.get_group",
@@ -2059,7 +2027,6 @@ GROUP_CAPABILITIES = [
             "name": {"type": "string", "description": "New name for the group."},
         },
         ("group_id", "name"),
-        destructive=True,
     ),
     _cap(
         "zoom.delete_group",
@@ -2086,7 +2053,6 @@ GROUP_CAPABILITIES = [
         "group:write:administrator:admin",
         {"group_id": _GROUP_ID, "admins": _MEMBER_REFS},
         ("group_id", "admins"),
-        destructive=True,
     ),
     _cap(
         "zoom.delete_group_admin",
@@ -2136,7 +2102,6 @@ GROUP_CAPABILITIES = [
             "settings": _SETTINGS_BODY,
         },
         ("group_id", "settings"),
-        destructive=True,
     ),
     _cap(
         "zoom.list_group_members",
@@ -2155,7 +2120,6 @@ GROUP_CAPABILITIES = [
         "group:write:member:admin",
         {"group_id": _GROUP_ID, "members": _MEMBER_REFS},
         ("group_id", "members"),
-        destructive=True,
     ),
     _cap(
         "zoom.delete_group_member",
@@ -2195,7 +2159,6 @@ GROUP_CAPABILITIES = [
             },
         },
         ("group_id", "member_id", "action"),
-        destructive=True,
     ),
     _cap(
         "zoom.get_group_settings",
@@ -2237,7 +2200,6 @@ GROUP_CAPABILITIES = [
             "settings": _SETTINGS_BODY,
         },
         ("group_id", "settings"),
-        destructive=True,
     ),
     _cap(
         "zoom.get_group_registration_settings",
@@ -2285,7 +2247,6 @@ GROUP_CAPABILITIES = [
             },
         },
         ("group_id",),
-        destructive=True,
     ),
     _cap(
         "zoom.delete_group_virtual_backgrounds",
@@ -2316,7 +2277,6 @@ GROUP_CAPABILITIES = [
             },
         },
         ("division_name",),
-        destructive=True,
     ),
     _cap(
         "zoom.get_division",
@@ -2341,7 +2301,6 @@ GROUP_CAPABILITIES = [
             },
         },
         ("division_id",),
-        destructive=True,
     ),
     _cap(
         "zoom.delete_division",
@@ -2368,7 +2327,6 @@ GROUP_CAPABILITIES = [
         "division:write:member:admin",
         {"division_id": _DIVISION_ID, "users": _MEMBER_REFS},
         ("division_id", "users"),
-        destructive=True,
     ),
     _cap(
         "zoom.list_contact_groups",
@@ -2407,7 +2365,6 @@ GROUP_CAPABILITIES = [
             },
         },
         ("group_name",),
-        destructive=True,
     ),
     _cap(
         "zoom.get_contact_group",
@@ -2437,7 +2394,6 @@ GROUP_CAPABILITIES = [
             },
         },
         ("contact_group_id",),
-        destructive=True,
     ),
     _cap(
         "zoom.delete_contact_group",
@@ -2477,7 +2433,6 @@ GROUP_CAPABILITIES = [
             },
         },
         ("contact_group_id", "group_members"),
-        destructive=True,
     ),
     _cap(
         "zoom.remove_contact_group_members",
@@ -3372,7 +3327,6 @@ ACCOUNT_CAPABILITIES = [
             "settings": _SETTINGS_BODY,
         },
         ("settings",),
-        destructive=True,
     ),
     _cap(
         "zoom.update_account_lock_settings",
@@ -3385,7 +3339,6 @@ ACCOUNT_CAPABILITIES = [
             }
         },
         ("settings",),
-        destructive=True,
     ),
     _cap(
         "zoom.update_account_owner",
@@ -3437,7 +3390,6 @@ ACCOUNT_CAPABILITIES = [
             "type": {"type": "string", "description": "Role type, common by default."},
         },
         ("name",),
-        destructive=True,
     ),
     _cap(
         "zoom.get_role",
@@ -3465,7 +3417,6 @@ ACCOUNT_CAPABILITIES = [
             },
         },
         ("role_id",),
-        destructive=True,
     ),
     _cap(
         "zoom.delete_role",
@@ -3492,7 +3443,6 @@ ACCOUNT_CAPABILITIES = [
         "role:write:member:admin",
         {"role_id": _ROLE_ID, "members": _MEMBER_REFS},
         ("role_id", "members"),
-        destructive=True,
     ),
     _cap(
         "zoom.unassign_role_member",
@@ -3567,7 +3517,6 @@ ACCOUNT_CAPABILITIES = [
             },
         },
         ("config_type", "saml"),
-        destructive=True,
     ),
     _cap(
         "zoom.get_sso_configuration",
@@ -3613,7 +3562,6 @@ ACCOUNT_CAPABILITIES = [
             },
         },
         ("config_id", "saml"),
-        destructive=True,
     ),
     _cap(
         "zoom.delete_sso_configuration",
@@ -3636,7 +3584,6 @@ ACCOUNT_CAPABILITIES = [
             },
         },
         ("config_id", "status"),
-        destructive=True,
     ),
     _cap(
         "zoom.list_sso_certificates",
@@ -3671,7 +3618,6 @@ ACCOUNT_CAPABILITIES = [
             },
         },
         ("config_id", "name"),
-        destructive=True,
     ),
     _cap(
         "zoom.update_sso_certificate",
@@ -3687,7 +3633,6 @@ ACCOUNT_CAPABILITIES = [
             "name": {"type": "string", "description": "New name for the certificate."},
         },
         ("config_id", "certificate_id", "name"),
-        destructive=True,
     ),
     _cap(
         "zoom.delete_sso_certificate",
@@ -3727,7 +3672,6 @@ ACCOUNT_CAPABILITIES = [
             },
         },
         ("config_id",),
-        destructive=True,
     ),
     _cap(
         "zoom.list_sso_login_logs",
@@ -3791,7 +3735,6 @@ ACCOUNT_CAPABILITIES = [
             }
         },
         ("user_provisioning",),
-        destructive=True,
     ),
     _cap(
         "zoom.get_sso_status",
@@ -3810,7 +3753,6 @@ ACCOUNT_CAPABILITIES = [
             }
         },
         ("sso_enabled",),
-        destructive=True,
     ),
     _cap(
         "zoom.list_information_barrier_policies",
@@ -3862,7 +3804,6 @@ ACCOUNT_CAPABILITIES = [
             "status",
             "settings",
         ),
-        destructive=True,
     ),
     _cap(
         "zoom.get_information_barrier_policy",
@@ -3948,7 +3889,6 @@ ACCOUNT_CAPABILITIES = [
             },
         },
         ("emails", "start_date", "end_date"),
-        destructive=True,
     ),
     _cap(
         "zoom.list_data_request_files",
@@ -4212,7 +4152,6 @@ MEETING_ADMIN_CAPABILITIES = [
             },
         },
         ("meeting_id",),
-        destructive=True,
     ),
     _cap(
         "zoom.delete_meeting_app",
@@ -4250,7 +4189,6 @@ MEETING_ADMIN_CAPABILITIES = [
             },
         },
         ("meeting_id", "message_id", "message_content"),
-        destructive=True,
     ),
     _cap(
         "zoom.control_live_meeting",
@@ -4301,7 +4239,6 @@ MEETING_ADMIN_CAPABILITIES = [
             },
         },
         ("meeting_id", "action"),
-        destructive=True,
     ),
     _cap(
         "zoom.delete_live_webinar_message",
@@ -4331,7 +4268,6 @@ MEETING_ADMIN_CAPABILITIES = [
             },
         },
         ("meeting_id", "polls"),
-        destructive=True,
     ),
     _cap(
         "zoom.get_webinar_branding",
@@ -4373,7 +4309,6 @@ MEETING_ADMIN_CAPABILITIES = [
             },
         },
         ("webinar_id", "name", "text_color", "accent_color", "background_color"),
-        destructive=True,
     ),
     _cap(
         "zoom.delete_webinar_name_tags",
@@ -4422,7 +4357,6 @@ MEETING_ADMIN_CAPABILITIES = [
             },
         },
         ("webinar_id", "name_tag_id"),
-        destructive=True,
     ),
     _cap(
         "zoom.delete_webinar_virtual_backgrounds",
@@ -4454,7 +4388,6 @@ MEETING_ADMIN_CAPABILITIES = [
             },
         },
         ("webinar_id", "virtual_background_id"),
-        destructive=True,
     ),
     _cap(
         "zoom.delete_webinar_wallpaper",
@@ -4491,7 +4424,6 @@ MEETING_ADMIN_CAPABILITIES = [
             },
         },
         ("field",),
-        destructive=True,
     ),
     _cap(
         "zoom.get_tracking_field",
@@ -4522,7 +4454,6 @@ MEETING_ADMIN_CAPABILITIES = [
             },
         },
         ("field_id",),
-        destructive=True,
     ),
     _cap(
         "zoom.delete_tracking_field",
@@ -4589,7 +4520,6 @@ USER_ADMIN_CAPABILITIES = [
             },
         },
         ("feature_type", "feature_value", "users"),
-        destructive=True,
     ),
     _cap(
         "zoom.get_meeting_template",
@@ -4687,7 +4617,6 @@ USER_ADMIN_CAPABILITIES = [
                 "description": "Stop users from changing their TSP credentials.",
             },
         },
-        destructive=True,
     ),
     _cap(
         "zoom.list_user_tsp_accounts",
@@ -4721,7 +4650,6 @@ USER_ADMIN_CAPABILITIES = [
             },
         },
         ("conference_code", "leader_pin"),
-        destructive=True,
     ),
     _cap(
         "zoom.get_user_tsp_account",
@@ -4757,7 +4685,6 @@ USER_ADMIN_CAPABILITIES = [
             },
         },
         ("tsp_id", "conference_code", "leader_pin"),
-        destructive=True,
     ),
     _cap(
         "zoom.delete_user_tsp_account",
@@ -4779,7 +4706,6 @@ USER_ADMIN_CAPABILITIES = [
             },
         },
         ("audio_url",),
-        destructive=True,
     ),
 ]
 
@@ -4886,7 +4812,6 @@ DEVICE_CAPABILITIES = [
             "vendor",
             "model",
         ),
-        destructive=True,
     ),
     _cap(
         "zoom.get_device",
@@ -4917,7 +4842,6 @@ DEVICE_CAPABILITIES = [
             "tag": {"type": "string", "description": "Free text tag."},
         },
         ("device_id", "device_name"),
-        destructive=True,
     ),
     _cap(
         "zoom.delete_device",
@@ -4933,7 +4857,6 @@ DEVICE_CAPABILITIES = [
         "device:write:group:admin",
         {"device_id": _DEVICE_ID, "zdm_group_id": _ZDM_GROUP_ID},
         ("device_id", "zdm_group_id"),
-        destructive=True,
     ),
     _cap(
         "zoom.update_device_assignment",
@@ -4952,7 +4875,6 @@ DEVICE_CAPABILITIES = [
             },
         },
         ("device_id",),
-        destructive=True,
     ),
     _cap(
         "zoom.list_device_groups",
@@ -4979,7 +4901,6 @@ DEVICE_CAPABILITIES = [
             },
         },
         ("mac_address", "vendor"),
-        destructive=True,
     ),
     _cap(
         "zoom.get_phone_appliance_settings",
@@ -5005,7 +4926,6 @@ DEVICE_CAPABILITIES = [
             },
         },
         ("zdm_group_id", "data"),
-        destructive=True,
     ),
     _cap(
         "zoom.delete_phone_appliance",
@@ -5059,7 +4979,6 @@ DEVICE_CAPABILITIES = [
             },
         },
         ("name", "protocol", "ip", "encryption"),
-        destructive=True,
     ),
     _cap(
         "zoom.update_h323_device",
@@ -5084,7 +5003,6 @@ DEVICE_CAPABILITIES = [
             },
         },
         ("h323_device_id", "name", "protocol", "ip", "encryption"),
-        destructive=True,
     ),
     _cap(
         "zoom.delete_h323_device",
@@ -5160,7 +5078,6 @@ DEVICE_CAPABILITIES = [
             "password",
             "server",
         ),
-        destructive=True,
     ),
     _cap(
         "zoom.update_sip_phone",
@@ -5205,7 +5122,6 @@ DEVICE_CAPABILITIES = [
             },
         },
         ("phone_id",),
-        destructive=True,
     ),
     _cap(
         "zoom.delete_sip_phone",
@@ -5302,7 +5218,6 @@ TEAM_CHAT_CAPABILITIES = [
             },
         },
         ("channel_id", "identifiers", "mention_group_name"),
-        destructive=True,
     ),
     _cap(
         "zoom.delete_channel_mention_group",
@@ -5329,7 +5244,6 @@ TEAM_CHAT_CAPABILITIES = [
             },
         },
         ("channel_id", "mention_group_id"),
-        destructive=True,
     ),
     _cap(
         "zoom.list_mention_group_members",
@@ -5357,7 +5271,6 @@ TEAM_CHAT_CAPABILITIES = [
             },
         },
         ("channel_id", "mention_group_id", "identifiers"),
-        destructive=True,
     ),
     _cap(
         "zoom.remove_mention_group_members",
@@ -5415,7 +5328,6 @@ TEAM_CHAT_CAPABILITIES = [
             },
         },
         ("channel_ids", "method"),
-        destructive=True,
     ),
     _cap(
         "zoom.get_chat_channel",
@@ -5450,7 +5362,6 @@ TEAM_CHAT_CAPABILITIES = [
             },
         },
         ("channel_id",),
-        destructive=True,
     ),
     _cap(
         "zoom.list_chat_channel_members",
@@ -5476,7 +5387,6 @@ TEAM_CHAT_CAPABILITIES = [
             },
         },
         ("channel_id",),
-        destructive=True,
     ),
     _cap(
         "zoom.remove_chat_channel_members",
@@ -5516,7 +5426,6 @@ TEAM_CHAT_CAPABILITIES = [
             },
         },
         ("channel_id",),
-        destructive=True,
     ),
     _cap(
         "zoom.remove_chat_channel_member_group",
@@ -5539,7 +5448,6 @@ TEAM_CHAT_CAPABILITIES = [
         "team_chat:write:member",
         {"channel_id": _CHANNEL_ID},
         ("channel_id",),
-        destructive=True,
     ),
     _cap(
         "zoom.leave_chat_channel",
@@ -5593,7 +5501,6 @@ TEAM_CHAT_CAPABILITIES = [
                 "enum": [1, 2, 3, 4],
             },
         },
-        destructive=True,
     ),
     _cap(
         "zoom.delete_user_chat_channels",
@@ -5652,7 +5559,6 @@ TEAM_CHAT_CAPABILITIES = [
             },
         },
         ("chat_session_id", "tab_url"),
-        destructive=True,
     ),
     _cap(
         "zoom.remove_chat_session_tab",
@@ -5715,7 +5621,6 @@ TEAM_CHAT_CAPABILITIES = [
             },
         },
         ("chat_session_id", "tab_id"),
-        destructive=True,
     ),
     _cap(
         "zoom.list_account_chat_channels",
@@ -5859,7 +5764,6 @@ TEAM_CHAT_CAPABILITIES = [
             },
         },
         ("channel_id",),
-        destructive=True,
     ),
     _cap(
         "zoom.list_chat_channel_admins",
@@ -5887,7 +5791,6 @@ TEAM_CHAT_CAPABILITIES = [
             },
         },
         ("channel_id",),
-        destructive=True,
     ),
     _cap(
         "zoom.demote_chat_channel_admins",
@@ -5906,7 +5809,6 @@ TEAM_CHAT_CAPABILITIES = [
             },
         },
         ("channel_id",),
-        destructive=True,
     ),
     _cap(
         "zoom.list_user_chat_channel_members",
@@ -5934,7 +5836,6 @@ TEAM_CHAT_CAPABILITIES = [
             },
         },
         ("channel_id",),
-        destructive=True,
     ),
     _cap(
         "zoom.remove_user_chat_channel_members",
@@ -6313,7 +6214,6 @@ TEAM_CHAT_CAPABILITIES = [
             },
         },
         ("channel_id", "message_id", "method"),
-        destructive=True,
     ),
     _cap(
         "zoom.list_pinned_chat_messages",
@@ -6383,7 +6283,6 @@ TEAM_CHAT_CAPABILITIES = [
             },
         },
         ("message_id", "action"),
-        destructive=True,
     ),
     _cap(
         "zoom.list_scheduled_chat_messages",
@@ -6521,7 +6420,6 @@ TEAM_CHAT_CAPABILITIES = [
             },
         },
         ("message",),
-        destructive=True,
     ),
     _cap(
         "zoom.get_chat_message",
@@ -6574,7 +6472,6 @@ TEAM_CHAT_CAPABILITIES = [
             },
         },
         ("message_id",),
-        destructive=True,
     ),
     _cap(
         "zoom.delete_chat_message",
@@ -6625,7 +6522,6 @@ TEAM_CHAT_CAPABILITIES = [
             },
         },
         ("message_id",),
-        destructive=True,
     ),
     _cap(
         "zoom.mark_chat_message",
@@ -6653,7 +6549,6 @@ TEAM_CHAT_CAPABILITIES = [
             },
         },
         ("message_id",),
-        destructive=True,
     ),
     _cap(
         "zoom.get_chat_message_thread",
@@ -6723,7 +6618,6 @@ TEAM_CHAT_CAPABILITIES = [
             },
         },
         ("channel_id", "members"),
-        destructive=True,
     ),
     _cap(
         "zoom.migrate_chat_channel_tab",
@@ -6741,7 +6635,6 @@ TEAM_CHAT_CAPABILITIES = [
             },
         },
         ("channel_id", "name", "web_link"),
-        destructive=True,
     ),
     _cap(
         "zoom.delete_migrated_chat_channel_tab",
@@ -6769,7 +6662,6 @@ TEAM_CHAT_CAPABILITIES = [
             }
         },
         ("reactions",),
-        destructive=True,
     ),
     _cap(
         "zoom.get_migrated_chat_channel_ids",
@@ -6825,7 +6717,6 @@ TEAM_CHAT_CAPABILITIES = [
             }
         },
         ("messages",),
-        destructive=True,
     ),
     _cap(
         "zoom.migrate_shared_space",
@@ -6863,7 +6754,6 @@ TEAM_CHAT_CAPABILITIES = [
             },
         },
         ("created_time", "owner", "space_name"),
-        destructive=True,
     ),
     _cap(
         "zoom.migrate_chat_channel",
@@ -6898,7 +6788,6 @@ TEAM_CHAT_CAPABILITIES = [
             },
         },
         ("owner", "created_time", "members", "name", "type"),
-        destructive=True,
     ),
     _cap(
         "zoom.create_chat_reminder",
@@ -6928,7 +6817,6 @@ TEAM_CHAT_CAPABILITIES = [
             },
         },
         ("message_id",),
-        destructive=True,
     ),
     _cap(
         "zoom.delete_chat_reminder",
@@ -6982,7 +6870,6 @@ TEAM_CHAT_CAPABILITIES = [
             },
         },
         ("method", "params"),
-        destructive=True,
     ),
     _cap(
         "zoom.list_chat_sessions",
@@ -7082,7 +6969,6 @@ TEAM_CHAT_CAPABILITIES = [
             },
         },
         ("display_name", "personal_contact"),
-        destructive=True,
     ),
     _cap(
         "zoom.delete_personal_contact",
@@ -7120,7 +7006,6 @@ TEAM_CHAT_CAPABILITIES = [
             },
         },
         ("contact_id",),
-        destructive=True,
     ),
     _cap(
         "zoom.list_im_groups",
@@ -7155,7 +7040,6 @@ TEAM_CHAT_CAPABILITIES = [
                 "enum": ["normal", "shared", "restricted"],
             },
         },
-        destructive=True,
     ),
     _cap(
         "zoom.get_im_group",
@@ -7198,7 +7082,6 @@ TEAM_CHAT_CAPABILITIES = [
             },
         },
         ("group_id",),
-        destructive=True,
     ),
     _cap(
         "zoom.list_im_group_members",
@@ -7231,7 +7114,6 @@ TEAM_CHAT_CAPABILITIES = [
             },
         },
         ("group_id",),
-        destructive=True,
     ),
     _cap(
         "zoom.delete_im_group_member",
@@ -7258,7 +7140,6 @@ TEAM_CHAT_CAPABILITIES = [
             "message": {"type": "string", "description": "The message body."},
         },
         ("email",),
-        destructive=True,
     ),
     _cap(
         "zoom.list_legal_hold_matters",
@@ -7290,7 +7171,6 @@ TEAM_CHAT_CAPABILITIES = [
             },
         },
         ("identifiers", "matter_name"),
-        destructive=True,
     ),
     _cap(
         "zoom.delete_legal_hold_matter",
@@ -7312,7 +7192,6 @@ TEAM_CHAT_CAPABILITIES = [
             },
         },
         ("matter_id", "matter_name"),
-        destructive=True,
     ),
     _cap(
         "zoom.list_legal_hold_files",
@@ -7444,7 +7323,6 @@ TEAM_CHAT_CAPABILITIES = [
             },
         },
         ("space_name",),
-        destructive=True,
     ),
     _cap(
         "zoom.get_shared_space",
@@ -7481,7 +7359,6 @@ TEAM_CHAT_CAPABILITIES = [
             },
         },
         ("space_id",),
-        destructive=True,
     ),
     _cap(
         "zoom.promote_shared_space_admins",
@@ -7496,7 +7373,6 @@ TEAM_CHAT_CAPABILITIES = [
             },
         },
         ("space_id", "members"),
-        destructive=True,
     ),
     _cap(
         "zoom.demote_shared_space_admins",
@@ -7510,7 +7386,6 @@ TEAM_CHAT_CAPABILITIES = [
             },
         },
         ("space_id", "identifiers"),
-        destructive=True,
     ),
     _cap(
         "zoom.list_shared_space_channels",
@@ -7541,7 +7416,6 @@ TEAM_CHAT_CAPABILITIES = [
             },
         },
         ("space_id", "channel_ids", "move_direction"),
-        destructive=True,
     ),
     _cap(
         "zoom.list_shared_space_members",
@@ -7577,7 +7451,6 @@ TEAM_CHAT_CAPABILITIES = [
             },
         },
         ("space_id", "members"),
-        destructive=True,
     ),
     _cap(
         "zoom.remove_shared_space_members",
@@ -7681,7 +7554,6 @@ MAIL_CAPABILITIES = [
                 "description": "The message content of the draft.",
             },
         },
-        destructive=True,
     ),
     _cap(
         "zoom.send_mail_draft",
@@ -7699,7 +7571,6 @@ MAIL_CAPABILITIES = [
             },
         },
         ("id",),
-        destructive=True,
     ),
     _cap(
         "zoom.get_mail_draft",
@@ -7729,7 +7600,6 @@ MAIL_CAPABILITIES = [
             },
         },
         ("draft_id", "message"),
-        destructive=True,
     ),
     _cap(
         "zoom.delete_mail_draft",
@@ -7845,7 +7715,6 @@ MAIL_CAPABILITIES = [
             },
         },
         ("name", "parent_id"),
-        destructive=True,
     ),
     _cap(
         "zoom.get_mail_label",
@@ -7914,7 +7783,6 @@ MAIL_CAPABILITIES = [
             },
         },
         ("label_id",),
-        destructive=True,
     ),
     _cap(
         "zoom.get_mailbox_profile",
@@ -7971,7 +7839,6 @@ MAIL_CAPABILITIES = [
             },
         },
         ("raw",),
-        destructive=True,
     ),
     _cap(
         "zoom.batch_delete_mail_messages",
@@ -8011,7 +7878,6 @@ MAIL_CAPABILITIES = [
             },
         },
         ("ids",),
-        destructive=True,
     ),
     _cap(
         "zoom.send_mail_message",
@@ -8034,7 +7900,6 @@ MAIL_CAPABILITIES = [
             },
         },
         ("raw",),
-        destructive=True,
     ),
     _cap(
         "zoom.get_mail_message",
@@ -8082,7 +7947,6 @@ MAIL_CAPABILITIES = [
             },
         },
         ("message_id",),
-        destructive=True,
     ),
     _cap(
         "zoom.trash_mail_message",
@@ -8090,7 +7954,6 @@ MAIL_CAPABILITIES = [
         "email:write:trash_msg:admin",
         {"email": _MAILBOX, "message_id": _MAIL_MESSAGE_ID},
         ("message_id",),
-        destructive=True,
     ),
     _cap(
         "zoom.untrash_mail_message",
@@ -8098,7 +7961,6 @@ MAIL_CAPABILITIES = [
         "email:write:untrash_msg:admin",
         {"email": _MAILBOX, "message_id": _MAIL_MESSAGE_ID},
         ("message_id",),
-        destructive=True,
     ),
     _cap(
         "zoom.get_mail_attachment",
@@ -8172,7 +8034,6 @@ MAIL_CAPABILITIES = [
             },
         },
         ("enable_auto_reply",),
-        destructive=True,
     ),
     _cap(
         "zoom.list_mail_delegates",
@@ -8197,7 +8058,6 @@ MAIL_CAPABILITIES = [
             },
         },
         ("delegate_email",),
-        destructive=True,
     ),
     _cap(
         "zoom.get_mail_delegate",
@@ -8236,7 +8096,6 @@ MAIL_CAPABILITIES = [
             },
         },
         ("action", "criteria"),
-        destructive=True,
     ),
     _cap(
         "zoom.get_mail_filter",
@@ -8336,7 +8195,6 @@ MAIL_CAPABILITIES = [
             },
         },
         ("thread_id",),
-        destructive=True,
     ),
     _cap(
         "zoom.trash_mail_thread",
@@ -8344,7 +8202,6 @@ MAIL_CAPABILITIES = [
         "email:write:trash_thread:admin",
         {"email": _MAILBOX, "thread_id": _THREAD_ID},
         ("thread_id",),
-        destructive=True,
     ),
     _cap(
         "zoom.untrash_mail_thread",
@@ -8352,7 +8209,6 @@ MAIL_CAPABILITIES = [
         "email:write:untrash_thread:admin",
         {"email": _MAILBOX, "thread_id": _THREAD_ID},
         ("thread_id",),
-        destructive=True,
     ),
 ]
 
@@ -8416,7 +8272,6 @@ CALENDAR_CAPABILITIES = [
             },
         },
         ("calendar_id", "role", "scope"),
-        destructive=True,
     ),
     _cap(
         "zoom.get_calendar_acl",
@@ -8451,7 +8306,6 @@ CALENDAR_CAPABILITIES = [
             },
         },
         ("calendar_id", "acl_id"),
-        destructive=True,
     ),
     _cap(
         "zoom.list_calendar_list",
@@ -8556,7 +8410,6 @@ CALENDAR_CAPABILITIES = [
             },
         },
         ("id",),
-        destructive=True,
     ),
     _cap(
         "zoom.get_calendar_list_entry",
@@ -8648,7 +8501,6 @@ CALENDAR_CAPABILITIES = [
             },
         },
         ("calendar_id", "id"),
-        destructive=True,
     ),
     _cap(
         "zoom.create_calendar",
@@ -8656,7 +8508,6 @@ CALENDAR_CAPABILITIES = [
         "calendar:write:calendar:admin",
         {"summary": {"type": "string", "description": "The title of the calendar."}},
         ("summary",),
-        destructive=True,
     ),
     _cap(
         "zoom.get_calendar",
@@ -8694,7 +8545,6 @@ CALENDAR_CAPABILITIES = [
             },
         },
         ("calendar_id",),
-        destructive=True,
     ),
     _cap(
         "zoom.get_calendar_colors",
@@ -8820,7 +8670,6 @@ CALENDAR_CAPABILITIES = [
             },
         },
         ("calendar_id", "end", "start"),
-        destructive=True,
     ),
     _cap(
         "zoom.import_calendar_event",
@@ -8889,7 +8738,6 @@ CALENDAR_CAPABILITIES = [
             },
         },
         ("calendar_id", "end", "start"),
-        destructive=True,
     ),
     _cap(
         "zoom.quick_add_calendar_event",
@@ -8908,7 +8756,6 @@ CALENDAR_CAPABILITIES = [
             },
         },
         ("calendar_id", "text"),
-        destructive=True,
     ),
     _cap(
         "zoom.get_calendar_event",
@@ -9006,7 +8853,6 @@ CALENDAR_CAPABILITIES = [
             },
         },
         ("calendar_id", "event_id"),
-        destructive=True,
     ),
     _cap(
         "zoom.list_calendar_event_instances",
@@ -9060,7 +8906,6 @@ CALENDAR_CAPABILITIES = [
             },
         },
         ("calendar_id", "event_id", "destination"),
-        destructive=True,
     ),
     _cap(
         "zoom.query_calendar_free_busy",
@@ -9132,7 +8977,6 @@ CALENDAR_CAPABILITIES = [
             },
         },
         ("setting_id", "id", "value"),
-        destructive=True,
     ),
 ]
 
@@ -9222,7 +9066,6 @@ WHITEBOARD_CAPABILITIES = [
             },
         },
         ("color", "name", "sensitivity_level"),
-        destructive=True,
     ),
     _cap(
         "zoom.get_whiteboard_classification_label",
@@ -9271,7 +9114,6 @@ WHITEBOARD_CAPABILITIES = [
             },
         },
         ("classification_id",),
-        destructive=True,
     ),
     _cap(
         "zoom.apply_whiteboard_classification",
@@ -9285,7 +9127,6 @@ WHITEBOARD_CAPABILITIES = [
             },
         },
         ("whiteboard_id", "classification_id"),
-        destructive=True,
     ),
     _cap(
         "zoom.remove_whiteboard_classification",
@@ -9323,7 +9164,6 @@ WHITEBOARD_CAPABILITIES = [
             },
         },
         ("whiteboard_id",),
-        destructive=True,
     ),
     _cap(
         "zoom.update_whiteboard_collaborators",
@@ -9338,7 +9178,6 @@ WHITEBOARD_CAPABILITIES = [
             },
         },
         ("whiteboard_id",),
-        destructive=True,
     ),
     _cap(
         "zoom.remove_whiteboard_collaborator",
@@ -9375,7 +9214,6 @@ WHITEBOARD_CAPABILITIES = [
             },
         },
         ("whiteboard_id", "content_objects"),
-        destructive=True,
     ),
     _cap(
         "zoom.delete_whiteboard_content",
@@ -9431,7 +9269,6 @@ WHITEBOARD_CAPABILITIES = [
         "Add a new empty whiteboard owned by the user",
         "whiteboard:write:whiteboard",
         {"name": {"type": "string", "description": "The whiteboard name."}},
-        destructive=True,
     ),
     _cap(
         "zoom.get_whiteboard",
@@ -9453,7 +9290,6 @@ WHITEBOARD_CAPABILITIES = [
             "name": {"type": "string", "description": "The whiteboard name."},
         },
         ("whiteboard_id",),
-        destructive=True,
     ),
     _cap(
         "zoom.delete_whiteboard",
@@ -9475,7 +9311,6 @@ WHITEBOARD_CAPABILITIES = [
             }
         },
         ("whiteboard_ids",),
-        destructive=True,
     ),
     _cap(
         "zoom.get_whiteboard_export_status",
@@ -9519,7 +9354,6 @@ WHITEBOARD_CAPABILITIES = [
             },
         },
         ("file_id", "type"),
-        destructive=True,
     ),
     _cap(
         "zoom.get_whiteboard_import_status",
@@ -9571,7 +9405,6 @@ WHITEBOARD_CAPABILITIES = [
             },
         },
         ("project_name",),
-        destructive=True,
     ),
     _cap(
         "zoom.get_whiteboard_project",
@@ -9597,7 +9430,6 @@ WHITEBOARD_CAPABILITIES = [
             "project_name": {"type": "string", "description": "The new project name."},
         },
         ("project_id",),
-        destructive=True,
     ),
     _cap(
         "zoom.list_whiteboard_project_collaborators",
@@ -9627,7 +9459,6 @@ WHITEBOARD_CAPABILITIES = [
             },
         },
         ("project_id", "collaborators"),
-        destructive=True,
     ),
     _cap(
         "zoom.update_whiteboard_project_collaborators",
@@ -9642,7 +9473,6 @@ WHITEBOARD_CAPABILITIES = [
             },
         },
         ("project_id", "collaborators"),
-        destructive=True,
     ),
     _cap(
         "zoom.remove_whiteboard_project_collaborator",
@@ -9693,7 +9523,6 @@ WHITEBOARD_CAPABILITIES = [
             },
         },
         ("project_id", "project_name"),
-        destructive=True,
     ),
     _cap(
         "zoom.move_whiteboards_to_project",
@@ -9708,7 +9537,6 @@ WHITEBOARD_CAPABILITIES = [
             },
         },
         ("project_id", "whiteboard_ids"),
-        destructive=True,
     ),
     _cap(
         "zoom.remove_whiteboards_from_project",
@@ -9737,7 +9565,6 @@ WHITEBOARD_CAPABILITIES = [
             },
         },
         ("whiteboard_id",),
-        destructive=True,
     ),
 ]
 
@@ -9807,7 +9634,6 @@ CLIPS_CAPABILITIES = [
             },
         },
         ("clip_ids", "starred"),
-        destructive=True,
     ),
     _cap(
         "zoom.list_clip_collaborators",
@@ -9839,7 +9665,6 @@ CLIPS_CAPABILITIES = [
             "user_id": {"type": "string", "description": "The collaborator's user ID."},
         },
         ("clip_id",),
-        destructive=True,
     ),
     _cap(
         "zoom.remove_clip_collaborators",
@@ -9916,7 +9741,6 @@ CLIPS_CAPABILITIES = [
             "title": {"type": "string", "description": "The clip title."},
         },
         ("clip_id",),
-        destructive=True,
     ),
     _cap(
         "zoom.get_clip_chapters",
@@ -9952,7 +9776,6 @@ CLIPS_CAPABILITIES = [
             },
         },
         ("clip_id",),
-        destructive=True,
     ),
     _cap(
         "zoom.update_clip_share_settings",
@@ -9972,7 +9795,6 @@ CLIPS_CAPABILITIES = [
             },
         },
         ("clip_id",),
-        destructive=True,
     ),
     _cap(
         "zoom.transfer_clips",
@@ -10125,7 +9947,6 @@ SCHEDULER_CAPABILITIES = [
             },
         },
         ("name", "time_zone"),
-        destructive=True,
     ),
     _cap(
         "zoom.get_scheduler_availability",
@@ -10171,7 +9992,6 @@ SCHEDULER_CAPABILITIES = [
             },
         },
         ("availability_id",),
-        destructive=True,
     ),
     _cap(
         "zoom.book_scheduler_slot",
@@ -10212,7 +10032,6 @@ SCHEDULER_CAPABILITIES = [
             },
         },
         ("booker", "duration", "schedule_id", "start_date_time"),
-        destructive=True,
     ),
     _cap(
         "zoom.list_scheduler_events",
@@ -10337,7 +10156,6 @@ SCHEDULER_CAPABILITIES = [
             },
         },
         ("event_id",),
-        destructive=True,
     ),
     _cap(
         "zoom.get_scheduler_event_attendee",
@@ -10513,7 +10331,6 @@ SCHEDULER_CAPABILITIES = [
             },
         },
         ("availability_override", "availability_rules", "capacity"),
-        destructive=True,
     ),
     _cap(
         "zoom.get_scheduler_schedule",
@@ -10650,7 +10467,6 @@ SCHEDULER_CAPABILITIES = [
             },
         },
         ("schedule_id",),
-        destructive=True,
     ),
     _cap(
         "zoom.list_scheduler_available_times",
@@ -10692,7 +10508,6 @@ SCHEDULER_CAPABILITIES = [
             },
         },
         ("schedule_id",),
-        destructive=True,
     ),
     _cap(
         "zoom.create_scheduler_share",
@@ -10732,7 +10547,6 @@ SCHEDULER_CAPABILITIES = [
             },
         },
         ("schedule_id",),
-        destructive=True,
     ),
     _cap(
         "zoom.list_scheduler_teams",
@@ -11321,3 +11135,8 @@ _SCOPE_OPTIONS.extend(
     }
     for scope, label in _SCOPE_LABELS.items()
 )
+
+from annotations import ANNOTATIONS
+from clawband_connector import annotations as _annotations
+
+CAPABILITIES = _annotations.apply(CAPABILITIES, ANNOTATIONS)

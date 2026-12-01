@@ -706,7 +706,6 @@ CAPABILITIES = [
         "capability_id": "calendly.create_single_use_scheduling_link",
         "provider": "calendly",
         "description": "Create a single-use scheduling link tied to an event type",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -733,7 +732,6 @@ CAPABILITIES = [
         "capability_id": "calendly.create_webhook_subscription",
         "provider": "calendly",
         "description": "Create a webhook subscription that delivers Calendly invitee events to a callback URL.",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -941,7 +939,6 @@ CAPABILITIES = [
         "capability_id": "calendly.create_organization_invitation",
         "provider": "calendly",
         "description": "Invite someone by email to join the organization. Sends an email.",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -976,7 +973,6 @@ CAPABILITIES = [
         "capability_id": "calendly.create_event_type",
         "provider": "calendly",
         "description": "Create a one-on-one event type for a user.",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -994,7 +990,6 @@ CAPABILITIES = [
         "capability_id": "calendly.update_event_type",
         "provider": "calendly",
         "description": "Update an event type's name, duration, locations or other settings.",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -1041,7 +1036,6 @@ CAPABILITIES = [
         "capability_id": "calendly.create_one_off_event_type",
         "provider": "calendly",
         "description": "Create a one-off meeting event type with its own dates and location.",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -1156,7 +1150,6 @@ CAPABILITIES = [
         "capability_id": "calendly.create_share",
         "provider": "calendly",
         "description": "Create a customized one-time booking link for a one-on-one event type.",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -1340,7 +1333,6 @@ CAPABILITIES = [
         "capability_id": "calendly.create_event_invitee",
         "provider": "calendly",
         "description": "Book a meeting for an invitee on an event type. Sends invites. Paid plans only.",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -1445,7 +1437,6 @@ CAPABILITIES = [
         "capability_id": "calendly.create_invitee_no_show",
         "provider": "calendly",
         "description": "Mark an invitee as a no-show.",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -1471,7 +1462,6 @@ CAPABILITIES = [
         "capability_id": "calendly.delete_invitee_no_show",
         "provider": "calendly",
         "description": "Undo a no-show mark on an invitee.",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -1863,7 +1853,6 @@ CAPABILITIES = [
         "capability_id": "calendly.update_meeting_recap",
         "provider": "calendly",
         "description": "Edit a meeting recap's summary, action items or discussion notes.",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -1954,7 +1943,6 @@ CAPABILITIES = [
         "capability_id": "calendly.create_contact",
         "provider": "calendly",
         "description": "Add a person to the user's Calendly contacts with name, emails and optional details.",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": _contact_fields(),
@@ -2010,3 +1998,8 @@ CAPABILITIES = [
         "required_scopes": [],
     },
 ]
+
+from annotations import ANNOTATIONS
+from clawband_connector import annotations as _annotations
+
+CAPABILITIES = _annotations.apply(CAPABILITIES, ANNOTATIONS)

@@ -224,7 +224,6 @@ CAPABILITIES = [
         "capability_id": "apple_contacts.create_contact",
         "provider": "apple_contacts",
         "description": "Create a new contact via PUT of a vCard 3.0 body",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -244,7 +243,6 @@ CAPABILITIES = [
         "capability_id": "apple_contacts.update_contact",
         "provider": "apple_contacts",
         "description": "Update a contact by fetching, mutating, and PUT-ing back with If-Match",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -503,7 +501,6 @@ CAPABILITIES = [
         "capability_id": "apple_contacts.create_group",
         "provider": "apple_contacts",
         "description": "Create a contact group, optionally with initial members",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -524,7 +521,6 @@ CAPABILITIES = [
         "capability_id": "apple_contacts.update_group",
         "provider": "apple_contacts",
         "description": "Change a group's display name; its URL, UID and members stay the same",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -554,7 +550,6 @@ CAPABILITIES = [
         "capability_id": "apple_contacts.modify_group_members",
         "provider": "apple_contacts",
         "description": "Add and remove member UIDs on a group card; no write when nothing changes",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -575,3 +570,8 @@ CAPABILITIES = [
         "scope_options": _SCOPE_OPTIONS,
     },
 ]
+
+from annotations import ANNOTATIONS
+from clawband_connector import annotations as _annotations
+
+CAPABILITIES = _annotations.apply(CAPABILITIES, ANNOTATIONS)

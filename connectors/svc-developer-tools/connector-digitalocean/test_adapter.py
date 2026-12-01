@@ -9133,7 +9133,7 @@ def test_every_capability_has_a_handler_and_scope_option(mock_request):
             "update",
             "create_deployment",
         ):
-            assert "destructive" in cap, cid
+            assert "effect" in cap, cid
         try:
             adapter.execute(cid, {}, CREDS)
         except ExecutionError as exc:

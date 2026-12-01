@@ -1233,7 +1233,6 @@ CAPABILITIES += [
             },
         },
         ["account_number", "mpan", "serial_number", "read_at", "readings"],
-        destructive=True,
     ),
     _capability(
         "octopus.submit_gas_meter_reading",
@@ -1254,7 +1253,6 @@ CAPABILITIES += [
             },
         },
         ["account_number", "mprn", "serial_number", "read_at", "reading"],
-        destructive=True,
     ),
     _capability(
         "octopus.set_flex_device_preferences",
@@ -1310,7 +1308,6 @@ CAPABILITIES += [
             },
         },
         ["account_number", "device_id", "mode", "unit", "schedules"],
-        destructive=True,
     ),
     _capability(
         "octopus.update_boost_charge",
@@ -1336,7 +1333,6 @@ CAPABILITIES += [
             },
         },
         ["account_number", "device_id", "action"],
-        destructive=True,
     ),
     _capability(
         "octopus.update_flex_device_smart_control",
@@ -1351,7 +1347,6 @@ CAPABILITIES += [
             },
         },
         ["account_number", "device_id", "action"],
-        destructive=True,
     ),
     _capability(
         "octopus.update_flex_device_grid_export",
@@ -1365,7 +1360,6 @@ CAPABILITIES += [
             },
         },
         ["account_number", "device_id", "enabled"],
-        destructive=True,
     ),
     _capability(
         "octopus.list_available_products",
@@ -1412,7 +1406,6 @@ CAPABILITIES += [
         "Enrol an account in the Octoplus rewards scheme.",
         {"account_number": _bound_account_number_prop()},
         ["account_number"],
-        destructive=True,
     ),
     _capability(
         "octopus.redeem_loyalty_points",
@@ -1440,7 +1433,6 @@ CAPABILITIES += [
             },
         },
         ["account_number", "billing_email"],
-        destructive=True,
     ),
     _capability(
         "octopus.update_billing_name",
@@ -1457,7 +1449,6 @@ CAPABILITIES += [
             },
         },
         ["account_number", "billing_name"],
-        destructive=True,
     ),
     _capability(
         "octopus.update_billing_address",
@@ -1484,7 +1475,6 @@ CAPABILITIES += [
             },
         },
         ["account_number"],
-        destructive=True,
     ),
     _capability(
         "octopus.update_comms_delivery_preference",
@@ -1498,7 +1488,6 @@ CAPABILITIES += [
             },
         },
         ["account_number", "preference"],
-        destructive=True,
     ),
     _capability(
         "octopus.update_comms_preferences",
@@ -1534,7 +1523,6 @@ CAPABILITIES += [
             },
         },
         [],
-        destructive=True,
     ),
     _capability(
         "octopus.update_smart_meter_data_preferences",
@@ -1552,7 +1540,6 @@ CAPABILITIES += [
             },
         },
         ["account_number", "reading_frequency"],
-        destructive=True,
     ),
     _capability(
         "octopus.request_printed_bill",
@@ -1570,7 +1557,6 @@ CAPABILITIES += [
             },
         },
         ["account_number", "bill_id"],
-        destructive=True,
     ),
     _capability(
         "octopus.create_refund_request",
@@ -1599,7 +1585,6 @@ CAPABILITIES += [
             "ledger_number": _ledger_number_prop(),
         },
         ["account_number", "amount"],
-        destructive=True,
     ),
     _capability(
         "octopus.update_payment_schedule_day",
@@ -1615,6 +1600,10 @@ CAPABILITIES += [
             "ledger_number": _ledger_number_prop(),
         },
         ["account_number", "payment_day"],
-        destructive=True,
     ),
 ]
+
+from annotations import ANNOTATIONS
+from clawband_connector import annotations as _annotations
+
+CAPABILITIES = _annotations.apply(CAPABILITIES, ANNOTATIONS)

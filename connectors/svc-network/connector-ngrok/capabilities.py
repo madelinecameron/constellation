@@ -609,7 +609,6 @@ CAPABILITIES = [
         "capability_id": "ngrok.create_reserved_domain",
         "provider": "ngrok",
         "description": "Reserve a domain in the account.",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -654,7 +653,6 @@ CAPABILITIES = [
         "capability_id": "ngrok.create_reserved_addr",
         "provider": "ngrok",
         "description": "Reserve a TCP address.",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -694,7 +692,6 @@ CAPABILITIES = [
         "capability_id": "ngrok.create_api_key",
         "provider": "ngrok",
         "description": "Mint a new ngrok API key. The secret token is shown once in this response; the backend audit log redacts it.",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -735,7 +732,6 @@ CAPABILITIES = [
         "capability_id": "ngrok.create_authtoken",
         "provider": "ngrok",
         "description": "Mint an authtoken for the ngrok agent. Secret token is shown once; backend audit log redacts it.",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -783,7 +779,6 @@ CAPABILITIES = [
         "capability_id": "ngrok.restart_agent",
         "provider": "ngrok",
         "description": "Ask an agent to restart (graceful reconnect). Destructive (briefly drops live tunnels).",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -876,7 +871,6 @@ CAPABILITIES = [
         "capability_id": "ngrok.add_ip_policy_rule",
         "provider": "ngrok",
         "description": "Add a CIDR rule to an IP policy.",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -928,7 +922,6 @@ CAPABILITIES += [
         "Update an API key's description or metadata.",
         {"key_id": _KEY_ID_PROP, **_DM_PROPS},
         required=("key_id",),
-        destructive=True,
     ),
     # ---- Authtokens --------------------------------------------------------
     _cap(
@@ -942,7 +935,6 @@ CAPABILITIES += [
         "Update an authtoken's description, metadata or bind ACL.",
         {"cred_id": _CRED_ID_PROP, **_DM_PROPS, "acl": _ACL_PROP},
         required=("cred_id",),
-        destructive=True,
     ),
     # ---- Agents ------------------------------------------------------------
     _cap(
@@ -956,7 +948,6 @@ CAPABILITIES += [
         "Tell an agent to update itself to the latest minor version. Restart it afterwards.",
         {"session_id": _SESSION_ID_PROP},
         required=("session_id",),
-        destructive=True,
     ),
     # ---- Endpoints ---------------------------------------------------------
     _cap(
@@ -982,7 +973,6 @@ CAPABILITIES += [
             },
         },
         required=("url", "traffic_policy"),
-        destructive=True,
     ),
     _cap(
         "ngrok.update_endpoint",
@@ -999,7 +989,6 @@ CAPABILITIES += [
             },
         },
         required=("endpoint_id",),
-        destructive=True,
     ),
     _cap(
         "ngrok.delete_endpoint",
@@ -1026,7 +1015,6 @@ CAPABILITIES += [
             "resolves_to": _RESOLVES_TO_PROP,
         },
         required=("domain_id",),
-        destructive=True,
     ),
     _cap(
         "ngrok.delete_reserved_domain_certificate",
@@ -1054,14 +1042,12 @@ CAPABILITIES += [
         "Update a reserved TCP address's description or metadata.",
         {"addr_id": _ADDR_ID_PROP, **_DM_PROPS},
         required=("addr_id",),
-        destructive=True,
     ),
     # ---- IP policies -------------------------------------------------------
     _cap(
         "ngrok.create_ip_policy",
         "Create an empty IP policy. Add CIDR rules with add_ip_policy_rule.",
         dict(_DM_PROPS),
-        destructive=True,
     ),
     _cap(
         "ngrok.get_ip_policy",
@@ -1074,7 +1060,6 @@ CAPABILITIES += [
         "Update an IP policy's description or metadata.",
         {"ip_policy_id": _IP_POLICY_ID_PROP, **_DM_PROPS},
         required=("ip_policy_id",),
-        destructive=True,
     ),
     _cap(
         "ngrok.delete_ip_policy",
@@ -1101,7 +1086,6 @@ CAPABILITIES += [
             **_DM_PROPS,
         },
         required=("rule_id",),
-        destructive=True,
     ),
     # ---- IP restrictions ---------------------------------------------------
     _cap(
@@ -1175,7 +1159,6 @@ CAPABILITIES += [
             "certificate_management_policy": _CERT_POLICY_PROP,
         },
         required=("domain",),
-        destructive=True,
     ),
     _cap(
         "ngrok.get_agent_ingress",
@@ -1192,7 +1175,6 @@ CAPABILITIES += [
             "certificate_management_policy": _CERT_POLICY_PROP,
         },
         required=("ingress_id",),
-        destructive=True,
     ),
     _cap(
         "ngrok.delete_agent_ingress",
@@ -1222,7 +1204,6 @@ CAPABILITIES += [
             **_DM_PROPS,
         },
         required=("certificate_pem", "private_key_pem"),
-        destructive=True,
     ),
     _cap(
         "ngrok.get_tls_certificate",
@@ -1235,7 +1216,6 @@ CAPABILITIES += [
         "Update a TLS certificate's description or metadata.",
         {"tls_certificate_id": _TLS_CERT_REF_PROP, **_DM_PROPS},
         required=("tls_certificate_id",),
-        destructive=True,
     ),
     _cap(
         "ngrok.delete_tls_certificate",
@@ -1261,7 +1241,6 @@ CAPABILITIES += [
             **_DM_PROPS,
         },
         required=("ca_pem",),
-        destructive=True,
     ),
     _cap(
         "ngrok.get_certificate_authority",
@@ -1274,7 +1253,6 @@ CAPABILITIES += [
         "Update a certificate authority's description or metadata.",
         {"ca_id": _CA_ID_PROP, **_DM_PROPS},
         required=("ca_id",),
-        destructive=True,
     ),
     _cap(
         "ngrok.delete_certificate_authority",
@@ -1309,7 +1287,6 @@ CAPABILITIES += [
                 "description": "Key size in bits for an RSA key.",
             },
         },
-        destructive=True,
     ),
     _cap(
         "ngrok.get_ssh_certificate_authority",
@@ -1322,7 +1299,6 @@ CAPABILITIES += [
         "Update an SSH certificate authority's description or metadata.",
         {"ssh_ca_id": _SSH_CA_ID_PROP, **_DM_PROPS},
         required=("ssh_ca_id",),
-        destructive=True,
     ),
     _cap(
         "ngrok.delete_ssh_certificate_authority",
@@ -1350,7 +1326,6 @@ CAPABILITIES += [
             "owner_id": _OWNER_ID_PROP,
         },
         required=("public_key",),
-        destructive=True,
     ),
     _cap(
         "ngrok.get_ssh_credential",
@@ -1363,7 +1338,6 @@ CAPABILITIES += [
         "Update an SSH credential's description, metadata or bind ACL.",
         {"ssh_credential_id": _SSH_CREDENTIAL_ID_PROP, **_DM_PROPS, "acl": _ACL_PROP},
         required=("ssh_credential_id",),
-        destructive=True,
     ),
     _cap(
         "ngrok.delete_ssh_credential",
@@ -1383,7 +1357,6 @@ CAPABILITIES += [
         "Sign an SSH host key with one of your SSH certificate authorities.",
         dict(_SSH_CERT_CREATE_PROPS),
         required=("ssh_certificate_authority_id", "public_key"),
-        destructive=True,
     ),
     _cap(
         "ngrok.get_ssh_host_certificate",
@@ -1396,7 +1369,6 @@ CAPABILITIES += [
         "Update an SSH host certificate's description or metadata.",
         {"ssh_host_certificate_id": _SSH_HOST_CERT_ID_PROP, **_DM_PROPS},
         required=("ssh_host_certificate_id",),
-        destructive=True,
     ),
     _cap(
         "ngrok.delete_ssh_host_certificate",
@@ -1428,7 +1400,6 @@ CAPABILITIES += [
             },
         },
         required=("ssh_certificate_authority_id", "public_key"),
-        destructive=True,
     ),
     _cap(
         "ngrok.get_ssh_user_certificate",
@@ -1441,7 +1412,6 @@ CAPABILITIES += [
         "Update an SSH user certificate's description or metadata.",
         {"ssh_user_certificate_id": _SSH_USER_CERT_ID_PROP, **_DM_PROPS},
         required=("ssh_user_certificate_id",),
-        destructive=True,
     ),
     _cap(
         "ngrok.delete_ssh_user_certificate",
@@ -1461,7 +1431,6 @@ CAPABILITIES += [
         "Create an event destination such as Kinesis, CloudWatch, Datadog or Azure.",
         dict(_EVENT_DESTINATION_PROPS),
         required=("target",),
-        destructive=True,
     ),
     _cap(
         "ngrok.get_event_destination",
@@ -1477,7 +1446,6 @@ CAPABILITIES += [
             **_EVENT_DESTINATION_PROPS,
         },
         required=("event_destination_id",),
-        destructive=True,
     ),
     _cap(
         "ngrok.delete_event_destination",
@@ -1496,7 +1464,6 @@ CAPABILITIES += [
         "ngrok.create_event_subscription",
         "Subscribe event types to one or more event destinations.",
         dict(_EVENT_SUBSCRIPTION_PROPS),
-        destructive=True,
     ),
     _cap(
         "ngrok.get_event_subscription",
@@ -1509,7 +1476,6 @@ CAPABILITIES += [
         "Replace an event subscription's sources, destinations or labels.",
         {"subscription_id": _SUBSCRIPTION_ID_PROP, **_EVENT_SUBSCRIPTION_PROPS},
         required=("subscription_id",),
-        destructive=True,
     ),
     _cap(
         "ngrok.delete_event_subscription",
@@ -1530,7 +1496,6 @@ CAPABILITIES += [
         "Add an event type to an event subscription.",
         {"subscription_id": _SUBSCRIPTION_ID_PROP, "type": _EVENT_TYPE_PROP},
         required=("subscription_id", "type"),
-        destructive=True,
     ),
     _cap(
         "ngrok.get_event_source",
@@ -1559,7 +1524,6 @@ CAPABILITIES += [
             **_DM_PROPS,
         },
         required=("name",),
-        destructive=True,
     ),
     _cap(
         "ngrok.get_vault",
@@ -1576,7 +1540,6 @@ CAPABILITIES += [
             **_DM_PROPS,
         },
         required=("vault_id",),
-        destructive=True,
     ),
     _cap(
         "ngrok.delete_vault",
@@ -1614,7 +1577,6 @@ CAPABILITIES += [
             **_DM_PROPS,
         },
         required=("name", "value"),
-        destructive=True,
     ),
     _cap(
         "ngrok.get_secret",
@@ -1652,7 +1614,6 @@ CAPABILITIES += [
         "Create a service user to own API keys and authtokens.",
         dict(_USER_PROPS),
         required=("name",),
-        destructive=True,
     ),
     _cap(
         "ngrok.get_service_user",
@@ -1665,7 +1626,6 @@ CAPABILITIES += [
         "Rename a service user or turn it on or off.",
         {"service_user_id": _SERVICE_USER_ID_PROP, **_USER_PROPS},
         required=("service_user_id",),
-        destructive=True,
     ),
     _cap(
         "ngrok.delete_service_user",
@@ -1685,7 +1645,6 @@ CAPABILITIES += [
         "Create a bot user to own API keys and authtokens.",
         dict(_USER_PROPS),
         required=("name",),
-        destructive=True,
     ),
     _cap(
         "ngrok.get_bot_user",
@@ -1698,7 +1657,6 @@ CAPABILITIES += [
         "Rename a bot user or turn it on or off.",
         {"bot_user_id": _BOT_USER_ID_PROP, **_USER_PROPS},
         required=("bot_user_id",),
-        destructive=True,
     ),
     _cap(
         "ngrok.delete_bot_user",
@@ -1781,7 +1739,6 @@ CAPABILITIES += [
             },
         },
         required=("endpoint_id",),
-        destructive=True,
     ),
     _cap(
         "ngrok.get_ai_gateway_api_key",
@@ -1798,7 +1755,6 @@ CAPABILITIES += [
             **_DM_PROPS,
         },
         required=("ai_gateway_api_key_id",),
-        destructive=True,
     ),
     _cap(
         "ngrok.delete_ai_gateway_api_key",
@@ -1829,7 +1785,6 @@ CAPABILITIES += [
             **_DM_PROPS,
         },
         required=("ai_gateway_api_key_id", "provider_id", "value"),
-        destructive=True,
     ),
     _cap(
         "ngrok.get_ai_gateway_provider_key",
@@ -1842,7 +1797,6 @@ CAPABILITIES += [
         "Update an AI provider key's description or metadata.",
         {"provider_key_id": _PROVIDER_KEY_ID_PROP, **_DM_PROPS},
         required=("provider_key_id",),
-        destructive=True,
     ),
     _cap(
         "ngrok.delete_ai_gateway_provider_key",
@@ -1852,3 +1806,8 @@ CAPABILITIES += [
         destructive=True,
     ),
 ]
+
+from annotations import ANNOTATIONS
+from clawband_connector import annotations as _annotations
+
+CAPABILITIES = _annotations.apply(CAPABILITIES, ANNOTATIONS)

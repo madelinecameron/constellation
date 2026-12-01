@@ -210,12 +210,14 @@ class TestExtendedEnvironment:
         )
         assert session.request.call_args.args[1].startswith(LIVE_BASE)
 
-    def test_destructive_capabilities_do_not_offer_environment(self):
-        from capabilities import EXTENDED_CAPABILITIES
+    def test_mutations_do_not_offer_environment(self):
+        from capabilities import CAPABILITIES, EXTENDED_CAPABILITIES
 
+        effects = {c["capability_id"]: c["effect"] for c in CAPABILITIES}
         for c in EXTENDED_CAPABILITIES:
             has_env = "environment" in c["parameter_schema"]["properties"]
-            assert has_env != bool(c.get("destructive")), c["capability_id"]
+            mutates = effects[c["capability_id"]] != "read"
+            assert has_env != mutates, c["capability_id"]
 
 
 # ---- me / companies --------------------------------------------------------
@@ -1083,18 +1085,15 @@ def test_capabilities_module_loads():
     # Payroll mutations are the high-blast-radius surface; time-off creates are
     # bounded mutations (one employee, one date range) and stay ungated.
     payroll_mutations = {"gusto.run_payroll", "gusto.cancel_payroll"}
-    extended_writes = {
-        c["capability_id"] for c in EXTENDED_CAPABILITIES if c.get("destructive")
-    }
+    extended_ids = {c["capability_id"] for c in EXTENDED_CAPABILITIES}
     for c in CAPABILITIES:
         if c["capability_id"] in payroll_mutations:
             assert c.get("destructive") is True
+            assert c["effect"] == "destructive"
             assert "confirm" in c["parameter_schema"]["required"]
             confirm = c["parameter_schema"]["properties"]["confirm"]
             assert confirm["enum"] == [True, False]
-        elif c["capability_id"] in extended_writes:
-            assert c.get("destructive") is True
-        else:
+        elif c["capability_id"] not in extended_ids:
             assert c.get("destructive") is not True
 
     json.dumps(CAPABILITIES)
@@ -1586,15 +1585,18 @@ def test_extended_reads(capability, params, upstream, method, path, query, key):
 
 
 def test_reads_cover_every_extended_read_capability():
-    from capabilities import EXTENDED_CAPABILITIES
+    from capabilities import CAPABILITIES, EXTENDED_CAPABILITIES
 
     tested = {c[0] for c in READ_CASES} | {
         "gusto.list_earning_types",
         "gusto.get_child_support_data",
         "gusto.calculate_accruing_time_off_hours",
     }
+    extended_ids = {c["capability_id"] for c in EXTENDED_CAPABILITIES}
     reads = {
-        c["capability_id"] for c in EXTENDED_CAPABILITIES if not c.get("destructive")
+        c["capability_id"]
+        for c in CAPABILITIES
+        if c["effect"] == "read" and c["capability_id"] in extended_ids
     }
     assert reads == tested
 
@@ -3403,8 +3405,9 @@ class TestCompanyAndPayrollWrites:
 
 
 def test_extended_capabilities_are_scoped_and_flagged():
-    from capabilities import EXTENDED_CAPABILITIES, _SCOPE_OPTIONS
+    from capabilities import CAPABILITIES, EXTENDED_CAPABILITIES, _SCOPE_OPTIONS
 
+    effects = {c["capability_id"]: c["effect"] for c in CAPABILITIES}
     by_scope = {o["scope"]: o for o in _SCOPE_OPTIONS}
     for c in EXTENDED_CAPABILITIES:
         cid = c["capability_id"]
@@ -3413,7 +3416,7 @@ def test_extended_capabilities_are_scoped_and_flagged():
         option = by_scope[primary]
         assert cid in option["capabilities"], cid
         writes = primary.endswith((":write", ":manage"))
-        assert bool(c.get("destructive")) == writes, cid
+        assert (effects[cid] != "read") == writes, cid
         if writes:
             assert option["default"] is False, cid
         for name, prop in c["parameter_schema"]["properties"].items():
@@ -3444,3 +3447,16 @@ def test_money_moving_capabilities_require_an_idempotency_key():
             assert not has_prop, c["capability_id"]
         if c["capability_id"] in payroll:
             assert "idempotency_key" in required, c["capability_id"]
+
+
+@pytest.mark.parametrize("capability", ["gusto.run_payroll", "gusto.cancel_payroll"])
+@pytest.mark.parametrize("confirm", [False, None])
+def test_payroll_mutations_require_confirm(capability, confirm):
+    session = fake_session([])
+    params = {"company_uuid": "co-1", "payroll_uuid": "pay-1"}
+    if confirm is not None:
+        params["confirm"] = confirm
+    with pytest.raises(ExecutionError) as exc:
+        _adapter_with(session).execute(capability, params, _credentials())
+    assert exc.value.code == BAD_REQUEST
+    assert session.request.call_count == 0

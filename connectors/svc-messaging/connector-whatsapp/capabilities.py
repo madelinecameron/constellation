@@ -279,7 +279,6 @@ CAPABILITIES = [
         },
         "required_scopes": _SEND,
         "scope_options": _SCOPE_OPTIONS,
-        "destructive": True,
     },
     {
         "capability_id": "whatsapp.send_template",
@@ -296,7 +295,6 @@ CAPABILITIES = [
         },
         "required_scopes": _SEND,
         "scope_options": _SCOPE_OPTIONS,
-        "destructive": True,
     },
     {
         "capability_id": "whatsapp.send_image",
@@ -316,7 +314,6 @@ CAPABILITIES = [
         },
         "required_scopes": _SEND,
         "scope_options": _SCOPE_OPTIONS,
-        "destructive": True,
     },
     {
         "capability_id": "whatsapp.mark_read",
@@ -431,7 +428,6 @@ CAPABILITIES += [
         scope="wa_send",
         required_scopes=_SEND,
         required=["to"],
-        destructive=True,
     ),
     _cap(
         "whatsapp.send_video",
@@ -447,7 +443,6 @@ CAPABILITIES += [
         scope="wa_send",
         required_scopes=_SEND,
         required=["to"],
-        destructive=True,
     ),
     _cap(
         "whatsapp.send_document",
@@ -467,7 +462,6 @@ CAPABILITIES += [
         scope="wa_send",
         required_scopes=_SEND,
         required=["to"],
-        destructive=True,
     ),
     _cap(
         "whatsapp.send_sticker",
@@ -476,7 +470,6 @@ CAPABILITIES += [
         scope="wa_send",
         required_scopes=_SEND,
         required=["to"],
-        destructive=True,
     ),
     _cap(
         "whatsapp.send_location",
@@ -493,7 +486,6 @@ CAPABILITIES += [
         scope="wa_send",
         required_scopes=_SEND,
         required=["to", "latitude", "longitude"],
-        destructive=True,
     ),
     _cap(
         "whatsapp.send_contacts",
@@ -520,7 +512,6 @@ CAPABILITIES += [
         scope="wa_send",
         required_scopes=_SEND,
         required=["to", "contacts"],
-        destructive=True,
     ),
     _cap(
         "whatsapp.send_reaction",
@@ -538,7 +529,6 @@ CAPABILITIES += [
         scope="wa_send",
         required_scopes=_SEND,
         required=["to", "message_id"],
-        destructive=True,
     ),
     _cap(
         "whatsapp.send_reply_buttons",
@@ -565,7 +555,6 @@ CAPABILITIES += [
         scope="wa_send",
         required_scopes=_SEND,
         required=["to", "body_text", "buttons"],
-        destructive=True,
     ),
     _cap(
         "whatsapp.send_list",
@@ -594,7 +583,6 @@ CAPABILITIES += [
         scope="wa_send",
         required_scopes=_SEND,
         required=["to", "body_text", "button_text", "sections"],
-        destructive=True,
     ),
     _cap(
         "whatsapp.send_cta_url",
@@ -612,7 +600,6 @@ CAPABILITIES += [
         scope="wa_send",
         required_scopes=_SEND,
         required=["to", "body_text", "display_text", "url"],
-        destructive=True,
     ),
     _cap(
         "whatsapp.send_location_request",
@@ -621,7 +608,6 @@ CAPABILITIES += [
         scope="wa_send",
         required_scopes=_SEND,
         required=["to", "body_text"],
-        destructive=True,
     ),
     _cap(
         "whatsapp.send_flow",
@@ -665,7 +651,6 @@ CAPABILITIES += [
         scope="wa_send",
         required_scopes=_SEND,
         required=["to", "body_text", "flow_cta"],
-        destructive=True,
     ),
     _cap(
         "whatsapp.send_interactive",
@@ -703,7 +688,6 @@ CAPABILITIES += [
         scope="wa_send",
         required_scopes=_SEND,
         required=["to", "interactive"],
-        destructive=True,
     ),
     _cap(
         "whatsapp.send_typing_indicator",
@@ -739,7 +723,6 @@ CAPABILITIES += [
         scope="wa_send",
         required_scopes=_MARKETING,
         required=["to", "template_name"],
-        destructive=True,
     ),
     _cap(
         "whatsapp.delete_media",
@@ -787,7 +770,6 @@ CAPABILITIES += [
         scope="wa_manage",
         required_scopes=_ADMIN,
         required=["app_id", "content_b64", "mime_type"],
-        destructive=True,
     ),
 ]
 
@@ -839,7 +821,6 @@ CAPABILITIES += [
         scope="wa_manage",
         required_scopes=_ADMIN,
         required=["cc", "phone_number", "verified_name"],
-        destructive=True,
     ),
     _cap(
         "whatsapp.get_phone_number",
@@ -855,7 +836,6 @@ CAPABILITIES += [
         scope="wa_manage",
         required_scopes=_ADMIN,
         required=["pin"],
-        destructive=True,
     ),
     _cap(
         "whatsapp.request_display_name_change",
@@ -869,7 +849,6 @@ CAPABILITIES += [
         scope="wa_manage",
         required_scopes=_ADMIN,
         required=["new_display_name"],
-        destructive=True,
     ),
     _cap(
         "whatsapp.set_phone_webhook_override",
@@ -887,7 +866,6 @@ CAPABILITIES += [
         scope="wa_manage",
         required_scopes=_ADMIN,
         required=["override_callback_uri"],
-        destructive=True,
     ),
     _cap(
         "whatsapp.request_verification_code",
@@ -906,7 +884,6 @@ CAPABILITIES += [
         scope="wa_manage",
         required_scopes=_ADMIN,
         required=["code_method"],
-        destructive=True,
     ),
     _cap(
         "whatsapp.verify_code",
@@ -920,7 +897,6 @@ CAPABILITIES += [
         scope="wa_manage",
         required_scopes=_ADMIN,
         required=["code"],
-        destructive=True,
     ),
     _cap(
         "whatsapp.register_phone_number",
@@ -938,7 +914,6 @@ CAPABILITIES += [
         scope="wa_manage",
         required_scopes=_SEND,
         required=["pin"],
-        destructive=True,
     ),
     _cap(
         "whatsapp.deregister_phone_number",
@@ -1006,7 +981,6 @@ CAPABILITIES += [
         ),
         scope="wa_manage",
         required_scopes=_ADMIN,
-        destructive=True,
     ),
     _cap(
         "whatsapp.get_conversational_automation",
@@ -1044,7 +1018,6 @@ CAPABILITIES += [
         ),
         scope="wa_manage",
         required_scopes=_ADMIN,
-        destructive=True,
     ),
     _cap(
         "whatsapp.update_business_profile",
@@ -1073,7 +1046,6 @@ CAPABILITIES += [
         ),
         scope="wa_manage",
         required_scopes=_ADMIN,
-        destructive=True,
     ),
     _cap(
         "whatsapp.get_official_business_account",
@@ -1116,7 +1088,6 @@ CAPABILITIES += [
         scope="wa_manage",
         required_scopes=_ADMIN,
         required=["business_website_url", "primary_country_of_operation"],
-        destructive=True,
     ),
     _cap(
         "whatsapp.get_commerce_settings",
@@ -1140,7 +1111,6 @@ CAPABILITIES += [
         ),
         scope="wa_manage",
         required_scopes=_ADMIN,
-        destructive=True,
     ),
     _cap(
         "whatsapp.get_business_compliance_info",
@@ -1199,7 +1169,6 @@ CAPABILITIES += [
             "grievance_officer_details",
             "customer_care_details",
         ],
-        destructive=True,
     ),
     _cap(
         "whatsapp.get_business_encryption",
@@ -1220,7 +1189,6 @@ CAPABILITIES += [
         scope="wa_manage",
         required_scopes=_SEND,
         required=["business_public_key"],
-        destructive=True,
     ),
     _cap(
         "whatsapp.get_health_status",
@@ -1272,7 +1240,6 @@ CAPABILITIES += [
         scope="wa_manage",
         required_scopes=_SEND,
         required=["users"],
-        destructive=True,
     ),
     _cap(
         "whatsapp.unblock_users",
@@ -1281,7 +1248,6 @@ CAPABILITIES += [
         scope="wa_manage",
         required_scopes=_SEND,
         required=["users"],
-        destructive=True,
     ),
 ]
 
@@ -1324,7 +1290,6 @@ CAPABILITIES += [
         scope="wa_manage",
         required_scopes=_ADMIN,
         required=["prefilled_message"],
-        destructive=True,
     ),
     _cap(
         "whatsapp.update_qr_code",
@@ -1333,7 +1298,6 @@ CAPABILITIES += [
         scope="wa_manage",
         required_scopes=_ADMIN,
         required=["code", "prefilled_message"],
-        destructive=True,
     ),
     _cap(
         "whatsapp.delete_qr_code",
@@ -1422,7 +1386,6 @@ CAPABILITIES += [
         scope="wa_manage",
         required_scopes=_ADMIN,
         required=["name", "language", "category"],
-        destructive=True,
     ),
     _cap(
         "whatsapp.update_template",
@@ -1452,7 +1415,6 @@ CAPABILITIES += [
         scope="wa_manage",
         required_scopes=_ADMIN,
         required=["template_id"],
-        destructive=True,
     ),
     _cap(
         "whatsapp.delete_template",
@@ -1530,7 +1492,6 @@ CAPABILITIES += [
         scope="wa_manage",
         required_scopes=_ADMIN,
         required=["name", "languages", "components"],
-        destructive=True,
     ),
     _cap(
         "whatsapp.migrate_templates",
@@ -1559,7 +1520,6 @@ CAPABILITIES += [
         scope="wa_manage",
         required_scopes=_ADMIN,
         required=["source_waba_id"],
-        destructive=True,
     ),
     _cap(
         "whatsapp.preview_authentication_templates",
@@ -1595,7 +1555,6 @@ CAPABILITIES += [
         scope="wa_manage",
         required_scopes=_ADMIN,
         required=["template_id"],
-        destructive=True,
     ),
     _cap(
         "whatsapp.archive_templates",
@@ -1604,7 +1563,6 @@ CAPABILITIES += [
         scope="wa_manage",
         required_scopes=_ADMIN,
         required=["template_ids"],
-        destructive=True,
     ),
     _cap(
         "whatsapp.unarchive_templates",
@@ -1613,7 +1571,6 @@ CAPABILITIES += [
         scope="wa_manage",
         required_scopes=_ADMIN,
         required=["template_ids"],
-        destructive=True,
     ),
     _cap(
         "whatsapp.create_template_group",
@@ -1637,7 +1594,6 @@ CAPABILITIES += [
         scope="wa_manage",
         required_scopes=_ADMIN,
         required=["name", "template_ids"],
-        destructive=True,
     ),
     _cap(
         "whatsapp.list_template_groups",
@@ -1671,7 +1627,6 @@ CAPABILITIES += [
         scope="wa_manage",
         required_scopes=_ADMIN,
         required=["template_group_id"],
-        destructive=True,
     ),
     _cap(
         "whatsapp.delete_template_group",
@@ -1738,7 +1693,6 @@ CAPABILITIES += [
         ),
         scope="wa_manage",
         required_scopes=_ADMIN,
-        destructive=True,
     ),
     _cap(
         "whatsapp.list_subscribed_apps",
@@ -1768,7 +1722,6 @@ CAPABILITIES += [
         scope="wa_manage",
         required_scopes=_ADMIN,
         required=["waba_id"],
-        destructive=True,
     ),
     _cap(
         "whatsapp.unsubscribe_app",
@@ -1783,7 +1736,6 @@ CAPABILITIES += [
         scope="wa_manage",
         required_scopes=_ADMIN,
         required=["waba_id"],
-        destructive=True,
     ),
     _cap(
         "whatsapp.list_product_catalogs",
@@ -2033,7 +1985,6 @@ CAPABILITIES += [
         scope="wa_send",
         required_scopes=_MANAGE,
         required=["template_id", "audience_id", "name", "description", "delivery_time"],
-        destructive=True,
     ),
     _cap(
         "whatsapp.list_welcome_message_sequences",
@@ -2058,7 +2009,6 @@ CAPABILITIES += [
         scope="wa_manage",
         required_scopes=_ADMIN,
         required=["name", "text"],
-        destructive=True,
     ),
     _cap(
         "whatsapp.update_welcome_message_sequence",
@@ -2182,7 +2132,6 @@ CAPABILITIES += [
         scope="wa_payments",
         required_scopes=_ADMIN,
         required=["configuration_name", "provider_name"],
-        destructive=True,
     ),
     _cap(
         "whatsapp.update_payment_configuration",
@@ -2197,7 +2146,6 @@ CAPABILITIES += [
         scope="wa_payments",
         required_scopes=_ADMIN,
         required=["configuration_name", "data_endpoint_url"],
-        destructive=True,
     ),
     _cap(
         "whatsapp.generate_payment_oauth_link",
@@ -2206,7 +2154,6 @@ CAPABILITIES += [
         scope="wa_payments",
         required_scopes=_ADMIN,
         required=["configuration_name"],
-        destructive=True,
     ),
     _cap(
         "whatsapp.delete_payment_configuration",
@@ -2303,7 +2250,6 @@ CAPABILITIES += [
         scope="wa_manage",
         required_scopes=_ADMIN,
         required=["name", "categories"],
-        destructive=True,
     ),
     _cap(
         "whatsapp.get_flow",
@@ -2356,7 +2302,6 @@ CAPABILITIES += [
         scope="wa_manage",
         required_scopes=_ADMIN,
         required=["flow_id"],
-        destructive=True,
     ),
     _cap(
         "whatsapp.update_flow_json",
@@ -2388,7 +2333,6 @@ CAPABILITIES += [
         scope="wa_manage",
         required_scopes=_ADMIN,
         required=["flow_id"],
-        destructive=True,
     ),
     _cap(
         "whatsapp.deprecate_flow",
@@ -2424,7 +2368,6 @@ CAPABILITIES += [
         scope="wa_manage",
         required_scopes=_ADMIN,
         required=["source_waba_id"],
-        destructive=True,
     ),
 ]
 
@@ -2456,7 +2399,6 @@ CAPABILITIES += [
         scope="wa_groups",
         required_scopes=_SEND,
         required=["subject"],
-        destructive=True,
     ),
     _cap(
         "whatsapp.list_groups",
@@ -2496,7 +2438,6 @@ CAPABILITIES += [
         scope="wa_groups",
         required_scopes=_SEND,
         required=["group_id"],
-        destructive=True,
     ),
     _cap(
         "whatsapp.delete_group",
@@ -2546,7 +2487,6 @@ CAPABILITIES += [
         scope="wa_groups",
         required_scopes=_SEND,
         required=["group_id", "content_b64"],
-        destructive=True,
     ),
     _cap(
         "whatsapp.remove_group_participants",
@@ -2580,7 +2520,6 @@ CAPABILITIES += [
         scope="wa_groups",
         required_scopes=_SEND,
         required=["group_id", "join_request_ids"],
-        destructive=True,
     ),
     _cap(
         "whatsapp.reject_group_join_requests",
@@ -2589,6 +2528,10 @@ CAPABILITIES += [
         scope="wa_groups",
         required_scopes=_SEND,
         required=["group_id", "join_request_ids"],
-        destructive=True,
     ),
 ]
+
+from annotations import ANNOTATIONS
+from clawband_connector import annotations as _annotations
+
+CAPABILITIES = _annotations.apply(CAPABILITIES, ANNOTATIONS)

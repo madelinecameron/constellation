@@ -539,7 +539,6 @@ CAPABILITIES = [
         "capability_id": "sentry.update_issue",
         "provider": "sentry",
         "description": "Resolve, ignore, archive, reassign, bookmark, or subscribe to an issue",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -585,7 +584,6 @@ CAPABILITIES = [
         "capability_id": "sentry.add_issue_comment",
         "provider": "sentry",
         "description": "Post a comment / activity note on an issue",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -1074,7 +1072,6 @@ CAPABILITIES += [
             "reinvite": _bool("Re-send the invite if the user was already invited"),
         },
         required=("email",),
-        destructive=True,
     ),
     _cap(
         "sentry.update_organization_member",
@@ -1104,7 +1101,6 @@ CAPABILITIES += [
             },
         },
         required=("member_id",),
-        destructive=True,
     ),
     _cap(
         "sentry.delete_organization_member",
@@ -1118,7 +1114,6 @@ CAPABILITIES += [
         "Add an organization member to a team, granting access to the team's projects",
         {"member_id": _member_id_prop(), "team_slug": _team_slug_prop()},
         required=("member_id", "team_slug"),
-        destructive=True,
     ),
     _cap(
         "sentry.update_member_team_role",
@@ -1133,7 +1128,6 @@ CAPABILITIES += [
             },
         },
         required=("member_id", "team_slug", "teamRole"),
-        destructive=True,
     ),
     _cap(
         "sentry.remove_member_from_team",
@@ -1163,7 +1157,6 @@ CAPABILITIES += [
             "slug": _str("Unique team slug; generated from the name when omitted"),
             "name": _str("Team display name"),
         },
-        destructive=True,
     ),
     _cap(
         "sentry.update_team",
@@ -1174,7 +1167,6 @@ CAPABILITIES += [
             "name": _str("New team display name"),
         },
         required=("team_slug", "slug"),
-        destructive=True,
     ),
     _cap(
         "sentry.delete_team",
@@ -1279,14 +1271,12 @@ CAPABILITIES += [
             "default_rules": _bool("Create the default alert-on-every-new-issue rule"),
         },
         required=("name",),
-        destructive=True,
     ),
     _cap(
         "sentry.update_project",
         "Update project settings",
         {"project_slug": _project_slug_prop(), **_PROJECT_UPDATE_PROPS},
         required=("project_slug",),
-        destructive=True,
     ),
     _cap(
         "sentry.delete_project",
@@ -1329,7 +1319,6 @@ CAPABILITIES += [
             },
         },
         required=("project_slug",),
-        destructive=True,
     ),
     _cap(
         "sentry.update_project_key",
@@ -1350,7 +1339,6 @@ CAPABILITIES += [
             ),
         },
         required=("project_slug", "key_id"),
-        destructive=True,
     ),
     _cap(
         "sentry.delete_project_key",
@@ -1386,7 +1374,6 @@ CAPABILITIES += [
         "Give a team access to a project",
         {"project_slug": _project_slug_prop(), "team_slug": _team_slug_prop()},
         required=("project_slug", "team_slug"),
-        destructive=True,
     ),
     _cap(
         "sentry.remove_project_team",
@@ -1416,7 +1403,6 @@ CAPABILITIES += [
             "events": _SERVICE_HOOK_EVENTS,
         },
         required=("project_slug", "url", "events"),
-        destructive=True,
     ),
     _cap(
         "sentry.update_service_hook",
@@ -1428,7 +1414,6 @@ CAPABILITIES += [
             "events": _SERVICE_HOOK_EVENTS,
         },
         required=("project_slug", "hook_id", "url", "events"),
-        destructive=True,
     ),
     _cap(
         "sentry.delete_service_hook",
@@ -1465,7 +1450,6 @@ CAPABILITIES += [
             ),
         },
         required=("project_slug", "filter_id"),
-        destructive=True,
     ),
     _cap(
         "sentry.get_project_ownership",
@@ -1494,7 +1478,6 @@ CAPABILITIES += [
             ),
         },
         required=("project_slug",),
-        destructive=True,
     ),
     _cap(
         "sentry.get_project_environment",
@@ -1511,7 +1494,6 @@ CAPABILITIES += [
             "isHidden": _bool("True hides the environment, false shows it"),
         },
         required=("project_slug", "environment", "isHidden"),
-        destructive=True,
     ),
     _cap(
         "sentry.list_user_feedback",
@@ -1715,7 +1697,6 @@ CAPABILITIES += [
             "repo_name": _str("Repository for the pull request, in owner/name form"),
         },
         required=("issue_id",),
-        destructive=True,
     ),
     _cap(
         "sentry.list_project_events",
@@ -1820,7 +1801,6 @@ CAPABILITIES += [
             "status": _RELEASE_STATUS_PROP,
         },
         required=("version", "projects"),
-        destructive=True,
     ),
     _cap(
         "sentry.update_release",
@@ -1835,7 +1815,6 @@ CAPABILITIES += [
             "status": _RELEASE_STATUS_PROP,
         },
         required=("version",),
-        destructive=True,
     ),
     _cap(
         "sentry.delete_release",
@@ -1857,7 +1836,6 @@ CAPABILITIES += [
             "projects": _str_list("Project slugs to record the deploy for"),
         },
         required=("version", "environment"),
-        destructive=True,
     ),
     _cap(
         "sentry.list_release_commits",
@@ -1913,13 +1891,9 @@ CAPABILITIES += [
             "version": _version_prop(),
             "file_id": _RELEASE_FILE_ID_PROP,
             "name": _str("New full path or URL for the file, such as ~/app.js"),
-            "project_slug": {
-                **_project_slug_prop(),
-                "description": "Optional project slug for project-scoped files",
-            },
+            "project_slug": _project_slug_prop(),
         },
-        required=("version", "file_id", "name"),
-        destructive=True,
+        required=("version", "file_id", "name", "project_slug"),
     ),
     _cap(
         "sentry.delete_release_file",
@@ -1927,12 +1901,9 @@ CAPABILITIES += [
         {
             "version": _version_prop(),
             "file_id": _RELEASE_FILE_ID_PROP,
-            "project_slug": {
-                **_project_slug_prop(),
-                "description": "Optional project slug for project-scoped files",
-            },
+            "project_slug": _project_slug_prop(),
         },
-        required=("version", "file_id"),
+        required=("version", "file_id", "project_slug"),
         destructive=True,
     ),
     _cap(
@@ -2045,14 +2016,12 @@ CAPABILITIES += [
         "Create a cron monitor",
         dict(_MONITOR_WRITE_PROPS),
         required=("project", "name", "config"),
-        destructive=True,
     ),
     _cap(
         "sentry.update_monitor",
         "Update a cron monitor; Sentry needs project, name and config on every update",
         {"monitor_slug": _monitor_slug_prop(), **_MONITOR_WRITE_PROPS},
         required=("monitor_slug", "project", "name", "config"),
-        destructive=True,
     ),
     _cap(
         "sentry.delete_monitor",
@@ -2101,7 +2070,6 @@ CAPABILITIES += [
         "Create a custom dashboard",
         dict(_DASHBOARD_WRITE_PROPS),
         required=("title",),
-        destructive=True,
     ),
     _cap(
         "sentry.update_dashboard",
@@ -2171,14 +2139,12 @@ CAPABILITIES += [
         "Save a Discover query",
         dict(_SAVED_QUERY_WRITE_PROPS),
         required=("name",),
-        destructive=True,
     ),
     _cap(
         "sentry.update_saved_query",
         "Replace a saved Discover query; Sentry needs name on every update",
         {"query_id": _saved_query_id_prop(), **_SAVED_QUERY_WRITE_PROPS},
         required=("query_id", "name"),
-        destructive=True,
     ),
     _cap(
         "sentry.delete_saved_query",
@@ -2530,7 +2496,6 @@ CAPABILITIES += [
             "source_root",
             "integration_id",
         ),
-        destructive=True,
     ),
     _cap(
         "sentry.update_code_mapping",
@@ -2543,7 +2508,6 @@ CAPABILITIES += [
             "stack_root",
             "source_root",
         ),
-        destructive=True,
     ),
     _cap(
         "sentry.delete_code_mapping",
@@ -2562,7 +2526,6 @@ CAPABILITIES += [
         "Link a Sentry user to their account in GitHub, Slack or another provider",
         dict(_EXTERNAL_USER_PROPS),
         required=("user_id", "external_name", "provider", "integration_id"),
-        destructive=True,
     ),
     _cap(
         "sentry.update_external_user",
@@ -2580,7 +2543,6 @@ CAPABILITIES += [
             "provider",
             "integration_id",
         ),
-        destructive=True,
     ),
     _cap(
         "sentry.delete_external_user",
@@ -2604,7 +2566,6 @@ CAPABILITIES += [
             "provider",
             "integration_id",
         ),
-        destructive=True,
     ),
     _cap(
         "sentry.update_external_team",
@@ -2623,7 +2584,6 @@ CAPABILITIES += [
             "provider",
             "integration_id",
         ),
-        destructive=True,
     ),
     _cap(
         "sentry.delete_external_team",
@@ -2645,7 +2605,6 @@ CAPABILITIES += [
             "repositoryId": _int("Repository ID from sentry.list_repositories"),
         },
         required=("project_slug", "repositoryId"),
-        destructive=True,
     ),
     _cap(
         "sentry.get_stacktrace_link",
@@ -2693,7 +2652,6 @@ CAPABILITIES += [
             "fields": _obj("Provider fields from sentry.get_issue_integration_config"),
         },
         required=("issue_id", "integration_id", "title"),
-        destructive=True,
     ),
     _cap(
         "sentry.link_external_issue",
@@ -2707,7 +2665,6 @@ CAPABILITIES += [
             "fields": _obj("Provider fields from sentry.get_issue_integration_config"),
         },
         required=("issue_id", "integration_id", "externalIssue"),
-        destructive=True,
     ),
     _cap(
         "sentry.unlink_external_issue",
@@ -2806,14 +2763,12 @@ CAPABILITIES += [
         "Create a monitor (detector) in a project",
         {"project_slug": _project_slug_prop(), **_DETECTOR_WRITE_PROPS},
         required=("project_slug", "name", "type"),
-        destructive=True,
     ),
     _cap(
         "sentry.update_detector",
         "Update a monitor (detector); Sentry needs name and type on every update",
         {"detector_id": _detector_id_prop(), **_DETECTOR_WRITE_PROPS},
         required=("detector_id", "name", "type"),
-        destructive=True,
     ),
     _cap(
         "sentry.delete_detector",
@@ -2833,7 +2788,6 @@ CAPABILITIES += [
             "enabled": _bool("True enables the monitors, false disables them"),
         },
         required=("detector_ids", "enabled"),
-        destructive=True,
     ),
     _cap(
         "sentry.bulk_delete_detectors",
@@ -2870,14 +2824,12 @@ CAPABILITIES += [
         "Create an alert (workflow)",
         dict(_WORKFLOW_WRITE_PROPS),
         required=("name",),
-        destructive=True,
     ),
     _cap(
         "sentry.update_workflow",
         "Update an alert (workflow); Sentry needs name on every update",
         {"workflow_id": _workflow_id_prop(), **_WORKFLOW_WRITE_PROPS},
         required=("workflow_id", "name"),
-        destructive=True,
     ),
     _cap(
         "sentry.delete_workflow",
@@ -2897,7 +2849,6 @@ CAPABILITIES += [
             "enabled": _bool("True enables the alerts, false disables them"),
         },
         required=("workflow_ids", "enabled"),
-        destructive=True,
     ),
     _cap(
         "sentry.bulk_delete_workflows",
@@ -2934,14 +2885,12 @@ CAPABILITIES += [
         "Create a notification action, such as a Slack message on spike protection",
         dict(_NOTIFICATION_ACTION_PROPS),
         required=("service_type",),
-        destructive=True,
     ),
     _cap(
         "sentry.update_notification_action",
         "Replace a notification action",
         {"action_id": _notification_action_id_prop(), **_NOTIFICATION_ACTION_PROPS},
         required=("action_id", "service_type"),
-        destructive=True,
     ),
     _cap(
         "sentry.delete_notification_action",
@@ -2960,7 +2909,6 @@ CAPABILITIES += [
             )
         },
         required=("projects",),
-        destructive=True,
     ),
     _cap(
         "sentry.disable_spike_protection",
@@ -2972,7 +2920,6 @@ CAPABILITIES += [
             )
         },
         required=("projects",),
-        destructive=True,
     ),
     _cap(
         "sentry.list_flag_logs",
@@ -3123,7 +3070,6 @@ CAPABILITIES += [
             "codeMappingId": _str("Code mapping ID from sentry.list_code_mappings"),
         },
         required=("project_slug", "raw", "codeMappingId"),
-        destructive=True,
     ),
     _cap(
         "sentry.update_project_codeowners",
@@ -3135,7 +3081,6 @@ CAPABILITIES += [
             "codeMappingId": _str("Code mapping ID from sentry.list_code_mappings"),
         },
         required=("project_slug", "codeowners_id"),
-        destructive=True,
     ),
     _cap(
         "sentry.delete_project_codeowners",
@@ -3165,7 +3110,6 @@ CAPABILITIES += [
             **_INBOUND_FILTER_PROPS,
         },
         required=("project_slug", "filter_id", "dataType", "conditions"),
-        destructive=True,
     ),
     _cap(
         "sentry.update_custom_inbound_filter",
@@ -3176,7 +3120,6 @@ CAPABILITIES += [
             **_INBOUND_FILTER_PROPS,
         },
         required=("project_slug", "filter_id", "dataType", "conditions"),
-        destructive=True,
     ),
     _cap(
         "sentry.delete_custom_inbound_filter",
@@ -3203,7 +3146,6 @@ CAPABILITIES += [
             **_SYMBOL_SOURCE_PROPS,
         },
         required=("project_slug", "type", "name"),
-        destructive=True,
     ),
     _cap(
         "sentry.update_symbol_source",
@@ -3214,7 +3156,6 @@ CAPABILITIES += [
             **_SYMBOL_SOURCE_PROPS,
         },
         required=("project_slug", "source_id", "type", "name"),
-        destructive=True,
     ),
     _cap(
         "sentry.delete_symbol_source",
@@ -3234,7 +3175,6 @@ CAPABILITIES += [
             "isHidden": _bool("True hides the environments, false shows them"),
         },
         required=("project_slug", "environmentNames", "isHidden"),
-        destructive=True,
     ),
     _cap(
         "sentry.bulk_upsert_code_mappings",
@@ -3267,7 +3207,6 @@ CAPABILITIES += [
             ),
         },
         required=("project", "repository", "mappings"),
-        destructive=True,
     ),
     _cap(
         "sentry.list_code_mapping_prefixes",
@@ -3339,7 +3278,6 @@ CAPABILITIES += [
             "starred": _bool("Star the view for the token owner"),
         },
         required=("name", "query"),
-        destructive=True,
     ),
     _cap(
         "sentry.star_service_span",
@@ -3351,7 +3289,6 @@ CAPABILITIES += [
             "service_span": _str("Service span name, usually a transaction name"),
         },
         required=("project_id", "service_span"),
-        destructive=True,
     ),
     _cap(
         "sentry.unstar_service_span",
@@ -3363,7 +3300,6 @@ CAPABILITIES += [
             "service_span": _str("Service span name, usually a transaction name"),
         },
         required=("project_id", "service_span"),
-        destructive=True,
     ),
     _cap(
         "sentry.get_dropped_events",
@@ -3592,7 +3528,6 @@ CAPABILITIES += [
             **_FORWARDER_PROPS,
         },
         required=("organization_id", "provider", "config"),
-        destructive=True,
     ),
     _cap(
         "sentry.update_data_forwarder",
@@ -3605,7 +3540,6 @@ CAPABILITIES += [
             **_FORWARDER_PROPS,
         },
         required=("data_forwarder_id", "organization_id", "provider"),
-        destructive=True,
     ),
     _cap(
         "sentry.delete_data_forwarder",
@@ -3643,7 +3577,6 @@ CAPABILITIES += [
             "webhookHeaders": _str_list("Extra webhook headers as Header-Name: value"),
         },
         required=("sentry_app_slug", "name", "scopes"),
-        destructive=True,
     ),
     _cap(
         "sentry.delete_sentry_app",
@@ -3669,7 +3602,6 @@ CAPABILITIES += [
             ),
         },
         required=("repositoryIds",),
-        destructive=True,
     ),
     _cap(
         "sentry.delete_issue_external_issue",
@@ -3732,7 +3664,6 @@ CAPABILITIES += [
         "Mark the mobile build size status check as skipped for a commit",
         dict(_STATUS_CHECK_SKIP_PROPS),
         required=("project_slug", "sha", "repository", "provider"),
-        destructive=True,
     ),
     _cap(
         "sentry.get_snapshot",
@@ -3772,6 +3703,10 @@ CAPABILITIES += [
         "Mark the mobile snapshot status check as skipped for a commit",
         dict(_STATUS_CHECK_SKIP_PROPS),
         required=("project_slug", "sha", "repository", "provider"),
-        destructive=True,
     ),
 ]
+
+from annotations import ANNOTATIONS
+from clawband_connector import annotations as _annotations
+
+CAPABILITIES = _annotations.apply(CAPABILITIES, ANNOTATIONS)

@@ -4,8 +4,8 @@ Datadog is FlowAPIKey in providers.go (DD-API-KEY + DD-APPLICATION-KEY
 headers). Datadog has no permanent free tier, so OAuth registration isn't
 viable for us; everything goes through API + Application keys instead.
 ``required_scopes`` and ``scope_options`` are left empty everywhere;
-capability-level deny is the permissioning lever (notably the write/mute
-capabilities, which are all marked destructive).
+capability-level deny is the permissioning lever, guided by the effects in
+``annotations.py``.
 """
 
 CAPABILITIES = [
@@ -78,7 +78,6 @@ CAPABILITIES = [
         "capability_id": "datadog.monitors.create",
         "provider": "datadog",
         "description": "Create a new monitor (metric, query, composite, etc.)",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -121,7 +120,6 @@ CAPABILITIES = [
         "capability_id": "datadog.monitors.update",
         "provider": "datadog",
         "description": "Update an existing monitor",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -203,7 +201,6 @@ CAPABILITIES = [
         "capability_id": "datadog.dashboards.create",
         "provider": "datadog",
         "description": "Create a new dashboard with widgets",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -275,7 +272,6 @@ CAPABILITIES = [
         "capability_id": "datadog.metrics.submit",
         "provider": "datadog",
         "description": "Submit timeseries metric data points",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -349,7 +345,6 @@ CAPABILITIES = [
         "capability_id": "datadog.events.create",
         "provider": "datadog",
         "description": "Post a new event",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -515,7 +510,6 @@ CAPABILITIES = [
         "capability_id": "datadog.synthetics.trigger",
         "provider": "datadog",
         "description": "Trigger CI runs of synthetics tests. Destructive.",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -630,7 +624,6 @@ CAPABILITIES = [
         "capability_id": "datadog.downtimes.create",
         "provider": "datadog",
         "description": "Schedule a downtime. Destructive.",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -952,7 +945,6 @@ CAPABILITIES = [
         "capability_id": "datadog.monitors.create_notification_rule",
         "provider": "datadog",
         "description": "Create a monitor notification rule",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -983,7 +975,6 @@ CAPABILITIES = [
         "capability_id": "datadog.monitors.update_notification_rule",
         "provider": "datadog",
         "description": "Update a monitor notification rule",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -1065,7 +1056,6 @@ CAPABILITIES = [
         "capability_id": "datadog.monitors.create_policy",
         "provider": "datadog",
         "description": "Create a monitor configuration policy",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -1087,7 +1077,6 @@ CAPABILITIES = [
         "capability_id": "datadog.monitors.update_policy",
         "provider": "datadog",
         "description": "Update a monitor configuration policy",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -1164,7 +1153,6 @@ CAPABILITIES = [
         "capability_id": "datadog.monitors.create_template",
         "provider": "datadog",
         "description": "Create a monitor user template",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -1196,7 +1184,6 @@ CAPABILITIES = [
         "capability_id": "datadog.monitors.update_template",
         "provider": "datadog",
         "description": "Save a new version of a monitor user template",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -1319,7 +1306,6 @@ CAPABILITIES = [
         "capability_id": "datadog.dashboards.update",
         "provider": "datadog",
         "description": "Replace a dashboard definition, including all widgets",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -1409,7 +1395,6 @@ CAPABILITIES = [
         "capability_id": "datadog.dashboards.restore",
         "provider": "datadog",
         "description": "Restore deleted dashboards",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -1427,7 +1412,6 @@ CAPABILITIES = [
         "capability_id": "datadog.dashboards.share",
         "provider": "datadog",
         "description": "Create a shared dashboard URL",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -1516,7 +1500,6 @@ CAPABILITIES = [
         "capability_id": "datadog.dashboards.update_shared",
         "provider": "datadog",
         "description": "Update a shared dashboard",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -1621,7 +1604,6 @@ CAPABILITIES = [
         "capability_id": "datadog.dashboards.send_shared_invitations",
         "provider": "datadog",
         "description": "Email invitations to a shared dashboard",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -1682,7 +1664,6 @@ CAPABILITIES = [
         "capability_id": "datadog.dashboards.create_secure_embed",
         "provider": "datadog",
         "description": "Create a secure embed for a dashboard",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -1755,7 +1736,6 @@ CAPABILITIES = [
         "capability_id": "datadog.dashboards.update_secure_embed",
         "provider": "datadog",
         "description": "Update a dashboard secure embed",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -1899,7 +1879,6 @@ CAPABILITIES = [
         "capability_id": "datadog.dashboard_lists.create",
         "provider": "datadog",
         "description": "Create a dashboard list",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -1913,7 +1892,6 @@ CAPABILITIES = [
         "capability_id": "datadog.dashboard_lists.update",
         "provider": "datadog",
         "description": "Rename a dashboard list",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -1970,7 +1948,6 @@ CAPABILITIES = [
         "capability_id": "datadog.dashboard_lists.add_items",
         "provider": "datadog",
         "description": "Add dashboards to a dashboard list",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -2179,7 +2156,6 @@ CAPABILITIES = [
         "capability_id": "datadog.metrics.update_metadata",
         "provider": "datadog",
         "description": "Edit metadata for a metric",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -2294,7 +2270,6 @@ CAPABILITIES = [
         "capability_id": "datadog.metrics.create_tag_configuration",
         "provider": "datadog",
         "description": "Configure which tags stay queryable for a metric",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -2334,7 +2309,6 @@ CAPABILITIES = [
         "capability_id": "datadog.metrics.update_tag_configuration",
         "provider": "datadog",
         "description": "Update the tag configuration of a metric",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -2591,7 +2565,6 @@ CAPABILITIES = [
         "capability_id": "datadog.metrics.submit_distribution_points",
         "provider": "datadog",
         "description": "Submit distribution points for metrics",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -2625,7 +2598,6 @@ CAPABILITIES = [
         "capability_id": "datadog.metrics.create_derived",
         "provider": "datadog",
         "description": "Create a derived metric",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -2646,7 +2618,6 @@ CAPABILITIES = [
         "capability_id": "datadog.metrics.update_derived",
         "provider": "datadog",
         "description": "Update a derived metric",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -2684,7 +2655,6 @@ CAPABILITIES = [
         "capability_id": "datadog.metrics.enable_historical",
         "provider": "datadog",
         "description": "Enable historical ingestion for a metric",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -2717,7 +2687,6 @@ CAPABILITIES = [
         "capability_id": "datadog.metrics.disable_historical",
         "provider": "datadog",
         "description": "Disable historical ingestion for a metric",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -2775,7 +2744,6 @@ CAPABILITIES = [
         "capability_id": "datadog.metrics.create_tag_indexing_rule",
         "provider": "datadog",
         "description": "Create a tag indexing rule",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -2809,7 +2777,6 @@ CAPABILITIES = [
         "capability_id": "datadog.metrics.update_tag_indexing_rule",
         "provider": "datadog",
         "description": "Update a tag indexing rule",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -2870,7 +2837,6 @@ CAPABILITIES = [
         "capability_id": "datadog.metrics.reorder_tag_indexing_rules",
         "provider": "datadog",
         "description": "Set the evaluation order of tag indexing rules",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -2959,7 +2925,6 @@ CAPABILITIES = [
         "capability_id": "datadog.metrics.create_rule_exemption",
         "provider": "datadog",
         "description": "Exempt a metric from tag indexing rules",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -2980,7 +2945,6 @@ CAPABILITIES = [
         "capability_id": "datadog.metrics.update_rule_exemption",
         "provider": "datadog",
         "description": "Update the reason for a tag indexing rule exemption",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -3019,7 +2983,6 @@ CAPABILITIES = [
         "capability_id": "datadog.slos.create",
         "provider": "datadog",
         "description": "Create an SLO",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -3080,7 +3043,6 @@ CAPABILITIES = [
         "capability_id": "datadog.slos.update",
         "provider": "datadog",
         "description": "Replace an SLO definition",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -3340,7 +3302,6 @@ CAPABILITIES = [
         "capability_id": "datadog.slo_corrections.create",
         "provider": "datadog",
         "description": "Create an SLO correction",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -3392,7 +3353,6 @@ CAPABILITIES = [
         "capability_id": "datadog.slo_corrections.update",
         "provider": "datadog",
         "description": "Update an SLO correction",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -3524,7 +3484,6 @@ CAPABILITIES = [
         "capability_id": "datadog.hosts.mute",
         "provider": "datadog",
         "description": "Mute notifications for a host",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -3550,7 +3509,6 @@ CAPABILITIES = [
         "capability_id": "datadog.hosts.unmute",
         "provider": "datadog",
         "description": "Unmute notifications for a host",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -3603,7 +3561,6 @@ CAPABILITIES = [
         "capability_id": "datadog.hosts.add_tags",
         "provider": "datadog",
         "description": "Add tags to a host",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -3676,7 +3633,6 @@ CAPABILITIES = [
         "capability_id": "datadog.service_checks.submit",
         "provider": "datadog",
         "description": "Submit service check results",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -3763,7 +3719,6 @@ CAPABILITIES = [
         "capability_id": "datadog.notebooks.create",
         "provider": "datadog",
         "description": "Create a notebook",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -3800,7 +3755,6 @@ CAPABILITIES = [
         "capability_id": "datadog.notebooks.update",
         "provider": "datadog",
         "description": "Replace a notebook",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -3907,7 +3861,6 @@ CAPABILITIES = [
         "capability_id": "datadog.downtimes.create_v2",
         "provider": "datadog",
         "description": "Schedule a downtime with the v2 API",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -3954,7 +3907,6 @@ CAPABILITIES = [
         "capability_id": "datadog.downtimes.update_v2",
         "provider": "datadog",
         "description": "Update a v2 downtime",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -4064,7 +4016,6 @@ CAPABILITIES = [
         "capability_id": "datadog.synthetics.create_api_test",
         "provider": "datadog",
         "description": "Create an API test",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -4120,7 +4071,6 @@ CAPABILITIES = [
         "capability_id": "datadog.synthetics.update_api_test",
         "provider": "datadog",
         "description": "Replace an API test",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -4205,7 +4155,6 @@ CAPABILITIES = [
         "capability_id": "datadog.synthetics.create_browser_test",
         "provider": "datadog",
         "description": "Create a browser test",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -4251,7 +4200,6 @@ CAPABILITIES = [
         "capability_id": "datadog.synthetics.update_browser_test",
         "provider": "datadog",
         "description": "Replace a browser test",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -4326,7 +4274,6 @@ CAPABILITIES = [
         "capability_id": "datadog.synthetics.create_mobile_test",
         "provider": "datadog",
         "description": "Create a mobile test",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -4372,7 +4319,6 @@ CAPABILITIES = [
         "capability_id": "datadog.synthetics.update_mobile_test",
         "provider": "datadog",
         "description": "Replace a mobile test",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -4423,7 +4369,6 @@ CAPABILITIES = [
         "capability_id": "datadog.synthetics.patch_test",
         "provider": "datadog",
         "description": "Apply JSON Patch operations to a test",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -4446,7 +4391,6 @@ CAPABILITIES = [
         "capability_id": "datadog.synthetics.set_status",
         "provider": "datadog",
         "description": "Pause or start a test",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -4524,7 +4468,6 @@ CAPABILITIES = [
         "capability_id": "datadog.synthetics.trigger_tests",
         "provider": "datadog",
         "description": "Run Synthetic tests on demand",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -4914,7 +4857,6 @@ CAPABILITIES = [
         "capability_id": "datadog.synthetics.create_network_test",
         "provider": "datadog",
         "description": "Create a Network Path test",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -4960,7 +4902,6 @@ CAPABILITIES = [
         "capability_id": "datadog.synthetics.update_network_test",
         "provider": "datadog",
         "description": "Replace a Network Path test",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -5056,7 +4997,6 @@ CAPABILITIES = [
         "capability_id": "datadog.synthetics.create_private_location",
         "provider": "datadog",
         "description": "Create a private location",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -5083,7 +5023,6 @@ CAPABILITIES = [
         "capability_id": "datadog.synthetics.update_private_location",
         "provider": "datadog",
         "description": "Update a private location",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -5159,7 +5098,6 @@ CAPABILITIES = [
         "capability_id": "datadog.synthetics.create_variable",
         "provider": "datadog",
         "description": "Create a global variable",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -5209,7 +5147,6 @@ CAPABILITIES = [
         "capability_id": "datadog.synthetics.update_variable",
         "provider": "datadog",
         "description": "Replace a global variable",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -5264,7 +5201,6 @@ CAPABILITIES = [
         "capability_id": "datadog.synthetics.patch_variable",
         "provider": "datadog",
         "description": "Apply JSON Patch operations to a global variable",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -5342,7 +5278,6 @@ CAPABILITIES = [
         "capability_id": "datadog.synthetics.create_downtime",
         "provider": "datadog",
         "description": "Create a Synthetics downtime",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -5379,7 +5314,6 @@ CAPABILITIES = [
         "capability_id": "datadog.synthetics.update_downtime",
         "provider": "datadog",
         "description": "Replace a Synthetics downtime",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -5439,7 +5373,6 @@ CAPABILITIES = [
         "capability_id": "datadog.synthetics.add_test_to_downtime",
         "provider": "datadog",
         "description": "Add a test to a Synthetics downtime",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -5496,7 +5429,6 @@ CAPABILITIES = [
         "capability_id": "datadog.synthetics.set_concurrency_cap",
         "provider": "datadog",
         "description": "Set the on demand test concurrency cap",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -5558,7 +5490,6 @@ CAPABILITIES = [
         "capability_id": "datadog.synthetics.create_suite",
         "provider": "datadog",
         "description": "Create a test suite",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -5587,7 +5518,6 @@ CAPABILITIES = [
         "capability_id": "datadog.synthetics.update_suite",
         "provider": "datadog",
         "description": "Replace a test suite",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -5620,7 +5550,6 @@ CAPABILITIES = [
         "capability_id": "datadog.synthetics.patch_suite",
         "provider": "datadog",
         "description": "Apply JSON Patch operations to a test suite",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -5665,7 +5594,6 @@ CAPABILITIES = [
         "capability_id": "datadog.users.create",
         "provider": "datadog",
         "description": "Create a user",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -5794,7 +5722,6 @@ CAPABILITIES = [
         "capability_id": "datadog.users.send_invitations",
         "provider": "datadog",
         "description": "Email invitations to users",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -5904,7 +5831,6 @@ CAPABILITIES = [
         "capability_id": "datadog.roles.create",
         "provider": "datadog",
         "description": "Create a role",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -5923,7 +5849,6 @@ CAPABILITIES = [
         "capability_id": "datadog.roles.update",
         "provider": "datadog",
         "description": "Rename a role",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -5960,7 +5885,6 @@ CAPABILITIES = [
         "capability_id": "datadog.roles.clone",
         "provider": "datadog",
         "description": "Create a role by copying another",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -6023,7 +5947,6 @@ CAPABILITIES = [
         "capability_id": "datadog.roles.grant_permission",
         "provider": "datadog",
         "description": "Grant a permission to a role",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -6102,7 +6025,6 @@ CAPABILITIES = [
         "capability_id": "datadog.roles.add_user",
         "provider": "datadog",
         "description": "Add a user to a role",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -6216,7 +6138,6 @@ CAPABILITIES = [
         "capability_id": "datadog.teams.create",
         "provider": "datadog",
         "description": "Create a team",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -6253,7 +6174,6 @@ CAPABILITIES = [
         "capability_id": "datadog.teams.update",
         "provider": "datadog",
         "description": "Update a team",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -6351,7 +6271,6 @@ CAPABILITIES = [
         "capability_id": "datadog.teams.create_link",
         "provider": "datadog",
         "description": "Add a link to a team page",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -6375,7 +6294,6 @@ CAPABILITIES = [
         "capability_id": "datadog.teams.update_link",
         "provider": "datadog",
         "description": "Update a team link",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -6468,7 +6386,6 @@ CAPABILITIES = [
         "capability_id": "datadog.teams.add_member",
         "provider": "datadog",
         "description": "Add a user to a team",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -6496,7 +6413,6 @@ CAPABILITIES = [
         "capability_id": "datadog.teams.update_member",
         "provider": "datadog",
         "description": "Change a member's role on a team",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -6564,7 +6480,6 @@ CAPABILITIES = [
         "capability_id": "datadog.teams.update_permission_setting",
         "provider": "datadog",
         "description": "Set who can perform an action on a team",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -6636,7 +6551,6 @@ CAPABILITIES = [
         "capability_id": "datadog.teams.create_notification_rule",
         "provider": "datadog",
         "description": "Create a team notification rule",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -6674,7 +6588,6 @@ CAPABILITIES = [
         "capability_id": "datadog.teams.update_notification_rule",
         "provider": "datadog",
         "description": "Replace a team notification rule",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -6783,7 +6696,6 @@ CAPABILITIES = [
         "capability_id": "datadog.teams.create_hierarchy_link",
         "provider": "datadog",
         "description": "Make one team a sub team of another",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -6936,7 +6848,6 @@ CAPABILITIES = [
         "capability_id": "datadog.logs.create_index",
         "provider": "datadog",
         "description": "Create a log index",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -6984,7 +6895,6 @@ CAPABILITIES = [
         "capability_id": "datadog.logs.update_index",
         "provider": "datadog",
         "description": "Replace a log index configuration",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -7067,7 +6977,6 @@ CAPABILITIES = [
         "capability_id": "datadog.logs.update_index_order",
         "provider": "datadog",
         "description": "Set the order of log indexes",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -7112,7 +7021,6 @@ CAPABILITIES = [
         "capability_id": "datadog.logs.create_pipeline",
         "provider": "datadog",
         "description": "Create a log pipeline",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -7148,7 +7056,6 @@ CAPABILITIES = [
         "capability_id": "datadog.logs.update_pipeline",
         "provider": "datadog",
         "description": "Replace a log pipeline",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -7216,7 +7123,6 @@ CAPABILITIES = [
         "capability_id": "datadog.logs.update_pipeline_order",
         "provider": "datadog",
         "description": "Set the order of log pipelines",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -7262,7 +7168,6 @@ CAPABILITIES = [
         "capability_id": "datadog.logs.create_archive",
         "provider": "datadog",
         "description": "Create a log archive",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -7311,7 +7216,6 @@ CAPABILITIES = [
         "capability_id": "datadog.logs.update_archive",
         "provider": "datadog",
         "description": "Replace a log archive",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -7394,7 +7298,6 @@ CAPABILITIES = [
         "capability_id": "datadog.logs.update_archive_order",
         "provider": "datadog",
         "description": "Set the order of log archives",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -7429,7 +7332,6 @@ CAPABILITIES = [
         "capability_id": "datadog.logs.add_archive_reader",
         "provider": "datadog",
         "description": "Grant a role read access to an archive",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -7503,7 +7405,6 @@ CAPABILITIES = [
         "capability_id": "datadog.logs.create_metric",
         "provider": "datadog",
         "description": "Create a log based metric",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -7533,7 +7434,6 @@ CAPABILITIES = [
         "capability_id": "datadog.logs.update_metric",
         "provider": "datadog",
         "description": "Update a log based metric",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -7610,7 +7510,6 @@ CAPABILITIES = [
         "capability_id": "datadog.logs.create_custom_destination",
         "provider": "datadog",
         "description": "Create a log forwarding custom destination",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -7647,7 +7546,6 @@ CAPABILITIES = [
         "capability_id": "datadog.logs.update_custom_destination",
         "provider": "datadog",
         "description": "Update a custom destination",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -7741,7 +7639,6 @@ CAPABILITIES = [
         "capability_id": "datadog.logs.create_restriction_query",
         "provider": "datadog",
         "description": "Create a logs restriction query",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -7758,7 +7655,6 @@ CAPABILITIES = [
         "capability_id": "datadog.logs.update_restriction_query",
         "provider": "datadog",
         "description": "Update a logs restriction query",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -7842,7 +7738,6 @@ CAPABILITIES = [
         "capability_id": "datadog.logs.add_restriction_query_role",
         "provider": "datadog",
         "description": "Attach a role to a restriction query",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -7923,7 +7818,6 @@ CAPABILITIES = [
         "capability_id": "datadog.incidents.create",
         "provider": "datadog",
         "description": "Declare an incident",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -7972,7 +7866,6 @@ CAPABILITIES = [
         "capability_id": "datadog.incidents.update",
         "provider": "datadog",
         "description": "Update an incident",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -8077,7 +7970,6 @@ CAPABILITIES = [
         "capability_id": "datadog.incidents.import",
         "provider": "datadog",
         "description": "Import a past incident",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -8153,7 +8045,6 @@ CAPABILITIES = [
         "capability_id": "datadog.incidents.create_todo",
         "provider": "datadog",
         "description": "Add a todo to an incident",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -8182,7 +8073,6 @@ CAPABILITIES = [
         "capability_id": "datadog.incidents.update_todo",
         "provider": "datadog",
         "description": "Update an incident todo",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -8259,7 +8149,6 @@ CAPABILITIES = [
         "capability_id": "datadog.incidents.create_impact",
         "provider": "datadog",
         "description": "Record an impact on an incident",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -8290,7 +8179,6 @@ CAPABILITIES = [
         "capability_id": "datadog.incidents.update_impact",
         "provider": "datadog",
         "description": "Update an incident impact",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -8372,7 +8260,6 @@ CAPABILITIES = [
         "capability_id": "datadog.incidents.create_attachment",
         "provider": "datadog",
         "description": "Attach a link or postmortem document to an incident",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -8399,7 +8286,6 @@ CAPABILITIES = [
         "capability_id": "datadog.incidents.update_attachment",
         "provider": "datadog",
         "description": "Update an incident attachment",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -8485,7 +8371,6 @@ CAPABILITIES = [
         "capability_id": "datadog.incidents.create_integration",
         "provider": "datadog",
         "description": "Add integration metadata to an incident",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -8515,7 +8400,6 @@ CAPABILITIES = [
         "capability_id": "datadog.incidents.update_integration",
         "provider": "datadog",
         "description": "Update incident integration metadata",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -8624,7 +8508,6 @@ CAPABILITIES = [
         "capability_id": "datadog.incidents.add_responder",
         "provider": "datadog",
         "description": "Add a user as a responder on an incident",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -8702,7 +8585,6 @@ CAPABILITIES = [
         "capability_id": "datadog.incidents.create_type",
         "provider": "datadog",
         "description": "Create an incident type",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -8732,7 +8614,6 @@ CAPABILITIES = [
         "capability_id": "datadog.incidents.update_type",
         "provider": "datadog",
         "description": "Update an incident type",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -8838,7 +8719,6 @@ CAPABILITIES = [
         "capability_id": "datadog.incidents.create_field",
         "provider": "datadog",
         "description": "Create an incident user defined field",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -8899,7 +8779,6 @@ CAPABILITIES = [
         "capability_id": "datadog.incidents.update_field",
         "provider": "datadog",
         "description": "Update an incident user defined field",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -9057,7 +8936,6 @@ CAPABILITIES = [
         "capability_id": "datadog.keys.update_api_key",
         "provider": "datadog",
         "description": "Rename or reconfigure an API key",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -9168,7 +9046,6 @@ CAPABILITIES = [
         "capability_id": "datadog.keys.update_app_key",
         "provider": "datadog",
         "description": "Rename an application key or change its scopes",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -9271,7 +9148,6 @@ CAPABILITIES = [
         "capability_id": "datadog.keys.update_my_app_key",
         "provider": "datadog",
         "description": "Rename one of the key owner's application keys",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -9377,7 +9253,6 @@ CAPABILITIES = [
         "capability_id": "datadog.keys.update_personal_access_token",
         "provider": "datadog",
         "description": "Rename a personal access token or change its scopes",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -9419,7 +9294,6 @@ CAPABILITIES = [
         "capability_id": "datadog.service_accounts.create",
         "provider": "datadog",
         "description": "Create a service account",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -9511,7 +9385,6 @@ CAPABILITIES = [
         "capability_id": "datadog.service_accounts.update_access_token",
         "provider": "datadog",
         "description": "Rename a service account access token or change its scopes",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -9631,7 +9504,6 @@ CAPABILITIES = [
         "capability_id": "datadog.service_accounts.update_app_key",
         "provider": "datadog",
         "description": "Rename a service account application key or change its scopes",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -10162,7 +10034,6 @@ CAPABILITIES = [
         "capability_id": "datadog.apm.create_retention_filter",
         "provider": "datadog",
         "description": "Create an APM retention filter",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -10197,7 +10068,6 @@ CAPABILITIES = [
         "capability_id": "datadog.apm.update_retention_filter",
         "provider": "datadog",
         "description": "Replace an APM retention filter",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -10266,7 +10136,6 @@ CAPABILITIES = [
         "capability_id": "datadog.apm.reorder_retention_filters",
         "provider": "datadog",
         "description": "Set the execution order of APM retention filters",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -10312,7 +10181,6 @@ CAPABILITIES = [
         "capability_id": "datadog.apm.create_span_metric",
         "provider": "datadog",
         "description": "Create a span based metric",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -10342,7 +10210,6 @@ CAPABILITIES = [
         "capability_id": "datadog.apm.update_span_metric",
         "provider": "datadog",
         "description": "Update a span based metric",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -10616,7 +10483,6 @@ CAPABILITIES = [
         "capability_id": "datadog.powerpacks.create",
         "provider": "datadog",
         "description": "Create a powerpack",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -10648,7 +10514,6 @@ CAPABILITIES = [
         "capability_id": "datadog.powerpacks.update",
         "provider": "datadog",
         "description": "Update a powerpack",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -10807,7 +10672,6 @@ CAPABILITIES = [
         "capability_id": "datadog.aws_integration.create_aws_account",
         "provider": "datadog",
         "description": "Create an AWS integration",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -10893,7 +10757,6 @@ CAPABILITIES = [
         "capability_id": "datadog.aws_integration.update_aws_account",
         "provider": "datadog",
         "description": "Update an AWS integration",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -10984,7 +10847,6 @@ CAPABILITIES = [
         "capability_id": "datadog.aws_integration.update_aws_account_ccm_config",
         "provider": "datadog",
         "description": "Update AWS CCM config (preview API)",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -11006,7 +10868,6 @@ CAPABILITIES = [
         "capability_id": "datadog.aws_integration.create_aws_account_ccm_config",
         "provider": "datadog",
         "description": "Create AWS CCM config (preview API)",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -11111,7 +10972,6 @@ CAPABILITIES = [
         "capability_id": "datadog.aws_integration.create_aws_event_bridge_source",
         "provider": "datadog",
         "description": "Create an Amazon EventBridge source",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -11282,7 +11142,6 @@ CAPABILITIES = [
         "capability_id": "datadog.action_connection.register_app_key",
         "provider": "datadog",
         "description": "Register a new App Key",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -11300,7 +11159,6 @@ CAPABILITIES = [
         "capability_id": "datadog.action_connection.create_action_connection",
         "provider": "datadog",
         "description": "Create a new Action Connection",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -11356,7 +11214,6 @@ CAPABILITIES = [
         "capability_id": "datadog.action_connection.update_action_connection",
         "provider": "datadog",
         "description": "Update an existing Action Connection",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -11395,7 +11252,6 @@ CAPABILITIES = [
         "capability_id": "datadog.actions_datastores.create_datastore",
         "provider": "datadog",
         "description": "Create datastore",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -11465,7 +11321,6 @@ CAPABILITIES = [
         "capability_id": "datadog.actions_datastores.update_datastore",
         "provider": "datadog",
         "description": "Update datastore",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -11556,7 +11411,6 @@ CAPABILITIES = [
         "capability_id": "datadog.actions_datastores.update_datastore_item",
         "provider": "datadog",
         "description": "Update datastore item",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -11706,7 +11560,6 @@ CAPABILITIES = [
         "capability_id": "datadog.agent_observability.update_llm_obs_custom_eval_config",
         "provider": "datadog",
         "description": "Create or update a custom evaluator configuration (preview API)",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -11794,7 +11647,6 @@ CAPABILITIES = [
         "capability_id": "datadog.agent_observability.create_llm_obs_annotation_queue",
         "provider": "datadog",
         "description": "Create an Agent Observability annotation queue (preview API)",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -11854,7 +11706,6 @@ CAPABILITIES = [
         "capability_id": "datadog.agent_observability.update_llm_obs_annotation_queue",
         "provider": "datadog",
         "description": "Update an Agent Observability annotation queue (preview API)",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -11946,7 +11797,6 @@ CAPABILITIES = [
         "capability_id": "datadog.agent_observability.upsert_llm_obs_annotations",
         "provider": "datadog",
         "description": "Create or update annotations (preview API)",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -11992,7 +11842,6 @@ CAPABILITIES = [
         "capability_id": "datadog.agent_observability.create_llm_obs_annotation_queue_interactions",
         "provider": "datadog",
         "description": "Add annotation queue interactions (preview API)",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -12055,7 +11904,6 @@ CAPABILITIES = [
         "capability_id": "datadog.agent_observability.update_llm_obs_annotation_queue_label_schema",
         "provider": "datadog",
         "description": "Update annotation queue label schema (preview API)",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -12121,7 +11969,6 @@ CAPABILITIES = [
         "capability_id": "datadog.agent_observability.simple_search_llm_obs_experimentation",
         "provider": "datadog",
         "description": "Simple search experimentation entities (preview API)",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -12216,7 +12063,6 @@ CAPABILITIES = [
         "capability_id": "datadog.agent_observability.create_llm_obs_experiment",
         "provider": "datadog",
         "description": "Create an Agent Observability experiment (preview API)",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -12284,7 +12130,6 @@ CAPABILITIES = [
         "capability_id": "datadog.agent_observability.update_llm_obs_experiment",
         "provider": "datadog",
         "description": "Update an Agent Observability experiment (preview API)",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -12327,7 +12172,6 @@ CAPABILITIES = [
         "capability_id": "datadog.agent_observability.create_llm_obs_experiment_events",
         "provider": "datadog",
         "description": "Push events for an Agent Observability experiment (preview API)",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -12379,7 +12223,6 @@ CAPABILITIES = [
         "capability_id": "datadog.agent_observability.create_llm_obs_integration_inference",
         "provider": "datadog",
         "description": "Run an LLM inference (preview API)",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -12530,7 +12373,6 @@ CAPABILITIES = [
         "capability_id": "datadog.agent_observability.create_llm_obs_project",
         "provider": "datadog",
         "description": "Create an Agent Observability project (preview API)",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -12566,7 +12408,6 @@ CAPABILITIES = [
         "capability_id": "datadog.agent_observability.update_llm_obs_project",
         "provider": "datadog",
         "description": "Update an Agent Observability project (preview API)",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -12608,7 +12449,6 @@ CAPABILITIES = [
         "capability_id": "datadog.agent_observability.create_llm_obs_prompt",
         "provider": "datadog",
         "description": "Create an Agent Observability prompt (preview API)",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -12694,7 +12534,6 @@ CAPABILITIES = [
         "capability_id": "datadog.agent_observability.update_llm_obs_prompt",
         "provider": "datadog",
         "description": "Update an Agent Observability prompt (preview API)",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -12737,7 +12576,6 @@ CAPABILITIES = [
         "capability_id": "datadog.agent_observability.create_llm_obs_prompt_version",
         "provider": "datadog",
         "description": "Create a new Agent Observability prompt version (preview API)",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -12806,7 +12644,6 @@ CAPABILITIES = [
         "capability_id": "datadog.agent_observability.update_llm_obs_prompt_version",
         "provider": "datadog",
         "description": "Update an Agent Observability prompt version (preview API)",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -12966,7 +12803,6 @@ CAPABILITIES = [
         "capability_id": "datadog.agent_observability.upsert_llm_obs_patterns_config",
         "provider": "datadog",
         "description": "Create or update a patterns configuration (preview API)",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -13074,7 +12910,6 @@ CAPABILITIES = [
         "capability_id": "datadog.agent_observability.trigger_llm_obs_patterns",
         "provider": "datadog",
         "description": "Trigger a patterns run (preview API)",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -13194,7 +13029,6 @@ CAPABILITIES = [
         "capability_id": "datadog.agent_observability.create_llm_obs_dataset",
         "provider": "datadog",
         "description": "Create an Agent Observability dataset (preview API)",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -13242,7 +13076,6 @@ CAPABILITIES = [
         "capability_id": "datadog.agent_observability.update_llm_obs_dataset",
         "provider": "datadog",
         "description": "Update an Agent Observability dataset (preview API)",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -13326,7 +13159,6 @@ CAPABILITIES = [
         "capability_id": "datadog.agent_observability.clone_llm_obs_dataset",
         "provider": "datadog",
         "description": "Clone an Agent Observability dataset (preview API)",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -13381,7 +13213,6 @@ CAPABILITIES = [
         "capability_id": "datadog.agent_observability.lock_llm_obs_dataset_draft_state",
         "provider": "datadog",
         "description": "Lock Agent Observability dataset draft state (preview API)",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -13403,7 +13234,6 @@ CAPABILITIES = [
         "capability_id": "datadog.agent_observability.unlock_llm_obs_dataset_draft_state",
         "provider": "datadog",
         "description": "Unlock Agent Observability dataset draft state (preview API)",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -13458,7 +13288,6 @@ CAPABILITIES = [
         "capability_id": "datadog.agent_observability.update_llm_obs_dataset_records",
         "provider": "datadog",
         "description": "Update Agent Observability dataset records (preview API)",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -13485,7 +13314,6 @@ CAPABILITIES = [
         "capability_id": "datadog.agent_observability.create_llm_obs_dataset_records",
         "provider": "datadog",
         "description": "Append records to an Agent Observability dataset (preview API)",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -13630,7 +13458,6 @@ CAPABILITIES = [
         "capability_id": "datadog.agentless_scanning.create_aws_scan_options",
         "provider": "datadog",
         "description": "Create AWS scan options",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -13709,7 +13536,6 @@ CAPABILITIES = [
         "capability_id": "datadog.agentless_scanning.update_aws_scan_options",
         "provider": "datadog",
         "description": "Update AWS scan options",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -13758,7 +13584,6 @@ CAPABILITIES = [
         "capability_id": "datadog.agentless_scanning.create_azure_scan_options",
         "provider": "datadog",
         "description": "Create Azure scan options",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -13826,7 +13651,6 @@ CAPABILITIES = [
         "capability_id": "datadog.agentless_scanning.update_azure_scan_options",
         "provider": "datadog",
         "description": "Update Azure scan options",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -13871,7 +13695,6 @@ CAPABILITIES = [
         "capability_id": "datadog.agentless_scanning.create_gcp_scan_options",
         "provider": "datadog",
         "description": "Create GCP scan options",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -13936,7 +13759,6 @@ CAPABILITIES = [
         "capability_id": "datadog.agentless_scanning.update_gcp_scan_options",
         "provider": "datadog",
         "description": "Update GCP scan options",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -13981,7 +13803,6 @@ CAPABILITIES = [
         "capability_id": "datadog.agentless_scanning.create_aws_on_demand_task",
         "provider": "datadog",
         "description": "Create AWS on demand task",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -14044,7 +13865,6 @@ CAPABILITIES = [
         "capability_id": "datadog.annotations.create_annotation",
         "provider": "datadog",
         "description": "Create an annotation (preview API)",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -14130,7 +13950,6 @@ CAPABILITIES = [
         "capability_id": "datadog.annotations.update_annotation",
         "provider": "datadog",
         "description": "Update an annotation (preview API)",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -14268,7 +14087,6 @@ CAPABILITIES = [
         "capability_id": "datadog.app_builder.create_app",
         "provider": "datadog",
         "description": "Create App",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -14344,7 +14162,6 @@ CAPABILITIES = [
         "capability_id": "datadog.app_builder.update_app",
         "provider": "datadog",
         "description": "Update App",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -14389,7 +14206,6 @@ CAPABILITIES = [
         "capability_id": "datadog.app_builder.unpublish_app",
         "provider": "datadog",
         "description": "Unpublish App",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -14407,7 +14223,6 @@ CAPABILITIES = [
         "capability_id": "datadog.app_builder.publish_app",
         "provider": "datadog",
         "description": "Publish App",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -14425,7 +14240,6 @@ CAPABILITIES = [
         "capability_id": "datadog.app_builder.update_app_favorite",
         "provider": "datadog",
         "description": "Update App Favorite Status",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -14447,7 +14261,6 @@ CAPABILITIES = [
         "capability_id": "datadog.app_builder.update_protection_level",
         "provider": "datadog",
         "description": "Update App Protection Level",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -14470,7 +14283,6 @@ CAPABILITIES = [
         "capability_id": "datadog.app_builder.create_publish_request",
         "provider": "datadog",
         "description": "Create Publish Request",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -14518,7 +14330,6 @@ CAPABILITIES = [
         "capability_id": "datadog.app_builder.update_app_self_service",
         "provider": "datadog",
         "description": "Update App Self-Service Status",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -14563,7 +14374,6 @@ CAPABILITIES = [
         "capability_id": "datadog.app_builder.update_app_version_name",
         "provider": "datadog",
         "description": "Name App Version",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -14705,7 +14515,6 @@ CAPABILITIES = [
         "capability_id": "datadog.application_security.create_waf_custom_rule",
         "provider": "datadog",
         "description": "Create a WAF custom rule",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -14787,7 +14596,6 @@ CAPABILITIES = [
         "capability_id": "datadog.application_security.update_waf_custom_rule",
         "provider": "datadog",
         "description": "Update a WAF Custom Rule",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -14857,7 +14665,6 @@ CAPABILITIES = [
         "capability_id": "datadog.application_security.create_waf_exclusion_filter",
         "provider": "datadog",
         "description": "Create a WAF exclusion filter",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -14942,7 +14749,6 @@ CAPABILITIES = [
         "capability_id": "datadog.application_security.update_waf_exclusion_filter",
         "provider": "datadog",
         "description": "Update a WAF exclusion filter",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -15008,7 +14814,6 @@ CAPABILITIES = [
         "capability_id": "datadog.application_security.create_waf_policy",
         "provider": "datadog",
         "description": "Create a WAF Policy",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -15096,7 +14901,6 @@ CAPABILITIES = [
         "capability_id": "datadog.application_security.update_waf_policy",
         "provider": "datadog",
         "description": "Update a WAF Policy",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -15223,7 +15027,6 @@ CAPABILITIES = [
         "capability_id": "datadog.authn_mappings.create_authn_mapping",
         "provider": "datadog",
         "description": "Create an AuthN Mapping",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -15283,7 +15086,6 @@ CAPABILITIES = [
         "capability_id": "datadog.authn_mappings.update_authn_mapping",
         "provider": "datadog",
         "description": "Edit an AuthN Mapping",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -15412,7 +15214,6 @@ CAPABILITIES = [
         "capability_id": "datadog.azure_integration.create_azure_integration",
         "provider": "datadog",
         "description": "Create an Azure integration",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -15499,7 +15300,6 @@ CAPABILITIES = [
         "capability_id": "datadog.azure_integration.update_azure_integration",
         "provider": "datadog",
         "description": "Update an Azure integration",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -15586,7 +15386,6 @@ CAPABILITIES = [
         "capability_id": "datadog.azure_integration.update_azure_host_filters",
         "provider": "datadog",
         "description": "Update Azure integration host filters",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -15699,7 +15498,6 @@ CAPABILITIES = [
         "capability_id": "datadog.bits_ai.trigger_investigation",
         "provider": "datadog",
         "description": "Trigger a Bits AI investigation",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -15745,7 +15543,6 @@ CAPABILITIES = [
         "capability_id": "datadog.ci.update_app_github_account",
         "provider": "datadog",
         "description": "Update GitHub CI Visibility status",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -15775,7 +15572,6 @@ CAPABILITIES = [
         "capability_id": "datadog.ci.submit_log",
         "provider": "datadog",
         "description": "Send CI job logs",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -15794,7 +15590,6 @@ CAPABILITIES = [
         "capability_id": "datadog.ci.create_app_pipeline_event",
         "provider": "datadog",
         "description": "Send pipeline event",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -15924,7 +15719,6 @@ CAPABILITIES = [
         "capability_id": "datadog.csm_ownership.post_ownership_settings",
         "provider": "datadog",
         "description": "Update ownership settings for the org (preview API)",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -16043,7 +15837,6 @@ CAPABILITIES = [
         "capability_id": "datadog.csm_ownership.create_ownership_feedback",
         "provider": "datadog",
         "description": "Submit feedback on an ownership inference (preview API)",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -16263,7 +16056,6 @@ CAPABILITIES = [
         "capability_id": "datadog.csm_threats.create_agent_rule",
         "provider": "datadog",
         "description": "Create a Workload Protection agent rule",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -16377,7 +16169,6 @@ CAPABILITIES = [
         "capability_id": "datadog.csm_threats.update_agent_rule",
         "provider": "datadog",
         "description": "Update a Workload Protection agent rule",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -16459,7 +16250,6 @@ CAPABILITIES = [
         "capability_id": "datadog.csm_threats.create_agent_policy",
         "provider": "datadog",
         "description": "Create a Workload Protection policy",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -16526,7 +16316,6 @@ CAPABILITIES = [
         "capability_id": "datadog.csm_threats.update_agent_policy",
         "provider": "datadog",
         "description": "Update a Workload Protection policy",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -16574,7 +16363,6 @@ CAPABILITIES = [
         "capability_id": "datadog.csm_threats.create_cloud_workload_security_agent_rule",
         "provider": "datadog",
         "description": "Create a Workload Protection agent rule (US1-FED)",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -16680,7 +16468,6 @@ CAPABILITIES = [
         "capability_id": "datadog.csm_threats.update_cloud_workload_security_agent_rule",
         "provider": "datadog",
         "description": "Update a Workload Protection agent rule (US1-FED)",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -16778,7 +16565,6 @@ CAPABILITIES = [
         "capability_id": "datadog.case_management.create_case",
         "provider": "datadog",
         "description": "Create a case",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -16923,7 +16709,6 @@ CAPABILITIES = [
         "capability_id": "datadog.case_management.create_case_link",
         "provider": "datadog",
         "description": "Create a case link",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -16991,7 +16776,6 @@ CAPABILITIES = [
         "capability_id": "datadog.case_management.create_project",
         "provider": "datadog",
         "description": "Create a project",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -17061,7 +16845,6 @@ CAPABILITIES = [
         "capability_id": "datadog.case_management.update_project",
         "provider": "datadog",
         "description": "Update a project",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -17094,7 +16877,6 @@ CAPABILITIES = [
         "capability_id": "datadog.case_management.unfavorite_case_project",
         "provider": "datadog",
         "description": "Unfavorite a project",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -17112,7 +16894,6 @@ CAPABILITIES = [
         "capability_id": "datadog.case_management.favorite_case_project",
         "provider": "datadog",
         "description": "Favorite a project",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -17147,7 +16928,6 @@ CAPABILITIES = [
         "capability_id": "datadog.case_management.create_project_notification_rule",
         "provider": "datadog",
         "description": "Create a notification rule",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -17206,7 +16986,6 @@ CAPABILITIES = [
         "capability_id": "datadog.case_management.update_project_notification_rule",
         "provider": "datadog",
         "description": "Update a notification rule",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -17264,7 +17043,6 @@ CAPABILITIES = [
         "capability_id": "datadog.case_management.create_case_automation_rule",
         "provider": "datadog",
         "description": "Create an automation rule",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -17344,7 +17122,6 @@ CAPABILITIES = [
         "capability_id": "datadog.case_management.update_case_automation_rule",
         "provider": "datadog",
         "description": "Update an automation rule",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -17384,7 +17161,6 @@ CAPABILITIES = [
         "capability_id": "datadog.case_management.disable_case_automation_rule",
         "provider": "datadog",
         "description": "Disable an automation rule",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -17407,7 +17183,6 @@ CAPABILITIES = [
         "capability_id": "datadog.case_management.enable_case_automation_rule",
         "provider": "datadog",
         "description": "Enable an automation rule",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -17446,7 +17221,6 @@ CAPABILITIES = [
         "capability_id": "datadog.case_management.create_case_view",
         "provider": "datadog",
         "description": "Create a case view",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -17507,7 +17281,6 @@ CAPABILITIES = [
         "capability_id": "datadog.case_management.update_case_view",
         "provider": "datadog",
         "description": "Update a case view",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -17551,7 +17324,6 @@ CAPABILITIES = [
         "capability_id": "datadog.case_management.archive_case",
         "provider": "datadog",
         "description": "Archive case",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -17569,7 +17341,6 @@ CAPABILITIES = [
         "capability_id": "datadog.case_management.assign_case",
         "provider": "datadog",
         "description": "Assign case",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -17588,7 +17359,6 @@ CAPABILITIES = [
         "capability_id": "datadog.case_management.update_attributes",
         "provider": "datadog",
         "description": "Update case attributes",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -17610,7 +17380,6 @@ CAPABILITIES = [
         "capability_id": "datadog.case_management.comment_case",
         "provider": "datadog",
         "description": "Comment case",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -17654,7 +17423,6 @@ CAPABILITIES = [
         "capability_id": "datadog.case_management.update_case_comment",
         "provider": "datadog",
         "description": "Update case comment",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -17702,7 +17470,6 @@ CAPABILITIES = [
         "capability_id": "datadog.case_management.update_case_custom_attribute",
         "provider": "datadog",
         "description": "Update case custom attribute",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -17744,7 +17511,6 @@ CAPABILITIES = [
         "capability_id": "datadog.case_management.update_case_description",
         "provider": "datadog",
         "description": "Update case description",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -17766,7 +17532,6 @@ CAPABILITIES = [
         "capability_id": "datadog.case_management.update_case_due_date",
         "provider": "datadog",
         "description": "Update case due date",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -17811,7 +17576,6 @@ CAPABILITIES = [
         "capability_id": "datadog.case_management.add_case_insights",
         "provider": "datadog",
         "description": "Add insights to a case",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -17834,7 +17598,6 @@ CAPABILITIES = [
         "capability_id": "datadog.case_management.update_priority",
         "provider": "datadog",
         "description": "Update case priority",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -17857,7 +17620,6 @@ CAPABILITIES = [
         "capability_id": "datadog.case_management.link_incident",
         "provider": "datadog",
         "description": "Link incident to case",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -17894,7 +17656,6 @@ CAPABILITIES = [
         "capability_id": "datadog.case_management.link_jira_issue_to_case",
         "provider": "datadog",
         "description": "Link existing Jira issue to case",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -17916,7 +17677,6 @@ CAPABILITIES = [
         "capability_id": "datadog.case_management.create_case_jira_issue",
         "provider": "datadog",
         "description": "Create Jira issue for case",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -17944,7 +17704,6 @@ CAPABILITIES = [
         "capability_id": "datadog.case_management.create_case_notebook",
         "provider": "datadog",
         "description": "Create investigation notebook for case",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -17962,7 +17721,6 @@ CAPABILITIES = [
         "capability_id": "datadog.case_management.move_case_to_project",
         "provider": "datadog",
         "description": "Update case project",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -17980,7 +17738,6 @@ CAPABILITIES = [
         "capability_id": "datadog.case_management.create_case_servicenow_ticket",
         "provider": "datadog",
         "description": "Create ServiceNow ticket for case",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -18006,7 +17763,6 @@ CAPABILITIES = [
         "capability_id": "datadog.case_management.update_case_resolved_reason",
         "provider": "datadog",
         "description": "Update case resolved reason",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -18028,7 +17784,6 @@ CAPABILITIES = [
         "capability_id": "datadog.case_management.update_status",
         "provider": "datadog",
         "description": "Update case status",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -18084,7 +17839,6 @@ CAPABILITIES = [
         "capability_id": "datadog.case_management.update_case_title",
         "provider": "datadog",
         "description": "Update case title",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -18103,7 +17857,6 @@ CAPABILITIES = [
         "capability_id": "datadog.case_management.unarchive_case",
         "provider": "datadog",
         "description": "Unarchive case",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -18121,7 +17874,6 @@ CAPABILITIES = [
         "capability_id": "datadog.case_management.unassign_case",
         "provider": "datadog",
         "description": "Unassign case",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -18156,7 +17908,6 @@ CAPABILITIES = [
         "capability_id": "datadog.case_management.unwatch_case",
         "provider": "datadog",
         "description": "Unwatch a case",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -18179,7 +17930,6 @@ CAPABILITIES = [
         "capability_id": "datadog.case_management.watch_case",
         "provider": "datadog",
         "description": "Watch a case",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -18213,7 +17963,6 @@ CAPABILITIES = [
         "capability_id": "datadog.case_management.create_maintenance_window",
         "provider": "datadog",
         "description": "Create a maintenance window",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -18260,7 +18009,6 @@ CAPABILITIES = [
         "capability_id": "datadog.case_management.update_maintenance_window",
         "provider": "datadog",
         "description": "Update a maintenance window",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -18323,7 +18071,6 @@ CAPABILITIES = [
         "capability_id": "datadog.case_management_attribute.create_custom_attribute_config",
         "provider": "datadog",
         "description": "Create custom attribute config for a case type",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -18384,7 +18131,6 @@ CAPABILITIES = [
         "capability_id": "datadog.case_management_attribute.update_custom_attribute_config",
         "provider": "datadog",
         "description": "Update custom attribute config",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -18439,7 +18185,6 @@ CAPABILITIES = [
         "capability_id": "datadog.case_management_type.create_case_type",
         "provider": "datadog",
         "description": "Create a case type",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -18482,7 +18227,6 @@ CAPABILITIES = [
         "capability_id": "datadog.case_management_type.update_case_type",
         "provider": "datadog",
         "description": "Update a case type",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -18513,7 +18257,6 @@ CAPABILITIES = [
         "capability_id": "datadog.change_management.create_change_request",
         "provider": "datadog",
         "description": "Create a change request (preview API)",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -18589,7 +18332,6 @@ CAPABILITIES = [
         "capability_id": "datadog.change_management.update_change_request",
         "provider": "datadog",
         "description": "Update a change request (preview API)",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -18615,7 +18357,6 @@ CAPABILITIES = [
         "capability_id": "datadog.change_management.create_change_request_branch",
         "provider": "datadog",
         "description": "Create a change request branch (preview API)",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -18661,7 +18402,6 @@ CAPABILITIES = [
         "capability_id": "datadog.change_management.update_change_request_decision",
         "provider": "datadog",
         "description": "Update a change request decision (preview API)",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -18703,7 +18443,6 @@ CAPABILITIES = [
         "capability_id": "datadog.cloud_authentication.create_aws_cloud_auth_persona_mapping",
         "provider": "datadog",
         "description": "Create an AWS cloud authentication persona mapping (preview API)",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -18770,7 +18509,6 @@ CAPABILITIES = [
         "capability_id": "datadog.cloud_authentication.create_github_cloud_auth_intake_mapping",
         "provider": "datadog",
         "description": "Create a GitHub cloud auth intake mapping (preview API)",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -18833,7 +18571,6 @@ CAPABILITIES = [
         "capability_id": "datadog.cloud_authentication.create_github_cloud_auth_persona_mapping",
         "provider": "datadog",
         "description": "Create a GitHub cloud auth persona mapping (preview API)",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -18906,7 +18643,6 @@ CAPABILITIES = [
         "capability_id": "datadog.cloud_cost_management.update_cost_account_filters",
         "provider": "datadog",
         "description": "Update account filters",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -19003,7 +18739,6 @@ CAPABILITIES = [
         "capability_id": "datadog.cloud_cost_management.create_custom_allocation_rule",
         "provider": "datadog",
         "description": "Create custom allocation rule",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -19047,7 +18782,6 @@ CAPABILITIES = [
         "capability_id": "datadog.cloud_cost_management.reorder_custom_allocation_rules",
         "provider": "datadog",
         "description": "Reorder custom allocation rules",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -19111,7 +18845,6 @@ CAPABILITIES = [
         "capability_id": "datadog.cloud_cost_management.update_custom_allocation_rule",
         "provider": "datadog",
         "description": "Update custom allocation rule",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -19171,7 +18904,6 @@ CAPABILITIES = [
         "capability_id": "datadog.cloud_cost_management.create_cost_awscur_config",
         "provider": "datadog",
         "description": "Create Cloud Cost Management AWS CUR config",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -19244,7 +18976,6 @@ CAPABILITIES = [
         "capability_id": "datadog.cloud_cost_management.update_cost_awscur_config",
         "provider": "datadog",
         "description": "Update Cloud Cost Management AWS CUR config",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -19281,7 +19012,6 @@ CAPABILITIES = [
         "capability_id": "datadog.cloud_cost_management.create_cost_azure_uc_configs",
         "provider": "datadog",
         "description": "Create Cloud Cost Management Azure configs",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -19346,7 +19076,6 @@ CAPABILITIES = [
         "capability_id": "datadog.cloud_cost_management.update_cost_azure_uc_configs",
         "provider": "datadog",
         "description": "Update Cloud Cost Management Azure config",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -19368,7 +19097,6 @@ CAPABILITIES = [
         "capability_id": "datadog.cloud_cost_management.upsert_budget",
         "provider": "datadog",
         "description": "Create or update a budget",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -19901,7 +19629,6 @@ CAPABILITIES = [
         "capability_id": "datadog.cloud_cost_management.upload_custom_costs_file",
         "provider": "datadog",
         "description": "Upload Custom Costs file",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -19965,7 +19692,6 @@ CAPABILITIES = [
         "capability_id": "datadog.cloud_cost_management.create_cost_gcp_usage_cost_config",
         "provider": "datadog",
         "description": "Create Google Cloud Usage Cost config",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -20037,7 +19763,6 @@ CAPABILITIES = [
         "capability_id": "datadog.cloud_cost_management.update_cost_gcp_usage_cost_config",
         "provider": "datadog",
         "description": "Update Google Cloud Usage Cost config",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -20156,7 +19881,6 @@ CAPABILITIES = [
         "capability_id": "datadog.cloud_cost_management.upsert_cost_tag_description_by_key",
         "provider": "datadog",
         "description": "Upsert a Cloud Cost Management tag description",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -20425,7 +20149,6 @@ CAPABILITIES = [
         "capability_id": "datadog.cloud_cost_management.create_unit_cost",
         "provider": "datadog",
         "description": "Create a unit cost (preview API)",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -20493,7 +20216,6 @@ CAPABILITIES = [
         "capability_id": "datadog.cloud_cost_management.update_unit_cost",
         "provider": "datadog",
         "description": "Update a unit cost (preview API)",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -20548,7 +20270,6 @@ CAPABILITIES = [
         "capability_id": "datadog.cloud_cost_management.create_tag_pipelines_ruleset",
         "provider": "datadog",
         "description": "Create tag pipeline ruleset",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -20570,7 +20291,6 @@ CAPABILITIES = [
         "capability_id": "datadog.cloud_cost_management.reorder_tag_pipelines_rulesets",
         "provider": "datadog",
         "description": "Reorder tag pipeline rulesets",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -20647,7 +20367,6 @@ CAPABILITIES = [
         "capability_id": "datadog.cloud_cost_management.update_tag_pipelines_ruleset",
         "provider": "datadog",
         "description": "Update tag pipeline ruleset",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -20767,7 +20486,6 @@ CAPABILITIES = [
         "capability_id": "datadog.cloudflare_integration.create_cloudflare_account",
         "provider": "datadog",
         "description": "Add Cloudflare account",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -20837,7 +20555,6 @@ CAPABILITIES = [
         "capability_id": "datadog.cloudflare_integration.update_cloudflare_account",
         "provider": "datadog",
         "description": "Update Cloudflare account",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -21000,7 +20717,6 @@ CAPABILITIES = [
         "capability_id": "datadog.confluent_cloud.create_confluent_account",
         "provider": "datadog",
         "description": "Add Confluent account",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -21066,7 +20782,6 @@ CAPABILITIES = [
         "capability_id": "datadog.confluent_cloud.update_confluent_account",
         "provider": "datadog",
         "description": "Update Confluent account",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -21114,7 +20829,6 @@ CAPABILITIES = [
         "capability_id": "datadog.confluent_cloud.create_confluent_resource",
         "provider": "datadog",
         "description": "Add resource to Confluent account",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -21194,7 +20908,6 @@ CAPABILITIES = [
         "capability_id": "datadog.confluent_cloud.update_confluent_resource",
         "provider": "datadog",
         "description": "Update resource in Confluent account",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -21290,7 +21003,6 @@ CAPABILITIES = [
         "capability_id": "datadog.dem.create_journey",
         "provider": "datadog",
         "description": "Create a DEM journey",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -21367,7 +21079,6 @@ CAPABILITIES = [
         "capability_id": "datadog.dem.ignore_inferred_journey",
         "provider": "datadog",
         "description": "Ignore an inferred DEM journey",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -21420,7 +21131,6 @@ CAPABILITIES = [
         "capability_id": "datadog.dem.batch_get_journeys_by_test_suite_i_ds",
         "provider": "datadog",
         "description": "Batch get DEM journeys by test suite IDs",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -21455,7 +21165,6 @@ CAPABILITIES = [
         "capability_id": "datadog.dem.update_journey_variant",
         "provider": "datadog",
         "description": "Update a DEM journey variant",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -21518,7 +21227,6 @@ CAPABILITIES = [
         "capability_id": "datadog.dem.update_journey",
         "provider": "datadog",
         "description": "Update a DEM journey",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -21573,7 +21281,6 @@ CAPABILITIES = [
         "capability_id": "datadog.dem.create_journey_variant",
         "provider": "datadog",
         "description": "Create a DEM journey variant",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -21603,7 +21310,6 @@ CAPABILITIES = [
         "capability_id": "datadog.dem.create_test_suite_for_journey",
         "provider": "datadog",
         "description": "Create a test suite for a DEM journey",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -21736,7 +21442,6 @@ CAPABILITIES = [
         "capability_id": "datadog.data_observability.run_monitor",
         "provider": "datadog",
         "description": "Run a data observability monitor (preview API)",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -21765,7 +21470,6 @@ CAPABILITIES = [
         "capability_id": "datadog.databricks_integration.create_account",
         "provider": "datadog",
         "description": "Create a Databricks integration account (preview API)",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -21829,7 +21533,6 @@ CAPABILITIES = [
         "capability_id": "datadog.databricks_integration.update_account",
         "provider": "datadog",
         "description": "Update a Databricks integration account (preview API)",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -21875,7 +21578,6 @@ CAPABILITIES = [
         "capability_id": "datadog.datasets.create_dataset",
         "provider": "datadog",
         "description": "Create a dataset (preview API)",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -21934,7 +21636,6 @@ CAPABILITIES = [
         "capability_id": "datadog.datasets.update_dataset",
         "provider": "datadog",
         "description": "Edit a dataset (preview API)",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -21964,7 +21665,6 @@ CAPABILITIES = [
         "capability_id": "datadog.delivery_performance.create_ai_impact_user_activity",
         "provider": "datadog",
         "description": "Send AI tool user activity",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -21982,7 +21682,6 @@ CAPABILITIES = [
         "capability_id": "datadog.delivery_performance.create_dora_deployment",
         "provider": "datadog",
         "description": "Send a deployment event",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -22013,7 +21712,6 @@ CAPABILITIES = [
         "capability_id": "datadog.delivery_performance.patch_dora_deployment_by_version",
         "provider": "datadog",
         "description": "Mark a deployment as failed by version",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -22091,7 +21789,6 @@ CAPABILITIES = [
         "capability_id": "datadog.delivery_performance.patch_dora_deployment",
         "provider": "datadog",
         "description": "Mark a deployment as failed by ID",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -22116,7 +21813,6 @@ CAPABILITIES = [
         "capability_id": "datadog.delivery_performance.create_dora_failure",
         "provider": "datadog",
         "description": "Send an incident event",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -22225,7 +21921,6 @@ CAPABILITIES = [
         "capability_id": "datadog.deployment_gates.create_deployment_gate",
         "provider": "datadog",
         "description": "Create deployment gate (preview API)",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -22436,7 +22131,6 @@ CAPABILITIES = [
         "capability_id": "datadog.deployment_gates.create_deployment_rule",
         "provider": "datadog",
         "description": "Create deployment rule (preview API)",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -22515,7 +22209,6 @@ CAPABILITIES = [
         "capability_id": "datadog.deployment_gates.update_deployment_rule",
         "provider": "datadog",
         "description": "Update deployment rule (preview API)",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -22585,7 +22278,6 @@ CAPABILITIES = [
         "capability_id": "datadog.deployment_gates.update_deployment_gate",
         "provider": "datadog",
         "description": "Update deployment gate (preview API)",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -22607,7 +22299,6 @@ CAPABILITIES = [
         "capability_id": "datadog.deployment_gates.trigger_evaluation",
         "provider": "datadog",
         "description": "Trigger a deployment gate evaluation (preview API)",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -22706,7 +22397,6 @@ CAPABILITIES = [
         "capability_id": "datadog.elastic_cloud_integration.create_account",
         "provider": "datadog",
         "description": "Create an Elastic Cloud integration account (preview API)",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -22770,7 +22460,6 @@ CAPABILITIES = [
         "capability_id": "datadog.elastic_cloud_integration.update_account",
         "provider": "datadog",
         "description": "Update an Elastic Cloud integration account (preview API)",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -22838,7 +22527,6 @@ CAPABILITIES = [
         "capability_id": "datadog.entity_integration_configs.update_entity_integration_config",
         "provider": "datadog",
         "description": "Create or update entity integration configuration (preview API)",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -23059,7 +22747,6 @@ CAPABILITIES = [
         "capability_id": "datadog.error_tracking.update_issue_assignee",
         "provider": "datadog",
         "description": "Update the assignee of an issue",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -23076,7 +22763,6 @@ CAPABILITIES = [
         "capability_id": "datadog.error_tracking.update_issue_state",
         "provider": "datadog",
         "description": "Update the state of an issue",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -23099,7 +22785,6 @@ CAPABILITIES = [
         "capability_id": "datadog.events.create_event",
         "provider": "datadog",
         "description": "Post an event",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -23211,7 +22896,6 @@ CAPABILITIES = [
         "capability_id": "datadog.execution_policy.create_execution_policy",
         "provider": "datadog",
         "description": "Create an execution policy (preview API)",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -23281,7 +22965,6 @@ CAPABILITIES = [
         "capability_id": "datadog.execution_policy.update_execution_policy",
         "provider": "datadog",
         "description": "Update an execution policy (preview API)",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -23381,7 +23064,6 @@ CAPABILITIES = [
         "capability_id": "datadog.experiments.create_experiment",
         "provider": "datadog",
         "description": "Create experiment",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -23518,7 +23200,6 @@ CAPABILITIES = [
         "capability_id": "datadog.experiments.create_exposure_sql_model",
         "provider": "datadog",
         "description": "Create exposure SQL model",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -23598,7 +23279,6 @@ CAPABILITIES = [
         "capability_id": "datadog.experiments.update_exposure_sql_model",
         "provider": "datadog",
         "description": "Update exposure SQL model",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -23667,7 +23347,6 @@ CAPABILITIES = [
         "capability_id": "datadog.experiments.archive_exposure_sql_model",
         "provider": "datadog",
         "description": "Archive exposure SQL model",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -23685,7 +23364,6 @@ CAPABILITIES = [
         "capability_id": "datadog.experiments.unarchive_exposure_sql_model",
         "provider": "datadog",
         "description": "Unarchive exposure SQL model",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -23736,7 +23414,6 @@ CAPABILITIES = [
         "capability_id": "datadog.experiments.create_metric_collection",
         "provider": "datadog",
         "description": "Create metric collection",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -23801,7 +23478,6 @@ CAPABILITIES = [
         "capability_id": "datadog.experiments.update_metric_collection",
         "provider": "datadog",
         "description": "Update metric collection",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -23865,7 +23541,6 @@ CAPABILITIES = [
         "capability_id": "datadog.experiments.create_metric_sql_model",
         "provider": "datadog",
         "description": "Create metric SQL model",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -23939,7 +23614,6 @@ CAPABILITIES = [
         "capability_id": "datadog.experiments.update_metric_sql_model",
         "provider": "datadog",
         "description": "Update metric SQL model",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -24035,7 +23709,6 @@ CAPABILITIES = [
         "capability_id": "datadog.experiments.create_metric",
         "provider": "datadog",
         "description": "Create metric",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {},
@@ -24087,7 +23760,6 @@ CAPABILITIES = [
         "capability_id": "datadog.experiments.update_metric",
         "provider": "datadog",
         "description": "Update metric",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -24192,7 +23864,6 @@ CAPABILITIES = [
         "capability_id": "datadog.experiments.create_protocol",
         "provider": "datadog",
         "description": "Create experiment protocol",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -24253,7 +23924,6 @@ CAPABILITIES = [
         "capability_id": "datadog.experiments.patch_protocol",
         "provider": "datadog",
         "description": "Update experiment protocol",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -24458,7 +24128,6 @@ CAPABILITIES = [
         "capability_id": "datadog.experiments.archive_protocol",
         "provider": "datadog",
         "description": "Archive experiment protocol",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -24480,7 +24149,6 @@ CAPABILITIES = [
         "capability_id": "datadog.experiments.publish_protocol",
         "provider": "datadog",
         "description": "Publish experiment protocol",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -24498,7 +24166,6 @@ CAPABILITIES = [
         "capability_id": "datadog.experiments.refresh_results_for_org",
         "provider": "datadog",
         "description": "Refresh experiment results for org",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -24547,7 +24214,6 @@ CAPABILITIES = [
         "capability_id": "datadog.experiments.create_subject_type",
         "provider": "datadog",
         "description": "Create subject type",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -24616,7 +24282,6 @@ CAPABILITIES = [
         "capability_id": "datadog.experiments.patch_subject_type",
         "provider": "datadog",
         "description": "Patch subject type",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -24651,7 +24316,6 @@ CAPABILITIES = [
         "capability_id": "datadog.experiments.set_default_subject_type",
         "provider": "datadog",
         "description": "Set default subject type",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -24704,7 +24368,6 @@ CAPABILITIES = [
         "capability_id": "datadog.experiments.patch_experiment",
         "provider": "datadog",
         "description": "Patch experiment",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -24822,7 +24485,6 @@ CAPABILITIES = [
         "capability_id": "datadog.experiments.update_analysis_plan_attributes",
         "provider": "datadog",
         "description": "Update experiment analysis plan attributes",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -24912,7 +24574,6 @@ CAPABILITIES = [
         "capability_id": "datadog.experiments.conclude_experiment",
         "provider": "datadog",
         "description": "Conclude experiment",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -24968,7 +24629,6 @@ CAPABILITIES = [
         "capability_id": "datadog.experiments.create_metric_group",
         "provider": "datadog",
         "description": "Create experiment metric group",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -24999,7 +24659,6 @@ CAPABILITIES = [
         "capability_id": "datadog.experiments.create_metric_group_from_collection",
         "provider": "datadog",
         "description": "Create experiment metric group from collection",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -25044,7 +24703,6 @@ CAPABILITIES = [
         "capability_id": "datadog.experiments.update_metric_group",
         "provider": "datadog",
         "description": "Update experiment metric group",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -25097,7 +24755,6 @@ CAPABILITIES = [
         "capability_id": "datadog.experiments.refresh_results",
         "provider": "datadog",
         "description": "Refresh experiment results",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -25119,7 +24776,6 @@ CAPABILITIES = [
         "capability_id": "datadog.experiments.start_experiment",
         "provider": "datadog",
         "description": "Start experiment",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -25166,7 +24822,6 @@ CAPABILITIES = [
         "capability_id": "datadog.fastly_integration.create_fastly_account",
         "provider": "datadog",
         "description": "Add Fastly account",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -25227,7 +24882,6 @@ CAPABILITIES = [
         "capability_id": "datadog.fastly_integration.update_fastly_account",
         "provider": "datadog",
         "description": "Update Fastly account",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -25270,7 +24924,6 @@ CAPABILITIES = [
         "capability_id": "datadog.fastly_integration.create_fastly_service",
         "provider": "datadog",
         "description": "Add Fastly service",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -25342,7 +24995,6 @@ CAPABILITIES = [
         "capability_id": "datadog.fastly_integration.update_fastly_service",
         "provider": "datadog",
         "description": "Update Fastly service",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -25471,7 +25123,6 @@ CAPABILITIES = [
         "capability_id": "datadog.feature_flags.create_feature_flag",
         "provider": "datadog",
         "description": "Create a feature flag",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -25568,7 +25219,6 @@ CAPABILITIES = [
         "capability_id": "datadog.feature_flags.create_environment",
         "provider": "datadog",
         "description": "Create an environment",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -25633,7 +25283,6 @@ CAPABILITIES = [
         "capability_id": "datadog.feature_flags.update_environment",
         "provider": "datadog",
         "description": "Update an environment",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -25668,7 +25317,6 @@ CAPABILITIES = [
         "capability_id": "datadog.feature_flags.pause_exposure_schedule",
         "provider": "datadog",
         "description": "Pause a progressive rollout",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -25685,7 +25333,6 @@ CAPABILITIES = [
         "capability_id": "datadog.feature_flags.resume_exposure_schedule",
         "provider": "datadog",
         "description": "Resume a progressive rollout",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -25702,7 +25349,6 @@ CAPABILITIES = [
         "capability_id": "datadog.feature_flags.start_exposure_schedule",
         "provider": "datadog",
         "description": "Start a progressive rollout",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -25719,7 +25365,6 @@ CAPABILITIES = [
         "capability_id": "datadog.feature_flags.stop_exposure_schedule",
         "provider": "datadog",
         "description": "Stop a progressive rollout",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -25752,7 +25397,6 @@ CAPABILITIES = [
         "capability_id": "datadog.feature_flags.update_saved_filter_attributes",
         "provider": "datadog",
         "description": "Patch a saved filter",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -25800,7 +25444,6 @@ CAPABILITIES = [
         "capability_id": "datadog.feature_flags.update_feature_flag",
         "provider": "datadog",
         "description": "Update a feature flag",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -25835,7 +25478,6 @@ CAPABILITIES = [
         "capability_id": "datadog.feature_flags.archive_feature_flag",
         "provider": "datadog",
         "description": "Archive a feature flag",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -25853,7 +25495,6 @@ CAPABILITIES = [
         "capability_id": "datadog.feature_flags.create_allocations_for_in_environment",
         "provider": "datadog",
         "description": "Create targeting rules for a flag env",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -25942,7 +25583,6 @@ CAPABILITIES = [
         "capability_id": "datadog.feature_flags.disable_environment",
         "provider": "datadog",
         "description": "Disable a feature flag in an environment",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -25964,7 +25604,6 @@ CAPABILITIES = [
         "capability_id": "datadog.feature_flags.enable_environment",
         "provider": "datadog",
         "description": "Enable a feature flag in an environment",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -25986,7 +25625,6 @@ CAPABILITIES = [
         "capability_id": "datadog.feature_flags.unarchive_feature_flag",
         "provider": "datadog",
         "description": "Unarchive a feature flag",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -26004,7 +25642,6 @@ CAPABILITIES = [
         "capability_id": "datadog.feature_flags.create_variant_for",
         "provider": "datadog",
         "description": "Add a variant to a feature flag",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -26056,7 +25693,6 @@ CAPABILITIES = [
         "capability_id": "datadog.feature_flags.update_variant_for",
         "provider": "datadog",
         "description": "Update a variant",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -26122,7 +25758,6 @@ CAPABILITIES = [
         "capability_id": "datadog.fleet_automation.create_fleet_schedule",
         "provider": "datadog",
         "description": "Create a schedule (preview API)",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -26173,7 +25808,6 @@ CAPABILITIES = [
         "capability_id": "datadog.fleet_automation.update_fleet_schedule",
         "provider": "datadog",
         "description": "Update a schedule (preview API)",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -26211,7 +25845,6 @@ CAPABILITIES = [
         "capability_id": "datadog.fleet_automation.trigger_fleet_schedule",
         "provider": "datadog",
         "description": "Trigger a schedule deployment (preview API)",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -26368,7 +26001,6 @@ CAPABILITIES = [
         "capability_id": "datadog.fleet_automation.create_fleet_deployment_configure_v2",
         "provider": "datadog",
         "description": "Create a configuration deployment",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -26399,7 +26031,6 @@ CAPABILITIES = [
         "capability_id": "datadog.fleet_automation.create_fleet_deployment_upgrade_v2",
         "provider": "datadog",
         "description": "Upgrade hosts",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -26496,7 +26127,6 @@ CAPABILITIES = [
         "capability_id": "datadog.forms.create_form",
         "provider": "datadog",
         "description": "Create a form (preview API)",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -26534,7 +26164,6 @@ CAPABILITIES = [
         "capability_id": "datadog.forms.create_and_publish",
         "provider": "datadog",
         "description": "Create and publish a form (preview API)",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -26611,7 +26240,6 @@ CAPABILITIES = [
         "capability_id": "datadog.forms.update_form",
         "provider": "datadog",
         "description": "Update a form (preview API)",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -26633,7 +26261,6 @@ CAPABILITIES = [
         "capability_id": "datadog.forms.clone_form",
         "provider": "datadog",
         "description": "Clone a form (preview API)",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -26655,7 +26282,6 @@ CAPABILITIES = [
         "capability_id": "datadog.forms.publish_form",
         "provider": "datadog",
         "description": "Publish a form version (preview API)",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -26677,7 +26303,6 @@ CAPABILITIES = [
         "capability_id": "datadog.forms.upsert_version",
         "provider": "datadog",
         "description": "Create or update a form version (preview API)",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -26718,7 +26343,6 @@ CAPABILITIES = [
         "capability_id": "datadog.forms.upsert_and_publish_version",
         "provider": "datadog",
         "description": "Upsert and publish a form version (preview API)",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -26765,7 +26389,6 @@ CAPABILITIES = [
         "capability_id": "datadog.gcp_integration.create_gcpsts_account",
         "provider": "datadog",
         "description": "Create a new entry for your service account",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -26862,7 +26485,6 @@ CAPABILITIES = [
         "capability_id": "datadog.gcp_integration.update_gcpsts_account",
         "provider": "datadog",
         "description": "Update STS Service Account",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -26957,7 +26579,6 @@ CAPABILITIES = [
         "capability_id": "datadog.gcp_integration.make_gcpsts_delegate",
         "provider": "datadog",
         "description": "Create a Datadog GCP principal",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -27093,7 +26714,6 @@ CAPABILITIES = [
         "capability_id": "datadog.google_chat_integration.create_organization_handle",
         "provider": "datadog",
         "description": "Create organization handle",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -27165,7 +26785,6 @@ CAPABILITIES = [
         "capability_id": "datadog.google_chat_integration.update_organization_handle",
         "provider": "datadog",
         "description": "Update organization handle",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -27214,7 +26833,6 @@ CAPABILITIES = [
         "capability_id": "datadog.google_chat_integration.create_google_chat_target_audience",
         "provider": "datadog",
         "description": "Create a target audience",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -27285,7 +26903,6 @@ CAPABILITIES = [
         "capability_id": "datadog.google_chat_integration.update_google_chat_target_audience",
         "provider": "datadog",
         "description": "Update a target audience",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -27356,7 +26973,6 @@ CAPABILITIES = [
         "capability_id": "datadog.governance_console.update_governance_control",
         "provider": "datadog",
         "description": "Update a control (preview API)",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -27440,7 +27056,6 @@ CAPABILITIES = [
         "capability_id": "datadog.governance_console.update_governance_control_notification_settings",
         "provider": "datadog",
         "description": "Update control notification settings (preview API)",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -27463,7 +27078,6 @@ CAPABILITIES = [
         "capability_id": "datadog.governance_console.mitigate_governance_detections",
         "provider": "datadog",
         "description": "Mitigate detections (preview API)",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -27509,7 +27123,6 @@ CAPABILITIES = [
         "capability_id": "datadog.governance_console.update_governance_detection",
         "provider": "datadog",
         "description": "Update a detection (preview API)",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -27571,7 +27184,6 @@ CAPABILITIES = [
         "capability_id": "datadog.governance_console.update_governance_notification_settings",
         "provider": "datadog",
         "description": "Update notification settings (preview API)",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -27600,7 +27212,6 @@ CAPABILITIES = [
         "capability_id": "datadog.high_availability_multi_region.create_hamr_org_connection",
         "provider": "datadog",
         "description": "Create or update HAMR organization connection (preview API)",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -27681,7 +27292,6 @@ CAPABILITIES = [
         "capability_id": "datadog.identity_providers.update_identity_provider",
         "provider": "datadog",
         "description": "Update an identity provider",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -27774,7 +27384,6 @@ CAPABILITIES = [
         "capability_id": "datadog.incidents.create_global_handle",
         "provider": "datadog",
         "description": "Create global incident handle (preview API)",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -27800,7 +27409,6 @@ CAPABILITIES = [
         "capability_id": "datadog.incidents.update_global_handle",
         "provider": "datadog",
         "description": "Update global incident handle (preview API)",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -27837,7 +27445,6 @@ CAPABILITIES = [
         "capability_id": "datadog.incidents.update_global_settings",
         "provider": "datadog",
         "description": "Update global incident settings (preview API)",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -27854,7 +27461,6 @@ CAPABILITIES = [
         "capability_id": "datadog.incidents.create_google_chat_configuration",
         "provider": "datadog",
         "description": "Create an incident Google Chat configuration (preview API)",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -27893,7 +27499,6 @@ CAPABILITIES = [
         "capability_id": "datadog.incidents.update_google_chat_configuration",
         "provider": "datadog",
         "description": "Update an incident Google Chat configuration (preview API)",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -27926,7 +27531,6 @@ CAPABILITIES = [
         "capability_id": "datadog.incidents.create_google_meet_configuration",
         "provider": "datadog",
         "description": "Create an incident Google Meet configuration (preview API)",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -27955,7 +27559,6 @@ CAPABILITIES = [
         "capability_id": "datadog.incidents.update_google_meet_configuration",
         "provider": "datadog",
         "description": "Update an incident Google Meet configuration (preview API)",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -27991,7 +27594,6 @@ CAPABILITIES = [
         "capability_id": "datadog.incidents.create_impact_field",
         "provider": "datadog",
         "description": "Create an incident impact field (preview API)",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -28056,7 +27658,6 @@ CAPABILITIES = [
         "capability_id": "datadog.incidents.update_impact_field",
         "provider": "datadog",
         "description": "Update an incident impact field (preview API)",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -28130,7 +27731,6 @@ CAPABILITIES = [
         "capability_id": "datadog.incidents.create_notification_rule",
         "provider": "datadog",
         "description": "Create an incident notification rule (preview API)",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -28218,7 +27818,6 @@ CAPABILITIES = [
         "capability_id": "datadog.incidents.update_notification_rule",
         "provider": "datadog",
         "description": "Update an incident notification rule (preview API)",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -28292,7 +27891,6 @@ CAPABILITIES = [
         "capability_id": "datadog.incidents.create_notification_template",
         "provider": "datadog",
         "description": "Create incident notification template (preview API)",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -28368,7 +27966,6 @@ CAPABILITIES = [
         "capability_id": "datadog.incidents.update_notification_template",
         "provider": "datadog",
         "description": "Update incident notification template (preview API)",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -28426,7 +28023,6 @@ CAPABILITIES = [
         "capability_id": "datadog.incidents.create_postmortem_template",
         "provider": "datadog",
         "description": "Create postmortem template (preview API)",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -28503,7 +28099,6 @@ CAPABILITIES = [
         "capability_id": "datadog.incidents.update_postmortem_template",
         "provider": "datadog",
         "description": "Update postmortem template (preview API)",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -28574,7 +28169,6 @@ CAPABILITIES = [
         "capability_id": "datadog.incidents.create_rule",
         "provider": "datadog",
         "description": "Create an incident rule (preview API)",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -28693,7 +28287,6 @@ CAPABILITIES = [
         "capability_id": "datadog.incidents.update_rule",
         "provider": "datadog",
         "description": "Update an incident rule (preview API)",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -28806,7 +28399,6 @@ CAPABILITIES = [
         "capability_id": "datadog.incidents.create_user_defined_role",
         "provider": "datadog",
         "description": "Create an incident user-defined role (preview API)",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -28878,7 +28470,6 @@ CAPABILITIES = [
         "capability_id": "datadog.incidents.update_user_defined_role",
         "provider": "datadog",
         "description": "Update an incident user-defined role (preview API)",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -28929,7 +28520,6 @@ CAPABILITIES = [
         "capability_id": "datadog.incidents.create_postmortem_attachment",
         "provider": "datadog",
         "description": "Create postmortem attachment (preview API)",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -28964,7 +28554,6 @@ CAPABILITIES = [
         "capability_id": "datadog.incidents.update_configuration",
         "provider": "datadog",
         "description": "Update an incident configuration (preview API)",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -28998,7 +28587,6 @@ CAPABILITIES = [
         "capability_id": "datadog.incidents.create_configuration",
         "provider": "datadog",
         "description": "Create an incident configuration (preview API)",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -29032,7 +28620,6 @@ CAPABILITIES = [
         "capability_id": "datadog.incidents.create_on_call_page_from",
         "provider": "datadog",
         "description": "Create an on-call page from an incident (preview API)",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -29073,7 +28660,6 @@ CAPABILITIES = [
         "capability_id": "datadog.incidents.link_page_to",
         "provider": "datadog",
         "description": "Link a page to an incident (preview API)",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -29107,7 +28693,6 @@ CAPABILITIES = [
         "capability_id": "datadog.incidents.create_servicenow_record",
         "provider": "datadog",
         "description": "Create an incident ServiceNow record (preview API)",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -29163,7 +28748,6 @@ CAPABILITIES = [
         "capability_id": "datadog.incidents.create_timestamp_override",
         "provider": "datadog",
         "description": "Create an incident timestamp override (preview API)",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -29213,7 +28797,6 @@ CAPABILITIES = [
         "capability_id": "datadog.incidents.update_timestamp_override",
         "provider": "datadog",
         "description": "Update an incident timestamp override (preview API)",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -29293,7 +28876,6 @@ CAPABILITIES = [
         "capability_id": "datadog.jira_integration.create_jira_issue_template",
         "provider": "datadog",
         "description": "Create Jira issue template (preview API)",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -29361,7 +28943,6 @@ CAPABILITIES = [
         "capability_id": "datadog.jira_integration.update_jira_issue_template",
         "provider": "datadog",
         "description": "Update Jira issue template (preview API)",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -29400,7 +28981,6 @@ CAPABILITIES = [
         "capability_id": "datadog.logs.submit_log",
         "provider": "datadog",
         "description": "Send logs",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -29434,7 +29014,6 @@ CAPABILITIES = [
         "capability_id": "datadog.logs_archive_searches.create_archive_search",
         "provider": "datadog",
         "description": "Create an Archive Search (preview API)",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -29492,7 +29071,6 @@ CAPABILITIES = [
         "capability_id": "datadog.logs_archive_searches.rehydrate_archive_search",
         "provider": "datadog",
         "description": "Rehydrate an Archive Search (preview API)",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -29533,7 +29111,6 @@ CAPABILITIES = [
         "capability_id": "datadog.metrics.submit_metrics",
         "provider": "datadog",
         "description": "Submit metrics",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -29584,7 +29161,6 @@ CAPABILITIES = [
         "capability_id": "datadog.microsoft_teams_integration.create_tenant_based_handle",
         "provider": "datadog",
         "description": "Create tenant-based handle",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -29648,7 +29224,6 @@ CAPABILITIES = [
         "capability_id": "datadog.microsoft_teams_integration.update_tenant_based_handle",
         "provider": "datadog",
         "description": "Update tenant-based handle",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -29712,7 +29287,6 @@ CAPABILITIES = [
         "capability_id": "datadog.microsoft_teams_integration.create_workflows_webhook_handle",
         "provider": "datadog",
         "description": "Create Workflows webhook handle",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -29765,7 +29339,6 @@ CAPABILITIES = [
         "capability_id": "datadog.microsoft_teams_integration.update_workflows_webhook_handle",
         "provider": "datadog",
         "description": "Update Workflows webhook handle",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -29927,7 +29500,6 @@ CAPABILITIES = [
         "capability_id": "datadog.model_lab.unstar_project",
         "provider": "datadog",
         "description": "Remove star from a Model Lab project (preview API)",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -29945,7 +29517,6 @@ CAPABILITIES = [
         "capability_id": "datadog.model_lab.star_project",
         "provider": "datadog",
         "description": "Star a Model Lab project (preview API)",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -30085,7 +29656,6 @@ CAPABILITIES = [
         "capability_id": "datadog.model_lab.unpin_run",
         "provider": "datadog",
         "description": "Unpin a Model Lab run (preview API)",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -30103,7 +29673,6 @@ CAPABILITIES = [
         "capability_id": "datadog.model_lab.pin_run",
         "provider": "datadog",
         "description": "Pin a Model Lab run (preview API)",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -30353,7 +29922,6 @@ CAPABILITIES = [
         "capability_id": "datadog.oci_integration.create_tenancy_config",
         "provider": "datadog",
         "description": "Create tenancy config",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -30449,7 +30017,6 @@ CAPABILITIES = [
         "capability_id": "datadog.oci_integration.update_tenancy_config",
         "provider": "datadog",
         "description": "Update tenancy config",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -30520,7 +30087,6 @@ CAPABILITIES = [
         "capability_id": "datadog.observability_pipelines.create_pipeline",
         "provider": "datadog",
         "description": "Create a new pipeline",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -30588,7 +30154,6 @@ CAPABILITIES = [
         "capability_id": "datadog.observability_pipelines.update_pipeline",
         "provider": "datadog",
         "description": "Update a pipeline",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -30622,7 +30187,6 @@ CAPABILITIES = [
         "capability_id": "datadog.okta_integration.create_okta_account",
         "provider": "datadog",
         "description": "Add Okta account",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -30694,7 +30258,6 @@ CAPABILITIES = [
         "capability_id": "datadog.okta_integration.update_okta_account",
         "provider": "datadog",
         "description": "Update Okta account",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -30782,7 +30345,6 @@ CAPABILITIES = [
         "capability_id": "datadog.on_call.create_escalation_policy",
         "provider": "datadog",
         "description": "Create On-Call escalation policy",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -30859,7 +30421,6 @@ CAPABILITIES = [
         "capability_id": "datadog.on_call.update_escalation_policy",
         "provider": "datadog",
         "description": "Update On-Call escalation policy",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -30930,7 +30491,6 @@ CAPABILITIES = [
         "capability_id": "datadog.on_call.create_schedule",
         "provider": "datadog",
         "description": "Create On-Call schedule",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -31007,7 +30567,6 @@ CAPABILITIES = [
         "capability_id": "datadog.on_call.update_schedule",
         "provider": "datadog",
         "description": "Update On-Call schedule",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -31088,7 +30647,6 @@ CAPABILITIES = [
         "capability_id": "datadog.on_call.create_schedule_overrides",
         "provider": "datadog",
         "description": "Create On-Call schedule overrides",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -31249,7 +30807,6 @@ CAPABILITIES = [
         "capability_id": "datadog.on_call.create_user_notification_channel",
         "provider": "datadog",
         "description": "Create an On-Call notification channel for a user",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -31333,7 +30890,6 @@ CAPABILITIES = [
         "capability_id": "datadog.on_call.create_user_notification_rule",
         "provider": "datadog",
         "description": "Create an On-Call notification rule for a user",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -31414,7 +30970,6 @@ CAPABILITIES = [
         "capability_id": "datadog.on_call.update_user_notification_rule",
         "provider": "datadog",
         "description": "Update an On-Call notification rule for a user",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -31458,7 +31013,6 @@ CAPABILITIES = [
         "capability_id": "datadog.on_call.create_page",
         "provider": "datadog",
         "description": "Page an On-Call team or user",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -31498,7 +31052,6 @@ CAPABILITIES = [
         "capability_id": "datadog.on_call.acknowledge_page",
         "provider": "datadog",
         "description": "Acknowledge an On-Call page",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -31515,7 +31068,6 @@ CAPABILITIES = [
         "capability_id": "datadog.on_call.escalate_page",
         "provider": "datadog",
         "description": "Escalate an On-Call page",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -31532,7 +31084,6 @@ CAPABILITIES = [
         "capability_id": "datadog.on_call.resolve_page",
         "provider": "datadog",
         "description": "Resolve an On-Call page",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -31560,7 +31111,6 @@ CAPABILITIES = [
         "capability_id": "datadog.opsgenie_integration.create_opsgenie_account",
         "provider": "datadog",
         "description": "Create a new Opsgenie account",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -31600,7 +31150,6 @@ CAPABILITIES = [
         "capability_id": "datadog.opsgenie_integration.update_opsgenie_account",
         "provider": "datadog",
         "description": "Update an Opsgenie account",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -31638,7 +31187,6 @@ CAPABILITIES = [
         "capability_id": "datadog.opsgenie_integration.create_opsgenie_service",
         "provider": "datadog",
         "description": "Create a new service object",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -31703,7 +31251,6 @@ CAPABILITIES = [
         "capability_id": "datadog.opsgenie_integration.update_opsgenie_service",
         "provider": "datadog",
         "description": "Update a single service object",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -31826,7 +31373,6 @@ CAPABILITIES = [
         "capability_id": "datadog.org_authorized_clients.update_org_authorized_client",
         "provider": "datadog",
         "description": "Update an org authorized client",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -31965,7 +31511,6 @@ CAPABILITIES = [
         "capability_id": "datadog.org_connections.create_org_connections",
         "provider": "datadog",
         "description": "Create Org Connection",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -32014,7 +31559,6 @@ CAPABILITIES = [
         "capability_id": "datadog.org_connections.update_org_connections",
         "provider": "datadog",
         "description": "Update Org Connection",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -32083,7 +31627,6 @@ CAPABILITIES = [
         "capability_id": "datadog.org_groups.create_memberships",
         "provider": "datadog",
         "description": "Create org group memberships (preview API)",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -32105,7 +31648,6 @@ CAPABILITIES = [
         "capability_id": "datadog.org_groups.bulk_update_memberships",
         "provider": "datadog",
         "description": "Bulk update org group memberships (preview API)",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -32188,7 +31730,6 @@ CAPABILITIES = [
         "capability_id": "datadog.org_groups.update_membership",
         "provider": "datadog",
         "description": "Update an org group membership (preview API)",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -32252,7 +31793,6 @@ CAPABILITIES = [
         "capability_id": "datadog.org_groups.create_policy",
         "provider": "datadog",
         "description": "Create an org group policy (preview API)",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -32322,7 +31862,6 @@ CAPABILITIES = [
         "capability_id": "datadog.org_groups.update_policy",
         "provider": "datadog",
         "description": "Update an org group policy (preview API)",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -32400,7 +31939,6 @@ CAPABILITIES = [
         "capability_id": "datadog.org_groups.create_policy_override",
         "provider": "datadog",
         "description": "Create an org group policy override (preview API)",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -32460,7 +31998,6 @@ CAPABILITIES = [
         "capability_id": "datadog.org_groups.update_policy_override",
         "provider": "datadog",
         "description": "Update an org group policy override (preview API)",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -32530,7 +32067,6 @@ CAPABILITIES = [
         "capability_id": "datadog.org_groups.create_org_group",
         "provider": "datadog",
         "description": "Create an org group (preview API)",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -32582,7 +32118,6 @@ CAPABILITIES = [
         "capability_id": "datadog.org_groups.update_org_group",
         "provider": "datadog",
         "description": "Update an org group (preview API)",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -32616,7 +32151,6 @@ CAPABILITIES = [
         "capability_id": "datadog.organizations.create_child_org",
         "provider": "datadog",
         "description": "Create a child organization",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -32658,7 +32192,6 @@ CAPABILITIES = [
         "capability_id": "datadog.organizations.update_org",
         "provider": "datadog",
         "description": "Update your organization",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -32748,7 +32281,6 @@ CAPABILITIES = [
         "capability_id": "datadog.organizations.update_login_org_configs_max_session_duration",
         "provider": "datadog",
         "description": "Update the maximum session duration",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -32781,7 +32313,6 @@ CAPABILITIES = [
         "capability_id": "datadog.organizations.update_org_saml_configurations",
         "provider": "datadog",
         "description": "Update organization SAML preferences (preview API)",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -32832,7 +32363,6 @@ CAPABILITIES = [
         "capability_id": "datadog.organizations.update_org_config",
         "provider": "datadog",
         "description": "Update a specific Org Config",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -32882,7 +32412,6 @@ CAPABILITIES = [
         "capability_id": "datadog.organizations.update_saml_configuration",
         "provider": "datadog",
         "description": "Update a SAML configuration",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -32914,7 +32443,6 @@ CAPABILITIES = [
         "capability_id": "datadog.pagerduty_integration.create_service",
         "provider": "datadog",
         "description": "Create a new service object",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -32968,7 +32496,6 @@ CAPABILITIES = [
         "capability_id": "datadog.pagerduty_integration.update_service",
         "provider": "datadog",
         "description": "Update a single service object",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -32990,7 +32517,6 @@ CAPABILITIES = [
         "capability_id": "datadog.product_analytics.submit_event",
         "provider": "datadog",
         "description": "Send server-side events",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -33398,7 +32924,6 @@ CAPABILITIES = [
         "capability_id": "datadog.rum.create_application",
         "provider": "datadog",
         "description": "Create a new RUM application",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -33468,7 +32993,6 @@ CAPABILITIES = [
         "capability_id": "datadog.rum.update_application",
         "provider": "datadog",
         "description": "Update a RUM application",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -33782,7 +33306,6 @@ CAPABILITIES = [
         "capability_id": "datadog.rum.restore_sourcemaps",
         "provider": "datadog",
         "description": "Restore source maps (preview API)",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -33932,7 +33455,6 @@ CAPABILITIES = [
         "capability_id": "datadog.rum_config.update_rum_config",
         "provider": "datadog",
         "description": "Update the RUM configuration (preview API)",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -33949,7 +33471,6 @@ CAPABILITIES = [
         "capability_id": "datadog.rum_config.create_rum_config",
         "provider": "datadog",
         "description": "Create the RUM configuration (preview API)",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -34052,7 +33573,6 @@ CAPABILITIES = [
         "capability_id": "datadog.rum_operations.create_rum_operation",
         "provider": "datadog",
         "description": "Create a RUM operation",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -34189,7 +33709,6 @@ CAPABILITIES = [
         "capability_id": "datadog.rum_operations.create_strong_link",
         "provider": "datadog",
         "description": "Create a RUM operation link",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -34254,7 +33773,6 @@ CAPABILITIES = [
         "capability_id": "datadog.rum_operations.update_strong_link",
         "provider": "datadog",
         "description": "Update a RUM operation link",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -34314,7 +33832,6 @@ CAPABILITIES = [
         "capability_id": "datadog.rum_operations.update_rum_operation",
         "provider": "datadog",
         "description": "Update a RUM operation",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -34382,7 +33899,6 @@ CAPABILITIES = [
         "capability_id": "datadog.rum_remote_config.update_rum_sdk_config",
         "provider": "datadog",
         "description": "Update a RUM SDK configuration (preview API)",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -34447,7 +33963,6 @@ CAPABILITIES = [
         "capability_id": "datadog.rum_retention_quotas.upsert_rum_quota_config",
         "provider": "datadog",
         "description": "Create or update a RUM retention quota config",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -34479,7 +33994,6 @@ CAPABILITIES = [
         "capability_id": "datadog.reference_tables.batch_rows_query",
         "provider": "datadog",
         "description": "Batch rows query",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -34548,7 +34062,6 @@ CAPABILITIES = [
         "capability_id": "datadog.reference_tables.create_reference_table",
         "provider": "datadog",
         "description": "Create reference table",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -34622,7 +34135,6 @@ CAPABILITIES = [
         "capability_id": "datadog.reference_tables.update_reference_table",
         "provider": "datadog",
         "description": "Update reference table",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -34702,7 +34214,6 @@ CAPABILITIES = [
         "capability_id": "datadog.reference_tables.upsert_rows",
         "provider": "datadog",
         "description": "Upsert rows",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -34752,7 +34263,6 @@ CAPABILITIES = [
         "capability_id": "datadog.reference_tables.create_upload",
         "provider": "datadog",
         "description": "Create reference table upload",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -34799,7 +34309,6 @@ CAPABILITIES = [
         "capability_id": "datadog.report_schedules.print_report",
         "provider": "datadog",
         "description": "Print a report",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -34847,7 +34356,6 @@ CAPABILITIES = [
         "capability_id": "datadog.report_schedules.create_report_schedule",
         "provider": "datadog",
         "description": "Create a report schedule (preview API)",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -35008,7 +34516,6 @@ CAPABILITIES = [
         "capability_id": "datadog.report_schedules.patch_report_schedule",
         "provider": "datadog",
         "description": "Update a report schedule (preview API)",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -35073,7 +34580,6 @@ CAPABILITIES = [
         "capability_id": "datadog.report_schedules.toggle_report_schedule",
         "provider": "datadog",
         "description": "Toggle a report schedule",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -35096,7 +34602,6 @@ CAPABILITIES = [
         "capability_id": "datadog.reporting_and_sharing.create_snapshot",
         "provider": "datadog",
         "description": "Create a graph snapshot (preview API)",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -35314,7 +34819,6 @@ CAPABILITIES = [
         "capability_id": "datadog.rum_audience_management.create_connection",
         "provider": "datadog",
         "description": "Create connection (preview API)",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -35352,7 +34856,6 @@ CAPABILITIES = [
         "capability_id": "datadog.rum_audience_management.update_connection",
         "provider": "datadog",
         "description": "Update connection (preview API)",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -35433,7 +34936,6 @@ CAPABILITIES = [
         "capability_id": "datadog.rum_metrics.create_rum_metric",
         "provider": "datadog",
         "description": "Create a RUM-based metric",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -35515,7 +35017,6 @@ CAPABILITIES = [
         "capability_id": "datadog.rum_metrics.update_rum_metric",
         "provider": "datadog",
         "description": "Update a RUM-based metric",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -35575,7 +35076,6 @@ CAPABILITIES = [
         "capability_id": "datadog.rum_replay_heatmaps.create_replay_heatmap_snapshot",
         "provider": "datadog",
         "description": "Create replay heatmap snapshot",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -35642,7 +35142,6 @@ CAPABILITIES = [
         "capability_id": "datadog.rum_replay_heatmaps.update_replay_heatmap_snapshot",
         "provider": "datadog",
         "description": "Update replay heatmap snapshot",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -35709,7 +35208,6 @@ CAPABILITIES = [
         "capability_id": "datadog.rum_replay_playlists.create_rum_replay_playlist",
         "provider": "datadog",
         "description": "Create RUM replay playlist",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -35781,7 +35279,6 @@ CAPABILITIES = [
         "capability_id": "datadog.rum_replay_playlists.update_rum_replay_playlist",
         "provider": "datadog",
         "description": "Update RUM replay playlist",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -35894,7 +35391,6 @@ CAPABILITIES = [
         "capability_id": "datadog.rum_replay_playlists.add_rum_replay_session_to_playlist",
         "provider": "datadog",
         "description": "Add RUM replay session to playlist",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -36001,7 +35497,6 @@ CAPABILITIES = [
         "capability_id": "datadog.rum_replay_viewership.create_rum_replay_session_watch",
         "provider": "datadog",
         "description": "Create RUM replay session watch",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -36075,7 +35570,6 @@ CAPABILITIES = [
         "capability_id": "datadog.rum_retention_filters.order_retention_filters",
         "provider": "datadog",
         "description": "Order RUM retention filters",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -36115,7 +35609,6 @@ CAPABILITIES = [
         "capability_id": "datadog.rum_retention_filters.create_retention_filter",
         "provider": "datadog",
         "description": "Create a RUM retention filter",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -36183,7 +35676,6 @@ CAPABILITIES = [
         "capability_id": "datadog.rum_retention_filters.create_exclusion_filter",
         "provider": "datadog",
         "description": "Create a RUM exclusion filter",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -36271,7 +35763,6 @@ CAPABILITIES = [
         "capability_id": "datadog.rum_retention_filters.update_exclusion_filter",
         "provider": "datadog",
         "description": "Update a RUM exclusion filter",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -36363,7 +35854,6 @@ CAPABILITIES = [
         "capability_id": "datadog.rum_retention_filters.update_permanent_retention_filter",
         "provider": "datadog",
         "description": "Update a permanent RUM retention filter",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -36440,7 +35930,6 @@ CAPABILITIES = [
         "capability_id": "datadog.rum_retention_filters.update_retention_filter",
         "provider": "datadog",
         "description": "Update a RUM retention filter",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -36529,7 +36018,6 @@ CAPABILITIES = [
         "capability_id": "datadog.rum_teams_ownership.create_teams_ownership_mapping",
         "provider": "datadog",
         "description": "Create a teams ownership mapping (preview API)",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -36681,7 +36169,6 @@ CAPABILITIES = [
         "capability_id": "datadog.scorecards.create_campaign",
         "provider": "datadog",
         "description": "Create a new campaign",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -36779,7 +36266,6 @@ CAPABILITIES = [
         "capability_id": "datadog.scorecards.update_campaign",
         "provider": "datadog",
         "description": "Update a campaign",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -36897,7 +36383,6 @@ CAPABILITIES = [
         "capability_id": "datadog.scorecards.update_outcomes",
         "provider": "datadog",
         "description": "Update Scorecard outcomes",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -36967,7 +36452,6 @@ CAPABILITIES = [
         "capability_id": "datadog.scorecards.create_rule",
         "provider": "datadog",
         "description": "Create a new rule",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -37020,7 +36504,6 @@ CAPABILITIES = [
         "capability_id": "datadog.scorecards.update_rule",
         "provider": "datadog",
         "description": "Update an existing scorecard rule",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -37195,7 +36678,6 @@ CAPABILITIES = [
         "capability_id": "datadog.seats.assign_user",
         "provider": "datadog",
         "description": "Assign seats to users",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -37218,7 +36700,6 @@ CAPABILITIES = [
         "capability_id": "datadog.security_monitoring.add_signal_to_incident",
         "provider": "datadog",
         "description": "Add a security signal to an incident",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -37244,7 +36725,6 @@ CAPABILITIES = [
         "capability_id": "datadog.security_monitoring.create_custom_framework",
         "provider": "datadog",
         "description": "Create a custom framework",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -37299,7 +36779,6 @@ CAPABILITIES = [
         "capability_id": "datadog.security_monitoring.update_custom_framework",
         "provider": "datadog",
         "description": "Update a custom framework",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -37518,7 +36997,6 @@ CAPABILITIES = [
         "capability_id": "datadog.security_monitoring.update_findings_assignee",
         "provider": "datadog",
         "description": "Assign or unassign security findings (preview API)",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -37567,7 +37045,6 @@ CAPABILITIES = [
         "capability_id": "datadog.security_monitoring.disable_security_findings_automation_default_inbox_rule",
         "provider": "datadog",
         "description": "Disable a default inbox rule (preview API)",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -37585,7 +37062,6 @@ CAPABILITIES = [
         "capability_id": "datadog.security_monitoring.enable_security_findings_automation_default_inbox_rule",
         "provider": "datadog",
         "description": "Enable a default inbox rule (preview API)",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -37626,7 +37102,6 @@ CAPABILITIES = [
         "capability_id": "datadog.security_monitoring.create_security_findings_automation_due_date_rule",
         "provider": "datadog",
         "description": "Create a due date rule (preview API)",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -37655,7 +37130,6 @@ CAPABILITIES = [
         "capability_id": "datadog.security_monitoring.reorder_security_findings_automation_due_date_rules",
         "provider": "datadog",
         "description": "Reorder due date rules (preview API)",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -37708,7 +37182,6 @@ CAPABILITIES = [
         "capability_id": "datadog.security_monitoring.update_security_findings_automation_due_date_rule",
         "provider": "datadog",
         "description": "Update a due date rule (preview API)",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -37765,7 +37238,6 @@ CAPABILITIES = [
         "capability_id": "datadog.security_monitoring.create_security_findings_automation_inbox_rule",
         "provider": "datadog",
         "description": "Create an inbox rule (preview API)",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -37794,7 +37266,6 @@ CAPABILITIES = [
         "capability_id": "datadog.security_monitoring.reorder_security_findings_automation_inbox_rules",
         "provider": "datadog",
         "description": "Reorder inbox rules (preview API)",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -37847,7 +37318,6 @@ CAPABILITIES = [
         "capability_id": "datadog.security_monitoring.update_security_findings_automation_inbox_rule",
         "provider": "datadog",
         "description": "Update an inbox rule (preview API)",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -37904,7 +37374,6 @@ CAPABILITIES = [
         "capability_id": "datadog.security_monitoring.create_security_findings_automation_mute_rule",
         "provider": "datadog",
         "description": "Create a mute rule (preview API)",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -37933,7 +37402,6 @@ CAPABILITIES = [
         "capability_id": "datadog.security_monitoring.reorder_security_findings_automation_mute_rules",
         "provider": "datadog",
         "description": "Reorder mute rules (preview API)",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -37986,7 +37454,6 @@ CAPABILITIES = [
         "capability_id": "datadog.security_monitoring.update_security_findings_automation_mute_rule",
         "provider": "datadog",
         "description": "Update a mute rule (preview API)",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -38043,7 +37510,6 @@ CAPABILITIES = [
         "capability_id": "datadog.security_monitoring.create_security_findings_automation_severity_modifier_rule",
         "provider": "datadog",
         "description": "Create a severity modifier rule (preview API)",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -38072,7 +37538,6 @@ CAPABILITIES = [
         "capability_id": "datadog.security_monitoring.reorder_security_findings_automation_severity_modifier_rules",
         "provider": "datadog",
         "description": "Reorder severity modifier rules (preview API)",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -38125,7 +37590,6 @@ CAPABILITIES = [
         "capability_id": "datadog.security_monitoring.update_security_findings_automation_severity_modifier_rule",
         "provider": "datadog",
         "description": "Update a severity modifier rule (preview API)",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -38182,7 +37646,6 @@ CAPABILITIES = [
         "capability_id": "datadog.security_monitoring.create_security_findings_automation_ticket_creation_rule",
         "provider": "datadog",
         "description": "Create a ticket creation rule (preview API)",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -38211,7 +37674,6 @@ CAPABILITIES = [
         "capability_id": "datadog.security_monitoring.reorder_security_findings_automation_ticket_creation_rules",
         "provider": "datadog",
         "description": "Reorder ticket creation rules (preview API)",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -38264,7 +37726,6 @@ CAPABILITIES = [
         "capability_id": "datadog.security_monitoring.update_security_findings_automation_ticket_creation_rule",
         "provider": "datadog",
         "description": "Update a ticket creation rule (preview API)",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -38320,7 +37781,6 @@ CAPABILITIES = [
         "capability_id": "datadog.security_monitoring.create_cases",
         "provider": "datadog",
         "description": "Create cases for security findings",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -38338,7 +37798,6 @@ CAPABILITIES = [
         "capability_id": "datadog.security_monitoring.attach_case",
         "provider": "datadog",
         "description": "Attach security findings to a case",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -38364,7 +37823,6 @@ CAPABILITIES = [
         "capability_id": "datadog.security_monitoring.attach_jira_issue",
         "provider": "datadog",
         "description": "Attach security findings to a Jira issue",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -38385,7 +37843,6 @@ CAPABILITIES = [
         "capability_id": "datadog.security_monitoring.create_jira_issues",
         "provider": "datadog",
         "description": "Create Jira issues for security findings",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -38403,7 +37860,6 @@ CAPABILITIES = [
         "capability_id": "datadog.security_monitoring.attach_linear_issue",
         "provider": "datadog",
         "description": "Attach security findings to a Linear issue",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -38424,7 +37880,6 @@ CAPABILITIES = [
         "capability_id": "datadog.security_monitoring.create_linear_issues",
         "provider": "datadog",
         "description": "Create Linear issues for security findings",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -38442,7 +37897,6 @@ CAPABILITIES = [
         "capability_id": "datadog.security_monitoring.mute_security_findings",
         "provider": "datadog",
         "description": "Mute or unmute security findings",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -38479,7 +37933,6 @@ CAPABILITIES = [
         "capability_id": "datadog.security_monitoring.attach_servicenow_ticket",
         "provider": "datadog",
         "description": "Attach security findings to a ServiceNow ticket",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -38500,7 +37953,6 @@ CAPABILITIES = [
         "capability_id": "datadog.security_monitoring.create_servicenow_tickets",
         "provider": "datadog",
         "description": "Create ServiceNow tickets for security findings",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -38518,7 +37970,6 @@ CAPABILITIES = [
         "capability_id": "datadog.security_monitoring.update_findings_severity",
         "provider": "datadog",
         "description": "Override the severity of security findings (preview API)",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -38760,7 +38211,6 @@ CAPABILITIES = [
         "capability_id": "datadog.security_monitoring.create_io_c_triage_state",
         "provider": "datadog",
         "description": "Create or update an indicator triage state (preview API)",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -38788,7 +38238,6 @@ CAPABILITIES = [
         "capability_id": "datadog.security_monitoring.create_signal_notification_rule",
         "provider": "datadog",
         "description": "Create a new signal-based notification rule",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -38861,7 +38310,6 @@ CAPABILITIES = [
         "capability_id": "datadog.security_monitoring.patch_signal_notification_rule",
         "provider": "datadog",
         "description": "Patch a signal-based notification rule",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -38908,7 +38356,6 @@ CAPABILITIES = [
         "capability_id": "datadog.security_monitoring.import_security_vulnerabilities",
         "provider": "datadog",
         "description": "Import security vulnerabilities (preview API)",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -38964,7 +38411,6 @@ CAPABILITIES = [
         "capability_id": "datadog.security_monitoring.create_vulnerability_notification_rule",
         "provider": "datadog",
         "description": "Create a new vulnerability-based notification rule",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -39037,7 +38483,6 @@ CAPABILITIES = [
         "capability_id": "datadog.security_monitoring.patch_vulnerability_notification_rule",
         "provider": "datadog",
         "description": "Patch a vulnerability-based notification rule",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -39194,7 +38639,6 @@ CAPABILITIES = [
         "capability_id": "datadog.security_monitoring.create_batch_migration",
         "provider": "datadog",
         "description": "Create a batch migration (preview API)",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -39243,7 +38687,6 @@ CAPABILITIES = [
         "capability_id": "datadog.security_monitoring.update_batch_migration",
         "provider": "datadog",
         "description": "Update a batch migration (preview API)",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -39292,7 +38735,6 @@ CAPABILITIES = [
         "capability_id": "datadog.security_monitoring.publish_batch_migration",
         "provider": "datadog",
         "description": "Publish a batch migration (preview API)",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -39370,7 +38812,6 @@ CAPABILITIES = [
         "capability_id": "datadog.security_monitoring.create_batch_migration_resources",
         "provider": "datadog",
         "description": "Add resources to a batch migration (preview API)",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -39393,7 +38834,6 @@ CAPABILITIES = [
         "capability_id": "datadog.security_monitoring.update_batch_migration_resource",
         "provider": "datadog",
         "description": "Update a batch migration resource (preview API)",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -39433,7 +38873,6 @@ CAPABILITIES = [
         "capability_id": "datadog.security_monitoring.start_batch_migration",
         "provider": "datadog",
         "description": "Start a batch migration (preview API)",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -39462,7 +38901,6 @@ CAPABILITIES = [
         "capability_id": "datadog.security_monitoring.create_critical_asset",
         "provider": "datadog",
         "description": "Create a critical asset",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -39558,7 +38996,6 @@ CAPABILITIES = [
         "capability_id": "datadog.security_monitoring.update_critical_asset",
         "provider": "datadog",
         "description": "Update a critical asset",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -39638,7 +39075,6 @@ CAPABILITIES = [
         "capability_id": "datadog.security_monitoring.create_integration_config",
         "provider": "datadog",
         "description": "Create an entity context sync configuration (preview API)",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {},
@@ -39707,7 +39143,6 @@ CAPABILITIES = [
         "capability_id": "datadog.security_monitoring.update_integration_config",
         "provider": "datadog",
         "description": "Update an entity context sync configuration (preview API)",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -39742,7 +39177,6 @@ CAPABILITIES = [
         "capability_id": "datadog.security_monitoring.activate_integration",
         "provider": "datadog",
         "description": "Activate an entity context sync integration (preview API)",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -39772,7 +39206,6 @@ CAPABILITIES = [
         "capability_id": "datadog.security_monitoring.deactivate_integration",
         "provider": "datadog",
         "description": "Deactivate an entity context sync integration (preview API)",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -39790,7 +39223,6 @@ CAPABILITIES = [
         "capability_id": "datadog.security_monitoring.send_notification_preview",
         "provider": "datadog",
         "description": "Test a notification rule",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -39839,7 +39271,6 @@ CAPABILITIES = [
         "capability_id": "datadog.security_monitoring.create_security_filter",
         "provider": "datadog",
         "description": "Create a security filter",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -39926,7 +39357,6 @@ CAPABILITIES = [
         "capability_id": "datadog.security_monitoring.update_security_filter",
         "provider": "datadog",
         "description": "Update a security filter",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -40008,7 +39438,6 @@ CAPABILITIES = [
         "capability_id": "datadog.security_monitoring.create_suppression",
         "provider": "datadog",
         "description": "Create a suppression rule",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -40168,7 +39597,6 @@ CAPABILITIES = [
         "capability_id": "datadog.security_monitoring.update_suppression",
         "provider": "datadog",
         "description": "Update a suppression rule",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -40263,7 +39691,6 @@ CAPABILITIES = [
         "capability_id": "datadog.security_monitoring.activate_content_pack",
         "provider": "datadog",
         "description": "Activate content pack (preview API)",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -40280,7 +39707,6 @@ CAPABILITIES = [
         "capability_id": "datadog.security_monitoring.deactivate_content_pack",
         "provider": "datadog",
         "description": "Deactivate content pack (preview API)",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -40325,7 +39751,6 @@ CAPABILITIES = [
         "capability_id": "datadog.security_monitoring.create_dataset",
         "provider": "datadog",
         "description": "Create a dataset (preview API)",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -40350,7 +39775,6 @@ CAPABILITIES = [
         "capability_id": "datadog.security_monitoring.batch_get_dataset_dependencies",
         "provider": "datadog",
         "description": "Get dataset dependencies (preview API)",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -40402,7 +39826,6 @@ CAPABILITIES = [
         "capability_id": "datadog.security_monitoring.update_dataset",
         "provider": "datadog",
         "description": "Update a dataset (preview API)",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -40657,7 +40080,6 @@ CAPABILITIES = [
         "capability_id": "datadog.security_monitoring.create_rule",
         "provider": "datadog",
         "description": "Create a detection rule",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -40705,7 +40127,6 @@ CAPABILITIES = [
         "capability_id": "datadog.security_monitoring.test_rule",
         "provider": "datadog",
         "description": "Test a rule",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -40772,7 +40193,6 @@ CAPABILITIES = [
         "capability_id": "datadog.security_monitoring.update_rule",
         "provider": "datadog",
         "description": "Update an existing rule",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -40884,7 +40304,6 @@ CAPABILITIES = [
         "capability_id": "datadog.security_monitoring.restore_rule",
         "provider": "datadog",
         "description": "Restore a rule to a historical version (preview API)",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -40906,7 +40325,6 @@ CAPABILITIES = [
         "capability_id": "datadog.security_monitoring.test_existing_rule",
         "provider": "datadog",
         "description": "Test an existing rule",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -40980,7 +40398,6 @@ CAPABILITIES = [
         "capability_id": "datadog.security_monitoring.create_sample_log_generation_subscription",
         "provider": "datadog",
         "description": "Subscribe to sample log generation (preview API)",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -41002,7 +40419,6 @@ CAPABILITIES = [
         "capability_id": "datadog.security_monitoring.bulk_create_sample_log_generation_subscriptions",
         "provider": "datadog",
         "description": "Bulk subscribe to sample log generation (preview API)",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -41081,7 +40497,6 @@ CAPABILITIES = [
         "capability_id": "datadog.security_monitoring.bulk_edit_signals_assignee",
         "provider": "datadog",
         "description": "Bulk update triage assignee of security signals",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -41099,7 +40514,6 @@ CAPABILITIES = [
         "capability_id": "datadog.security_monitoring.bulk_edit_signals_state",
         "provider": "datadog",
         "description": "Bulk update triage state of security signals",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -41117,7 +40531,6 @@ CAPABILITIES = [
         "capability_id": "datadog.security_monitoring.bulk_edit_signals",
         "provider": "datadog",
         "description": "Bulk update security signals",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -41177,7 +40590,6 @@ CAPABILITIES = [
         "capability_id": "datadog.security_monitoring.edit_signal_assignee",
         "provider": "datadog",
         "description": "Modify the triage assignee of a security signal",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -41221,7 +40633,6 @@ CAPABILITIES = [
         "capability_id": "datadog.security_monitoring.edit_signal_incidents",
         "provider": "datadog",
         "description": "Change the related incidents of a security signal",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -41260,7 +40671,6 @@ CAPABILITIES = [
         "capability_id": "datadog.security_monitoring.edit_signal_state",
         "provider": "datadog",
         "description": "Change the triage state of a security signal",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -41322,7 +40732,6 @@ CAPABILITIES = [
         "capability_id": "datadog.security_monitoring.edit_signal",
         "provider": "datadog",
         "description": "Update security signal triage state or assignee",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -41531,7 +40940,6 @@ CAPABILITIES = [
         "capability_id": "datadog.security_monitoring.run_historical_job",
         "provider": "datadog",
         "description": "Run a historical job (preview API)",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -41556,7 +40964,6 @@ CAPABILITIES = [
         "capability_id": "datadog.security_monitoring.convert_job_result_to_signal",
         "provider": "datadog",
         "description": "Convert a job result to a signal (preview API)",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -41766,7 +41173,6 @@ CAPABILITIES = [
         "capability_id": "datadog.security_monitoring.create_static_analysis_server_analysis",
         "provider": "datadog",
         "description": "Analyze code (preview API)",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -41787,7 +41193,6 @@ CAPABILITIES = [
         "capability_id": "datadog.security_monitoring.create_static_analysis_ast",
         "provider": "datadog",
         "description": "Get AST for source code (preview API)",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -41836,7 +41241,6 @@ CAPABILITIES = [
         "capability_id": "datadog.sensitive_data_scanner.reorder_scanning_groups",
         "provider": "datadog",
         "description": "Reorder Groups",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -41863,7 +41267,6 @@ CAPABILITIES = [
         "capability_id": "datadog.sensitive_data_scanner.create_scanning_group",
         "provider": "datadog",
         "description": "Create Scanning Group",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -41927,7 +41330,6 @@ CAPABILITIES = [
         "capability_id": "datadog.sensitive_data_scanner.update_scanning_group",
         "provider": "datadog",
         "description": "Update Scanning Group",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -41974,7 +41376,6 @@ CAPABILITIES = [
         "capability_id": "datadog.sensitive_data_scanner.create_scanning_rule",
         "provider": "datadog",
         "description": "Create Scanning Rule",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -42053,7 +41454,6 @@ CAPABILITIES = [
         "capability_id": "datadog.sensitive_data_scanner.update_scanning_rule",
         "provider": "datadog",
         "description": "Update Scanning Rule",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -42152,7 +41552,6 @@ CAPABILITIES = [
         "capability_id": "datadog.service_definition.create_or_update",
         "provider": "datadog",
         "description": "Create or update service definition",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -42253,7 +41652,6 @@ CAPABILITIES = [
         "capability_id": "datadog.servicenow_integration.create_servicenow_template",
         "provider": "datadog",
         "description": "Create ServiceNow template",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -42326,7 +41724,6 @@ CAPABILITIES = [
         "capability_id": "datadog.servicenow_integration.update_servicenow_template",
         "provider": "datadog",
         "description": "Update ServiceNow template",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -42418,7 +41815,6 @@ CAPABILITIES = [
         "capability_id": "datadog.slack_integration.create_channel",
         "provider": "datadog",
         "description": "Create a Slack integration channel",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -42483,7 +41879,6 @@ CAPABILITIES = [
         "capability_id": "datadog.slack_integration.update_channel",
         "provider": "datadog",
         "description": "Update a Slack integration channel",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -42580,7 +41975,6 @@ CAPABILITIES = [
         "capability_id": "datadog.snowflake_integration.create_account",
         "provider": "datadog",
         "description": "Create a Snowflake integration account (preview API)",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -42644,7 +42038,6 @@ CAPABILITIES = [
         "capability_id": "datadog.snowflake_integration.update_account",
         "provider": "datadog",
         "description": "Update a Snowflake integration account (preview API)",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -42748,7 +42141,6 @@ CAPABILITIES = [
         "capability_id": "datadog.software_catalog.upsert_catalog_entity",
         "provider": "datadog",
         "description": "Create or update entities",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -42822,7 +42214,6 @@ CAPABILITIES = [
         "capability_id": "datadog.software_catalog.upsert_catalog_kind",
         "provider": "datadog",
         "description": "Create or update kinds",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -42911,7 +42302,6 @@ CAPABILITIES = [
         "capability_id": "datadog.static_analysis.create_sca_result",
         "provider": "datadog",
         "description": "Post dependencies for analysis (preview API)",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -42968,7 +42358,6 @@ CAPABILITIES = [
         "capability_id": "datadog.static_analysis.create_sca_scan",
         "provider": "datadog",
         "description": "Submit libraries for vulnerability scanning (preview API)",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -43021,7 +42410,6 @@ CAPABILITIES = [
         "capability_id": "datadog.static_analysis.create_sca_resolve_vulnerable_symbols",
         "provider": "datadog",
         "description": "POST request to resolve vulnerable symbols (preview API)",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -43050,7 +42438,6 @@ CAPABILITIES = [
         "capability_id": "datadog.static_analysis.create_ai_memory_violation_result",
         "provider": "datadog",
         "description": "Create an AI memory violation result (preview API)",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -43141,7 +42528,6 @@ CAPABILITIES = [
         "capability_id": "datadog.static_analysis.create_ai_custom_ruleset",
         "provider": "datadog",
         "description": "Create an AI custom ruleset (preview API)",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -43198,7 +42584,6 @@ CAPABILITIES = [
         "capability_id": "datadog.static_analysis.update_ai_custom_ruleset",
         "provider": "datadog",
         "description": "Update an AI custom ruleset (preview API)",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -43225,7 +42610,6 @@ CAPABILITIES = [
         "capability_id": "datadog.static_analysis.create_ai_custom_rule",
         "provider": "datadog",
         "description": "Create an AI custom rule (preview API)",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -43316,7 +42700,6 @@ CAPABILITIES = [
         "capability_id": "datadog.static_analysis.create_ai_custom_rule_revision",
         "provider": "datadog",
         "description": "Create an AI custom rule revision (preview API)",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -43434,7 +42817,6 @@ CAPABILITIES = [
         "capability_id": "datadog.static_analysis.create_custom_ruleset",
         "provider": "datadog",
         "description": "Create Custom Ruleset (preview API)",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -43503,7 +42885,6 @@ CAPABILITIES = [
         "capability_id": "datadog.static_analysis.update_custom_ruleset",
         "provider": "datadog",
         "description": "Update Custom Ruleset (preview API)",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -43538,7 +42919,6 @@ CAPABILITIES = [
         "capability_id": "datadog.static_analysis.create_custom_rule",
         "provider": "datadog",
         "description": "Create Custom Rule (preview API)",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -43630,7 +43010,6 @@ CAPABILITIES = [
         "capability_id": "datadog.static_analysis.create_custom_rule_revision",
         "provider": "datadog",
         "description": "Create Custom Rule Revision (preview API)",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -43749,7 +43128,6 @@ CAPABILITIES = [
         "capability_id": "datadog.status_pages.create_status_page",
         "provider": "datadog",
         "description": "Create status page",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -43926,7 +43304,6 @@ CAPABILITIES = [
         "capability_id": "datadog.status_pages.update_status_page",
         "provider": "datadog",
         "description": "Update status page",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -44019,7 +43396,6 @@ CAPABILITIES = [
         "capability_id": "datadog.status_pages.create_component",
         "provider": "datadog",
         "description": "Create component",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -44112,7 +43488,6 @@ CAPABILITIES = [
         "capability_id": "datadog.status_pages.update_component",
         "provider": "datadog",
         "description": "Update component",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -44168,7 +43543,6 @@ CAPABILITIES = [
         "capability_id": "datadog.status_pages.create_degradation_template",
         "provider": "datadog",
         "description": "Create degradation template",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -44257,7 +43631,6 @@ CAPABILITIES = [
         "capability_id": "datadog.status_pages.update_degradation_template",
         "provider": "datadog",
         "description": "Update degradation template",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -44302,7 +43675,6 @@ CAPABILITIES = [
         "capability_id": "datadog.status_pages.create_degradation",
         "provider": "datadog",
         "description": "Create degradation",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -44350,7 +43722,6 @@ CAPABILITIES = [
         "capability_id": "datadog.status_pages.create_backfilled_degradation",
         "provider": "datadog",
         "description": "Create backfilled degradation",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -44432,7 +43803,6 @@ CAPABILITIES = [
         "capability_id": "datadog.status_pages.update_degradation",
         "provider": "datadog",
         "description": "Update degradation",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -44510,7 +43880,6 @@ CAPABILITIES = [
         "capability_id": "datadog.status_pages.edit_degradation_update",
         "provider": "datadog",
         "description": "Edit degradation update",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -44570,7 +43939,6 @@ CAPABILITIES = [
         "capability_id": "datadog.status_pages.create_maintenance_template",
         "provider": "datadog",
         "description": "Create maintenance template",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -44666,7 +44034,6 @@ CAPABILITIES = [
         "capability_id": "datadog.status_pages.update_maintenance_template",
         "provider": "datadog",
         "description": "Update maintenance template",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -44718,7 +44085,6 @@ CAPABILITIES = [
         "capability_id": "datadog.status_pages.create_maintenance",
         "provider": "datadog",
         "description": "Schedule maintenance",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -44785,7 +44151,6 @@ CAPABILITIES = [
         "capability_id": "datadog.status_pages.create_backfilled_maintenance",
         "provider": "datadog",
         "description": "Create backfilled maintenance",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -44845,7 +44210,6 @@ CAPABILITIES = [
         "capability_id": "datadog.status_pages.update_maintenance",
         "provider": "datadog",
         "description": "Update maintenance",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -44917,7 +44281,6 @@ CAPABILITIES = [
         "capability_id": "datadog.status_pages.patch_maintenance_update",
         "provider": "datadog",
         "description": "Edit maintenance update",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -44947,7 +44310,6 @@ CAPABILITIES = [
         "capability_id": "datadog.status_pages.publish_status_page",
         "provider": "datadog",
         "description": "Publish status page",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -44965,7 +44327,6 @@ CAPABILITIES = [
         "capability_id": "datadog.status_pages.unpublish_status_page",
         "provider": "datadog",
         "description": "Unpublish status page",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -45007,7 +44368,6 @@ CAPABILITIES = [
         "capability_id": "datadog.statuspage_integration.update_statuspage_account",
         "provider": "datadog",
         "description": "Update the Statuspage account",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -45024,7 +44384,6 @@ CAPABILITIES = [
         "capability_id": "datadog.statuspage_integration.create_statuspage_account",
         "provider": "datadog",
         "description": "Create the Statuspage account",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -45052,7 +44411,6 @@ CAPABILITIES = [
         "capability_id": "datadog.statuspage_integration.create_statuspage_url_setting",
         "provider": "datadog",
         "description": "Create a Statuspage URL setting",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -45091,7 +44449,6 @@ CAPABILITIES = [
         "capability_id": "datadog.statuspage_integration.update_statuspage_url_setting",
         "provider": "datadog",
         "description": "Update a Statuspage URL setting",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -45118,7 +44475,6 @@ CAPABILITIES = [
         "capability_id": "datadog.storage_management.upsert_sync_config",
         "provider": "datadog",
         "description": "Enable Storage Management for a bucket",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -45310,7 +44666,6 @@ CAPABILITIES = [
         "capability_id": "datadog.synthetics.complete_test_file_multipart_upload",
         "provider": "datadog",
         "description": "Complete a multipart upload of a test file",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -45379,7 +44734,6 @@ CAPABILITIES = [
         "capability_id": "datadog.tag_rules.create_tag_rule",
         "provider": "datadog",
         "description": "Create a tag rule (preview API)",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -45490,7 +44844,6 @@ CAPABILITIES = [
         "capability_id": "datadog.tag_rules.update_tag_rule",
         "provider": "datadog",
         "description": "Update a tag rule (preview API)",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -45626,7 +44979,6 @@ CAPABILITIES = [
         "capability_id": "datadog.teams.create_connections",
         "provider": "datadog",
         "description": "Create team connections",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -45661,7 +45013,6 @@ CAPABILITIES = [
         "capability_id": "datadog.teams.sync_teams",
         "provider": "datadog",
         "description": "Link teams with external teams",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -45744,7 +45095,6 @@ CAPABILITIES = [
         "capability_id": "datadog.threat_intelligence.add_stix_threat_intel",
         "provider": "datadog",
         "description": "Ingest a STIX 2.1 bundle of threat intelligence indicators",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -45778,7 +45128,6 @@ CAPABILITIES = [
         "capability_id": "datadog.test_optimization.update_flaky_tests_management_policies",
         "provider": "datadog",
         "description": "Update Flaky Tests Management policies",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -45845,7 +45194,6 @@ CAPABILITIES = [
         "capability_id": "datadog.test_optimization.update_service_settings",
         "provider": "datadog",
         "description": "Update Test Optimization service settings",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -45932,7 +45280,6 @@ CAPABILITIES = [
         "capability_id": "datadog.test_optimization.update_flaky_tests",
         "provider": "datadog",
         "description": "Update flaky test states",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -45986,7 +45333,6 @@ CAPABILITIES = [
         "capability_id": "datadog.timeseries_anomaly_investigations.create_timeseries_anomaly_investigation",
         "provider": "datadog",
         "description": "Investigate a timeseries anomaly (preview API)",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -46016,7 +45362,6 @@ CAPABILITIES = [
         "capability_id": "datadog.twilio_integration.create_account",
         "provider": "datadog",
         "description": "Create a Twilio integration account (preview API)",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -46080,7 +45425,6 @@ CAPABILITIES = [
         "capability_id": "datadog.twilio_integration.update_account",
         "provider": "datadog",
         "description": "Update a Twilio integration account (preview API)",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -46546,7 +45890,6 @@ CAPABILITIES = [
         "capability_id": "datadog.usage_metering.create_quotas",
         "provider": "datadog",
         "description": "Create or update usage quotas (preview API)",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -46594,7 +45937,6 @@ CAPABILITIES = [
         "capability_id": "datadog.usage_metering.update_quota",
         "provider": "datadog",
         "description": "Update a usage quota (preview API)",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -46769,7 +46111,6 @@ CAPABILITIES = [
         "capability_id": "datadog.users.create_user",
         "provider": "datadog",
         "description": "Create a user",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -46889,7 +46230,6 @@ CAPABILITIES = [
         "capability_id": "datadog.users.update_current",
         "provider": "datadog",
         "description": "Update current user",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -46976,7 +46316,6 @@ CAPABILITIES = [
         "capability_id": "datadog.web_integrations.create_account",
         "provider": "datadog",
         "description": "Create a web integration account (preview API)",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -47048,7 +46387,6 @@ CAPABILITIES = [
         "capability_id": "datadog.web_integrations.update_account",
         "provider": "datadog",
         "description": "Update a web integration account (preview API)",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -47083,7 +46421,6 @@ CAPABILITIES = [
         "capability_id": "datadog.webhooks_integration.create_custom_variable",
         "provider": "datadog",
         "description": "Create a custom variable",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -47141,7 +46478,6 @@ CAPABILITIES = [
         "capability_id": "datadog.webhooks_integration.update_custom_variable",
         "provider": "datadog",
         "description": "Update a custom variable",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -47170,7 +46506,6 @@ CAPABILITIES = [
         "capability_id": "datadog.webhooks_integration.create_webhooks_integration",
         "provider": "datadog",
         "description": "Create a webhooks integration",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -47234,7 +46569,6 @@ CAPABILITIES = [
         "capability_id": "datadog.webhooks_integration.update_webhooks_integration",
         "provider": "datadog",
         "description": "Update a webhook",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -47286,7 +46620,6 @@ CAPABILITIES = [
         "capability_id": "datadog.webhooks_integration.create_oauth2_client_credentials",
         "provider": "datadog",
         "description": "Create an OAuth2 client credentials auth method",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -47356,7 +46689,6 @@ CAPABILITIES = [
         "capability_id": "datadog.webhooks_integration.update_oauth2_client_credentials",
         "provider": "datadog",
         "description": "Update an OAuth2 client credentials auth method",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -47471,7 +46803,6 @@ CAPABILITIES = [
         "capability_id": "datadog.widgets.create_widget",
         "provider": "datadog",
         "description": "Create a widget",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -47553,7 +46884,6 @@ CAPABILITIES = [
         "capability_id": "datadog.widgets.update_widget",
         "provider": "datadog",
         "description": "Update a widget",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -47627,7 +46957,6 @@ CAPABILITIES = [
         "capability_id": "datadog.workflow_automation.create_workflow",
         "provider": "datadog",
         "description": "Create a Workflow",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -47714,7 +47043,6 @@ CAPABILITIES = [
         "capability_id": "datadog.workflow_automation.update_workflow",
         "provider": "datadog",
         "description": "Update an existing Workflow",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -47796,7 +47124,6 @@ CAPABILITIES = [
         "capability_id": "datadog.workflow_automation.create_workflow_instance",
         "provider": "datadog",
         "description": "Execute a workflow",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -47860,3 +47187,8 @@ CAPABILITIES = [
         "required_scopes": [],
     },
 ]
+
+from annotations import ANNOTATIONS
+from clawband_connector import annotations as _annotations
+
+CAPABILITIES = _annotations.apply(CAPABILITIES, ANNOTATIONS)

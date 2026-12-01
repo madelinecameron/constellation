@@ -251,7 +251,6 @@ CAPABILITIES = [
     {
         "capability_id": "rescuetime.create_highlight",
         "provider": "rescuetime",
-        "destructive": True,
         "description": "Post a daily highlight (text log entry). Requires a Full Access key. Destructive: adds an entry that cannot be removed via the API.",
         "parameter_schema": {
             "type": "object",
@@ -297,7 +296,6 @@ CAPABILITIES = [
     {
         "capability_id": "rescuetime.log_offline_time",
         "provider": "rescuetime",
-        "destructive": True,
         "description": "Log a block of offline activity (meeting, paper notes, etc.). Requires a Full Access key. Destructive: adds an entry that cannot be removed via the API.",
         "parameter_schema": {
             "type": "object",
@@ -326,7 +324,6 @@ CAPABILITIES = [
     {
         "capability_id": "rescuetime.start_focustime",
         "provider": "rescuetime",
-        "destructive": True,
         "description": "Begin a FocusTime session blocking distracting sites for the given duration in minutes. Requires Premium + a Full Access key. Destructive: locks the user out of distracting sites until the session ends.",
         "parameter_schema": {
             "type": "object",
@@ -361,7 +358,6 @@ CAPABILITIES = [
     {
         "capability_id": "rescuetime.end_focustime",
         "provider": "rescuetime",
-        "destructive": True,
         "description": "End the currently running FocusTime session. Requires Premium + a Full Access key. Destructive: cancels the in-progress focus block.",
         "parameter_schema": {
             "type": "object",
@@ -392,3 +388,8 @@ CAPABILITIES = [
         "required_scopes": [],
     },
 ]
+
+from annotations import ANNOTATIONS
+from clawband_connector import annotations as _annotations
+
+CAPABILITIES = _annotations.apply(CAPABILITIES, ANNOTATIONS)

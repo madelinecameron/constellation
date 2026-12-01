@@ -1807,7 +1807,7 @@ def test_every_capability_has_handler_and_scope_option():
             "verify",
             "resend",
         }
-        assert bool(cap.get("destructive")) == writes, cid
+        assert (cap["effect"] != "read") == writes, cid
 
 
 def _schema_nodes(node):

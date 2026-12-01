@@ -2163,7 +2163,7 @@ class TestCapabilityDeclarations:
                 adapter.execute(cid, {}, {})
             assert "unknown capability" not in str(exc.value), cid
 
-    def test_writes_are_destructive(self):
+    def test_only_lookups_are_reads(self):
         from capabilities import CAPABILITIES
 
         read_only = {
@@ -2184,7 +2184,7 @@ class TestCapabilityDeclarations:
         }
         for cap in CAPABILITIES:
             expected = cap["capability_id"] not in read_only
-            assert bool(cap.get("destructive")) is expected, cap["capability_id"]
+            assert (cap["effect"] != "read") is expected, cap["capability_id"]
 
     def test_param_descriptions_are_short_ui_copy(self):
         from capabilities import CAPABILITIES

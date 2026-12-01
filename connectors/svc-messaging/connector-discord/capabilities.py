@@ -646,7 +646,6 @@ CAPABILITIES = [
         },
         "required_scopes": [],
         "scope_options": _SCOPE_OPTIONS,
-        "destructive": True,
     },
     {
         "capability_id": "discord.edit_message",
@@ -667,7 +666,6 @@ CAPABILITIES = [
         },
         "required_scopes": [],
         "scope_options": _SCOPE_OPTIONS,
-        "destructive": True,
     },
     {
         "capability_id": "discord.delete_message",
@@ -734,7 +732,6 @@ CAPABILITIES = [
         },
         "required_scopes": [],
         "scope_options": _SCOPE_OPTIONS,
-        "destructive": True,
     },
     {
         "capability_id": "discord.remove_own_reaction",
@@ -751,7 +748,6 @@ CAPABILITIES = [
         },
         "required_scopes": [],
         "scope_options": _SCOPE_OPTIONS,
-        "destructive": True,
     },
     {
         "capability_id": "discord.list_reactions",
@@ -821,7 +817,6 @@ CAPABILITIES = [
         },
         "required_scopes": [],
         "scope_options": _SCOPE_OPTIONS,
-        "destructive": True,
     },
     {
         "capability_id": "discord.unpin_message",
@@ -838,7 +833,6 @@ CAPABILITIES = [
         },
         "required_scopes": [],
         "scope_options": _SCOPE_OPTIONS,
-        "destructive": True,
     },
     # -- Typing ---------------------------------------------------------------
     {
@@ -873,7 +867,6 @@ CAPABILITIES = [
         },
         "required_scopes": [],
         "scope_options": _SCOPE_OPTIONS,
-        "destructive": True,
     },
     {
         "capability_id": "discord.create_thread",
@@ -895,7 +888,6 @@ CAPABILITIES = [
         },
         "required_scopes": [],
         "scope_options": _SCOPE_OPTIONS,
-        "destructive": True,
     },
     {
         "capability_id": "discord.join_thread",
@@ -1034,7 +1026,6 @@ CAPABILITIES = [
         },
         "required_scopes": [],
         "scope_options": _SCOPE_OPTIONS,
-        "destructive": True,
     },
     {
         "capability_id": "discord.remove_role",
@@ -1072,7 +1063,6 @@ CAPABILITIES = [
         },
         "required_scopes": [],
         "scope_options": _SCOPE_OPTIONS,
-        "destructive": True,
     },
     # -- Emojis ---------------------------------------------------------------
     {
@@ -1149,7 +1139,6 @@ CAPABILITIES = [
         },
         "required_scopes": [],
         "scope_options": _SCOPE_OPTIONS,
-        "destructive": True,
     },
     {
         "capability_id": "discord.modify_scheduled_event",
@@ -1187,7 +1176,6 @@ CAPABILITIES = [
         },
         "required_scopes": [],
         "scope_options": _SCOPE_OPTIONS,
-        "destructive": True,
     },
     {
         "capability_id": "discord.delete_scheduled_event",
@@ -1234,7 +1222,6 @@ CAPABILITIES = [
         },
         "required_scopes": [],
         "scope_options": _SCOPE_OPTIONS,
-        "destructive": True,
     },
     {
         "capability_id": "discord.delete_webhook",
@@ -1292,7 +1279,6 @@ CAPABILITIES = [
         },
         "required_scopes": [],
         "scope_options": _SCOPE_OPTIONS,
-        "destructive": True,
     },
     # -- Messages (extended) --------------------------------------------------
     _cap(
@@ -1415,7 +1401,6 @@ CAPABILITIES = [
         "Publish an announcement-channel message to following channels",
         {"channel_id": _CHANNEL, "message_id": _MESSAGE},
         ("channel_id", "message_id"),
-        destructive=True,
     ),
     _cap(
         "discord.remove_user_reaction",
@@ -1477,7 +1462,6 @@ CAPABILITIES = [
             "reason": _REASON,
         },
         ("guild_id", "name"),
-        destructive=True,
     ),
     _cap(
         "discord.modify_channel",
@@ -1505,7 +1489,6 @@ CAPABILITIES = [
             "reason": _REASON,
         },
         ("channel_id",),
-        destructive=True,
     ),
     _cap(
         "discord.delete_channel",
@@ -1528,7 +1511,6 @@ CAPABILITIES = [
             "reason": _REASON,
         },
         ("guild_id", "positions"),
-        destructive=True,
     ),
     _cap(
         "discord.edit_channel_permissions",
@@ -1544,7 +1526,6 @@ CAPABILITIES = [
             "reason": _REASON,
         },
         ("channel_id", "overwrite_id", "type"),
-        destructive=True,
     ),
     _cap(
         "discord.delete_channel_permission",
@@ -1609,7 +1590,6 @@ CAPABILITIES = [
             "reason": _REASON,
         },
         ("channel_id",),
-        destructive=True,
     ),
     _cap(
         "discord.follow_announcement_channel",
@@ -1625,7 +1605,6 @@ CAPABILITIES = [
             "reason": _REASON,
         },
         ("channel_id", "webhook_channel_id"),
-        destructive=True,
     ),
     _cap(
         "discord.set_voice_channel_status",
@@ -1638,7 +1617,6 @@ CAPABILITIES = [
             "reason": _REASON,
         },
         ("channel_id",),
-        destructive=True,
     ),
     # -- Thread members -------------------------------------------------------
     _cap(
@@ -1663,7 +1641,6 @@ CAPABILITIES = [
             "user_id": _ref(_USER_ID_RESOLVER, "User to add, from List members."),
         },
         ("channel_id", "user_id"),
-        destructive=True,
     ),
     _cap(
         "discord.remove_thread_member",
@@ -1761,7 +1738,6 @@ CAPABILITIES = [
             "reason": _REASON,
         },
         ("guild_id",),
-        destructive=True,
     ),
     _cap(
         "discord.leave_guild",
@@ -1873,7 +1849,6 @@ CAPABILITIES = [
             "reason": _REASON,
         },
         ("guild_id",),
-        destructive=True,
     ),
     _cap(
         "discord.get_widget",
@@ -1909,7 +1884,6 @@ CAPABILITIES = [
             "reason": _REASON,
         },
         ("guild_id",),
-        destructive=True,
     ),
     _cap(
         "discord.get_onboarding",
@@ -1953,7 +1927,6 @@ CAPABILITIES = [
             ),
         },
         ("guild_id",),
-        destructive=True,
     ),
     _cap(
         "discord.get_voice_state",
@@ -1984,7 +1957,6 @@ CAPABILITIES = [
             ),
         },
         ("guild_id",),
-        destructive=True,
     ),
     # -- Guild templates ------------------------------------------------------
     _cap(
@@ -2008,7 +1980,6 @@ CAPABILITIES = [
             "description": _p("string", "Template description, up to 120 characters."),
         },
         ("guild_id", "name"),
-        destructive=True,
     ),
     _cap(
         "discord.sync_guild_template",
@@ -2034,7 +2005,6 @@ CAPABILITIES = [
             "description": _p("string", "Up to 120 characters; empty clears."),
         },
         ("guild_id", "template_code"),
-        destructive=True,
     ),
     _cap(
         "discord.delete_guild_template",
@@ -2190,7 +2160,6 @@ CAPABILITIES = [
         "Create a role in a server",
         {"guild_id": _GUILD, **_ROLE_PROPS, "reason": _REASON},
         ("guild_id",),
-        destructive=True,
     ),
     _cap(
         "discord.modify_role",
@@ -2202,7 +2171,6 @@ CAPABILITIES = [
             "reason": _REASON,
         },
         ("guild_id", "role_id"),
-        destructive=True,
     ),
     _cap(
         "discord.delete_role",
@@ -2230,7 +2198,6 @@ CAPABILITIES = [
             "reason": _REASON,
         },
         ("guild_id", "positions"),
-        destructive=True,
     ),
     _cap(
         "discord.get_role_member_counts",
@@ -2263,7 +2230,6 @@ CAPABILITIES = [
             "reason": _REASON,
         },
         ("guild_id", "name", "image"),
-        destructive=True,
     ),
     _cap(
         "discord.modify_emoji",
@@ -2282,7 +2248,6 @@ CAPABILITIES = [
             "reason": _REASON,
         },
         ("guild_id", "emoji_id"),
-        destructive=True,
     ),
     _cap(
         "discord.delete_emoji",
@@ -2332,7 +2297,6 @@ CAPABILITIES = [
             "reason": _REASON,
         },
         ("guild_id", "name", "tags", "file"),
-        destructive=True,
     ),
     _cap(
         "discord.modify_guild_sticker",
@@ -2348,7 +2312,6 @@ CAPABILITIES = [
             "reason": _REASON,
         },
         ("guild_id", "sticker_id"),
-        destructive=True,
     ),
     _cap(
         "discord.delete_guild_sticker",
@@ -2419,7 +2382,6 @@ CAPABILITIES = [
             "reason": _REASON,
         },
         ("guild_id", "name", "sound"),
-        destructive=True,
     ),
     _cap(
         "discord.modify_guild_soundboard_sound",
@@ -2438,7 +2400,6 @@ CAPABILITIES = [
             "reason": _REASON,
         },
         ("guild_id", "sound_id"),
-        destructive=True,
     ),
     _cap(
         "discord.delete_guild_soundboard_sound",
@@ -2468,7 +2429,6 @@ CAPABILITIES = [
             ),
         },
         ("channel_id", "sound_id"),
-        destructive=True,
     ),
     # -- Scheduled event users ------------------------------------------------
     _cap(
@@ -2504,7 +2464,6 @@ CAPABILITIES = [
             "reason": _REASON,
         },
         ("channel_id", "topic"),
-        destructive=True,
     ),
     _cap(
         "discord.get_stage_instance",
@@ -2528,7 +2487,6 @@ CAPABILITIES = [
             "reason": _REASON,
         },
         ("channel_id",),
-        destructive=True,
     ),
     _cap(
         "discord.delete_stage_instance",
@@ -2582,7 +2540,6 @@ CAPABILITIES = [
             "reason": _REASON,
         },
         ("guild_id", "name", "event_type", "trigger_type", "actions"),
-        destructive=True,
     ),
     _cap(
         "discord.modify_auto_moderation_rule",
@@ -2604,7 +2561,6 @@ CAPABILITIES = [
             "reason": _REASON,
         },
         ("guild_id", "rule_id"),
-        destructive=True,
     ),
     _cap(
         "discord.delete_auto_moderation_rule",
@@ -2666,7 +2622,6 @@ CAPABILITIES = [
             "user_id": _p("string", "User ID to allow."),
         },
         ("invite_code", "user_id"),
-        destructive=True,
     ),
     _cap(
         "discord.remove_invite_target_user",
@@ -2696,7 +2651,6 @@ CAPABILITIES = [
             ),
         },
         ("invite_code", "user_ids"),
-        destructive=True,
     ),
     _cap(
         "discord.bulk_remove_invite_target_users",
@@ -2758,7 +2712,6 @@ CAPABILITIES = [
             "reason": _REASON,
         },
         ("webhook_id",),
-        destructive=True,
     ),
     _cap(
         "discord.get_webhook_message",
@@ -2779,7 +2732,6 @@ CAPABILITIES = [
             "flags": _p("integer", "Message flags bitfield, e.g. 4 hides embeds."),
         },
         ("webhook_id", "webhook_token", "message_id"),
-        destructive=True,
     ),
     _cap(
         "discord.delete_webhook_message",
@@ -2807,7 +2759,6 @@ CAPABILITIES = [
                 "string", "Banner as a base64 data URI; empty string clears it."
             ),
         },
-        destructive=True,
     ),
     # -- Application ----------------------------------------------------------
     _cap("discord.get_application", "Get the bot's application settings"),
@@ -2854,7 +2805,6 @@ CAPABILITIES = [
                 maxItems=5,
             ),
         },
-        destructive=True,
     ),
     # -- Application commands -------------------------------------------------
     _cap(
@@ -2888,7 +2838,6 @@ CAPABILITIES = [
             **_COMMAND_PROPS,
         },
         ("name",),
-        destructive=True,
     ),
     _cap(
         "discord.modify_application_command",
@@ -2905,7 +2854,6 @@ CAPABILITIES = [
             **_COMMAND_PROPS,
         },
         ("command_id",),
-        destructive=True,
     ),
     _cap(
         "discord.delete_application_command",
@@ -2975,7 +2923,6 @@ CAPABILITIES = [
             "image": _p("string", "Image as a base64 data URI, up to 256 KB."),
         },
         ("name", "image"),
-        destructive=True,
     ),
     _cap(
         "discord.modify_application_emoji",
@@ -2990,7 +2937,6 @@ CAPABILITIES = [
             ),
         },
         ("emoji_id", "name"),
-        destructive=True,
     ),
     _cap(
         "discord.delete_application_emoji",
@@ -3055,7 +3001,6 @@ CAPABILITIES = [
             "owner_type": _p("integer", "1 for a server, 2 for a user.", enum=[1, 2]),
         },
         ("sku_id", "owner_id", "owner_type"),
-        destructive=True,
     ),
     _cap(
         "discord.delete_test_entitlement",
@@ -3134,7 +3079,6 @@ CAPABILITIES = [
         "discord.create_lobby",
         "Create a Social SDK lobby",
         _LOBBY_PROPS,
-        destructive=True,
     ),
     _cap(
         "discord.get_lobby",
@@ -3187,7 +3131,6 @@ CAPABILITIES = [
             ),
         },
         ("lobby_id", "user_id"),
-        destructive=True,
     ),
     _cap(
         "discord.remove_lobby_member",
@@ -3226,7 +3169,6 @@ CAPABILITIES = [
             "metadata": _p("object", "Up to 5 string key/value pairs."),
         },
         ("lobby_id", "message_id", "metadata"),
-        destructive=True,
     ),
     _cap(
         "discord.create_lobby_invite",
@@ -3236,6 +3178,10 @@ CAPABILITIES = [
             "user_id": _p("string", "Lobby member user ID, from Get lobby."),
         },
         ("lobby_id", "user_id"),
-        destructive=True,
     ),
 ]
+
+from annotations import ANNOTATIONS
+from clawband_connector import annotations as _annotations
+
+CAPABILITIES = _annotations.apply(CAPABILITIES, ANNOTATIONS)

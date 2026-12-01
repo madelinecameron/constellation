@@ -181,7 +181,6 @@ def _comment_caps(kind, label):
             },
             required + ["body"],
             "write",
-            destructive=True,
         ),
         _cap(
             f"postman.update_{prefix}_comment",
@@ -189,7 +188,6 @@ def _comment_caps(kind, label):
             {**owner, "comment_id": comment_id, "body": body, "tags": _COMMENT_TAGS},
             required + ["comment_id", "body"],
             "write",
-            destructive=True,
         ),
         _cap(
             f"postman.delete_{prefix}_comment",
@@ -383,7 +381,6 @@ def _api_comment_caps(on_collection):
             },
             required + ["body"],
             "write",
-            destructive=True,
         ),
         _cap(
             f"postman.update_{prefix}_comment",
@@ -391,7 +388,6 @@ def _api_comment_caps(on_collection):
             {**owner, "comment_id": comment_id, "body": body, "tags": _COMMENT_TAGS},
             required + ["comment_id", "body"],
             "write",
-            destructive=True,
         ),
         _cap(
             f"postman.delete_{prefix}_comment",
@@ -508,7 +504,6 @@ CAPABILITIES = [
     {
         "capability_id": "postman.create_workspace",
         "provider": "postman",
-        "destructive": True,
         "description": "Create a new workspace.",
         "parameter_schema": {
             "type": "object",
@@ -636,7 +631,6 @@ CAPABILITIES = [
     {
         "capability_id": "postman.create_collection",
         "provider": "postman",
-        "destructive": True,
         "description": "Create a new collection from a Postman Collection v2.1 document.",
         "parameter_schema": {
             "type": "object",
@@ -700,7 +694,6 @@ CAPABILITIES = [
     {
         "capability_id": "postman.fork_collection",
         "provider": "postman",
-        "destructive": True,
         "description": "Fork an existing collection into a workspace.",
         "parameter_schema": {
             "type": "object",
@@ -883,7 +876,6 @@ CAPABILITIES = [
     {
         "capability_id": "postman.run_monitor",
         "provider": "postman",
-        "destructive": True,
         "description": "Trigger an on-demand monitor run.",
         "parameter_schema": {
             "type": "object",
@@ -938,7 +930,6 @@ CAPABILITIES = [
         },
         ["workspace_id"],
         "write",
-        destructive=True,
     ),
     _cap(
         "postman.list_workspace_role_types",
@@ -1092,7 +1083,6 @@ CAPABILITIES = [
         },
         ["workspace_id", "topic", "description", "category"],
         "write",
-        destructive=True,
     ),
     _cap(
         "postman.update_workspace_update",
@@ -1129,7 +1119,6 @@ CAPABILITIES = [
         },
         ["workspace_id", "update_id", "topic", "description", "category"],
         "write",
-        destructive=True,
     ),
     _cap(
         "postman.delete_workspace_update",
@@ -1211,7 +1200,6 @@ CAPABILITIES = [
         },
         ["collection_uid", "collection"],
         "write",
-        destructive=True,
     ),
     _cap(
         "postman.duplicate_collection",
@@ -1223,7 +1211,6 @@ CAPABILITIES = [
         },
         ["collection_uid", "workspace_id"],
         "write",
-        destructive=True,
     ),
     _cap(
         "postman.get_collection_duplicate_task",
@@ -1283,7 +1270,6 @@ CAPABILITIES = [
         {"collection_uid": _collection_ref("UID of the forked collection.")},
         ["collection_uid"],
         "write",
-        destructive=True,
     ),
     _cap(
         "postman.get_collection_source_status",
@@ -1387,7 +1373,6 @@ CAPABILITIES = [
         },
         ["collection_uid", "destination_collection_uid", "title", "reviewers"],
         "write",
-        destructive=True,
     ),
     _transfer_cap("folder"),
     _transfer_cap("request"),
@@ -1406,7 +1391,6 @@ CAPABILITIES = [
         },
         ["collection_uid", "name"],
         "write",
-        destructive=True,
     ),
     _cap(
         "postman.get_collection_folder",
@@ -1430,7 +1414,6 @@ CAPABILITIES = [
         },
         ["collection_uid", "folder_id"],
         "write",
-        destructive=True,
     ),
     _cap(
         "postman.delete_collection_folder",
@@ -1465,7 +1448,6 @@ CAPABILITIES = [
         },
         ["collection_uid", "request"],
         "write",
-        destructive=True,
     ),
     _cap(
         "postman.get_collection_request",
@@ -1491,7 +1473,6 @@ CAPABILITIES = [
         },
         ["collection_uid", "request_id", "request"],
         "write",
-        destructive=True,
     ),
     _cap(
         "postman.delete_collection_request",
@@ -1519,7 +1500,6 @@ CAPABILITIES = [
         },
         ["collection_uid", "request_id", "response"],
         "write",
-        destructive=True,
     ),
     _cap(
         "postman.get_collection_response",
@@ -1545,7 +1525,6 @@ CAPABILITIES = [
         },
         ["collection_uid", "response_id", "response"],
         "write",
-        destructive=True,
     ),
     _cap(
         "postman.delete_collection_response",
@@ -1574,7 +1553,6 @@ CAPABILITIES = [
         },
         ["thread_id"],
         "write",
-        destructive=True,
     ),
     # --- Environment extras ---
     _cap(
@@ -1587,7 +1565,6 @@ CAPABILITIES = [
         },
         ["workspace_id", "name"],
         "write",
-        destructive=True,
     ),
     _cap(
         "postman.patch_environment",
@@ -1611,7 +1588,6 @@ CAPABILITIES = [
         },
         ["environment_uid", "operations"],
         "write",
-        destructive=True,
     ),
     _cap(
         "postman.delete_environment",
@@ -1644,7 +1620,6 @@ CAPABILITIES = [
         },
         ["environment_uid", "workspace_id", "fork_name"],
         "write",
-        destructive=True,
     ),
     _cap(
         "postman.merge_environment_fork",
@@ -1676,7 +1651,6 @@ CAPABILITIES = [
         },
         ["environment_uid", "source_environment_uid"],
         "write",
-        destructive=True,
     ),
     # --- Mock extras ---
     _cap(
@@ -1698,7 +1672,6 @@ CAPABILITIES = [
         },
         ["workspace_id", "collection_uid"],
         "write",
-        destructive=True,
     ),
     _cap(
         "postman.get_mock",
@@ -1728,7 +1701,6 @@ CAPABILITIES = [
         },
         ["mock_uid"],
         "write",
-        destructive=True,
     ),
     _cap(
         "postman.delete_mock",
@@ -1775,7 +1747,6 @@ CAPABILITIES = [
         {"mock_uid": _mock_ref()},
         ["mock_uid"],
         "write",
-        destructive=True,
     ),
     _cap(
         "postman.unpublish_mock",
@@ -1783,7 +1754,6 @@ CAPABILITIES = [
         {"mock_uid": _mock_ref()},
         ["mock_uid"],
         "write",
-        destructive=True,
     ),
     _cap(
         "postman.list_mock_server_responses",
@@ -1834,7 +1804,6 @@ CAPABILITIES = [
         },
         ["mock_uid", "name", "status_code"],
         "write",
-        destructive=True,
     ),
     _cap(
         "postman.update_mock_server_response",
@@ -1869,7 +1838,6 @@ CAPABILITIES = [
         },
         ["mock_uid", "server_response_id"],
         "write",
-        destructive=True,
     ),
     _cap(
         "postman.delete_mock_server_response",
@@ -1937,7 +1905,6 @@ CAPABILITIES = [
         },
         ["workspace_id", "name", "collection_uid", "schedule"],
         "write",
-        destructive=True,
     ),
     _cap(
         "postman.get_monitor",
@@ -1984,7 +1951,6 @@ CAPABILITIES = [
         },
         ["monitor_uid"],
         "write",
-        destructive=True,
     ),
     _cap(
         "postman.delete_monitor",
@@ -2092,7 +2058,6 @@ CAPABILITIES = [
         },
         ["pull_request_id", "title", "reviewers"],
         "write",
-        destructive=True,
     ),
     _cap(
         "postman.review_pull_request",
@@ -2109,7 +2074,6 @@ CAPABILITIES = [
         },
         ["pull_request_id", "action"],
         "write",
-        destructive=True,
     ),
     # --- Webhooks ---
     _cap(
@@ -2127,7 +2091,6 @@ CAPABILITIES = [
         },
         ["workspace_id", "name", "collection_uid"],
         "write",
-        destructive=True,
     ),
     # --- Collection access keys ---
     _cap(
@@ -2184,7 +2147,6 @@ CAPABILITIES = [
         },
         ["workspace_id", "name"],
         "write",
-        destructive=True,
     ),
     _cap(
         "postman.update_api",
@@ -2197,7 +2159,6 @@ CAPABILITIES = [
         },
         ["api_id", "name"],
         "write",
-        destructive=True,
     ),
     _cap(
         "postman.delete_api",
@@ -2244,7 +2205,6 @@ CAPABILITIES = [
         },
         ["api_id", "name", "schemas", "collections"],
         "write",
-        destructive=True,
     ),
     _cap(
         "postman.update_api_version",
@@ -2257,7 +2217,6 @@ CAPABILITIES = [
         },
         ["api_id", "version_id", "name"],
         "write",
-        destructive=True,
     ),
     _cap(
         "postman.delete_api_version",
@@ -2309,7 +2268,6 @@ CAPABILITIES = [
         },
         ["api_id", "type", "files"],
         "write",
-        destructive=True,
     ),
     _cap(
         "postman.get_api_schema",
@@ -2405,7 +2363,6 @@ CAPABILITIES = [
         },
         ["api_id", "operation_type"],
         "write",
-        destructive=True,
     ),
     _cap(
         "postman.get_api_collection",
@@ -2424,7 +2381,6 @@ CAPABILITIES = [
         {"api_id": _API_ID, "collection_id": _API_COLLECTION_ID},
         ["api_id", "collection_id"],
         "write",
-        destructive=True,
     ),
     _cap(
         "postman.get_api_task",
@@ -2522,7 +2478,6 @@ CAPABILITIES = [
         },
         ["workspace_id", "name", "type", "files"],
         "write",
-        destructive=True,
     ),
     _cap(
         "postman.get_spec",
@@ -2537,7 +2492,6 @@ CAPABILITIES = [
         {"spec_id": _SPEC_ID, "name": _string("New specification name.", minLength=1)},
         ["spec_id", "name"],
         "write",
-        destructive=True,
     ),
     _cap(
         "postman.delete_spec",
@@ -2578,7 +2532,6 @@ CAPABILITIES = [
         },
         ["spec_id", "file_path", "content"],
         "write",
-        destructive=True,
     ),
     _cap(
         "postman.update_spec_file",
@@ -2615,7 +2568,6 @@ CAPABILITIES = [
         {"spec_id": _SPEC_ID, "name": _string("Version tag name.", minLength=1)},
         ["spec_id", "name"],
         "write",
-        destructive=True,
     ),
     _cap(
         "postman.get_spec_version_tag",
@@ -2653,7 +2605,6 @@ CAPABILITIES = [
         },
         ["spec_id", "collection_id"],
         "write",
-        destructive=True,
     ),
     _cap(
         "postman.sync_spec_with_collection",
@@ -2664,7 +2615,6 @@ CAPABILITIES = [
         },
         ["spec_id", "collection_uid"],
         "write",
-        destructive=True,
     ),
     _cap(
         "postman.sync_collection_with_spec",
@@ -2675,7 +2625,6 @@ CAPABILITIES = [
         },
         ["collection_uid", "spec_id"],
         "write",
-        destructive=True,
     ),
     _cap(
         "postman.generate_spec_from_collection",
@@ -2691,7 +2640,6 @@ CAPABILITIES = [
         },
         ["collection_uid", "name"],
         "write",
-        destructive=True,
     ),
     _cap(
         "postman.generate_collection_from_spec",
@@ -2742,7 +2690,6 @@ CAPABILITIES = [
         },
         ["spec_id", "name"],
         "write",
-        destructive=True,
     ),
     _cap(
         "postman.list_collection_generated_specs",
@@ -2788,7 +2735,6 @@ CAPABILITIES = [
         },
         ["collection_uid", "custom_color", "customization"],
         "write",
-        destructive=True,
     ),
     _cap(
         "postman.unpublish_collection_documentation",
@@ -2796,7 +2742,6 @@ CAPABILITIES = [
         {"collection_uid": _collection_ref()},
         ["collection_uid"],
         "write",
-        destructive=True,
     ),
     # --- Teams ---
     _cap(
@@ -2827,7 +2772,6 @@ CAPABILITIES = [
         },
         ["name"],
         "admin",
-        destructive=True,
     ),
     _cap(
         "postman.get_team",
@@ -2852,7 +2796,6 @@ CAPABILITIES = [
         },
         ["team_id", "name"],
         "admin",
-        destructive=True,
     ),
     _cap(
         "postman.get_team_settings",
@@ -2877,7 +2820,6 @@ CAPABILITIES = [
         },
         ["team_id"],
         "admin",
-        destructive=True,
     ),
     _cap(
         "postman.list_team_access_requests",
@@ -2920,7 +2862,6 @@ CAPABILITIES = [
         },
         ["team_id", "entities", "role", "reason", "request_type"],
         "write",
-        destructive=True,
     ),
     _cap(
         "postman.respond_team_access_request",
@@ -2936,7 +2877,6 @@ CAPABILITIES = [
         },
         ["team_id", "request_id", "action"],
         "admin",
-        destructive=True,
     ),
     _cap(
         "postman.update_team_member_roles",
@@ -3062,7 +3002,6 @@ CAPABILITIES = [
         },
         ["secret_id", "workspace_id", "resolution"],
         "write",
-        destructive=True,
     ),
     # --- API Catalog ---
     _cap(
@@ -3213,7 +3152,6 @@ CAPABILITIES = [
         },
         ["services"],
         "write",
-        destructive=True,
     ),
     _cap(
         "postman.list_system_environments",
@@ -3251,7 +3189,6 @@ CAPABILITIES = [
         },
         ["name", "color"],
         "write",
-        destructive=True,
     ),
     _cap(
         "postman.update_system_environment",
@@ -3270,7 +3207,6 @@ CAPABILITIES = [
         },
         ["system_environment_id"],
         "write",
-        destructive=True,
     ),
     _cap(
         "postman.list_system_environment_associations",
@@ -3297,7 +3233,6 @@ CAPABILITIES = [
         },
         ["system_environment_id", "environment_uids"],
         "write",
-        destructive=True,
     ),
     _cap(
         "postman.remove_system_environment_associations",
@@ -3308,7 +3243,6 @@ CAPABILITIES = [
         },
         ["system_environment_id", "environment_uids"],
         "admin",
-        destructive=True,
     ),
     # --- API governance ---
     _cap(
@@ -3338,7 +3272,6 @@ CAPABILITIES = [
         },
         ["path", "content"],
         "write",
-        destructive=True,
     ),
     _cap(
         "postman.update_custom_function",
@@ -3351,7 +3284,6 @@ CAPABILITIES = [
         },
         ["custom_function_id"],
         "write",
-        destructive=True,
     ),
     _cap(
         "postman.delete_custom_function",
@@ -3377,7 +3309,6 @@ CAPABILITIES = [
         },
         ["name"],
         "write",
-        destructive=True,
     ),
     _cap(
         "postman.update_governance_group",
@@ -3389,7 +3320,6 @@ CAPABILITIES = [
         },
         ["governance_group_id"],
         "write",
-        destructive=True,
     ),
     _cap(
         "postman.delete_governance_group",
@@ -3428,7 +3358,6 @@ CAPABILITIES = [
         },
         ["governance_group_id"],
         "write",
-        destructive=True,
     ),
     _cap(
         "postman.list_governance_group_assignments",
@@ -3468,7 +3397,6 @@ CAPABILITIES = [
         },
         ["name", "description", "format", "content"],
         "write",
-        destructive=True,
     ),
     _cap(
         "postman.update_ruleset",
@@ -3481,7 +3409,6 @@ CAPABILITIES = [
         },
         ["ruleset_id"],
         "write",
-        destructive=True,
     ),
     _cap(
         "postman.delete_ruleset",
@@ -3504,7 +3431,6 @@ CAPABILITIES = [
         {"ruleset_id": _RULESET_ID, "governance_group_id": _GOVERNANCE_GROUP_ID},
         ["ruleset_id", "governance_group_id"],
         "write",
-        destructive=True,
     ),
     _cap(
         "postman.unassign_ruleset",
@@ -3512,7 +3438,6 @@ CAPABILITIES = [
         {"ruleset_id": _RULESET_ID, "governance_group_id": _GOVERNANCE_GROUP_ID},
         ["ruleset_id", "governance_group_id"],
         "write",
-        destructive=True,
     ),
     # --- Components ---
     _cap(
@@ -3559,7 +3484,6 @@ CAPABILITIES = [
         },
         ["name", "type", "content"],
         "write",
-        destructive=True,
     ),
     _cap(
         "postman.update_component",
@@ -3571,7 +3495,6 @@ CAPABILITIES = [
         },
         ["component_id"],
         "write",
-        destructive=True,
     ),
     _cap(
         "postman.get_component_draft",
@@ -3621,7 +3544,6 @@ CAPABILITIES = [
         },
         ["component_id", "label"],
         "write",
-        destructive=True,
     ),
     # --- Packages ---
     _cap(
@@ -3649,7 +3571,6 @@ CAPABILITIES = [
         },
         ["workspace_id", "name"],
         "write",
-        destructive=True,
     ),
     _cap(
         "postman.update_package",
@@ -3661,7 +3582,6 @@ CAPABILITIES = [
         },
         ["package_id"],
         "write",
-        destructive=True,
     ),
     _cap(
         "postman.delete_package",
@@ -3733,7 +3653,6 @@ CAPABILITIES = [
         },
         ["source_type", "source_id", "language"],
         "write",
-        destructive=True,
     ),
     _cap(
         "postman.delete_sdk",
@@ -3791,7 +3710,6 @@ CAPABILITIES = [
         },
         ["source_type", "source_id", "language", "repository_url"],
         "write",
-        destructive=True,
     ),
     _cap(
         "postman.update_sdk_git_connection",
@@ -3806,7 +3724,6 @@ CAPABILITIES = [
         },
         ["git_connection_id", "status"],
         "write",
-        destructive=True,
     ),
     _cap(
         "postman.list_sdk_git_connection_pull_requests",
@@ -3861,7 +3778,6 @@ CAPABILITIES = [
         {"workspace_id": _workspace_ref()},
         ["workspace_id"],
         "admin",
-        destructive=True,
     ),
     _cap(
         "postman.list_private_network_requests",
@@ -3903,7 +3819,6 @@ CAPABILITIES = [
         },
         ["request_id", "status"],
         "admin",
-        destructive=True,
     ),
     _cap(
         "postman.remove_private_network_workspace",
@@ -3911,7 +3826,6 @@ CAPABILITIES = [
         {"workspace_id": _workspace_ref()},
         ["workspace_id"],
         "admin",
-        destructive=True,
     ),
     # --- Context Graph, audit, search, analytics ---
     _cap(
@@ -3926,7 +3840,6 @@ CAPABILITIES = [
         },
         ["query"],
         "write",
-        destructive=True,
     ),
     _cap(
         "postman.get_context_graph_ask",
@@ -4095,3 +4008,8 @@ def _sync_scope_options(capabilities):
 
 
 _sync_scope_options(CAPABILITIES)
+
+from annotations import ANNOTATIONS
+from clawband_connector import annotations as _annotations
+
+CAPABILITIES = _annotations.apply(CAPABILITIES, ANNOTATIONS)

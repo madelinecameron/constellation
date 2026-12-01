@@ -2795,18 +2795,15 @@ class TestCapabilitiesDeclaration:
         }
         assert declared == expected
 
-    def test_destructive_flags(self):
+    def test_effects(self):
         from capabilities import CAPABILITIES
 
-        flags = {c["capability_id"]: c.get("destructive", False) for c in CAPABILITIES}
-        for name in (
-            "upload_assistant_file",
-            "upsert_assistant_file",
-            "upload_context_source",
-        ):
-            assert flags[f"pinecone.{name}"] is True, name
+        effects = {c["capability_id"]: c["effect"] for c in CAPABILITIES}
+        assert effects["pinecone.upsert_assistant_file"] == "destructive"
+        for name in ("upload_assistant_file", "upload_context_source"):
+            assert effects[f"pinecone.{name}"] == "write", name
         for name in ("explore_context", "profile_context"):
-            assert flags[f"pinecone.{name}"] is False, name
+            assert effects[f"pinecone.{name}"] == "read", name
 
     def test_every_declared_capability_has_a_handler(self):
         from capabilities import CAPABILITIES

@@ -1613,7 +1613,7 @@ class TestVerify:
 
 
 def test_capabilities_module_loads():
-    """Destructive capabilities declare the SDK flag."""
+    """Mutating capabilities declare a write or destructive effect."""
     import json
 
     from capabilities import CAPABILITIES
@@ -1622,7 +1622,7 @@ def test_capabilities_module_loads():
     assert len(ids) == len(set(ids))
     assert all(i.startswith("gmail.") for i in ids)
 
-    expected_destructive = {
+    expected_mutating = {
         "gmail.send",
         "gmail.trash_message",
         "gmail.untrash_message",
@@ -1658,10 +1658,10 @@ def test_capabilities_module_loads():
     }
     for cap in CAPABILITIES:
         cid = cap["capability_id"]
-        if cid in expected_destructive:
-            assert cap.get("destructive") is True, f"{cid} missing destructive"
+        if cid in expected_mutating:
+            assert cap["effect"] in ("write", "destructive"), cid
         else:
-            assert cap.get("destructive") is not True
+            assert cap["effect"] == "read", cid
     json.dumps(CAPABILITIES)
 
 

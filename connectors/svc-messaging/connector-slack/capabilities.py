@@ -1080,7 +1080,6 @@ CAPABILITIES = [
         },
         "required_scopes": [SCOPE_CHANNELS_MANAGE],
         "scope_options": _SCOPE_OPTIONS,
-        "destructive": True,
     },
     {
         "capability_id": "slack.list_messages",
@@ -1149,7 +1148,6 @@ CAPABILITIES = [
         },
         "required_scopes": [SCOPE_CHAT_WRITE],
         "scope_options": _SCOPE_OPTIONS,
-        "destructive": True,
     },
     {
         "capability_id": "slack.add_reaction",
@@ -1175,7 +1173,6 @@ CAPABILITIES = [
         },
         "required_scopes": [SCOPE_REACTIONS_WRITE],
         "scope_options": _SCOPE_OPTIONS,
-        "destructive": True,
     },
     {
         "capability_id": "slack.list_users",
@@ -1241,7 +1238,6 @@ CAPABILITIES = [
         },
         "required_scopes": [SCOPE_FILES_WRITE],
         "scope_options": _SCOPE_OPTIONS,
-        "destructive": True,
     },
     {
         "capability_id": "slack.update_message",
@@ -1263,7 +1259,6 @@ CAPABILITIES = [
         },
         "required_scopes": [SCOPE_CHAT_WRITE],
         "scope_options": _SCOPE_OPTIONS,
-        "destructive": True,
     },
     {
         "capability_id": "slack.delete_message",
@@ -1310,7 +1305,6 @@ CAPABILITIES = [
         },
         "required_scopes": [SCOPE_CHAT_WRITE],
         "scope_options": _SCOPE_OPTIONS,
-        "destructive": True,
     },
     {
         "capability_id": "slack.send_me_message",
@@ -1326,7 +1320,6 @@ CAPABILITIES = [
         },
         "required_scopes": [SCOPE_CHAT_WRITE],
         "scope_options": _SCOPE_OPTIONS,
-        "destructive": True,
     },
     {
         "capability_id": "slack.schedule_message",
@@ -1352,7 +1345,6 @@ CAPABILITIES = [
         },
         "required_scopes": [SCOPE_CHAT_WRITE],
         "scope_options": _SCOPE_OPTIONS,
-        "destructive": True,
     },
     {
         "capability_id": "slack.list_scheduled_messages",
@@ -1451,7 +1443,6 @@ CAPABILITIES = [
         },
         "required_scopes": [SCOPE_CHANNELS_JOIN],
         "scope_options": _SCOPE_OPTIONS,
-        "destructive": True,
     },
     {
         "capability_id": "slack.leave_channel",
@@ -1484,7 +1475,6 @@ CAPABILITIES = [
         },
         "required_scopes": [SCOPE_CHANNELS_MANAGE],
         "scope_options": _SCOPE_OPTIONS,
-        "destructive": True,
     },
     {
         "capability_id": "slack.remove_from_channel",
@@ -1510,7 +1500,6 @@ CAPABILITIES = [
         },
         "required_scopes": [SCOPE_CHANNELS_MANAGE],
         "scope_options": _SCOPE_OPTIONS,
-        "destructive": True,
     },
     {
         "capability_id": "slack.unarchive_channel",
@@ -1523,7 +1512,6 @@ CAPABILITIES = [
         },
         "required_scopes": [SCOPE_CHANNELS_MANAGE],
         "scope_options": _SCOPE_OPTIONS,
-        "destructive": True,
     },
     {
         "capability_id": "slack.rename_channel",
@@ -1543,7 +1531,6 @@ CAPABILITIES = [
         },
         "required_scopes": [SCOPE_CHANNELS_MANAGE],
         "scope_options": _SCOPE_OPTIONS,
-        "destructive": True,
     },
     {
         "capability_id": "slack.set_channel_topic",
@@ -1563,7 +1550,6 @@ CAPABILITIES = [
         },
         "required_scopes": [SCOPE_CHANNELS_MANAGE],
         "scope_options": _SCOPE_OPTIONS,
-        "destructive": True,
     },
     {
         "capability_id": "slack.set_channel_purpose",
@@ -1583,7 +1569,6 @@ CAPABILITIES = [
         },
         "required_scopes": [SCOPE_CHANNELS_MANAGE],
         "scope_options": _SCOPE_OPTIONS,
-        "destructive": True,
     },
     {
         "capability_id": "slack.open_conversation",
@@ -1602,7 +1587,6 @@ CAPABILITIES = [
         },
         "required_scopes": [SCOPE_IM_WRITE],
         "scope_options": _SCOPE_OPTIONS,
-        "destructive": True,
     },
     {
         "capability_id": "slack.close_conversation",
@@ -1620,7 +1604,6 @@ CAPABILITIES = [
         },
         "required_scopes": [SCOPE_IM_WRITE],
         "scope_options": _SCOPE_OPTIONS,
-        "destructive": True,
     },
     {
         "capability_id": "slack.mark_read",
@@ -1639,7 +1622,6 @@ CAPABILITIES = [
         },
         "required_scopes": [SCOPE_CHANNELS_MANAGE],
         "scope_options": _SCOPE_OPTIONS,
-        "destructive": True,
     },
     {
         "capability_id": "slack.remove_reaction",
@@ -1659,7 +1641,6 @@ CAPABILITIES = [
         },
         "required_scopes": [SCOPE_REACTIONS_WRITE],
         "scope_options": _SCOPE_OPTIONS,
-        "destructive": True,
     },
     {
         "capability_id": "slack.get_reactions",
@@ -1702,7 +1683,6 @@ CAPABILITIES = [
         },
         "required_scopes": [SCOPE_PINS_WRITE],
         "scope_options": _SCOPE_OPTIONS,
-        "destructive": True,
     },
     {
         "capability_id": "slack.unpin_message",
@@ -1715,7 +1695,6 @@ CAPABILITIES = [
         },
         "required_scopes": [SCOPE_PINS_WRITE],
         "scope_options": _SCOPE_OPTIONS,
-        "destructive": True,
     },
     {
         "capability_id": "slack.list_pins",
@@ -1763,7 +1742,6 @@ CAPABILITIES = [
         },
         "required_scopes": [SCOPE_BOOKMARKS_WRITE],
         "scope_options": _SCOPE_OPTIONS,
-        "destructive": True,
     },
     {
         "capability_id": "slack.edit_bookmark",
@@ -1785,7 +1763,6 @@ CAPABILITIES = [
         },
         "required_scopes": [SCOPE_BOOKMARKS_WRITE],
         "scope_options": _SCOPE_OPTIONS,
-        "destructive": True,
     },
     {
         "capability_id": "slack.remove_bookmark",
@@ -1886,7 +1863,6 @@ CAPABILITIES = [
         },
         "required_scopes": [SCOPE_USERS_WRITE],
         "scope_options": _SCOPE_OPTIONS,
-        "destructive": True,
     },
     {
         "capability_id": "slack.get_team",
@@ -2130,7 +2106,6 @@ CAPABILITIES = [
         },
         "required_scopes": [SCOPE_USERGROUPS_WRITE],
         "scope_options": _SCOPE_OPTIONS,
-        "destructive": True,
     },
     {
         "capability_id": "slack.update_usergroup",
@@ -2155,7 +2130,6 @@ CAPABILITIES = [
         },
         "required_scopes": [SCOPE_USERGROUPS_WRITE],
         "scope_options": _SCOPE_OPTIONS,
-        "destructive": True,
     },
     {
         "capability_id": "slack.disable_usergroup",
@@ -2168,7 +2142,6 @@ CAPABILITIES = [
         },
         "required_scopes": [SCOPE_USERGROUPS_WRITE],
         "scope_options": _SCOPE_OPTIONS,
-        "destructive": True,
     },
     {
         "capability_id": "slack.enable_usergroup",
@@ -2181,7 +2154,6 @@ CAPABILITIES = [
         },
         "required_scopes": [SCOPE_USERGROUPS_WRITE],
         "scope_options": _SCOPE_OPTIONS,
-        "destructive": True,
     },
     {
         "capability_id": "slack.set_usergroup_members",
@@ -2233,7 +2205,6 @@ CAPABILITIES = [
         },
         "required_scopes": [],
         "scope_options": _SCOPE_OPTIONS,
-        "destructive": True,
     },
     {
         "capability_id": "slack.create_canvas",
@@ -2252,7 +2223,6 @@ CAPABILITIES = [
         },
         "required_scopes": [SCOPE_CANVASES_WRITE],
         "scope_options": _SCOPE_OPTIONS,
-        "destructive": True,
     },
     {
         "capability_id": "slack.create_channel_canvas",
@@ -2269,7 +2239,6 @@ CAPABILITIES = [
         },
         "required_scopes": [SCOPE_CANVASES_WRITE],
         "scope_options": _SCOPE_OPTIONS,
-        "destructive": True,
     },
     {
         "capability_id": "slack.edit_canvas",
@@ -2372,7 +2341,6 @@ CAPABILITIES = [
         },
         "required_scopes": [SCOPE_CANVASES_WRITE],
         "scope_options": _SCOPE_OPTIONS,
-        "destructive": True,
     },
     {
         "capability_id": "slack.remove_canvas_access",
@@ -2452,7 +2420,6 @@ CAPABILITIES = [
         },
         "required_scopes": [SCOPE_CHAT_WRITE],
         "scope_options": _SCOPE_OPTIONS,
-        "destructive": True,
     },
     {
         "capability_id": "slack.append_stream",
@@ -2470,7 +2437,6 @@ CAPABILITIES = [
         },
         "required_scopes": [SCOPE_CHAT_WRITE],
         "scope_options": _SCOPE_OPTIONS,
-        "destructive": True,
     },
     {
         "capability_id": "slack.stop_stream",
@@ -2503,7 +2469,6 @@ CAPABILITIES = [
         },
         "required_scopes": [SCOPE_CHAT_WRITE],
         "scope_options": _SCOPE_OPTIONS,
-        "destructive": True,
     },
     {
         "capability_id": "slack.unfurl_links",
@@ -2559,7 +2524,6 @@ CAPABILITIES = [
         },
         "required_scopes": [SCOPE_LINKS_WRITE],
         "scope_options": _SCOPE_OPTIONS,
-        "destructive": True,
     },
     {
         "capability_id": "slack.set_assistant_status",
@@ -2586,7 +2550,6 @@ CAPABILITIES = [
         },
         "required_scopes": [SCOPE_CHAT_WRITE],
         "scope_options": _SCOPE_OPTIONS,
-        "destructive": True,
     },
     {
         "capability_id": "slack.set_assistant_prompts",
@@ -2620,7 +2583,6 @@ CAPABILITIES = [
         },
         "required_scopes": [SCOPE_ASSISTANT_WRITE],
         "scope_options": _SCOPE_OPTIONS,
-        "destructive": True,
     },
     {
         "capability_id": "slack.set_assistant_title",
@@ -2637,7 +2599,6 @@ CAPABILITIES = [
         },
         "required_scopes": [SCOPE_ASSISTANT_WRITE],
         "scope_options": _SCOPE_OPTIONS,
-        "destructive": True,
     },
     {
         "capability_id": "slack.open_view",
@@ -2654,7 +2615,6 @@ CAPABILITIES = [
         },
         "required_scopes": [],
         "scope_options": _SCOPE_OPTIONS,
-        "destructive": True,
     },
     {
         "capability_id": "slack.push_view",
@@ -2671,7 +2631,6 @@ CAPABILITIES = [
         },
         "required_scopes": [],
         "scope_options": _SCOPE_OPTIONS,
-        "destructive": True,
     },
     {
         "capability_id": "slack.update_view",
@@ -2698,7 +2657,6 @@ CAPABILITIES = [
         },
         "required_scopes": [],
         "scope_options": _SCOPE_OPTIONS,
-        "destructive": True,
     },
     {
         "capability_id": "slack.add_call",
@@ -2742,7 +2700,6 @@ CAPABILITIES = [
         },
         "required_scopes": [SCOPE_CALLS_WRITE],
         "scope_options": _SCOPE_OPTIONS,
-        "destructive": True,
     },
     {
         "capability_id": "slack.get_call",
@@ -2778,7 +2735,6 @@ CAPABILITIES = [
         },
         "required_scopes": [SCOPE_CALLS_WRITE],
         "scope_options": _SCOPE_OPTIONS,
-        "destructive": True,
     },
     {
         "capability_id": "slack.end_call",
@@ -2814,7 +2770,6 @@ CAPABILITIES = [
         },
         "required_scopes": [SCOPE_CALLS_WRITE],
         "scope_options": _SCOPE_OPTIONS,
-        "destructive": True,
     },
     {
         "capability_id": "slack.remove_call_participants",
@@ -2830,7 +2785,6 @@ CAPABILITIES = [
         },
         "required_scopes": [SCOPE_CALLS_WRITE],
         "scope_options": _SCOPE_OPTIONS,
-        "destructive": True,
     },
     {
         "capability_id": "slack.list_remote_files",
@@ -2897,7 +2851,6 @@ CAPABILITIES = [
         },
         "required_scopes": [SCOPE_REMOTE_FILES_WRITE],
         "scope_options": _SCOPE_OPTIONS,
-        "destructive": True,
     },
     {
         "capability_id": "slack.update_remote_file",
@@ -2921,7 +2874,6 @@ CAPABILITIES = [
         },
         "required_scopes": [SCOPE_REMOTE_FILES_WRITE],
         "scope_options": _SCOPE_OPTIONS,
-        "destructive": True,
     },
     {
         "capability_id": "slack.remove_remote_file",
@@ -2957,7 +2909,6 @@ CAPABILITIES = [
         },
         "required_scopes": [SCOPE_REMOTE_FILES_SHARE],
         "scope_options": _SCOPE_OPTIONS,
-        "destructive": True,
     },
     {
         "capability_id": "slack.get_team_billing",
@@ -3077,7 +3028,6 @@ CAPABILITIES = [
         },
         "required_scopes": [SCOPE_LISTS_WRITE],
         "scope_options": _SCOPE_OPTIONS,
-        "destructive": True,
     },
     {
         "capability_id": "slack.update_list",
@@ -3102,7 +3052,6 @@ CAPABILITIES = [
         },
         "required_scopes": [SCOPE_LISTS_WRITE],
         "scope_options": _SCOPE_OPTIONS,
-        "destructive": True,
     },
     {
         "capability_id": "slack.list_list_items",
@@ -3169,7 +3118,6 @@ CAPABILITIES = [
         },
         "required_scopes": [SCOPE_LISTS_WRITE],
         "scope_options": _SCOPE_OPTIONS,
-        "destructive": True,
     },
     {
         "capability_id": "slack.update_list_items",
@@ -3208,7 +3156,6 @@ CAPABILITIES = [
         },
         "required_scopes": [SCOPE_LISTS_WRITE],
         "scope_options": _SCOPE_OPTIONS,
-        "destructive": True,
     },
     {
         "capability_id": "slack.delete_list_item",
@@ -3270,7 +3217,6 @@ CAPABILITIES = [
         },
         "required_scopes": [SCOPE_LISTS_WRITE],
         "scope_options": _SCOPE_OPTIONS,
-        "destructive": True,
     },
     {
         "capability_id": "slack.remove_list_access",
@@ -3352,7 +3298,6 @@ CAPABILITIES = [
         },
         "required_scopes": [SCOPE_CONNECT_WRITE],
         "scope_options": _SCOPE_OPTIONS,
-        "destructive": True,
     },
     {
         "capability_id": "slack.accept_connect_invite",
@@ -3390,7 +3335,6 @@ CAPABILITIES = [
         },
         "required_scopes": [SCOPE_CONNECT_WRITE],
         "scope_options": _SCOPE_OPTIONS,
-        "destructive": True,
     },
     {
         "capability_id": "slack.approve_connect_invite",
@@ -3406,7 +3350,6 @@ CAPABILITIES = [
         },
         "required_scopes": [SCOPE_CONNECT_MANAGE],
         "scope_options": _SCOPE_OPTIONS,
-        "destructive": True,
     },
     {
         "capability_id": "slack.decline_connect_invite",
@@ -3464,7 +3407,6 @@ CAPABILITIES = [
         },
         "required_scopes": [SCOPE_CONNECT_MANAGE],
         "scope_options": _SCOPE_OPTIONS,
-        "destructive": True,
     },
     {
         "capability_id": "slack.list_connect_invite_requests",
@@ -3537,7 +3479,6 @@ CAPABILITIES = [
         },
         "required_scopes": [SCOPE_CONNECT_MANAGE],
         "scope_options": _SCOPE_OPTIONS,
-        "destructive": True,
     },
     {
         "capability_id": "slack.deny_connect_invite_request",
@@ -3575,7 +3516,6 @@ CAPABILITIES = [
         },
         "required_scopes": [],
         "scope_options": _SCOPE_OPTIONS,
-        "destructive": True,
     },
     {
         "capability_id": "slack.fail_workflow_step",
@@ -3594,7 +3534,6 @@ CAPABILITIES = [
         },
         "required_scopes": [],
         "scope_options": _SCOPE_OPTIONS,
-        "destructive": True,
     },
     {
         "capability_id": "slack.list_workflow_steps",
@@ -3631,7 +3570,6 @@ CAPABILITIES = [
         },
         "required_scopes": [],
         "scope_options": _SCOPE_OPTIONS,
-        "destructive": True,
     },
     {
         "capability_id": "slack.list_featured_workflows",
@@ -3666,7 +3604,6 @@ CAPABILITIES = [
         },
         "required_scopes": [SCOPE_BOOKMARKS_WRITE],
         "scope_options": _SCOPE_OPTIONS,
-        "destructive": True,
     },
     {
         "capability_id": "slack.remove_featured_workflows",
@@ -3686,7 +3623,6 @@ CAPABILITIES = [
         },
         "required_scopes": [SCOPE_BOOKMARKS_WRITE],
         "scope_options": _SCOPE_OPTIONS,
-        "destructive": True,
     },
     {
         "capability_id": "slack.set_featured_workflows",
@@ -3747,7 +3683,6 @@ CAPABILITIES = [
         },
         "required_scopes": [SCOPE_CHAT_WRITE],
         "scope_options": _SCOPE_OPTIONS,
-        "destructive": True,
     },
     {
         "capability_id": "slack.rename_agent_session",
@@ -3768,7 +3703,6 @@ CAPABILITIES = [
         },
         "required_scopes": [SCOPE_CHAT_WRITE],
         "scope_options": _SCOPE_OPTIONS,
-        "destructive": True,
     },
     {
         "capability_id": "slack.create_code_channel",
@@ -3805,7 +3739,6 @@ CAPABILITIES = [
         },
         "required_scopes": [SCOPE_CODE_CHANNELS_MANAGE],
         "scope_options": _SCOPE_OPTIONS,
-        "destructive": True,
     },
     {
         "capability_id": "slack.archive_code_channel",
@@ -3824,7 +3757,6 @@ CAPABILITIES = [
         },
         "required_scopes": [SCOPE_CODE_CHANNELS_MANAGE],
         "scope_options": _SCOPE_OPTIONS,
-        "destructive": True,
     },
     {
         "capability_id": "slack.get_code_channel_canvas",
@@ -3943,7 +3875,6 @@ CAPABILITIES = [
         },
         "required_scopes": [SCOPE_CODE_CHANNELS_MANAGE],
         "scope_options": _SCOPE_OPTIONS,
-        "destructive": True,
     },
     {
         "capability_id": "slack.remove_code_channel_view",
@@ -4024,7 +3955,6 @@ CAPABILITIES = [
         },
         "required_scopes": [SCOPE_CODE_CHANNELS_MANAGE],
         "scope_options": _SCOPE_OPTIONS,
-        "destructive": True,
     },
     {
         "capability_id": "slack.present_work_object_details",
@@ -4047,7 +3977,6 @@ CAPABILITIES = [
         },
         "required_scopes": [],
         "scope_options": _SCOPE_OPTIONS,
-        "destructive": True,
     },
     {
         "capability_id": "slack.present_work_object_comments",
@@ -4084,7 +4013,6 @@ CAPABILITIES = [
         },
         "required_scopes": [],
         "scope_options": _SCOPE_OPTIONS,
-        "destructive": True,
     },
     {
         "capability_id": "slack.acknowledge_work_object_comment",
@@ -4110,7 +4038,6 @@ CAPABILITIES = [
         },
         "required_scopes": [],
         "scope_options": _SCOPE_OPTIONS,
-        "destructive": True,
     },
     {
         "capability_id": "slack.search_workspace",
@@ -4298,3 +4225,8 @@ CAPABILITIES = [
         "scope_options": _SCOPE_OPTIONS,
     },
 ]
+
+from annotations import ANNOTATIONS
+from clawband_connector import annotations as _annotations
+
+CAPABILITIES = _annotations.apply(CAPABILITIES, ANNOTATIONS)
