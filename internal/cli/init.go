@@ -25,7 +25,7 @@ import (
 )
 
 func (a *App) initSat(ctx context.Context, args []string) (int, error) {
-	fs := a.flagSet("init", "<connector> [--name <name>] [--advanced] [--rebuild]")
+	fs := a.flagSet("init", "[<connector>] [--name <name>] [--advanced] [--rebuild]")
 	name := fs.String("name", "", "name of the new sat (default: the connector's name without connector-)")
 	advanced := fs.Bool("advanced", false, advancedUsage)
 	rebuild := fs.Bool("rebuild", false, "rebuild the sat-base and connector images even if they exist")
@@ -33,8 +33,8 @@ func (a *App) initSat(ctx context.Context, args []string) (int, error) {
 	if err != nil {
 		return 0, err
 	}
-	if len(pos) != 1 {
-		return 0, usageError(fs, "expected one connector, e.g. github")
+	if len(pos) > 1 {
+		return 0, usageError(fs, "expected one connector, e.g. github; run sat connectors to list them")
 	}
 	if a.Prompter == nil {
 		return 0, errNotTerminal
@@ -51,7 +51,12 @@ func (a *App) initSat(ctx context.Context, args []string) (int, error) {
 	if err != nil {
 		return 0, err
 	}
-	conn, err := findConnector(refs, pos[0])
+	var conn connectorRef
+	if len(pos) == 1 {
+		conn, err = findConnector(refs, pos[0])
+	} else {
+		conn, err = a.pickConnector(refs)
+	}
 	if err != nil {
 		return 0, err
 	}

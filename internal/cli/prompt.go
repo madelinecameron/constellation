@@ -56,6 +56,9 @@ func (p huhPrompter) Select(title, description string, options []choice, def str
 	if len(options) > 10 {
 		field.Height(12)
 	}
+	if len(options) > 20 {
+		field.Filtering(true)
+	}
 	return value, p.run(field)
 }
 
