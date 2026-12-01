@@ -3447,3 +3447,16 @@ def test_money_moving_capabilities_require_an_idempotency_key():
             assert not has_prop, c["capability_id"]
         if c["capability_id"] in payroll:
             assert "idempotency_key" in required, c["capability_id"]
+
+
+@pytest.mark.parametrize("capability", ["gusto.run_payroll", "gusto.cancel_payroll"])
+@pytest.mark.parametrize("confirm", [False, None])
+def test_payroll_mutations_require_confirm(capability, confirm):
+    session = fake_session([])
+    params = {"company_uuid": "co-1", "payroll_uuid": "pay-1"}
+    if confirm is not None:
+        params["confirm"] = confirm
+    with pytest.raises(ExecutionError) as exc:
+        _adapter_with(session).execute(capability, params, _credentials())
+    assert exc.value.code == BAD_REQUEST
+    assert session.request.call_count == 0

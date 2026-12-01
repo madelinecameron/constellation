@@ -4,7 +4,7 @@ Permissioning is keyed on ``company_uuid`` (operators may have multiple
 companies under one OAuth token) and ``employee_uuid``. Most response
 payloads are PII-heavy — names, addresses, emails, EINs, comp data.
 
-Destructive surface (gated on ``confirm=true`` via the SDK servicer):
+Destructive surface (the adapter refuses unless ``confirm`` is true):
     - ``gusto.run_payroll``      — calculates + submits a payroll (moves money)
     - ``gusto.cancel_payroll``   — cancels a submitted payroll (deadline-bounded)
 
