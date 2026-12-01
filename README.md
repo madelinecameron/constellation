@@ -1,158 +1,136 @@
 # Constellation
 
-Constellation runs MCP connectors in locked-down containers called **sats**.
-Each sat gives an agent a fixed set of tools on one service (GitHub, Gmail,
-Google Drive, …) and blocks everything else.
+**Let your AI assistant use GitHub, Gmail, your calendar and 130+ other services, while you decide exactly what it's allowed to do.**
 
-> Status: pre-alpha. The manifest format, lock format and package APIs will
-> change. The connectors are Clawband's as imported plus path injection
-> fixes; Clawband's own later connector fixes are not yet ported.
+Assistants like Claude Code connect to your accounts through *MCP servers*: plug-ins that give the assistant tools such as "list my issues" or "send an email". Most of them hand the assistant your full login and every tool the service has. Constellation does it differently. Each service runs in its own small, locked box called a **sat** (short for satellite), and the sat only lets through what you allowed.
 
-## How it works
+- **Pick what it can do.** Read only, read and write, or hand-pick tools. Anything you didn't pick is blocked.
+- **Fence it in.** Limit a sat to the accounts or repositories you choose, so "close an issue" can't reach the wrong repo.
+- **Approve the risky stuff.** Mark tools like "send email" to ask you in Claude Code before they run, every time.
+- **Keep your keys safe.** Sign-ins are saved in your system keychain, and each sat can only talk to its own service's servers.
 
-A sat is one container with two processes:
+## What you need
 
-- the **sat runtime**, which agents talk to over MCP, and
-- one **Python connector** that makes the real API calls.
+- **Docker**, installed and running. Docker Desktop is fine.
+- **Go 1.26 or newer** ([download](https://go.dev/dl/)). It's only used to build the `sat` command.
+- **Claude Code**, or any other app that supports MCP.
 
-A sat's `sat.yaml` says which connector it runs, which tools agents may call,
-which argument values are pinned, which credentials it needs and which hosts
-it may reach. The runtime blocks everything else. Tools marked
-`requireApproval` wait for you to approve each call in your MCP client.
-`sat.lock` pins `sat.yaml` and the connector's tool schemas, so a sat whose
-manifest or connector changed does not start.
-
-The runtime holds the credentials and runs the connector as a different
-user that cannot read them, and the connector can only reach the hosts in
-`sat.yaml`. An agent that has a shell and runs as you can still reach them;
-see [what this protects against](docs/credentials.md#what-this-protects-against).
-
-## Setup
-
-You need Go 1.26 and Docker. From the repository root:
+## Install
 
 ```sh
+git clone https://github.com/madelinecameron/constellation
+cd constellation
 make install
 ```
 
-This installs `sat` and `sat-runtime` into `~/go/bin` (set `BINDIR` to
-change it). Make sure that directory is on your `PATH`. `sat` remembers the
-checkout it was installed from and builds connector images from it when it
-needs them.
-
-## Run a sat
+This puts the `sat` command in `~/go/bin`. If your terminal then says `sat: command not found`, add that folder to your PATH:
 
 ```sh
-sat init github --name github-issues   # pick what the sat may do
-sat auth github-issues                 # create and paste a GitHub token
-sat up                                 # start every sat
-sat connect claude-code                # add them to Claude Code
+export PATH="$HOME/go/bin:$PATH"   # also add this line to ~/.zshrc or ~/.bashrc
 ```
 
-`sat init` builds the connector image the first time, asks which accounts
-and repositories to limit the sat to and what access it should have (read
-only, read and write, or picked tools), and writes `sat.yaml` and
-`sat.lock`. It needs an interactive terminal.
+Keep the folder you cloned. `sat` builds your sats from it.
 
-`sat auth` opens the page that creates the token, with its permissions
-filled in where the service allows it (GitHub and GitLab), asks for the
-token, checks it against the service and saves it in the system keychain
-(or a 0600 file when there is none). For OAuth services it runs
-the OAuth flow instead. The first time a provider needs an OAuth app,
-`sat auth` says where to create one and which redirect URI to register
-(`http://127.0.0.1:8976/callback`), then asks for its client ID and secret
-and keeps them for every later sat on that provider.
+## Your first sat: GitHub in four steps
 
-`sat up` starts every sat on `127.0.0.1`, from port 20000 up, each with its
-own bearer token, and prints their URLs. `sat connect claude-code` registers
-each one with Claude Code as `sat-<name>`; Claude Code gets the token by
-running `sat token <name>` when it connects, so the token is not stored in
-its config. For other MCP clients,
-`sat connect --json` prints the URLs and tokens as an `mcpServers` config.
+### 1. Create it
 
-`sat ls` shows every sat, whether its credentials are saved, whether it runs
-and its URL. `sat down` stops the sats.
+```sh
+sat init github --name github-issues
+```
 
-The [reference sats](sats) are ready-made sats. To use one, copy it into
-your sat home; its README says how.
+`sat` asks a few questions in your terminal: which GitHub accounts and repositories the sat may touch, and how much it may do (**read only**, **read and write**, or **let me pick**). The first run takes a little longer while it builds the sat.
 
-## Change a sat
+Not sure what's available? `sat connectors` lists every service and `sat connectors mail` searches them. Or run `sat init` on its own and pick from a list.
+
+### 2. Sign in
+
+```sh
+sat auth github-issues
+```
+
+For GitHub this opens the page that creates a token, with the right permissions already ticked. Create it, paste it back, and `sat` checks that it works before saving it.
+
+### 3. Start it
+
+```sh
+sat up
+```
+
+### 4. Add it to Claude Code
+
+```sh
+sat connect claude-code
+```
+
+Restart Claude Code (or run `/mcp`) and the tools appear under `sat-github-issues`. Try asking: *"What issues are open in my repo?"*
+
+Using a different app? `sat connect --json` prints the settings to paste into any MCP client.
+
+## Everyday use
+
+| You want to… | Run |
+| --- | --- |
+| See your sats and whether they're running | `sat ls` |
+| Start them | `sat up` |
+| Stop them | `sat down` |
+| Sign in again | `sat auth <name>` |
+| See exactly what a sat allows | `sat inspect <name>` |
+| Delete a sat and its saved sign-in | `sat rm <name>` |
+| Browse services | `sat connectors [search]` |
+
+Add `--help` to any command to see its options.
+
+## Changing what a sat can do
 
 ```sh
 sat edit github-issues
 sat up github-issues
 ```
 
-`sat edit` asks the same questions as `sat init`, starting from the current
-answers, shows anything that gives the sat more access (then asks before
-writing, defaulting to no), and rewrites
-`sat.yaml` and `sat.lock`. `sat up` restarts the sat with the change. Add
-`--advanced` to `sat init` or `sat edit` to also set each tool's effect,
-approval and argument pins, the credentials and the allowed hosts.
+`sat edit` asks the same questions again, starting from your current answers. If a change would give the sat more access, it says so and asks before saving, with "no" as the default.
 
-`sat inspect <name>` prints a sat's tools and the Cedar policy it compiles
-to. `sat rm <name>` stops a sat and deletes it and its credentials.
+Want finer control, such as approval on specific tools or limits on the values a tool accepts? Add `--advanced` to `sat init` or `sat edit`.
 
-## Where things live
+## Signing in with Google, Microsoft and others
 
-Everything `sat` writes is in the sat home: `$CONSTELLATION_HOME`, else
-`$XDG_CONFIG_HOME/constellation`, else `~/.config/constellation`.
+Some services, like Google Calendar and Gmail, don't take a pasted token. They need an **OAuth app**: a small registration in your own developer account that lets `sat` sign you in. You set one up once per provider, and every later sat reuses it. `sat auth` tells you where to go.
 
-| Path | Contents |
-| --- | --- |
-| `sats/<name>/sat.yaml`, `sat.lock` | The sat |
-| `credentials/<name>.ref` | The keychain entry or Vault field that holds its credentials |
-| `credentials/<name>.json` | Or the credentials themselves (mode 0600) |
-| `oauth-clients/<provider>.json` | The OAuth client `sat auth` asked for (mode 0600) |
-| `run/docker-compose.yaml`, `run/endpoints.json` | Written by `sat up` |
+For Google:
 
-## Credentials in Vault
+1. In the [Google Cloud console](https://console.cloud.google.com/apis/credentials), create an OAuth client ID of type **Desktop app**. Desktop apps don't need a redirect URL.
+2. Under **Audience**, add your Google account as a test user. Until you do, Google refuses the sign-in.
+3. Enable the API the sat uses, for example the Google Calendar API, in the same project.
+4. Paste the client ID and secret when `sat auth` asks.
 
-To keep a sat's credentials in HashiCorp Vault instead of a file:
+**Running `sat` on another machine over SSH?** Sign-in finishes by sending your browser to `http://127.0.0.1:8976`, which has to reach the machine running `sat auth`. Connect with `ssh -L 8976:127.0.0.1:8976 <host>` and run `sat auth` in that session.
 
-```sh
-sat auth github-issues --vault secret/team/app
-```
+## What Constellation protects against
 
-This saves them as JSON in the field `github_issues_credentials` of that KV
-v2 entry, using the `vault` CLI with your `VAULT_ADDR` and `VAULT_TOKEN`.
-From then on `sat up` reads them from Vault, and `sat auth github-issues`
-saves new ones there too; `sat auth github-issues --keychain` or `--file`
-moves them back. See
-[`docs/credentials.md`](docs/credentials.md).
+A sat stops your assistant from doing anything through that service that you didn't allow: calling tools you didn't pick, reaching outside the accounts you fenced it to, or skipping an approval. It also stops the sat from sending your data anywhere except the service itself.
 
-## Commands
+It doesn't sandbox the assistant. An assistant that can run commands in your terminal, as you, can still read what you can read, including your saved sign-ins. If that matters for your setup, limit what the assistant can run as well. [More detail](docs/credentials.md#what-this-protects-against).
 
-| Command | What it does |
-| --- | --- |
-| `sat connectors [search]` | List the connectors, or those matching a search |
-| `sat init [connector]` | Create a sat on a connector, asking which if none given |
-| `sat edit <name>` | Change a sat |
-| `sat auth <name>` | Get, check and save a sat's credentials |
-| `sat up [name...]` | Start every sat, or the named ones |
-| `sat down [name...]` | Stop every sat, or the named ones |
-| `sat ls` | List sats with their credentials, state and URL |
-| `sat connect claude-code [name...]` | Add running sats to Claude Code |
-| `sat connect --json [name...]` | Print an MCP config for other clients |
-| `sat inspect <name>` | Print a sat's tools and Cedar policy |
-| `sat rm <name>` | Delete a sat's credentials, then stop and delete the sat |
-| `sat version` | Print the version |
+## If something goes wrong
 
-Run `sat <command> --help` for flags.
+- **`sat: command not found`**: add `~/go/bin` to your PATH (see [Install](#install)).
+- **The browser says it can't connect after you approve a sign-in**: you're probably running `sat` on another machine. See the SSH tip above.
+- **Google says "access blocked" or "app not verified"**: add your account as a test user under **Audience**.
+- **"connector does not match sat.lock"**: the service's connector was updated since you set up the sat. Run `sat edit <name>` to review what changed, then `sat up <name>`.
+- **A sat won't start**: `sat up` prints its last log lines. They usually name the problem.
 
-## More docs
+## Going further
 
-- [`docs/quickstart.md`](docs/quickstart.md): the same steps, then calling
-  the sat with curl
-- [`docs/sat-command.md`](docs/sat-command.md): every command and flag
-- [`docs/runtime.md`](docs/runtime.md): the sat runtime and how it isolates
-  the connector
-- [`docs/approvals.md`](docs/approvals.md): approving tool calls
-- [`docs/credentials.md`](docs/credentials.md): where credentials are kept
-  and their format
-- [`docs/egress.md`](docs/egress.md): how outbound traffic is restricted
-- [`docs/development.md`](docs/development.md): building, testing and the
-  repository layout
+- [Ready-made sats](sats) you can copy and use
+- [Every command and option](docs/sat-command.md)
+- [Approving tool calls](docs/approvals.md)
+- [Where sign-ins are saved](docs/credentials.md), including HashiCorp Vault for teams
+- [How network access is limited](docs/egress.md)
+- [How a sat works inside](docs/runtime.md)
+- [Talking to a sat directly with curl](docs/quickstart.md)
+- [Building and contributing](docs/development.md)
+
+Your sats and settings live in `~/.config/constellation`.
 
 ## License
 
