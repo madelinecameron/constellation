@@ -8,7 +8,7 @@
 
 ## Summary
 
-Zapier's Natural Language Actions API as a Clawband connector. The user pre-exposes specific Zapier actions (Gmail "send email", Slack "post message", etc.) at https://nla.zapier.com/dev/actions/ and the connector lists those exposed actions, executes them with a natural-language `instructions` string (Zapier's own LLM fills the per-action params), and previews / inspects execution logs. Effectively this is a meta-connector — a single Zapier integration unlocks every Zapier-supported app the user opts in. The trade-off is loss of fine-grained per-call control: scopes, schemas, and rate limits live entirely on Zapier's side.
+Zapier's Natural Language Actions API as a Constellation connector. The user pre-exposes specific Zapier actions (Gmail "send email", Slack "post message", etc.) at https://nla.zapier.com/dev/actions/ and the connector lists those exposed actions, executes them with a natural-language `instructions` string (Zapier's own LLM fills the per-action params), and previews / inspects execution logs. Effectively this is a meta-connector — a single Zapier integration unlocks every Zapier-supported app the user opts in. The trade-off is loss of fine-grained per-call control: scopes, schemas, and rate limits live entirely on Zapier's side.
 
 > **Auth-flow note:** Although Zapier NLA does support an OAuth flow for multi-user platforms, this connector ships as `FlowAPIKey` per the current `providers.go` entry and the adapter's `X-API-Key` header. The OAuth path is captured under Open Questions.
 
@@ -84,7 +84,7 @@ Against the live service verify always fails with the 3xx error above.
 - **No rate-limit documentation.** Zapier NLA has no public rate limits; in practice the per-action upstream app's limits dominate (Gmail's send quota, Slack's chat.postMessage tier, etc.). Adapter should treat 429 from `/execute/` as `ErrRateLimited` and surface `Retry-After` when present.
 - **`next_cursor` is best-effort.** The `/exposed/` endpoint is documented as unpaginated (bounded by the user's manual selections), but the adapter passes `page_size`/`cursor` through and surfaces `next_cursor` if the response contains it. Don't rely on it.
 - **Execution logs.** Zapier retains execution logs for 30 days; `get_execution_log` will 404 after that. Surface as `ErrNotFound`.
-- **Per-action upstream credentials.** Each exposed action carries its own pre-bound credential (the user's Gmail account, Slack workspace, etc.) — none of which the connector sees. This is what makes NLA a "meta-connector": one Clawband integration, N upstream services.
+- **Per-action upstream credentials.** Each exposed action carries its own pre-bound credential (the user's Gmail account, Slack workspace, etc.) — none of which the connector sees. This is what makes NLA a "meta-connector": one Constellation integration, N upstream services.
 - **Cost model.** Zapier counts each successful execution as one "task" against the user's Zapier plan quota (the free Zapier plan caps at 100 tasks/month). Surface as a setup-time warning; the connector cannot see remaining quota.
 
 ## Open questions

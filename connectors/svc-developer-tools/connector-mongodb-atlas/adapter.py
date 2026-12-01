@@ -111,7 +111,7 @@ from urllib.parse import quote
 
 from requests.auth import HTTPDigestAuth
 
-from clawband_connector import (
+from constellation_connector import (
     BAD_REQUEST,
     UPSTREAM_ERROR,
     ExecutionError,

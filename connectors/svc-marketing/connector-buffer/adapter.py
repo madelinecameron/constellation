@@ -64,7 +64,7 @@ Capability map (see ``capabilities.py``):
 import uuid
 from typing import Any, Optional
 
-from clawband_connector import (
+from constellation_connector import (
     BAD_REQUEST,
     ExecutionError,
     HTTPClient,

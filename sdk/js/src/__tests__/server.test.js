@@ -6,7 +6,7 @@ const {
     capabilitiesResponseToJson,
 } = require('../server');
 const { ExecutionError, ErrorCodes } = require('../errors');
-const messages = require('../generated/clawband/connector/v1/connector_pb');
+const messages = require('../generated/constellation/connector/v1/connector_pb');
 
 describe('toProtoCapabilities', () => {
     it('converts plain objects to proto messages', () => {

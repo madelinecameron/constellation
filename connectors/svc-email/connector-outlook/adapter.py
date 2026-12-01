@@ -61,7 +61,7 @@ Capability map:
     outlook.*_note_attachment(s)       -> GET/POST/DELETE /me/notes/{id}/attachments[/{aid}]
 
 Notes:
-    - Uses ``GraphClient`` from ``clawband_connector.microsoft_graph`` so the
+    - Uses ``GraphClient`` from ``constellation_connector.microsoft_graph`` so the
       ``Prefer: IdType="ImmutableId"`` header is set automatically; otherwise IDs
       rotate on move/copy and break sync state.
     - Token refresh is handled by ``OAuth2Client`` inside GraphClient; expects
@@ -76,13 +76,13 @@ import re
 from typing import Any, Optional
 from urllib.parse import quote, unquote, urlsplit
 
-from clawband_connector import (
+from constellation_connector import (
     BAD_REQUEST,
     INVALID_TOKEN,
     ExecutionError,
     probe_verify,
 )
-from clawband_connector.microsoft_graph import (
+from constellation_connector.microsoft_graph import (
     GRAPH_BASE,
     TENANT_COMMON,
     graph_client_from_credentials,

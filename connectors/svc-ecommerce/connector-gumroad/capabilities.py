@@ -1878,7 +1878,7 @@ CAPABILITIES = [
                 "resource_name": {**_resource_name_prop(), "default": "sale"},
                 "current_oauth_application_only": {
                     "type": "boolean",
-                    "description": "Only subscriptions created by this ClawBand connection.",
+                    "description": "Only subscriptions created by this Constellation connection.",
                 },
             },
         },
@@ -1935,6 +1935,6 @@ CAPABILITIES = [
 ]
 
 from annotations import ANNOTATIONS
-from clawband_connector import annotations as _annotations
+from constellation_connector import annotations as _annotations
 
 CAPABILITIES = _annotations.apply(CAPABILITIES, ANNOTATIONS)

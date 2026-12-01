@@ -8,7 +8,7 @@ Google's OAuth server accepts for a generic GCP integration — cloud-platform
 because the surface area would explode and the user can't reason about it.
 """
 
-from clawband_connector import annotations as _annotations
+from constellation_connector import annotations as _annotations
 
 from annotations import ANNOTATIONS
 
@@ -5576,7 +5576,7 @@ CAPABILITIES = [
                 },
                 "origin": {
                     "type": "string",
-                    "description": "Who placed the lien; clawband when left out",
+                    "description": "Who placed the lien; constellation when left out",
                 },
                 "restrictions": {
                     "type": "array",

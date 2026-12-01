@@ -462,7 +462,7 @@ _WORK_OBJECT_ANSWER = {
 _SCOPE_OPTIONS = [
     {
         "scope": SCOPE_CHAT_WRITE,
-        "label": "Send messages as the Clawband app",
+        "label": "Send messages as the Constellation app",
         "capabilities": [
             "slack.send_message",
             "slack.update_message",
@@ -4227,6 +4227,6 @@ CAPABILITIES = [
 ]
 
 from annotations import ANNOTATIONS
-from clawband_connector import annotations as _annotations
+from constellation_connector import annotations as _annotations
 
 CAPABILITIES = _annotations.apply(CAPABILITIES, ANNOTATIONS)

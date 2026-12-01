@@ -19,9 +19,9 @@ import (
 const _ = grpc.SupportPackageIsVersion9
 
 const (
-	ConnectorService_GetCapabilities_FullMethodName = "/clawband.connector.v1.ConnectorService/GetCapabilities"
-	ConnectorService_Execute_FullMethodName         = "/clawband.connector.v1.ConnectorService/Execute"
-	ConnectorService_Verify_FullMethodName          = "/clawband.connector.v1.ConnectorService/Verify"
+	ConnectorService_GetCapabilities_FullMethodName = "/constellation.connector.v1.ConnectorService/GetCapabilities"
+	ConnectorService_Execute_FullMethodName         = "/constellation.connector.v1.ConnectorService/Execute"
+	ConnectorService_Verify_FullMethodName          = "/constellation.connector.v1.ConnectorService/Verify"
 )
 
 // ConnectorServiceClient is the client API for ConnectorService service.
@@ -184,7 +184,7 @@ func _ConnectorService_Verify_Handler(srv interface{}, ctx context.Context, dec 
 // It's only intended for direct use with grpc.RegisterService,
 // and not to be introspected or modified (even as a copy)
 var ConnectorService_ServiceDesc = grpc.ServiceDesc{
-	ServiceName: "clawband.connector.v1.ConnectorService",
+	ServiceName: "constellation.connector.v1.ConnectorService",
 	HandlerType: (*ConnectorServiceServer)(nil),
 	Methods: []grpc.MethodDesc{
 		{

@@ -1,13 +1,13 @@
 """Tests for the LastPass Enterprise Admin API adapter."""
 
 import pytest
-from clawband_connector import (
+from constellation_connector import (
     BAD_REQUEST,
     ExecutionError,
     INVALID_TOKEN,
     UPSTREAM_ERROR,
 )
-from clawband_connector.testing import FakeResponse, fake_session
+from constellation_connector.testing import FakeResponse, fake_session
 
 from adapter import API_URL, LastPassAdapter, _LastPassHTTPClient
 from capabilities import CAPABILITIES
@@ -732,7 +732,7 @@ class TestErrorHandling:
         with pytest.raises(ExecutionError) as exc:
             adapter.execute("lastpass.get_users", {}, CREDS)
         # HTTPClient retries 429 then raises RATE_LIMITED
-        from clawband_connector import RATE_LIMITED
+        from constellation_connector import RATE_LIMITED
 
         assert exc.value.code == RATE_LIMITED
 

@@ -423,7 +423,7 @@ parameter lists are in `connector-shopify/SCHEMA.md`.
 
 ### Metafields
 
-Every owner resource has the same six capabilities. The scope is the owner's own read or write scope; shop metafields use the ClawBand `shop_settings` and `shop_admin` scopes.
+Every owner resource has the same six capabilities. The scope is the owner's own read or write scope; shop metafields use the Constellation `shop_settings` and `shop_admin` scopes.
 
 
 | Capability | HTTP | Scope | Destructive |
@@ -840,7 +840,7 @@ These go to `POST /admin/api/2026-10/graphql.json` with a fixed document per cap
 
 API-key shape — scopes are set when the user installs the custom app, not via OAuth. The Connect modal should help-text the minimum required scope set per capability.
 
-`shop_settings` and `shop_admin` are ClawBand scopes, not Shopify ones. Shopify needs no access scope for store settings, webhooks, events, shop metafields, or bulk operation status, so these two options exist only so a grant can include or leave out those calls. Webhook topics still need the Shopify scope of the resource they report on.
+`shop_settings` and `shop_admin` are Constellation scopes, not Shopify ones. Shopify needs no access scope for store settings, webhooks, events, shop metafields, or bulk operation status, so these two options exist only so a grant can include or leave out those calls. Webhook topics still need the Shopify scope of the resource they report on.
 
 ## Verify method
 

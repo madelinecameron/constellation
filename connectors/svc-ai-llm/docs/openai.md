@@ -7,7 +7,7 @@
 
 ## Summary
 
-OpenAI Platform API as a Clawband connector. Covers the Responses and Conversations APIs, chat completions (including stored completions), legacy completions, embeddings, image generation, text-to-speech, transcription, the (free) moderation endpoint, file CRUD and multipart uploads, batches, vector stores, fine-tuning, evals, code interpreter containers, skills, ChatKit threads, webhook endpoints, custom voices, the Decisions API, content provenance checks, safety cases and alerts, credential vaults, and the Agents API (agents, sessions, environments, templates, automations). There are no OAuth scopes — an `sk-...` key holder can hit every endpoint their plan enables, so cost containment lives at the permissioning layer (model allowlist, `max_tokens` ceiling, image/speech/file scopes default-deny).
+OpenAI Platform API as a Constellation connector. Covers the Responses and Conversations APIs, chat completions (including stored completions), legacy completions, embeddings, image generation, text-to-speech, transcription, the (free) moderation endpoint, file CRUD and multipart uploads, batches, vector stores, fine-tuning, evals, code interpreter containers, skills, ChatKit threads, webhook endpoints, custom voices, the Decisions API, content provenance checks, safety cases and alerts, credential vaults, and the Agents API (agents, sessions, environments, templates, automations). There are no OAuth scopes — an `sk-...` key holder can hit every endpoint their plan enables, so cost containment lives at the permissioning layer (model allowlist, `max_tokens` ceiling, image/speech/file scopes default-deny).
 
 ## Provider config
 

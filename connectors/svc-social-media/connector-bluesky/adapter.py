@@ -28,7 +28,7 @@ import time
 from typing import Any, Optional
 from urllib.parse import urlparse
 
-from clawband_connector import (
+from constellation_connector import (
     BAD_REQUEST,
     INVALID_TOKEN,
     NOT_FOUND,

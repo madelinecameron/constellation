@@ -12,14 +12,14 @@ import hashlib
 import json
 
 import pytest
-from clawband_connector import (
+from constellation_connector import (
     BAD_REQUEST,
     ExecutionError,
     INVALID_TOKEN,
     NOT_FOUND,
     RATE_LIMITED,
 )
-from clawband_connector.testing import FakeResponse, fake_session
+from constellation_connector.testing import FakeResponse, fake_session
 
 from adapter import AUTHORIZE_URL, BackblazeB2Adapter
 

@@ -11,7 +11,7 @@ import (
 	"testing"
 	"time"
 
-	"github.com/clawband/connector-wrappers/golang/printcaps"
+	"github.com/madelinecameron/constellation/sdk/go/src/printcaps"
 	"google.golang.org/protobuf/encoding/protojson"
 	"google.golang.org/protobuf/proto"
 	"google.golang.org/protobuf/reflect/protodesc"
@@ -20,7 +20,7 @@ import (
 	"google.golang.org/protobuf/types/dynamicpb"
 )
 
-// responseDescriptor mirrors clawband.connector.v1.GetCapabilitiesResponse so
+// responseDescriptor mirrors constellation.connector.v1.GetCapabilitiesResponse so
 // the tests exercise the real message shape without depending on the
 // generated proto module.
 var responseDescriptor = func() protoreflect.MessageDescriptor {
@@ -38,14 +38,14 @@ var responseDescriptor = func() protoreflect.MessageDescriptor {
 		return f
 	}
 	fd, err := protodesc.NewFile(&descriptorpb.FileDescriptorProto{
-		Name:    proto.String("clawband/connector/v1/connector_test.proto"),
-		Package: proto.String("clawband.connector.v1"),
+		Name:    proto.String("constellation/connector/v1/connector_test.proto"),
+		Package: proto.String("constellation.connector.v1"),
 		Syntax:  proto.String("proto3"),
 		MessageType: []*descriptorpb.DescriptorProto{
 			{
 				Name: proto.String("GetCapabilitiesResponse"),
 				Field: []*descriptorpb.FieldDescriptorProto{
-					field("capabilities", 1, repeated, msg, ".clawband.connector.v1.CapabilityDeclaration"),
+					field("capabilities", 1, repeated, msg, ".constellation.connector.v1.CapabilityDeclaration"),
 				},
 			},
 			{
@@ -57,7 +57,7 @@ var responseDescriptor = func() protoreflect.MessageDescriptor {
 					field("parameter_schema_json", 4, optional, str, ""),
 					field("timeout_override_ms", 6, optional, i32, ""),
 					field("required_scopes", 7, repeated, str, ""),
-					field("scope_options", 8, repeated, msg, ".clawband.connector.v1.ScopeOption"),
+					field("scope_options", 8, repeated, msg, ".constellation.connector.v1.ScopeOption"),
 				},
 			},
 			{

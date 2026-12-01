@@ -1,8 +1,8 @@
 # connector-golang
 
-Go SDK of shared helper packages for building ClawBand provider connectors.
+Go SDK of shared helper packages for building Constellation provider connectors.
 Each package under `src/` is its own Go module
-(`github.com/clawband/connector-wrappers/golang/<package>`).
+(`github.com/madelinecameron/constellation/sdk/go/src/<package>`).
 
 | Package | Purpose |
 | --- | --- |
@@ -34,7 +34,7 @@ To adopt it, add one line at the top of `main`, passing the same
 `GetCapabilities` method the gRPC server serves:
 
 ```go
-import "github.com/clawband/connector-wrappers/golang/printcaps"
+import "github.com/madelinecameron/constellation/sdk/go/src/printcaps"
 
 func main() {
 	srv := &server{adapter: acme.New()}
@@ -60,5 +60,5 @@ Requirements for the connector:
 Install it with:
 
 ```sh
-go get github.com/clawband/connector-wrappers/golang/printcaps
+go get github.com/madelinecameron/constellation/sdk/go/src/printcaps
 ```

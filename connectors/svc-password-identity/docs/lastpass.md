@@ -70,7 +70,7 @@ Single bucket — admin-equivalent. The hash carries full authority; there is no
 |---|---|---|
 | `admin` | all of the above | yes |
 
-The capability-level deny-by-default flag is the only meaningful gate inside ClawBand. Reserve grants for trusted operator roles; consider per-capability allowlists for the highest-risk operations (`delete_user`, `reset_password`, `disable_mfa`, `add_user_to_group`, `update_user_email`, `disable_user`). `update_user_email` combined with `reset_password` redirects the reset email to an address the caller controls, which is an account-takeover path.
+The capability-level deny-by-default flag is the only meaningful gate inside Constellation. Reserve grants for trusted operator roles; consider per-capability allowlists for the highest-risk operations (`delete_user`, `reset_password`, `disable_mfa`, `add_user_to_group`, `update_user_email`, `disable_user`). `update_user_email` combined with `reset_password` redirects the reset email to an address the caller controls, which is an account-takeover path.
 
 ## Verify method
 

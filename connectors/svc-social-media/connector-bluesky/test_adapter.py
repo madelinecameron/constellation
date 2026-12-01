@@ -1,15 +1,15 @@
-"""Tests for BlueskyAdapter — HTTP mocks via clawband_connector.testing."""
+"""Tests for BlueskyAdapter — HTTP mocks via constellation_connector.testing."""
 
 import base64
 
 import pytest
-from clawband_connector import (
+from constellation_connector import (
     BAD_REQUEST,
     INVALID_TOKEN,
     ExecutionError,
     HTTPClient,
 )
-from clawband_connector.testing import FakeResponse, fake_session
+from constellation_connector.testing import FakeResponse, fake_session
 
 from adapter import BlueskyAdapter, _parse_at_uri, _parse_facets
 
@@ -315,7 +315,7 @@ class TestReads:
         adapter = _adapter_with(session)
         _seed_session(adapter)
 
-        result = adapter.execute("bluesky.search_posts", {"q": "clawband"}, CREDS)
+        result = adapter.execute("bluesky.search_posts", {"q": "constellation"}, CREDS)
 
         assert result["cursor"] == "next-cursor"
         assert len(result["posts"]) == 1
@@ -765,7 +765,7 @@ class TestHelpers:
             _parse_at_uri("https://example.com")
 
     def test_parse_facets_link_and_tag(self):
-        text = "hello https://example.com #clawband"
+        text = "hello https://example.com #constellation"
         facets = _parse_facets(text)
         # one link + one tag
         kinds = sorted(f["features"][0]["$type"] for f in facets)
@@ -2004,7 +2004,7 @@ class TestCapabilityDeclarations:
 
     def test_enum_from_targets_exist(self):
         from capabilities import CAPABILITIES
-        from clawband_connector.servicer import _validate_enum_from_references
+        from constellation_connector.servicer import _validate_enum_from_references
 
         _validate_enum_from_references(CAPABILITIES)
 

@@ -2,7 +2,7 @@
 
 from typing import Any, Optional
 
-from clawband_connector.google import (
+from constellation_connector.google import (
     SCOPE_DRIVE,
     SCOPE_DRIVE_FILE,
     SCOPE_DRIVE_READONLY,
@@ -1292,6 +1292,6 @@ CAPABILITIES = [
 ]
 
 from annotations import ANNOTATIONS
-from clawband_connector import annotations as _annotations
+from constellation_connector import annotations as _annotations
 
 CAPABILITIES = _annotations.apply(CAPABILITIES, ANNOTATIONS)

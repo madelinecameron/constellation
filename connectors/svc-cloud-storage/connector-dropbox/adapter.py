@@ -6,7 +6,7 @@ import json
 from typing import Optional
 
 import requests
-from clawband_connector import (
+from constellation_connector import (
     BAD_REQUEST,
     HTTPClient,
     NOT_FOUND,

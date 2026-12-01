@@ -1,6 +1,6 @@
 """LastPass Enterprise Admin API capability declarations.
 
-These are plain dicts — the clawband_connector package converts them to proto
+These are plain dicts — the constellation_connector package converts them to proto
 messages internally. LastPass uses API key auth (provisioning hash), not OAuth.
 """
 
@@ -399,6 +399,6 @@ CAPABILITIES = [
 ]
 
 from annotations import ANNOTATIONS
-from clawband_connector import annotations as _annotations
+from constellation_connector import annotations as _annotations
 
 CAPABILITIES = _annotations.apply(CAPABILITIES, ANNOTATIONS)

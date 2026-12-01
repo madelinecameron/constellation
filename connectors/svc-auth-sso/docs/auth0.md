@@ -27,7 +27,7 @@ Manage an Auth0 tenant via the Management API v2: users and their MFA, sessions 
 
 ## Auth setup (operator notes)
 
-Auth0 Management API access uses the OAuth 2.0 Client Credentials grant against the *tenant's own* `/oauth/token` endpoint. There is no platform-level Auth0 application in ClawBand's Auth0 — credentials are wholly tenant-owned.
+Auth0 Management API access uses the OAuth 2.0 Client Credentials grant against the *tenant's own* `/oauth/token` endpoint. There is no platform-level Auth0 application in Constellation's Auth0 — credentials are wholly tenant-owned.
 
 User steps:
 
@@ -499,7 +499,7 @@ Common parameters: `page` (zero-based), `per_page` (1–100, Auth0's hard cap), 
 
 ## Scope options
 
-`FlowAPIKey` — Auth0 grants permissions to the M2M app, not per-token. The two ClawBand scopes are a deny-by-default layer on top:
+`FlowAPIKey` — Auth0 grants permissions to the M2M app, not per-token. The two Constellation scopes are a deny-by-default layer on top:
 
 | Scope | Capabilities | Default | Auth0 M2M permissions implied |
 |---|---|---|---|

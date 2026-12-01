@@ -4,7 +4,7 @@ import time
 from datetime import datetime, timedelta, timezone
 
 import pytest
-from clawband_connector import (
+from constellation_connector import (
     BAD_REQUEST,
     ExecutionError,
     HTTPClient,
@@ -12,8 +12,8 @@ from clawband_connector import (
     OAuth2Client,
     OAuth2Token,
 )
-from clawband_connector.microsoft_graph import GRAPH_BASE, GraphClient
-from clawband_connector.testing import FakeResponse, fake_session, load_fixture
+from constellation_connector.microsoft_graph import GRAPH_BASE, GraphClient
+from constellation_connector.testing import FakeResponse, fake_session, load_fixture
 
 from adapter import OutlookContactsAdapter
 
@@ -696,7 +696,7 @@ class TestCapabilityCatalog:
 
     def test_enum_from_targets_exist(self):
         from capabilities import CAPABILITIES
-        from clawband_connector.servicer import _validate_enum_from_references
+        from constellation_connector.servicer import _validate_enum_from_references
 
         _validate_enum_from_references(CAPABILITIES)
 

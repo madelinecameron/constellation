@@ -32,7 +32,7 @@ Manage the seller's eBay business: search and browse the catalog, inspect invent
 
 1. Sign in at https://developer.ebay.com → **My Account → Application Keysets**.
 2. Create a **Production** keyset (do not use Sandbox keys with the production URLs above; they're separate environments).
-3. Set the OAuth **redirect URI** (eBay calls this "Auth Accepted URL") to `https://<clawband-host>/v1/integrations/ebay/connect/callback`. The redirect URI must be HTTPS and must be added on the keyset's **User Tokens** page or eBay refuses the consent screen.
+3. Set the OAuth **redirect URI** (eBay calls this "Auth Accepted URL") to `https://<constellation-host>/v1/integrations/ebay/connect/callback`. The redirect URI must be HTTPS and must be added on the keyset's **User Tokens** page or eBay refuses the consent screen.
 4. Populate `EBAY_CLIENT_ID` and `EBAY_CLIENT_SECRET` from the keyset.
 5. **Scope grants are per-API-area.** eBay's scopes are long URI strings like `https://api.ebay.com/oauth/api_scope/sell.inventory`. The operator (during the consent flow) sees each requested scope. Request only what the agent will use; eBay rejects calls outside the granted set with `1001 invalid_token` (mappable to `ErrBadRequest`).
 6. **Sandbox vs production.** They share nothing — different users, different listings, different keys. Don't try to test against production. If sandbox is needed, ship a separate `ebay_sandbox` provider with `AuthorizeURL=https://auth.sandbox.ebay.com/oauth2/authorize` and `TokenURL=https://api.sandbox.ebay.com/identity/v1/oauth2/token`.

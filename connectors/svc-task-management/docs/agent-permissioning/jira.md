@@ -238,5 +238,5 @@ Source for the `issue_type` binding.
   the dict shape is undocumented but supported.
 - **Two auth modes; one has no scopes** — OAuth 2.0 has coarse
   `read:jira-work` / `write:jira-work` scopes; API-token + email has none.
-  All meaningful gating must happen at the ClawBand capability +
+  All meaningful gating must happen at the Constellation capability +
   parameter-allowlist layer.

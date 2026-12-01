@@ -4,7 +4,7 @@ GitHub uses OAuth 2.0 — ``required_scopes`` map to GitHub's classic OAuth
 scope strings and are surfaced verbatim in the authorize URL.
 """
 
-from clawband_connector import annotations as _annotations
+from constellation_connector import annotations as _annotations
 
 from annotations import ANNOTATIONS
 

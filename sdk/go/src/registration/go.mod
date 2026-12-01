@@ -1,9 +1,9 @@
-module github.com/clawband/connector-wrappers/golang/registration
+module github.com/madelinecameron/constellation/sdk/go/src/registration
 
 go 1.24.0
 
 require (
-	github.com/clawband/proto v0.0.0
+	github.com/constellation/proto v0.0.0
 	google.golang.org/grpc v1.72.1
 )
 
@@ -15,4 +15,4 @@ require (
 	google.golang.org/protobuf v1.36.6 // indirect
 )
 
-replace github.com/clawband/proto => ../../../../gen/go
+replace github.com/constellation/proto => ../../../../gen/go

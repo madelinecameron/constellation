@@ -3,14 +3,14 @@ from unittest.mock import MagicMock, patch
 
 import pytest
 
-from clawband_connector import (
+from constellation_connector import (
     ExecutionError,
     HTTPClient,
     INVALID_TOKEN,
     OAuth2Client,
     OAuth2Token,
 )
-from clawband_connector.microsoft_graph import (
+from constellation_connector.microsoft_graph import (
     GRAPH_BASE,
     GraphClient,
     SCOPE_DEFAULT,
@@ -20,7 +20,7 @@ from clawband_connector.microsoft_graph import (
     graph_client_from_credentials,
     token_endpoint,
 )
-from clawband_connector.testing import FakeResponse, fake_session
+from constellation_connector.testing import FakeResponse, fake_session
 
 
 def _graph_client(session, token_value="abc", **kw):
@@ -47,7 +47,7 @@ class TestEndpoints:
 
 
 class TestClientCredentialsToken:
-    @patch("clawband_connector.microsoft_graph.requests.post")
+    @patch("constellation_connector.microsoft_graph.requests.post")
     def test_success(self, mock_post):
         mock_post.return_value = MagicMock(
             status_code=200,
@@ -64,7 +64,7 @@ class TestClientCredentialsToken:
         assert sent["grant_type"] == "client_credentials"
         assert sent["scope"] == SCOPE_DEFAULT
 
-    @patch("clawband_connector.microsoft_graph.requests.post")
+    @patch("constellation_connector.microsoft_graph.requests.post")
     def test_failure_raises_invalid_token(self, mock_post):
         mock_post.return_value = MagicMock(status_code=401, text="bad creds")
         with pytest.raises(ExecutionError) as exc:

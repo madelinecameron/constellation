@@ -11,7 +11,7 @@ import re
 from datetime import datetime, timezone
 from typing import Any
 
-from clawband_connector import (
+from constellation_connector import (
     BAD_REQUEST,
     ExecutionError,
     HTTPClient,
@@ -20,7 +20,7 @@ from clawband_connector import (
 )
 
 API_BASE = "https://www.rescuetime.com/anapi"
-SOURCE_NAME = "clawband"
+SOURCE_NAME = "constellation"
 
 _LOCAL_DATETIME_RE = re.compile(
     r"^(\d{4}-\d{2}-\d{2})[T ](\d{2}:\d{2})(:\d{2})?(\.\d+)?(Z|[+-]\d{2}:?\d{2})?$"

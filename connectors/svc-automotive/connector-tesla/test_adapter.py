@@ -3,14 +3,14 @@
 import base64
 
 import pytest
-from clawband_connector import (
+from constellation_connector import (
     BAD_REQUEST,
     ExecutionError,
     HTTPClient,
     INVALID_TOKEN,
     NOT_FOUND,
 )
-from clawband_connector.testing import FakeResponse, fake_session
+from constellation_connector.testing import FakeResponse, fake_session
 
 from adapter import DEFAULT_FLEET_API_BASE, TeslaAdapter
 from capabilities import CAPABILITIES

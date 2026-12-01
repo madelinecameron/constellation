@@ -12,7 +12,7 @@ from unittest.mock import create_autospec
 
 import httpx
 import pytest
-from clawband_connector import (
+from constellation_connector import (
     BAD_REQUEST,
     INVALID_TOKEN,
     NOT_FOUND,

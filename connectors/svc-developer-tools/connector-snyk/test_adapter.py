@@ -5,7 +5,7 @@ from unittest.mock import patch
 
 from adapter import SnykAdapter, REST_VERSION
 from capabilities import CAPABILITIES
-from clawband_connector import (
+from constellation_connector import (
     BAD_REQUEST,
     ExecutionError,
     INVALID_TOKEN,
@@ -3614,7 +3614,7 @@ class TestCoverageIsComplete:
 
     def test_enum_sources_resolve(self):
         from capabilities import CAPABILITIES
-        from clawband_connector.servicer import _validate_enum_from_references
+        from constellation_connector.servicer import _validate_enum_from_references
 
         _validate_enum_from_references(CAPABILITIES)
 

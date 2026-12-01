@@ -7,14 +7,14 @@ components, packages, SDK generation, the Private API Network, Context Graph,
 search, and analytics.
 Auth: API key (PMAK-...) sent as ``X-Api-Key`` header.
 
-Spec: clawband/specs/connectors/postman.md
+Spec: constellation/specs/connectors/postman.md
 """
 
 from typing import Optional
 from urllib.parse import quote
 
 import requests
-from clawband_connector import (
+from constellation_connector import (
     BAD_REQUEST,
     ExecutionError,
     HTTPClient,

@@ -1,14 +1,14 @@
 """Tests for the 1Password Connect adapter."""
 
 import pytest
-from clawband_connector import (
+from constellation_connector import (
     BAD_REQUEST,
     INVALID_TOKEN,
     NOT_FOUND,
     ExecutionError,
     HTTPClient,
 )
-from clawband_connector.testing import FakeResponse, fake_session
+from constellation_connector.testing import FakeResponse, fake_session
 
 from adapter import MAX_FILE_CONTENT_BYTES, OnePasswordAdapter
 from capabilities import CAPABILITIES
@@ -133,7 +133,7 @@ class TestActivity:
                 "id": "act1",
                 "account": "acc1",
                 "jti": "tok1",
-                "userAgent": "clawband",
+                "userAgent": "constellation",
                 "requestIp": "10.0.0.5",
             },
             "resource": {

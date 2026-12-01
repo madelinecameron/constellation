@@ -1,6 +1,6 @@
 """Google Docs capability declarations."""
 
-from clawband_connector.google import SCOPE_DOCUMENTS, SCOPE_DOCUMENTS_READONLY
+from constellation_connector.google import SCOPE_DOCUMENTS, SCOPE_DOCUMENTS_READONLY
 
 _READ = [SCOPE_DOCUMENTS_READONLY]
 _RW = [SCOPE_DOCUMENTS]
@@ -1135,6 +1135,6 @@ _SCOPE_OPTIONS[0]["capabilities"] += [c["capability_id"] for c in _READ_CAPABILI
 _SCOPE_OPTIONS[1]["capabilities"] += [c["capability_id"] for c in _WRITE_CAPABILITIES]
 
 from annotations import ANNOTATIONS
-from clawband_connector import annotations as _annotations
+from constellation_connector import annotations as _annotations
 
 CAPABILITIES = _annotations.apply(CAPABILITIES, ANNOTATIONS)

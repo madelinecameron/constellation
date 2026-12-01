@@ -35,11 +35,11 @@ Read and act on a Zendesk Support workspace: list/search tickets, read comment t
 
 ## Auth setup (operator notes)
 
-Zendesk's OAuth endpoints are per-subdomain (`https://{subdomain}.zendesk.com/oauth/...`). Clawband's `OAuthFields` mechanism collects the user's subdomain in the Connect modal before redirect, then substitutes it into `AuthorizeURL` and `TokenURL`. The same value is stored alongside the encrypted credentials so token refresh can rebuild the substituted URL without re-prompting.
+Zendesk's OAuth endpoints are per-subdomain (`https://{subdomain}.zendesk.com/oauth/...`). Constellation's `OAuthFields` mechanism collects the user's subdomain in the Connect modal before redirect, then substitutes it into `AuthorizeURL` and `TokenURL`. The same value is stored alongside the encrypted credentials so token refresh can rebuild the substituted URL without re-prompting.
 
 Operator setup (one-time, per Zendesk install):
 1. In your Zendesk admin: **Admin Center → Apps and integrations → APIs → Zendesk API → OAuth Clients**.
-2. Create a global OAuth client. Set the redirect URI to `https://<clawband-backend>/v1/integrations/zendesk/connect/callback`.
+2. Create a global OAuth client. Set the redirect URI to `https://<constellation-backend>/v1/integrations/zendesk/connect/callback`.
 3. Copy the client unique identifier and secret into `ZENDESK_CLIENT_ID` / `ZENDESK_CLIENT_SECRET` on the backend.
 
 User flow:

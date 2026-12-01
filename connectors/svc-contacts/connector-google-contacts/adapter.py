@@ -34,13 +34,13 @@ import os
 import re
 from typing import Any, Optional
 
-from clawband_connector import (
+from constellation_connector import (
     BAD_REQUEST,
     ExecutionError,
     HTTPClient,
     probe_verify,
 )
-from clawband_connector.google import build_oauth_client
+from constellation_connector.google import build_oauth_client
 
 PEOPLE_BASE = "https://people.googleapis.com/v1"
 

@@ -1,6 +1,6 @@
 """Mailchimp Marketing API connector entry point."""
 
-from clawband_connector import serve
+from constellation_connector import serve
 from adapter import MailchimpAdapter
 from annotations import SCOPE_ROLES
 from capabilities import CAPABILITIES

@@ -1,7 +1,7 @@
 """Tests for the PrintNode adapter."""
 
 import pytest
-from clawband_connector import (
+from constellation_connector import (
     BAD_REQUEST,
     ExecutionError,
     HTTPClient,
@@ -9,7 +9,7 @@ from clawband_connector import (
     NOT_FOUND,
     RATE_LIMITED,
 )
-from clawband_connector.testing import FakeResponse, fake_session
+from constellation_connector.testing import FakeResponse, fake_session
 
 from adapter import API_BASE, PrintNodeAdapter
 
@@ -350,7 +350,7 @@ class TestPrintJobs:
         assert body["qty"] == 2
         assert body["expireAfter"] == 600
         assert body["options"] == {"paper": "4x6"}
-        assert body["source"] == "clawband"
+        assert body["source"] == "constellation"
 
     def test_cancel(self):
         session = fake_session([FakeResponse(200, json_body=[12345])])

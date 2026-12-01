@@ -1,6 +1,6 @@
 """Zendesk connector entry point."""
 
-from clawband_connector import serve
+from constellation_connector import serve
 
 from adapter import ZendeskAdapter
 from annotations import SCOPE_ROLES

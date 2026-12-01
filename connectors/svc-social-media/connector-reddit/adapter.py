@@ -24,7 +24,7 @@ from typing import Any, Optional
 
 import requests
 
-from clawband_connector import (
+from constellation_connector import (
     BAD_REQUEST,
     ExecutionError,
     HTTPClient,
@@ -39,7 +39,7 @@ from clawband_connector import (
 
 API_BASE = "https://oauth.reddit.com"
 TOKEN_URL = "https://www.reddit.com/api/v1/access_token"
-DEFAULT_USER_AGENT = "clawband/0.1 by /u/clawband-ops"
+DEFAULT_USER_AGENT = "constellation/0.1"
 
 
 class RedditAdapter:

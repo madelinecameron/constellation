@@ -1,7 +1,7 @@
 """Shopify Admin API connector adapter — pure business logic, no gRPC/proto.
 
 HTTP plumbing (retries, status mapping, Retry-After honoring) is delegated to
-``clawband_connector.HTTPClient``. We subclass it only to translate Shopify's
+``constellation_connector.HTTPClient``. We subclass it only to translate Shopify's
 quirks:
 
 - 402 ``shop_inactive`` is surfaced as INVALID_TOKEN (the shop's payment plan
@@ -26,7 +26,7 @@ from urllib.parse import parse_qs, urlparse
 
 import requests
 
-from clawband_connector import (
+from constellation_connector import (
     BAD_REQUEST,
     ExecutionError,
     HTTPClient,

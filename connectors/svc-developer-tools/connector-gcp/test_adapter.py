@@ -7,7 +7,7 @@ from unittest.mock import patch
 
 import pytest
 from adapter import GCPAdapter
-from clawband_connector import (
+from constellation_connector import (
     BAD_REQUEST,
     INVALID_TOKEN,
     NOT_FOUND,
@@ -1148,7 +1148,7 @@ class TestCapabilityDeclarations:
         assert len(self.ids) == len(set(self.ids))
 
     def test_enum_from_targets_exist(self):
-        from clawband_connector.servicer import _validate_enum_from_references
+        from constellation_connector.servicer import _validate_enum_from_references
 
         _validate_enum_from_references(self.caps)
 
@@ -5053,7 +5053,7 @@ class TestBigQueryJobsAndObjects:
             CREDS,
         )
         _, kwargs = mock_request.call_args
-        assert kwargs["json"]["jobReference"]["jobId"].startswith("clawband_")
+        assert kwargs["json"]["jobReference"]["jobId"].startswith("constellation_")
         assert kwargs["json"]["configuration"]["extract"] == {
             "sourceTable": {
                 "projectId": "my-project",

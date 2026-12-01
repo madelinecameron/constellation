@@ -32,15 +32,15 @@ DocuSign separates the **OAuth identity host** (`account.docusign.com` in produc
 Platform (operator) steps:
 
 1. Create an integration at the [DocuSign Developer Center](https://apps.docusign.com/admin/api-integrator-key) for the production tenant. For testing, mirror the integration in the [demo developer environment](https://apps-d.docusign.com).
-2. Register the redirect URI `{host}/v1/integrations/docusign/connect/callback` (e.g. `https://app.clawband.io/v1/integrations/docusign/connect/callback`). Add the equivalent demo-environment URL if smoke-testing against `account-d.docusign.com`.
+2. Register the redirect URI `{host}/v1/integrations/docusign/connect/callback` (e.g. `https://app.constellation.io/v1/integrations/docusign/connect/callback`). Add the equivalent demo-environment URL if smoke-testing against `account-d.docusign.com`.
 3. Under the integration's **Service Integration → Allowed Grant Types**, enable **Authorization Code Grant**. If using JWT Grant for system-to-system installs, also enable that and upload an RSA public key.
 4. Populate `DOCUSIGN_CLIENT_ID` and `DOCUSIGN_CLIENT_SECRET` from the integration page.
 5. **Submit for promotion to production.** DocuSign requires a manual review (20+ successful demo API calls + an integration questionnaire) before the integration can run against production accounts. Sandbox use needs no review.
 
 Per-user setup:
 
-1. ClawBand sends the user to `https://account.docusign.com/oauth/auth?response_type=code&scope=signature&client_id=…&redirect_uri={host}/v1/integrations/docusign/connect/callback&state=…`.
-2. After consent, ClawBand exchanges the code, then calls DocuSign's userinfo endpoint (`GET https://account.docusign.com/oauth/userinfo`) to discover the user's accounts and each account's `base_uri`. **The base URI is per-user-per-account and must be persisted on the credential record** — the adapter falls back to `https://demo.docusign.net` when absent (demo/sandbox use).
+1. Constellation sends the user to `https://account.docusign.com/oauth/auth?response_type=code&scope=signature&client_id=…&redirect_uri={host}/v1/integrations/docusign/connect/callback&state=…`.
+2. After consent, Constellation exchanges the code, then calls DocuSign's userinfo endpoint (`GET https://account.docusign.com/oauth/userinfo`) to discover the user's accounts and each account's `base_uri`. **The base URI is per-user-per-account and must be persisted on the credential record** — the adapter falls back to `https://demo.docusign.net` when absent (demo/sandbox use).
 3. Access tokens last 8 hours; the backend refreshes via the stored refresh token and re-injects on `INVALID_TOKEN` from the adapter.
 
 ## Capabilities
@@ -540,10 +540,10 @@ When the user-facing setup helper is wired up, expose:
 - **Heavy scrubbing expected.** Access tokens, refresh tokens, integration `CLIENT_SECRET`, and per-user `base_uri` all need scrub treatment. Persist tokens encrypted; never log; never include in API responses. Downloaded PDFs (`download_document`) may contain PII/PHI/contract data — apply the connector ecosystem's sensitive-payload handling to the base64 body.
 - **`base_uri` is per-user-per-account, not per-tenant.** Storing a single global API host breaks any user routed to a different DocuSign data center. The userinfo call at OAuth completion is the source of truth; persist on the credential record.
 - **Demo vs production.** The adapter falls back to `https://demo.docusign.net` when `base_uri` is absent. Production credentials with no `base_uri` should be treated as misconfigured, not silently routed to demo. Consider failing-closed in the platform layer.
-- **`account_id` is the permissioning hinge.** A user belonging to multiple DocuSign accounts can switch between them at OAuth time; ClawBand should allow the operator to pin one `account_id` per credential record (or expose all of them — open question below).
+- **`account_id` is the permissioning hinge.** A user belonging to multiple DocuSign accounts can switch between them at OAuth time; Constellation should allow the operator to pin one `account_id` per credential record (or expose all of them — open question below).
 - **`create_envelope.status='sent'` is the send button.** Treat as a separate authorization-grant surface from `status='created'` even though both share the capability. Operator UI should make the distinction loud.
 - **`create_envelope.template_roles` / `recipients` / `documents`** are free-form. DocuSign documents the shapes but the unions don't encode meaningfully in JSON Schema. Granting `create_envelope` is broad — anyone who can craft a recipient list can send a binding contract.
 - **`download_document` returns base64-encoded PDF bytes.** Base64 is verbose (~33% size inflation) and the payload routes through the agent's context. Cap envelope size or stream via a separate file channel if/when one exists.
 - **Production promotion.** New integrations require DocuSign's manual go-live review before they work against real accounts. Demo and production use different OAuth hosts (`account.docusign.com` vs `account-d.docusign.com`) — keep the env-var-driven hostname configurable if we ever need to flip a tenant for testing.
-- **Webhooks (Connect).** DocuSign Connect can push envelope status updates instead of polling `get_envelope_status`. The `*_connect_*` capabilities manage Connect configurations, but ClawBand does not receive the pushed events; agents still poll.
+- **Webhooks (Connect).** DocuSign Connect can push envelope status updates instead of polling `get_envelope_status`. The `*_connect_*` capabilities manage Connect configurations, but Constellation does not receive the pushed events; agents still poll.
 - **Token lifetime.** 8 hours for AuthCode tokens. JWT Grant tokens are 1 hour and re-minted from the platform's RSA key.

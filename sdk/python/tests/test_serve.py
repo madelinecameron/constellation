@@ -8,13 +8,13 @@ import pytest
 
 
 class TestServe:
-    @patch("clawband_connector.serve.grpc.server")
-    @patch("clawband_connector.serve.health_module.HealthServicer")
-    @patch("clawband_connector.serve.start_registration")
+    @patch("constellation_connector.serve.grpc.server")
+    @patch("constellation_connector.serve.health_module.HealthServicer")
+    @patch("constellation_connector.serve.start_registration")
     @patch(
-        "clawband_connector.serve.connector_pb2_grpc.add_ConnectorServiceServicer_to_server"
+        "constellation_connector.serve.connector_pb2_grpc.add_ConnectorServiceServicer_to_server"
     )
-    @patch("clawband_connector.serve.health_pb2_grpc.add_HealthServicer_to_server")
+    @patch("constellation_connector.serve.health_pb2_grpc.add_HealthServicer_to_server")
     def test_starts_server_on_default_port(
         self,
         mock_add_health,
@@ -23,7 +23,7 @@ class TestServe:
         mock_health_cls,
         mock_grpc_server,
     ):
-        from clawband_connector.serve import serve
+        from constellation_connector.serve import serve
 
         mock_server = MagicMock()
         mock_grpc_server.return_value = mock_server
@@ -54,13 +54,13 @@ class TestServe:
             ("", "[::]:9999"),
         ],
     )
-    @patch("clawband_connector.serve.grpc.server")
-    @patch("clawband_connector.serve.health_module.HealthServicer")
-    @patch("clawband_connector.serve.start_registration")
+    @patch("constellation_connector.serve.grpc.server")
+    @patch("constellation_connector.serve.health_module.HealthServicer")
+    @patch("constellation_connector.serve.start_registration")
     @patch(
-        "clawband_connector.serve.connector_pb2_grpc.add_ConnectorServiceServicer_to_server"
+        "constellation_connector.serve.connector_pb2_grpc.add_ConnectorServiceServicer_to_server"
     )
-    @patch("clawband_connector.serve.health_pb2_grpc.add_HealthServicer_to_server")
+    @patch("constellation_connector.serve.health_pb2_grpc.add_HealthServicer_to_server")
     def test_binds_to_bind_host(
         self,
         mock_add_health,
@@ -71,7 +71,7 @@ class TestServe:
         bind_host,
         address,
     ):
-        from clawband_connector.serve import serve
+        from constellation_connector.serve import serve
 
         mock_server = MagicMock()
         mock_grpc_server.return_value = mock_server
@@ -84,13 +84,13 @@ class TestServe:
 
         mock_server.add_insecure_port.assert_called_once_with(address)
 
-    @patch("clawband_connector.serve.grpc.server")
-    @patch("clawband_connector.serve.health_module.HealthServicer")
-    @patch("clawband_connector.serve.start_registration")
+    @patch("constellation_connector.serve.grpc.server")
+    @patch("constellation_connector.serve.health_module.HealthServicer")
+    @patch("constellation_connector.serve.start_registration")
     @patch(
-        "clawband_connector.serve.connector_pb2_grpc.add_ConnectorServiceServicer_to_server"
+        "constellation_connector.serve.connector_pb2_grpc.add_ConnectorServiceServicer_to_server"
     )
-    @patch("clawband_connector.serve.health_pb2_grpc.add_HealthServicer_to_server")
+    @patch("constellation_connector.serve.health_pb2_grpc.add_HealthServicer_to_server")
     def test_registers_with_discovery_when_configured(
         self,
         mock_add_health,
@@ -99,7 +99,7 @@ class TestServe:
         mock_health_cls,
         mock_grpc_server,
     ):
-        from clawband_connector.serve import serve
+        from constellation_connector.serve import serve
 
         mock_server = MagicMock()
         mock_grpc_server.return_value = mock_server
@@ -132,15 +132,15 @@ class TestPrintCapabilities:
     ]
     ROLES = [{"name": "account", "label": "Account"}]
 
-    @patch("clawband_connector.serve.grpc.server")
-    @patch("clawband_connector.serve.start_registration")
-    @patch("clawband_connector.serve.socket.gethostname")
+    @patch("constellation_connector.serve.grpc.server")
+    @patch("constellation_connector.serve.start_registration")
+    @patch("constellation_connector.serve.socket.gethostname")
     def test_prints_capabilities_and_exits_zero(
         self, mock_hostname, mock_reg, mock_grpc_server, capsys
     ):
-        from clawband_connector.serve import serve
-        from clawband_connector.servicer import ConnectorServicer
-        from clawband_connector.generated.clawband.connector.v1 import connector_pb2
+        from constellation_connector.serve import serve
+        from constellation_connector.servicer import ConnectorServicer
+        from constellation_connector.generated.constellation.connector.v1 import connector_pb2
         from google.protobuf import json_format
 
         adapter = MagicMock()
@@ -171,9 +171,9 @@ class TestPrintCapabilities:
         mock_hostname.assert_not_called()
         assert adapter.mock_calls == []
 
-    @patch("clawband_connector.serve.grpc.server")
+    @patch("constellation_connector.serve.grpc.server")
     def test_reads_flag_from_sys_argv(self, mock_grpc_server, capsys):
-        from clawband_connector.serve import serve
+        from constellation_connector.serve import serve
 
         with patch.object(sys, "argv", ["connector", "--print-capabilities"]):
             with pytest.raises(SystemExit) as exc:
@@ -186,10 +186,10 @@ class TestPrintCapabilities:
         )
         mock_grpc_server.assert_not_called()
 
-    @patch("clawband_connector.serve.grpc.server")
-    @patch("clawband_connector.serve.start_registration")
+    @patch("constellation_connector.serve.grpc.server")
+    @patch("constellation_connector.serve.start_registration")
     def test_build_failure_exits_nonzero(self, mock_reg, mock_grpc_server, capsys):
-        from clawband_connector.serve import serve
+        from constellation_connector.serve import serve
 
         caps = [
             {
@@ -208,9 +208,9 @@ class TestPrintCapabilities:
         mock_grpc_server.assert_not_called()
         mock_reg.assert_not_called()
 
-    @patch("clawband_connector.serve.grpc.server")
+    @patch("constellation_connector.serve.grpc.server")
     def test_missing_required_field_exits_nonzero(self, mock_grpc_server, capsys):
-        from clawband_connector.serve import serve
+        from constellation_connector.serve import serve
 
         with pytest.raises(SystemExit) as exc:
             serve(MagicMock(), [{"provider": "test"}], argv=["--print-capabilities"])
@@ -231,7 +231,7 @@ socket.socket.connect = no_network
 socket.socket.bind = no_network
 socket.create_connection = no_network
 
-from clawband_connector import serve
+from constellation_connector import serve
 
 caps = [{"capability_id": "test.op", "provider": "test", "parameter_schema": %s}]
 serve(object(), caps, service_name="test-svc")

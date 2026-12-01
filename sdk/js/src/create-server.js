@@ -7,7 +7,7 @@ const {
     capabilitiesResponseToJson,
 } = require('./server');
 const { startRegistration } = require('./registration');
-const services = require('./generated/clawband/connector/v1/connector_grpc_pb');
+const services = require('./generated/constellation/connector/v1/connector_grpc_pb');
 
 const PRINT_CAPABILITIES_FLAG = '--print-capabilities';
 

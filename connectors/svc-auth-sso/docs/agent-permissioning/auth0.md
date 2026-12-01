@@ -219,7 +219,7 @@ Same PII sensitivity as `list_logs`.
   parameters. A grant rooted in the wrong tenant cannot be saved by anything in
   the parameter schema. Treat credential provisioning as the primary gate.
 - **`client_secret` rotation is the operator's responsibility.** Management
-  API tokens minted from a leaked secret are admin-level. ClawBand does not
+  API tokens minted from a leaked secret are admin-level. Constellation does not
   rotate; the operator should rotate quarterly (or on incident).
 - **`connection`, `role_id` are per-tenant allowlist roots.** Bind via
   `list_connections` / `list_roles`. There is no `list_role_permissions`

@@ -2,13 +2,13 @@
 
 Target `parameter_schema` for every CircleCI capability, applying the
 conventions in
-[`clawband/docs/capability-schema-conventions.md`](../../clawband/docs/capability-schema-conventions.md).
+[`docs/connectors.md`](../../../docs/connectors.md).
 
 ## References
 
-- Spec: [`clawband/specs/connectors/circleci.md`](../../clawband/specs/connectors/circleci.md)
-- Response scrubbing: [`clawband/specs/connector-response-scrubbing.md`](../../clawband/specs/connector-response-scrubbing.md)
-- Platform-level changes: [`clawband/specs/connectors/_platform-changes.md`](../../clawband/specs/connectors/_platform-changes.md)
+- Spec: `constellation/specs/connectors/circleci.md`
+- Response scrubbing: `constellation/specs/connector-response-scrubbing.md`
+- Platform-level changes: `constellation/specs/connectors/_platform-changes.md`
 - Provider docs: <https://circleci.com/docs/api/v2/>
 
 ## Design decisions (settled)

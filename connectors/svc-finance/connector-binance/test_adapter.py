@@ -6,13 +6,13 @@ import uuid
 from urllib.parse import parse_qs, urlparse
 
 import pytest
-from clawband_connector import (
+from constellation_connector import (
     BAD_REQUEST,
     ExecutionError,
     HTTPClient,
     INVALID_TOKEN,
 )
-from clawband_connector.testing import FakeResponse, fake_session
+from constellation_connector.testing import FakeResponse, fake_session
 
 from adapter import LIVE_BASE, TESTNET_BASE, US_BASE, BinanceAdapter
 from capabilities import CAPABILITIES

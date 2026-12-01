@@ -2,12 +2,12 @@
 
 Target `parameter_schema` for every Statuspage capability, applying the
 conventions in
-[`clawband/docs/capability-schema-conventions.md`](../../clawband/docs/capability-schema-conventions.md).
+[`docs/connectors.md`](../../../docs/connectors.md).
 
 ## References
 
-- Spec: [`clawband/specs/connectors/statuspage.md`](../../clawband/specs/connectors/statuspage.md)
-- Response scrubbing: [`clawband/specs/connector-response-scrubbing.md`](../../clawband/specs/connector-response-scrubbing.md)
+- Spec: `constellation/specs/connectors/statuspage.md`
+- Response scrubbing: `constellation/specs/connector-response-scrubbing.md`
 - Provider docs: <https://developer.statuspage.io/>
 - API setup: <https://manage.statuspage.io/api>
 

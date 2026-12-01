@@ -1,14 +1,14 @@
 """Tests for the FreshBooks adapter."""
 
 import pytest
-from clawband_connector import (
+from constellation_connector import (
     BAD_REQUEST,
     UPSTREAM_ERROR,
     ExecutionError,
     HTTPClient,
     INVALID_TOKEN,
 )
-from clawband_connector.testing import FakeResponse, fake_session
+from constellation_connector.testing import FakeResponse, fake_session
 
 from adapter import API_BASE, FreshBooksAdapter
 from capabilities import CAPABILITIES

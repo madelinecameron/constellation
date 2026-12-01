@@ -56,7 +56,7 @@ from urllib.parse import quote, unquote, urljoin, urlparse
 from xml.etree import ElementTree as ET
 from xml.sax.saxutils import escape as _xml_escape
 
-from clawband_connector import (
+from constellation_connector import (
     BAD_REQUEST,
     ExecutionError,
     HTTPClient,
@@ -528,7 +528,7 @@ class AppleCalendarAdapter:
     def _create_event(self, params: dict, credentials: dict) -> dict:
         calendar_url = _required(params, "calendar_url")
         client = self._client(credentials)
-        uid = params.get("uid") or f"{uuid.uuid4()}@clawband"
+        uid = params.get("uid") or f"{uuid.uuid4()}@constellation"
         ics = build_vevent(
             uid=uid,
             summary=_required(params, "summary"),
@@ -562,7 +562,7 @@ class AppleCalendarAdapter:
         merged = {
             "uid": current.get("uid")
             or params.get("uid")
-            or f"{uuid.uuid4()}@clawband",
+            or f"{uuid.uuid4()}@constellation",
             "summary": params.get("summary", current.get("summary")),
             "dtstart": params.get("dtstart", current.get("dtstart")),
             "dtend": params.get("dtend", current.get("dtend")),
@@ -628,12 +628,12 @@ class AppleCalendarAdapter:
     def _create_todo(self, params: dict, credentials: dict) -> dict:
         calendar_url = _required(params, "calendar_url")
         summary = _required(params, "summary")
-        uid = params.get("uid") or f"{uuid.uuid4()}@clawband"
+        uid = params.get("uid") or f"{uuid.uuid4()}@constellation"
         now = _ical_now()
         lines = [
             "BEGIN:VCALENDAR",
             "VERSION:2.0",
-            "PRODID:-//ClawBand//Apple Calendar Connector//EN",
+            "PRODID:-//Constellation//Apple Calendar Connector//EN",
             "BEGIN:VTODO",
             f"UID:{_ical_escape_text(uid)}",
             f"DTSTAMP:{now}",
@@ -795,10 +795,10 @@ class AppleCalendarAdapter:
         lines = [
             "BEGIN:VCALENDAR",
             "VERSION:2.0",
-            "PRODID:-//ClawBand//Apple Calendar Connector//EN",
+            "PRODID:-//Constellation//Apple Calendar Connector//EN",
             "METHOD:REQUEST",
             "BEGIN:VFREEBUSY",
-            f"UID:{uuid.uuid4()}@clawband",
+            f"UID:{uuid.uuid4()}@constellation",
             f"DTSTAMP:{_ical_now()}",
             f"DTSTART:{time_min}",
             f"DTEND:{time_max}",
@@ -1378,7 +1378,7 @@ def build_vevent(
     lines = [
         "BEGIN:VCALENDAR",
         "VERSION:2.0",
-        "PRODID:-//ClawBand//Apple Calendar Connector//EN",
+        "PRODID:-//Constellation//Apple Calendar Connector//EN",
         "CALSCALE:GREGORIAN",
         "BEGIN:VEVENT",
         f"UID:{_escape(uid)}",

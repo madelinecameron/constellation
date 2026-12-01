@@ -56,7 +56,7 @@ import re
 from typing import Any
 
 import requests
-from clawband_connector import (
+from constellation_connector import (
     BAD_REQUEST,
     INVALID_TOKEN,
     NETWORK_ERROR,
@@ -2119,7 +2119,7 @@ def _b64decode(value: str) -> bytes:
 def _multipart(
     fields: list[tuple[str, str]], file: tuple[str, str, str, bytes]
 ) -> tuple[bytes, str]:
-    boundary = "----clawbandboundary"
+    boundary = "----constellationboundary"
     body = b""
     for name, value in fields:
         body += (

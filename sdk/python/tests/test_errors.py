@@ -1,5 +1,5 @@
 import pytest
-from clawband_connector import (
+from constellation_connector import (
     ExecutionError,
     UPSTREAM_ERROR,
     INVALID_TOKEN,

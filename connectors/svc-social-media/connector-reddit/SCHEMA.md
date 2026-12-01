@@ -12,7 +12,7 @@ means no more pages.
   The adapter performs refresh itself (Reddit rejects client_id/secret as form
   fields, so we cannot use `OAuth2Client`'s endpoint mode).
 - A descriptive `User-Agent` is set on every call. Override via
-  `REDDIT_USER_AGENT`; default is `clawband/0.1 by /u/clawband-ops`.
+  `REDDIT_USER_AGENT`; default is `constellation/0.1`.
 
 ## Capabilities
 

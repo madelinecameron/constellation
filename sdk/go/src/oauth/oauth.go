@@ -20,7 +20,7 @@ import (
 	"sync"
 	"time"
 
-	"github.com/clawband/connector-wrappers/golang/adapter"
+	"github.com/madelinecameron/constellation/sdk/go/src/adapter"
 )
 
 // DefaultLeeway is how long before ExpiresAt a token is considered stale.

@@ -11,9 +11,9 @@ per-capability quirks that the adapter applies on top of the published spec.
   - Admin API: <https://cloudinary.com/documentation/admin_api>
   - Upload API: <https://cloudinary.com/documentation/image_upload_api_reference>
   - Delivery URLs: <https://cloudinary.com/documentation/image_transformations>
-- Scrubbing rules: [`connector-response-scrubbing.md`](../../clawband/specs/connector-response-scrubbing.md)
+- Scrubbing rules: `connector-response-scrubbing.md`
 - Platform-changes status board:
-  [`_platform-changes.md`](../../clawband/specs/connectors/_platform-changes.md)
+  `_platform-changes.md`
 
 ## Design decisions (settled)
 
@@ -95,7 +95,7 @@ per-capability quirks that the adapter applies on top of the published spec.
 
 ## Scrubbed fields
 
-Reviewed every capability per [`connector-response-scrubbing.md`](../../clawband/specs/connector-response-scrubbing.md):
+Reviewed every capability per `connector-response-scrubbing.md`:
 
 | Capability | Field | Action | Why |
 |---|---|---|---|

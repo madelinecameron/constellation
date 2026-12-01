@@ -1,7 +1,7 @@
 """Tests for the Notion adapter."""
 
 import pytest
-from clawband_connector import (
+from constellation_connector import (
     BAD_REQUEST,
     ExecutionError,
     INVALID_TOKEN,
@@ -9,8 +9,8 @@ from clawband_connector import (
     RATE_LIMITED,
     UPSTREAM_ERROR,
 )
-from clawband_connector.servicer import _validate_enum_from_references
-from clawband_connector.testing import FakeResponse, fake_session
+from constellation_connector.servicer import _validate_enum_from_references
+from constellation_connector.testing import FakeResponse, fake_session
 
 from adapter import (
     API_BASE,
@@ -1887,7 +1887,7 @@ class TestSessions:
                 "message": "Summarize this week",
                 "prompt_context": "User is on the ops team",
                 "attachment_file_upload_ids": ["f1"],
-                "metadata": {"source": "clawband"},
+                "metadata": {"source": "constellation"},
             },
             CREDS,
         )
@@ -1900,7 +1900,7 @@ class TestSessions:
             "agent_id": "a1",
             "message": "Summarize this week",
             "prompt_context": "User is on the ops team",
-            "metadata": {"source": "clawband"},
+            "metadata": {"source": "constellation"},
             "attachments": [{"type": "file_upload", "file_upload": {"id": "f1"}}],
         }
 

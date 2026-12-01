@@ -1,6 +1,6 @@
 """Wave (Accounting) connector entry point."""
 
-from clawband_connector import serve
+from constellation_connector import serve
 
 from adapter import WaveAdapter
 from annotations import SCOPE_ROLES

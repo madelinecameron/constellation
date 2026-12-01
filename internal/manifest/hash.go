@@ -13,7 +13,7 @@ import (
 
 // CanonicalJSON re-encodes a JSON document compactly with sorted object keys,
 // unescaped HTML characters and numbers kept as written. It matches the
-// encoding Clawband uses for parameter_schema_json in catalog manifests, so a
+// encoding Constellation uses for parameter_schema_json in catalog manifests, so a
 // catalog schema string hashes to the same value as its canonical form.
 func CanonicalJSON(raw []byte) ([]byte, error) {
 	dec := json.NewDecoder(bytes.NewReader(raw))

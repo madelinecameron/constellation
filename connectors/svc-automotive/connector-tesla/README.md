@@ -1,6 +1,6 @@
 # connector-tesla
 
-Tesla Fleet API connector for the ClawBand integration platform.
+Tesla Fleet API connector for Constellation.
 
 Implements vehicle reads (status, charge, climate, location, eligible upgrades,
 nearby superchargers, service data), user/product reads, energy-product reads,

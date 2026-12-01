@@ -24,7 +24,7 @@ type inputSchema struct {
 
 // compileInputSchema prepares a connector's parameter_schema_json for
 // validating tool arguments. Only draft 7 and local JSON pointer $refs are
-// allowed, and formats are asserted, as in Clawband's execution handler.
+// allowed, and formats are asserted, as in Constellation's execution handler.
 // Object schemas are closed as closer describes, and the root is closed
 // even if it names no properties. A root without a type becomes type
 // object.

@@ -6,7 +6,7 @@ import pytest
 
 from adapter import ROUTES, MailchimpAdapter, _email_hash
 from capabilities import CAPABILITIES
-from clawband_connector import (
+from constellation_connector import (
     BAD_REQUEST,
     ExecutionError,
     HTTPClient,
@@ -15,8 +15,8 @@ from clawband_connector import (
     RATE_LIMITED,
     UPSTREAM_ERROR,
 )
-from clawband_connector.servicer import _validate_enum_from_references
-from clawband_connector.testing import FakeResponse, fake_session
+from constellation_connector.servicer import _validate_enum_from_references
+from constellation_connector.testing import FakeResponse, fake_session
 
 
 CREDS = {"api_key": "test-key-us17"}

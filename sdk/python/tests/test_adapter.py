@@ -2,7 +2,7 @@
 
 import requests
 
-from clawband_connector.adapter import (
+from constellation_connector.adapter import (
     Adapter,
     DESTRUCTIVE_PROBE,
     NETWORK_ERROR,
@@ -10,7 +10,7 @@ from clawband_connector.adapter import (
     unsafe_probe_ids,
     probe_verify,
 )
-from clawband_connector.errors import (
+from constellation_connector.errors import (
     BAD_REQUEST,
     ExecutionError,
     INVALID_TOKEN,

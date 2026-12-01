@@ -4,7 +4,7 @@ import re
 
 from annotations import ANNOTATIONS, SCOPE_ROLES
 from capabilities import CAPABILITIES
-from clawband_connector.servicer import ConnectorServicer
+from constellation_connector.servicer import ConnectorServicer
 
 BY_ID = {cap["capability_id"]: cap for cap in CAPABILITIES}
 

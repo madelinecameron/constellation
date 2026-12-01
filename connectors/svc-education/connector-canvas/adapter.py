@@ -16,7 +16,7 @@ import re
 from typing import Any, Optional
 from urllib.parse import quote, unquote, urlparse
 
-from clawband_connector import (
+from constellation_connector import (
     BAD_REQUEST,
     NOT_FOUND,
     ExecutionError,

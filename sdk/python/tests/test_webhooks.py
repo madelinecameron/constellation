@@ -2,7 +2,7 @@ import hashlib
 import hmac
 import time
 
-from clawband_connector.webhooks import (
+from constellation_connector.webhooks import (
     ALGO_SHA512,
     compute_hmac,
     verify_github,

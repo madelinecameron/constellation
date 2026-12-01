@@ -1,7 +1,7 @@
 # OpenAI Connector — Target Schema Spec
 
 Target `parameter_schema` for every OpenAI capability, applying the conventions
-in [`clawband/docs/capability-schema-conventions.md`](../../clawband/docs/capability-schema-conventions.md).
+in [`docs/connectors.md`](../../../docs/connectors.md).
 
 ## References
 

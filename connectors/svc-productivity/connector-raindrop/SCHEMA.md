@@ -1,13 +1,13 @@
 # Raindrop.io Connector — Target Schema Spec
 
 Target `parameter_schema` for every Raindrop capability, applying the conventions
-in [`clawband/docs/capability-schema-conventions.md`](../../clawband/docs/capability-schema-conventions.md).
+in [`docs/connectors.md`](../../../docs/connectors.md).
 
 ## References
 
 - Capability spec: [`../docs/raindrop.md`](../docs/raindrop.md)
-- Response scrubbing: [`clawband/specs/connector-response-scrubbing.md`](../../clawband/specs/connector-response-scrubbing.md)
-- Platform changes: [`clawband/specs/connectors/_platform-changes.md`](../../clawband/specs/connectors/_platform-changes.md)
+- Response scrubbing: `constellation/specs/connector-response-scrubbing.md`
+- Platform changes: `constellation/specs/connectors/_platform-changes.md`
 - Provider docs: <https://developer.raindrop.io/>
 
 ## Design decisions (settled)

@@ -1,7 +1,7 @@
 """Instacart Developer Platform capability declarations.
 
 IDP issues a single API key per partner. There are no per-call OAuth scopes,
-so ``required_scopes`` here is an internal ClawBand allowlist used by the
+so ``required_scopes`` here is an internal Constellation allowlist used by the
 policy layer, not Instacart's auth model.
 """
 
@@ -273,6 +273,6 @@ CAPABILITIES = [
 ]
 
 from annotations import ANNOTATIONS
-from clawband_connector import annotations as _annotations
+from constellation_connector import annotations as _annotations
 
 CAPABILITIES = _annotations.apply(CAPABILITIES, ANNOTATIONS)

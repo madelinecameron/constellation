@@ -1,7 +1,7 @@
 # Retell AI Connector — Target Schema Spec
 
 Target `parameter_schema` for every Retell capability, applying the conventions
-in [`clawband/docs/capability-schema-conventions.md`](../../clawband/docs/capability-schema-conventions.md).
+in [`docs/connectors.md`](../../../docs/connectors.md).
 
 ## References
 
@@ -51,7 +51,7 @@ is a dot-segment.
 
 ## Scope options
 
-ClawBand groupings over one account-wide key. Only `retell:read` defaults on.
+Constellation groupings over one account-wide key. Only `retell:read` defaults on.
 
 | Scope | Default | Capabilities |
 |---|---|---|

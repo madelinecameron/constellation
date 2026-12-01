@@ -43,7 +43,7 @@ from typing import Any, Iterable, Optional
 from urllib.parse import quote, urljoin, urlparse
 from xml.etree import ElementTree as ET
 
-from clawband_connector import (
+from constellation_connector import (
     BAD_REQUEST,
     ExecutionError,
     HTTPClient,
@@ -290,7 +290,7 @@ class AppleContactsAdapter:
     def _create_contact(self, params: dict, credentials: dict) -> dict:
         addressbook_url = _required(params, "addressbook_url")
         client = self._client(credentials)
-        uid = params.get("uid") or f"{uuid.uuid4()}@clawband"
+        uid = params.get("uid") or f"{uuid.uuid4()}@constellation"
         vcard = build_vcard(uid=uid, **_payload_from_params(params))
         contact_url = _resource_url(addressbook_url, uid)
         resp = client.put_resource(
@@ -314,7 +314,7 @@ class AppleContactsAdapter:
         merged = {
             "uid": current.get("uid")
             or params.get("uid")
-            or f"{uuid.uuid4()}@clawband",
+            or f"{uuid.uuid4()}@constellation",
             "full_name": params.get("full_name", current.get("full_name")),
             "given_name": params.get("given_name", current.get("given_name")),
             "family_name": params.get("family_name", current.get("family_name")),
@@ -612,7 +612,7 @@ class AppleContactsAdapter:
         # group it already made instead of a duplicate.
         uid = (
             explicit_uid
-            or f"{hashlib.sha256(_group_key(name).encode()).hexdigest()[:32]}@clawband"
+            or f"{hashlib.sha256(_group_key(name).encode()).hexdigest()[:32]}@constellation"
         )
         member_uids = _member_uids(params.get("member_uids"))
         client = self._client(credentials)
@@ -635,7 +635,7 @@ class AppleContactsAdapter:
                 raise ExecutionError(
                     BAD_REQUEST, f"another card already uses uid {uid!r}"
                 )
-            uid = f"{uuid.uuid4()}@clawband"
+            uid = f"{uuid.uuid4()}@constellation"
             group_url = _resource_url(addressbook_url, uid)
             resp = _put_new_group(client, group_url, uid, name, member_uids)
             if resp.status_code == 412:

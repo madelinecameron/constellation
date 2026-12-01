@@ -213,7 +213,7 @@ The underlying Meta permissions are `whatsapp_business_messaging` (messages, med
 - **`phone_number_id` is not the phone number.** It's a Meta-internal ID (numeric string). Both the credential and per-call `params.phone_number_id` are accepted; per-call overrides the credential.
 - **`api_version` overridable.** Defaults to `v20.0`; Meta deprecates versions on a ~2-year cycle.
 - **Allowlist in test mode.** Until business verification + app review pass, only allowlisted recipient numbers can receive messages. Surface this in the UX.
-- **Media uploads.** `upload_media` takes base64-encoded bytes; the adapter handcrafts a multipart body with boundary `----clawbandboundary`. Returned `media_id` is short-lived (~30 days).
+- **Media uploads.** `upload_media` takes base64-encoded bytes; the adapter handcrafts a multipart body with boundary `----constellationboundary`. Returned `media_id` is short-lived (~30 days).
 - **Upload handles.** `upload_file_handle` runs the Resumable Upload API in one call: it opens a session on `/{app_id}/uploads` and sends all bytes at `file_offset: 0` with an `Authorization: OAuth` header. The session ID (`upload:...`, often with a `?sig=` suffix) is sent back unchanged. The returned `handle` goes into `update_business_profile.profile_picture_handle` or a template header `example.header_handle`. The app ID must be the app that issued the token.
 - **Pricing per conversation.** Meta bills per 24-hour "conversation" by category (utility, marketing, authentication, service) — not per message.
 

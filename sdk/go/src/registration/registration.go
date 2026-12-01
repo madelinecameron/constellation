@@ -1,4 +1,4 @@
-// Package registration provides a self-registration client for the ClawBand
+// Package registration provides a self-registration client for the Constellation
 // discovery service. It handles registration, background heartbeating, and
 // graceful deregistration.
 package registration
@@ -10,7 +10,7 @@ import (
 	"sync"
 	"time"
 
-	discoveryv1 "github.com/clawband/proto/clawband/discovery/v1"
+	discoveryv1 "github.com/constellation/proto/constellation/discovery/v1"
 	"google.golang.org/grpc"
 	"google.golang.org/grpc/credentials/insecure"
 )

@@ -1221,6 +1221,6 @@ CAPABILITIES += _config_editor_caps("script", "script_id", _script_key_prop, "sc
 CAPABILITIES += _config_editor_caps("scene", "scene_id", _scene_config_id_prop, "scene")
 
 from annotations import ANNOTATIONS
-from clawband_connector import annotations as _annotations
+from constellation_connector import annotations as _annotations
 
 CAPABILITIES = _annotations.apply(CAPABILITIES, ANNOTATIONS)

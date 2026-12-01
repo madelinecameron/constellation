@@ -5,7 +5,7 @@ from unittest.mock import MagicMock, patch
 import pytest
 import requests
 
-from clawband_connector import (
+from constellation_connector import (
     ExecutionError,
     INVALID_TOKEN,
     OAuth2Client,
@@ -106,7 +106,7 @@ class TestOAuth2Client:
 
 
 class TestRefreshViaEndpoint:
-    @patch("clawband_connector.oauth.requests.post")
+    @patch("constellation_connector.oauth.requests.post")
     def test_standard_refresh(self, mock_post):
         mock_post.return_value = MagicMock(
             status_code=200,
@@ -132,7 +132,7 @@ class TestRefreshViaEndpoint:
         assert sent["refresh_token"] == "r"
         assert sent["client_id"] == "cid"
 
-    @patch("clawband_connector.oauth.requests.post")
+    @patch("constellation_connector.oauth.requests.post")
     def test_keeps_refresh_token_when_endpoint_omits_it(self, mock_post):
         mock_post.return_value = MagicMock(
             status_code=200,
@@ -145,7 +145,7 @@ class TestRefreshViaEndpoint:
         new = client.get_valid_token()
         assert new.refresh_token == "keepme"
 
-    @patch("clawband_connector.oauth.requests.post")
+    @patch("constellation_connector.oauth.requests.post")
     def test_400_raises_invalid_token(self, mock_post):
         mock_post.return_value = MagicMock(status_code=400, text="bad refresh")
         old = OAuth2Token(
@@ -156,7 +156,7 @@ class TestRefreshViaEndpoint:
             client.get_valid_token()
         assert exc.value.code == INVALID_TOKEN
 
-    @patch("clawband_connector.oauth.requests.post")
+    @patch("constellation_connector.oauth.requests.post")
     def test_500_raises_upstream_retryable(self, mock_post):
         mock_post.return_value = MagicMock(status_code=503, text="down")
         old = OAuth2Token(
@@ -168,7 +168,7 @@ class TestRefreshViaEndpoint:
         assert exc.value.code == UPSTREAM_ERROR
         assert exc.value.retryable is True
 
-    @patch("clawband_connector.oauth.requests.post")
+    @patch("constellation_connector.oauth.requests.post")
     def test_network_error_is_upstream_retryable(self, mock_post):
         mock_post.side_effect = requests.ConnectionError("no route")
         old = OAuth2Token(

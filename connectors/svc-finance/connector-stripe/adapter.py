@@ -47,14 +47,14 @@ import uuid
 from typing import Any
 from urllib.parse import parse_qs, quote, urlsplit
 
-from clawband_connector import (
+from constellation_connector import (
     BAD_REQUEST,
     ExecutionError,
     HTTPClient,
     probe_verify,
     scrub,
 )
-from clawband_connector.webhooks import verify_stripe
+from constellation_connector.webhooks import verify_stripe
 
 API_BASE = "https://api.stripe.com"
 IDEMPOTENCY_KEY_MAX = 255

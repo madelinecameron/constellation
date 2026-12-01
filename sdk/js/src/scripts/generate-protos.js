@@ -4,16 +4,16 @@ const path = require('path');
 
 const pkgRoot = path.resolve(__dirname, '..');
 const repoRoot = path.resolve(pkgRoot, '..');
-// The canonical .proto files live in the clawband repo, which sits beside
+// The canonical .proto files live in the constellation repo, which sits beside
 // this repo in the workspace. Override with PROTO_ROOT for non-default layouts.
 const protoRoot = process.env.PROTO_ROOT
     ? path.resolve(process.env.PROTO_ROOT)
-    : path.resolve(repoRoot, '..', 'clawband', 'proto');
+    : path.resolve(repoRoot, '..', 'constellation', 'proto');
 const outDir = path.join(pkgRoot, 'generated');
 
 if (!require('fs').existsSync(protoRoot)) {
     console.error(`Proto root not found: ${protoRoot}`);
-    console.error('Set PROTO_ROOT to the directory containing clawband/connector/v1/connector.proto.');
+    console.error('Set PROTO_ROOT to the directory containing constellation/connector/v1/connector.proto.');
     process.exit(1);
 }
 
@@ -21,8 +21,8 @@ const grpcTools = path.join(pkgRoot, 'node_modules', '.bin', 'grpc_tools_node_pr
 const pluginPath = path.join(pkgRoot, 'node_modules', '.bin', 'grpc_tools_node_protoc_plugin');
 
 const protos = [
-    'clawband/connector/v1/connector.proto',
-    'clawband/discovery/v1/discovery.proto',
+    'constellation/connector/v1/connector.proto',
+    'constellation/discovery/v1/discovery.proto',
 ];
 
 for (const proto of protos) {

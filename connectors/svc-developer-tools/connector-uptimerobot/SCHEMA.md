@@ -6,9 +6,9 @@ the connector spec.
 
 ## References
 
-- Spec: [`clawband/specs/connectors/uptimerobot.md`](../../clawband/specs/connectors/uptimerobot.md)
-- Conventions: [`clawband/specs/connectors/_platform-changes.md`](../../clawband/specs/connectors/_platform-changes.md)
-- Scrubbing rules: [`clawband/specs/connector-response-scrubbing.md`](../../clawband/specs/connector-response-scrubbing.md)
+- Spec: `constellation/specs/connectors/uptimerobot.md`
+- Conventions: `constellation/specs/connectors/_platform-changes.md`
+- Scrubbing rules: `constellation/specs/connector-response-scrubbing.md`
 - Provider docs: <https://uptimerobot.com/api/>
 
 ## Design decisions (settled)
@@ -106,7 +106,7 @@ the connector spec.
 2. Click your email (top-right) → **My Settings**.
 3. Scroll to **API Settings**. Pick the **Main API Key** (NOT a
    monitor-specific read-only key). Reveal/copy it.
-4. Paste the key into the Clawband install flow. There is no refresh
+4. Paste the key when `sat auth` asks for it. There is no refresh
    flow — the key is long-lived. Rotate by clicking "regenerate" in the
    same panel.
 
@@ -192,7 +192,7 @@ The newer dashboard surfaces "Integrations → API Settings" instead of
 
 ## Response scrubbing
 
-Per [`connector-response-scrubbing.md`](../../clawband/specs/connector-response-scrubbing.md):
+Per `connector-response-scrubbing.md`:
 
 - **`get_account_details`** returns user email + plan metadata, no
   credential material. No scrub.

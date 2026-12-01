@@ -4,7 +4,7 @@ import base64
 import json
 
 import pytest
-from clawband_connector import (
+from constellation_connector import (
     BAD_REQUEST,
     INVALID_TOKEN,
     NOT_FOUND,
@@ -13,7 +13,7 @@ from clawband_connector import (
     ExecutionError,
     HTTPClient,
 )
-from clawband_connector.testing import FakeResponse, fake_session
+from constellation_connector.testing import FakeResponse, fake_session
 
 from adapter import API_VERSION_PATH, DEMO_BASE_URI, DocuSignAdapter
 
@@ -969,7 +969,7 @@ class TestCapabilityDeclarations:
 
     def test_enum_from_targets_exist(self):
         from capabilities import CAPABILITIES
-        from clawband_connector.servicer import _validate_enum_from_references
+        from constellation_connector.servicer import _validate_enum_from_references
 
         _validate_enum_from_references(CAPABILITIES)
 
@@ -1427,7 +1427,7 @@ CASES = [
     ),
     (
         "docusign.create_envelope_lock",
-        {**_E, "lock_duration_in_seconds": 600, "locked_by_app": "ClawBand"},
+        {**_E, "lock_duration_in_seconds": 600, "locked_by_app": "Constellation"},
         _LOCK,
         "POST",
         "/envelopes/e1/lock",
@@ -1435,7 +1435,7 @@ CASES = [
             "json": {
                 "lockType": "edit",
                 "lockDurationInSeconds": "600",
-                "lockedByApp": "ClawBand",
+                "lockedByApp": "Constellation",
             }
         },
         {},

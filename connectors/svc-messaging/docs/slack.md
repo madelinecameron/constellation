@@ -6,7 +6,7 @@
 
 ## Summary
 
-Read and post in a Slack workspace as the Clawband app: channels, messages
+Read and post in a Slack workspace as the Constellation app: channels, messages
 and threads, DMs, reactions, pins, bookmarks, people and profiles, user
 groups, files and remote files, canvases, Lists, calls, modals, AI
 assistant threads and agent sessions, code channels, workflows, Work
@@ -244,7 +244,7 @@ call but reports a problem, such as `inactive_call` or `bad_users`.
 
 | Scope | Default | Label | Capabilities |
 |---|---|---|---|
-| `chat:write` | yes | Send messages as the Clawband app | `send_message`, `update_message`, `delete_message`, `send_ephemeral`, `send_me_message`, `schedule_message`, `list_scheduled_messages`, `delete_scheduled_message`, `start_stream`, `append_stream`, `stop_stream`, `set_assistant_status`, `set_agent_session_status`, `rename_agent_session` |
+| `chat:write` | yes | Send messages as the Constellation app | `send_message`, `update_message`, `delete_message`, `send_ephemeral`, `send_me_message`, `schedule_message`, `list_scheduled_messages`, `delete_scheduled_message`, `start_stream`, `append_stream`, `stop_stream`, `set_assistant_status`, `set_agent_session_status`, `rename_agent_session` |
 | `chat:write.public` | no | Send messages to public channels the app hasn't been added to | `send_message`, `schedule_message` |
 | `channels:read` | yes | View public channels | `list_channels`, `get_channel`, `list_channel_members`, `list_user_conversations` |
 | `groups:read` | yes | View private channels the app has been added to | `list_channels`, `get_channel`, `list_channel_members`, `list_user_conversations` |

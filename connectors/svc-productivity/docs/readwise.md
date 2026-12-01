@@ -268,7 +268,7 @@ Two namespaces share one token. Readwise surfaces use v2; Reader uses v3.
       "image_url": {"type": "string", "format": "uri"},
       "location": {"type": "string", "enum": ["new", "later", "archive", "feed"]},
       "category": {"type": "string", "enum": ["article", "email", "rss", "highlight", "pdf", "epub", "tweet", "video"]},
-      "saved_using": {"type": "string", "default": "clawband"},
+      "saved_using": {"type": "string", "default": "constellation"},
       "tags": {"type": "array", "items": {"type": "string"}},
       "notes": {"type": "string"},
       "summary": {"type": "string"},
@@ -349,7 +349,7 @@ N/A — `FlowAPIKey`. Single token, no scopes.
   - Reader v3: 50 requests / minute on `save/` and `update/`; 20 requests / minute on `list/`, `tags/`, `bulk_update/` and `delete/`.
   - `Retry-After` set on 429.
 - **Export endpoint is the canonical full sync.** `/api/v2/export/` is faster than paging `/highlights/` and groups highlights under their book. Use it for "fetch everything since last sync"; use `/highlights/` for granular paging.
-- **`source_type` field on create_highlights.** Set this to a constant like `clawband` so users can filter agent-generated highlights from their own. Readwise creates a virtual source in the UI.
+- **`source_type` field on create_highlights.** Set this to a constant like `constellation` so users can filter agent-generated highlights from their own. Readwise creates a virtual source in the UI.
 - **Pagination.**
   - v2 uses classic `next`/`previous` URLs.
   - v3 uses `nextPageCursor` (opaque, passed back as `pageCursor=...` query param).

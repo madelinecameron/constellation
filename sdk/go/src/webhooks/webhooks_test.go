@@ -9,7 +9,7 @@ import (
 	"testing"
 	"time"
 
-	"github.com/clawband/connector-wrappers/golang/webhooks"
+	"github.com/madelinecameron/constellation/sdk/go/src/webhooks"
 )
 
 func sign(secret, body []byte) string {

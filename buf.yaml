@@ -5,7 +5,7 @@ lint:
   use:
     - STANDARD
   except:
-    # The package stays clawband.connector.v1 so the gRPC wire names match the
+    # The package stays constellation.connector.v1 so the gRPC wire names match the
     # Python connectors; the file lives at proto/connector/v1.
     - PACKAGE_DIRECTORY_MATCH
 breaking:

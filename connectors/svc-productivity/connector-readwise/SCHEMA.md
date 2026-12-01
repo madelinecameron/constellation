@@ -1,12 +1,12 @@
 # Readwise + Reader Connector — Target Schema Spec
 
 Target `parameter_schema` for every Readwise/Reader capability, applying the
-conventions in [`clawband/docs/capability-schema-conventions.md`](../../clawband/docs/capability-schema-conventions.md).
+conventions in [`docs/connectors.md`](../../../docs/connectors.md).
 
 ## References
 
 - Spec: [`../docs/readwise.md`](../docs/readwise.md)
-- Conventions: [`capability-schema-conventions.md`](../../clawband/docs/capability-schema-conventions.md)
+- Conventions: [`capability-schema-conventions.md`](../../../docs/connectors.md)
 - Provider docs: <https://readwise.io/api_deets> / <https://readwise.io/reader_api>
 
 ## Design decisions (settled)
@@ -27,10 +27,10 @@ conventions in [`clawband/docs/capability-schema-conventions.md`](../../clawband
    are book-scoped (different surface — `readwise.list_tags`).
 5. **`document_id` / `highlight_id` are runtime.** No resolver bindings —
    they come from `list_documents` / `list_highlights` results.
-6. **`source_type` defaults to `"clawband"`** on `create_highlights`. The
+6. **`source_type` defaults to `"constellation"`** on `create_highlights`. The
    adapter stamps it when the caller omits it; if the caller passes a value,
    it's preserved. Spec recommendation §provider-notes.
-7. **`saved_using` defaults to `"clawband"`** on `save_document`. Same
+7. **`saved_using` defaults to `"constellation"`** on `save_document`. Same
    pattern — adapter stamps it when omitted, caller can override.
 8. **Deletes carry no `confirm` param.** Every delete and write capability
    is flagged `destructive: True`, and the platform gates destructive calls.
@@ -181,7 +181,7 @@ Source for `book_id` everywhere else.
 }
 ```
 
-Adapter stamps `source_type: "clawband"` when the caller omits it.
+Adapter stamps `source_type: "constellation"` when the caller omits it.
 
 ### `readwise.update_highlight`
 
@@ -327,7 +327,7 @@ Book-scoped — different surface from `list_document_tags`.
 }
 ```
 
-Adapter stamps `saved_using: "clawband"` when caller omits it. Reader fetches
+Adapter stamps `saved_using: "constellation"` when caller omits it. Reader fetches
 the URL server-side (no SSRF concern on us).
 
 ### `readwise.update_document`

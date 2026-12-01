@@ -2,7 +2,7 @@
 
 Target `parameter_schema` for every ngrok capability, applying the
 conventions in
-[`clawband/docs/capability-schema-conventions.md`](../../clawband/docs/capability-schema-conventions.md)
+[`docs/connectors.md`](../../../docs/connectors.md)
 and the connector spec at
 [`../docs/ngrok.md`](../docs/ngrok.md).
 
@@ -63,7 +63,7 @@ and the connector spec at
 1. Sign in at <https://dashboard.ngrok.com> → **API** → **API Keys** →
    **New API Key**.
 2. Name it and save. The key is shown once; copy it.
-3. Paste into the Clawband Connect form. The adapter sends
+3. Paste into the Constellation Connect form. The adapter sends
    `Authorization: Bearer <api_key>` and `Ngrok-Version: 2` on every
    call.
 4. **Distinct from the agent authtoken.** ngrok exposes two credentials
@@ -74,7 +74,7 @@ and the connector spec at
    / `delete_authtoken`), but the API itself is authenticated with an
    API key.
 
-There is no refresh flow. Re-mint and rotate via Clawband when needed;
+There is no refresh flow. Re-mint and rotate via Constellation when needed;
 expired keys surface as `INVALID_TOKEN` from the verify sweep.
 
 ## Shared property builders
@@ -143,7 +143,7 @@ the `_cap` and `_ref` builders in `capabilities.py` and dispatched through the
 
 ## Response scrubbing
 
-Per [`connector-response-scrubbing.md`](../../clawband/specs/connector-response-scrubbing.md):
+Per `connector-response-scrubbing.md`:
 
 - **`list_api_keys`** — `scrub.drop(item, ["token"])` per-item. Defensive
   — the metadata endpoint shouldn't include the secret, but if a future

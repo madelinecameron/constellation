@@ -64,11 +64,11 @@ A capability that touches nothing a sat can be limited to sets
 `"unscoped": True`. Examples are the rate limit, emoji and license lists,
 and the profile of the user who owns the token.
 
-`clawband_connector.annotations.apply` adds all of this to a generated
+`constellation_connector.annotations.apply` adds all of this to a generated
 capability list without editing it:
 
 ```python
-from clawband_connector import annotations
+from constellation_connector import annotations
 
 CAPABILITIES = annotations.apply(_CAPABILITIES, {
     "github.get_repo": {"effect": "read", "scopes": {"owner": "account", "repo": "repository"}},

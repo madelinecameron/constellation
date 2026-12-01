@@ -25,12 +25,12 @@ Read and post in the user's Discord servers — list guilds and channels, read m
 
 ## Auth setup
 
-Clawband does not run a shared Discord bot. Each user creates their own bot and connects its token (API-key flow, field `access_token`):
+Constellation does not run a shared Discord bot. Each user creates their own bot and connects its token (API-key flow, field `access_token`):
 
 1. Create an application at https://discord.com/developers/applications.
 2. Under **Bot**, reset and copy the bot token. Turn on **Message Content Intent**, or message `content` comes back empty for messages that don't mention the bot.
 3. Under **OAuth2 → URL Generator**, pick the `bot` scope and the permissions the tools need (View Channels, Read Message History, Send Messages, Manage Messages, Manage Threads, Manage Roles, Manage Webhooks, Manage Events as wanted). Open the URL and add the bot to your servers.
-4. In Clawband, connect Discord and paste the bot token.
+4. In Constellation, connect Discord and paste the bot token.
 
 The adapter sends `Authorization: Bot <token>`. The tools act as the user's bot, only in servers that bot has joined. Setting `credentials.token_type = "Bearer"` flips to user-context OAuth.
 

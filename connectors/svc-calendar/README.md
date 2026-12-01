@@ -1,6 +1,6 @@
 # svc-calendar
 
-Calendar connectors for the ClawBand integration platform.
+Calendar connectors for Constellation.
 
 ## Connectors in this service
 

@@ -7,7 +7,7 @@
 
 ## Summary
 
-Claude Messages API as a Clawband connector. Generates non-streaming message completions, counts tokens before generation (cheap prospective costing), enumerates the models the key can reach, and submits async message batches for 24h-SLA / 50%-discount workloads. There are no OAuth scopes — the key holder can hit every endpoint their plan enables, so cost containment lives at the permissioning layer (model allowlist + `max_tokens` ceiling + batch deny-by-default).
+Claude Messages API as a Constellation connector. Generates non-streaming message completions, counts tokens before generation (cheap prospective costing), enumerates the models the key can reach, and submits async message batches for 24h-SLA / 50%-discount workloads. There are no OAuth scopes — the key holder can hit every endpoint their plan enables, so cost containment lives at the permissioning layer (model allowlist + `max_tokens` ceiling + batch deny-by-default).
 
 ## Provider config
 
@@ -156,5 +156,5 @@ These are local labels — Anthropic itself has no scope concept.
 
 ## Roadmap
 
-- **Defer (Clawband-tier):** Fine-tuning. Anthropic offers fine-tuning via Bedrock; treat as its own paid surface and add when that mission lands.
+- **Defer (Constellation-tier):** Fine-tuning. Anthropic offers fine-tuning via Bedrock; treat as its own paid surface and add when that mission lands.
 - **Not covered (by design).** SSE streaming (`stream: true`, `/sessions/{id}/events/stream`, thread streams); the Admin API, Enterprise Analytics API and Compliance API (need an Admin API key or Enterprise scoped key, not a standard key); `POST /tunnels/{id}/reveal_token` (its only output is the tunnel credential); the self-hosted worker protocol (`work/poll`, `work/{id}/ack`, `work/{id}/heartbeat`), which the SDK worker drives and which would claim work away from real workers; the beta `user_profiles/{id}/enrollment_url`, replaced by `action_urls`; Claude Code routine triggers (routine token, not an API key); legacy Text Completions.

@@ -11,7 +11,7 @@ Auth: two flavours, distinguished by token_type in credentials:
 from datetime import datetime, timezone
 from typing import Optional
 
-from clawband_connector import (
+from constellation_connector import (
     BAD_REQUEST,
     ExecutionError,
     HTTPClient,

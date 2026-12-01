@@ -2,7 +2,7 @@
 
 Target `parameter_schema` for every Gumroad capability, applying the
 conventions in
-[`clawband/docs/capability-schema-conventions.md`](../../clawband/docs/capability-schema-conventions.md).
+[`docs/connectors.md`](../../../docs/connectors.md).
 
 ## References
 

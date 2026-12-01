@@ -38,8 +38,8 @@ Send transactional and broadcast email through Resend, manage sending domains, a
    - **Sending access** — only `send_email` and `send_batch` work, plus the inbox reply, forward, create-draft, and send-draft calls. Every other call returns `401 restricted_api_key`. Cheapest blast radius.
    - **Full access** — required for `domains.*`, `audiences.*`, `contacts.*`, `broadcasts.*`.
 3. Copy the key (starts with `re_`); Resend only shows it once.
-4. In Clawband's connect modal, paste the key.
-5. Key access and Clawband scopes are separate. Key access is what Resend lets the key do; scopes (see Scope options below) are what the operator lets the agent do. For example, a Sending key can create inbox drafts, but `create_inbox_draft` sits in the `resend_inboxes` scope, not `resend_inbox_send`.
+4. Paste the key when `sat auth` asks for it.
+5. Key access and Constellation scopes are separate. Key access is what Resend lets the key do; scopes (see Scope options below) are what the operator lets the agent do. For example, a Sending key can create inbox drafts, but `create_inbox_draft` sits in the `resend_inboxes` scope, not `resend_inbox_send`.
 6. **Verify a sending domain first.** Resend won't deliver mail from an unverified `from` address. The operator needs to add SPF/DKIM/DMARC records at their DNS provider (the connector exposes `list_domains` so the agent can read the current status).
 
 ## Capabilities
@@ -524,7 +524,7 @@ Per-capability HTTP details:
 
 ## Scope options
 
-Resend has no OAuth scopes; key access ("Sending" vs "Full") is set when the key is created. The connector's `scope_options` are Clawband grant groups the operator picks per agent:
+Resend has no OAuth scopes; key access ("Sending" vs "Full") is set when the key is created. The connector's `scope_options` are Constellation grant groups the operator picks per agent:
 
 | Scope | Default | Capabilities |
 |---|---|---|

@@ -4,14 +4,14 @@ import base64
 import json
 
 import pytest
-from clawband_connector import (
+from constellation_connector import (
     BAD_REQUEST,
     INVALID_TOKEN,
     UPSTREAM_ERROR,
     ExecutionError,
     HTTPClient,
 )
-from clawband_connector.testing import FakeResponse, fake_session
+from constellation_connector.testing import FakeResponse, fake_session
 
 from adapter import SupabaseAdapter
 

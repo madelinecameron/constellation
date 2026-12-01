@@ -1,11 +1,11 @@
 # Notion Connector — Target Schema Spec
 
 Target `parameter_schema` for every Notion capability, applying the conventions
-in [`clawband/docs/capability-schema-conventions.md`](../../clawband/docs/capability-schema-conventions.md).
+in [`docs/connectors.md`](../../../docs/connectors.md).
 
 ## References
 
-- Conventions: [`capability-schema-conventions.md`](../../clawband/docs/capability-schema-conventions.md)
+- Conventions: [`capability-schema-conventions.md`](../../../docs/connectors.md)
 - Audit findings: [`../docs/agent-permissioning/notion.md`](../docs/agent-permissioning/notion.md)
 - Provider docs: <https://developers.notion.com/reference/intro>
 - API version pin: `Notion-Version: 2022-06-28`

@@ -15,7 +15,7 @@ stays ungated and key-free — it's a bounded mutation tied to one employee
 that moves no money.
 """
 
-from clawband_connector import annotations as _annotations
+from constellation_connector import annotations as _annotations
 
 from annotations import ANNOTATIONS
 

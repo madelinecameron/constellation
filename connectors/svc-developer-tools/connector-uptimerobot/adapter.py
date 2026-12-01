@@ -24,7 +24,7 @@ from typing import Any, Optional
 from urllib.parse import parse_qs, quote, urlparse
 
 import requests
-from clawband_connector import (
+from constellation_connector import (
     BAD_REQUEST,
     INVALID_TOKEN,
     UPSTREAM_ERROR,

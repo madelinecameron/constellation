@@ -5,7 +5,7 @@ import json
 import pytest
 from unittest.mock import patch
 from adapter import CloudflareAdapter
-from clawband_connector import (
+from constellation_connector import (
     ExecutionError,
     INVALID_TOKEN,
     RATE_LIMITED,
@@ -34575,7 +34575,7 @@ class TestCapabilityDeclarations:
 
     def test_enum_references_and_scope_coverage(self):
         from capabilities import CAPABILITIES, _SCOPE_OPTIONS
-        from clawband_connector.servicer import _validate_enum_from_references
+        from constellation_connector.servicer import _validate_enum_from_references
 
         _validate_enum_from_references(CAPABILITIES)
         ids = [c["capability_id"] for c in CAPABILITIES]

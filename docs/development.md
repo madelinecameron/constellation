@@ -59,9 +59,9 @@ runs `sat-runtime healthcheck`, which exits 0 once `/readyz` reports ready.
 
 | Path | Contents |
 | --- | --- |
-| `connectors/svc-*` | Python connectors imported from Clawband, grouped by service; see [`connectors.md`](connectors.md) for effect and scope annotations and [`annotating-connectors.md`](annotating-connectors.md) for adding them |
-| `sdk/python`, `sdk/go`, `sdk/js` | Connector SDKs imported from Clawband |
-| `proto/connector/v1` | Connector gRPC contract (package `clawband.connector.v1`) |
+| `connectors/svc-*` | Python connectors, grouped by service; see [`connectors.md`](connectors.md) for effect and scope annotations and [`annotating-connectors.md`](annotating-connectors.md) for adding them |
+| `sdk/python`, `sdk/go`, `sdk/js` | Connector SDKs |
+| `proto/connector/v1` | Connector gRPC contract (package `constellation.connector.v1`) |
 | `gen/` | Go code generated from `proto/` with `make generate` |
 | `cmd/sat`, `internal/cli` | The `sat` command, one file per concern: |
 | `internal/cli/cli.go` | Command table, flag parsing, loading a sat by name |
@@ -78,7 +78,7 @@ runs `sat-runtime healthcheck`, which exits 0 once `/readyz` reports ready.
 | `internal/credstore` | Credential stores: files in the sat home, or a Vault field named by a `.ref` file |
 | `internal/manifest` | `sat.yaml` and `sat.lock` types, loading, validation and hashing |
 | `internal/policy` | Compiles a manifest to Cedar and evaluates tool calls |
-| `internal/parampolicy` | Argument pin operators shared with Clawband |
+| `internal/parampolicy` | Argument pin operators shared with Constellation |
 | `internal/connectorclient` | gRPC client for the connector on localhost |
 | `internal/credentials` | The credentials file format, read by the runtime |
 | `internal/oauth` | OAuth provider registry, loopback authorization and token refresh |

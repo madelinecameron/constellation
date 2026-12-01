@@ -1,6 +1,6 @@
 """Amadeus connector entry point."""
 
-from clawband_connector import serve
+from constellation_connector import serve
 from adapter import AmadeusAdapter
 from annotations import SCOPE_ROLES
 from capabilities import CAPABILITIES

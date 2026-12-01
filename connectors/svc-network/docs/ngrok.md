@@ -34,7 +34,7 @@ Manage ngrok account-level resources: list and inspect running tunnels and endpo
 ## Auth setup (operator notes)
 
 1. Sign in at dashboard.ngrok.com → **API** → **New API Key**, name the key, save it.
-2. Paste into the Clawband Connect form. The token is sent as `Authorization: Bearer <api_key>` with a required `Ngrok-Version: 2` header on every request.
+2. Paste into the Constellation Connect form. The token is sent as `Authorization: Bearer <api_key>` with a required `Ngrok-Version: 2` header on every request.
 3. **Important distinction:** ngrok has two kinds of credentials. (a) **API key** — used here, for management. (b) **Authtoken** (also called "tunnel credential") — used by the `ngrok` agent process to register tunnels. The connector lets you manage authtokens via the API, but the API itself is authenticated with an API key.
 
 ## Capabilities

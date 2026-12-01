@@ -15,7 +15,7 @@ import (
 	"strings"
 	"time"
 
-	"github.com/clawband/connector-wrappers/golang/adapter"
+	"github.com/madelinecameron/constellation/sdk/go/src/adapter"
 )
 
 // Defaults applied when zero values are passed to New.

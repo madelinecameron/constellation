@@ -1,6 +1,6 @@
 const grpc = require('@grpc/grpc-js');
-const discovery_messages = require('../generated/clawband/discovery/v1/discovery_pb');
-const discovery_services = require('../generated/clawband/discovery/v1/discovery_grpc_pb');
+const discovery_messages = require('../generated/constellation/discovery/v1/discovery_pb');
+const discovery_services = require('../generated/constellation/discovery/v1/discovery_grpc_pb');
 
 // We test startRegistration by running a real gRPC discovery server in-process.
 const { startRegistration } = require('../registration');

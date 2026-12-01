@@ -8,7 +8,7 @@ turn on in the Hub. ``required_scopes`` are advisory only; the gateway
 does not gate on them at runtime.
 """
 
-from clawband_connector import annotations as _annotations
+from constellation_connector import annotations as _annotations
 
 from annotations import ANNOTATIONS
 

@@ -45,13 +45,13 @@ from datetime import datetime, timedelta, timezone
 from typing import Any, Optional
 from urllib.parse import quote
 
-from clawband_connector import (
+from constellation_connector import (
     BAD_REQUEST,
     NOT_FOUND,
     ExecutionError,
     probe_verify,
 )
-from clawband_connector.microsoft_graph import (
+from constellation_connector.microsoft_graph import (
     GRAPH_BASE,
     TENANT_COMMON,
     graph_client_from_credentials,

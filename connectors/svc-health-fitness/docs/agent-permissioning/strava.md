@@ -13,7 +13,7 @@ Strava's data model is **Athlete > (Activities | Routes | Clubs | StarredSegment
 Authentication is OAuth 2.0 with refresh tokens. Strava has real scope
 granularity (`read`, `read_all`, `profile:read_all`, `profile:write`,
 `activity:read`, `activity:read_all`, `activity:write`) — gating happens at both the OAuth scope
-layer and the ClawBand capability layer.
+layer and the Constellation capability layer.
 
 **All resources are scoped to the authenticated athlete via the OAuth token.**
 There is no cross-athlete data access except for two surfaces:

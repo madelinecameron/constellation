@@ -1,11 +1,11 @@
 from unittest.mock import MagicMock, patch
 
-from clawband_connector.registration import start_registration
+from constellation_connector.registration import start_registration
 
 
 class TestStartRegistration:
-    @patch("clawband_connector.registration.grpc.insecure_channel")
-    @patch("clawband_connector.registration.discovery_pb2_grpc.DiscoveryServiceStub")
+    @patch("constellation_connector.registration.grpc.insecure_channel")
+    @patch("constellation_connector.registration.discovery_pb2_grpc.DiscoveryServiceStub")
     def test_registers_and_returns_cancel(self, mock_stub_cls, mock_channel):
         mock_client = MagicMock()
         mock_stub_cls.return_value = mock_client
@@ -28,8 +28,8 @@ class TestStartRegistration:
         cancel()
         mock_client.Deregister.assert_called_once()
 
-    @patch("clawband_connector.registration.grpc.insecure_channel")
-    @patch("clawband_connector.registration.discovery_pb2_grpc.DiscoveryServiceStub")
+    @patch("constellation_connector.registration.grpc.insecure_channel")
+    @patch("constellation_connector.registration.discovery_pb2_grpc.DiscoveryServiceStub")
     def test_registration_failure_returns_noop(self, mock_stub_cls, mock_channel):
         mock_client = MagicMock()
         mock_stub_cls.return_value = mock_client

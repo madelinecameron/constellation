@@ -1,6 +1,6 @@
 """Google Contacts capability declarations."""
 
-from clawband_connector.google import (
+from constellation_connector.google import (
     SCOPE_CONTACTS,
     SCOPE_CONTACTS_READONLY,
     SCOPE_PROFILE,
@@ -793,6 +793,6 @@ CAPABILITIES = [
 ]
 
 from annotations import ANNOTATIONS
-from clawband_connector import annotations as _annotations
+from constellation_connector import annotations as _annotations
 
 CAPABILITIES = _annotations.apply(CAPABILITIES, ANNOTATIONS)

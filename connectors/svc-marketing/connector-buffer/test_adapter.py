@@ -3,7 +3,7 @@
 import pytest
 
 from adapter import BUFFER_GRAPHQL_URL, BufferAdapter
-from clawband_connector import (
+from constellation_connector import (
     BAD_REQUEST,
     ExecutionError,
     HTTPClient,
@@ -12,7 +12,7 @@ from clawband_connector import (
     RATE_LIMITED,
     UPSTREAM_ERROR,
 )
-from clawband_connector.testing import FakeResponse, fake_session
+from constellation_connector.testing import FakeResponse, fake_session
 
 
 CREDS = {"access_token": "buffer-test-token"}

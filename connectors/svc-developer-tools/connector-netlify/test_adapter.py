@@ -4,7 +4,7 @@ import pytest
 import requests
 from unittest.mock import patch
 from adapter import NetlifyAdapter
-from clawband_connector import (
+from constellation_connector import (
     ExecutionError,
     INVALID_TOKEN,
     RATE_LIMITED,

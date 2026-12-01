@@ -5,7 +5,7 @@ import (
 	"errors"
 	"testing"
 
-	"github.com/clawband/connector-wrappers/golang/adapter"
+	"github.com/madelinecameron/constellation/sdk/go/src/adapter"
 )
 
 // stubAdapter is a minimal implementation for interface verification.

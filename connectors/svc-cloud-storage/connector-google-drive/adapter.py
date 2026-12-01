@@ -50,7 +50,7 @@ import uuid
 from typing import Any, Optional
 from urllib.parse import quote, unquote, urlsplit
 
-from clawband_connector import (
+from constellation_connector import (
     BAD_REQUEST,
     ExecutionError,
     HTTPClient,
@@ -58,7 +58,7 @@ from clawband_connector import (
     probe_verify,
     scrub,
 )
-from clawband_connector.google import build_oauth_client
+from constellation_connector.google import build_oauth_client
 
 DRIVE_BASE = "https://www.googleapis.com/drive/v3"
 UPLOAD_BASE = "https://www.googleapis.com/upload/drive/v3"
@@ -1575,7 +1575,7 @@ def _multipart_related(
     metadata: dict, content_type: str, data: bytes
 ) -> tuple[bytes, str]:
     """Build an RFC 2387 multipart/related body: JSON metadata, then media."""
-    boundary = "----clawbandboundary"
+    boundary = "----constellationboundary"
     body = (
         f"--{boundary}\r\n".encode()
         + b"Content-Type: application/json; charset=UTF-8\r\n\r\n"

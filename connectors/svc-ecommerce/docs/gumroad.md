@@ -28,7 +28,7 @@ Manage a creator's Gumroad store: list and update products, read sales and resou
 ## Auth setup (operator notes)
 
 1. Sign in at https://app.gumroad.com → **Settings → Advanced → Applications**.
-2. Click **Create application**. Set the redirect URI to `https://<clawband-host>/v1/integrations/gumroad/connect/callback`.
+2. Click **Create application**. Set the redirect URI to `https://<constellation-host>/v1/integrations/gumroad/connect/callback`.
 3. Note the **Application ID** and **Application Secret** — set `GUMROAD_CLIENT_ID` and `GUMROAD_CLIENT_SECRET`.
 4. **Tokens are long-lived.** Gumroad's OAuth response is `{access_token, scope, token_type: 'bearer'}` — no `expires_in`, no `refresh_token`. The token works until the user revokes the app. The backend should NOT attempt a refresh; if a call returns 401, mark the integration as needing re-consent.
 5. **Personal access tokens** are an alternative path: at https://app.gumroad.com/settings/advanced the creator can create a personal access token directly. Skip for v1 unless an operator without OAuth setup asks; OAuth is cleaner.

@@ -28,7 +28,7 @@ Save and recall bookmarks across the user's Raindrop.io collections — search, 
 ## Auth setup (operator notes)
 
 1. Register an app at https://app.raindrop.io/settings/integrations (click "Create new app").
-2. Set redirect URI to `https://<clawband-host>/v1/integrations/raindrop/connect/callback`.
+2. Set redirect URI to `https://<constellation-host>/v1/integrations/raindrop/connect/callback`.
 3. Populate `RAINDROP_CLIENT_ID` and `RAINDROP_CLIENT_SECRET`.
 4. Raindrop's OAuth has no fine-grained scopes — all-or-nothing token. Scope-string is empty in the authorize URL.
 5. Access tokens are bearer; refresh tokens issued by default. Access token TTL: 14 days; refresh token: never expires until revoked.

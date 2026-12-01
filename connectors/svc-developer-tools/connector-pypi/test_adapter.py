@@ -6,7 +6,7 @@ import json
 import socket
 
 import pytest
-from clawband_connector import (
+from constellation_connector import (
     BAD_REQUEST,
     INVALID_TOKEN,
     NO_VERIFY_METHOD,
@@ -15,7 +15,7 @@ from clawband_connector import (
     ExecutionError,
     HTTPClient,
 )
-from clawband_connector.testing import FakeResponse, fake_session
+from constellation_connector.testing import FakeResponse, fake_session
 
 from adapter import PyPIAdapter, _pinned_session
 
@@ -116,7 +116,7 @@ class TestProjectReads:
                 {},
             )
         # HTTPClient maps 404 to NOT_FOUND immediately (no retry on 404).
-        from clawband_connector import NOT_FOUND
+        from constellation_connector import NOT_FOUND
 
         assert exc.value.code == NOT_FOUND
 
@@ -643,7 +643,7 @@ class TestCoreMetadata:
         assert meta["Description"].strip() == "Long description here."
 
     def test_missing_core_metadata_is_not_found(self):
-        from clawband_connector import NOT_FOUND
+        from constellation_connector import NOT_FOUND
 
         session = fake_session(
             [FakeResponse(200, json_body=_release_doc(core_metadata=False))]
@@ -663,7 +663,7 @@ class TestCoreMetadata:
         assert session.request.call_count == 1
 
     def test_unknown_filename_is_not_found(self):
-        from clawband_connector import NOT_FOUND
+        from constellation_connector import NOT_FOUND
 
         session = fake_session([FakeResponse(200, json_body=_release_doc())])
         adapter = _adapter_with(session)

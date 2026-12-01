@@ -2,12 +2,12 @@
 
 Target `parameter_schema` and operational decisions for the Snyk
 connector, applying the conventions in
-[`clawband/docs/capability-schema-conventions.md`](../../clawband/docs/capability-schema-conventions.md).
+[`docs/connectors.md`](../../../docs/connectors.md).
 
 ## References
 
-- Spec: [`clawband/specs/connectors/snyk.md`](../../clawband/specs/connectors/snyk.md)
-- Response scrubbing: [`clawband/specs/connector-response-scrubbing.md`](../../clawband/specs/connector-response-scrubbing.md)
+- Spec: `constellation/specs/connectors/snyk.md`
+- Response scrubbing: `constellation/specs/connector-response-scrubbing.md`
 - Provider docs: <https://docs.snyk.io/snyk-api>
 
 ## Design decisions (settled)

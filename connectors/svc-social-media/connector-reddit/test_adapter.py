@@ -1,9 +1,9 @@
-"""Tests for RedditAdapter — HTTP mocks via clawband_connector.testing."""
+"""Tests for RedditAdapter — HTTP mocks via constellation_connector.testing."""
 
 import json
 
 import pytest
-from clawband_connector import (
+from constellation_connector import (
     BAD_REQUEST,
     ExecutionError,
     HTTPClient,
@@ -12,7 +12,7 @@ from clawband_connector import (
     RATE_LIMITED,
     UPSTREAM_ERROR,
 )
-from clawband_connector.testing import FakeResponse, fake_session
+from constellation_connector.testing import FakeResponse, fake_session
 
 from adapter import RedditAdapter, API_BASE
 
@@ -28,7 +28,7 @@ def _adapter_with(session) -> RedditAdapter:
     adapter = RedditAdapter(
         client_id="client-id",
         client_secret="client-secret",
-        user_agent="clawband-test/0.1",
+        user_agent="constellation-test/0.1",
     )
     adapter._http_factory = lambda _s=session: HTTPClient(
         base_url=API_BASE, session=_s, backoff_base=0, backoff_max=0
@@ -134,7 +134,7 @@ class TestListSubs:
         kwargs = session.request.call_args.kwargs
         assert kwargs["params"]["limit"] == 100
         assert kwargs["headers"]["Authorization"] == "Bearer test-token"
-        assert kwargs["headers"]["User-Agent"] == "clawband-test/0.1"
+        assert kwargs["headers"]["User-Agent"] == "constellation-test/0.1"
 
     def test_limit_clamped(self):
         session = fake_session(
@@ -686,7 +686,7 @@ class TestUserAgent:
         adapter.execute("reddit.vote", {"thing": "t3_abc", "dir": 1}, CREDS)
 
         headers = session.request.call_args.kwargs["headers"]
-        assert headers["User-Agent"] == "clawband-test/0.1"
+        assert headers["User-Agent"] == "constellation-test/0.1"
 
 
 # --- edit / delete / hide / morechildren / info / about / rules / karma / trophies / search_subreddits / multis / block_user ---

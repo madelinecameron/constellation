@@ -35,7 +35,7 @@ Place and receive real phone calls through Retell AI's bundled voice-agent stack
 1. Sign up at https://dashboard.retellai.com.
 2. Top up account balance (calls bill per-minute against prepaid credits — usually $0.07-$0.31/min depending on voice and model).
 3. **Dashboard → API Keys → Create New Key**. Copy the key once.
-4. Paste into Clawband's connect modal.
+4. Paste it when `sat auth` asks for it.
 5. **Provision a phone number** before placing outbound calls: either buy a Retell-managed number (`buy_phone_number`) or BYO a Twilio number (out of scope for this connector; configured in the Retell dashboard). Outbound calls without a `from_number` are rejected.
 6. **Create at least one agent** (`create_agent`) — Retell calls are always tied to an agent, which bundles the LLM prompt, voice, and behavior.
 7. **Webhooks** for call lifecycle events (started/ended/transcript) are configured at agent-create time. They're outside the scope of this connector — see Provider notes.
@@ -570,7 +570,7 @@ The sections below document the original capabilities in depth.
 
 ## Scope options
 
-Retell uses a single account-wide API key, so these are ClawBand permission
+Retell uses a single account-wide API key, so these are Constellation permission
 groupings, not provider scopes. Only `retell:read` is granted by default.
 
 | Scope | Covers |

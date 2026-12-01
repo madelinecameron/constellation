@@ -3,7 +3,7 @@ from unittest.mock import MagicMock
 import pytest
 import requests
 
-from clawband_connector import (
+from constellation_connector import (
     BAD_REQUEST,
     ExecutionError,
     HTTPClient,
@@ -13,7 +13,7 @@ from clawband_connector import (
     UPSTREAM_ERROR,
     path_segment,
 )
-from clawband_connector.testing import FakeResponse, fake_session
+from constellation_connector.testing import FakeResponse, fake_session
 
 
 def _client(session, **kw):
@@ -118,7 +118,7 @@ class TestRetry:
     def test_retry_after_seconds_is_honored(self, monkeypatch):
         slept = []
         monkeypatch.setattr(
-            "clawband_connector.http.time.sleep", lambda s: slept.append(s)
+            "constellation_connector.http.time.sleep", lambda s: slept.append(s)
         )
         session = fake_session(
             [
@@ -139,7 +139,7 @@ class TestRetry:
     def test_retry_after_caps_at_backoff_max(self, monkeypatch):
         slept = []
         monkeypatch.setattr(
-            "clawband_connector.http.time.sleep", lambda s: slept.append(s)
+            "constellation_connector.http.time.sleep", lambda s: slept.append(s)
         )
         session = fake_session(
             [

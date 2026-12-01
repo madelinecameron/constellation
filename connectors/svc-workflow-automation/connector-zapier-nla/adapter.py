@@ -4,7 +4,7 @@ Calls the Zapier NLA API to list and execute exposed actions via natural languag
 Auth: API key passed via credentials['api_key'], sent as X-API-Key header.
 """
 
-from clawband_connector import (
+from constellation_connector import (
     BAD_REQUEST,
     ExecutionError,
     HTTPClient,

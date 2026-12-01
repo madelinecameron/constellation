@@ -53,7 +53,7 @@ import xml.etree.ElementTree as ET
 from functools import partial
 from typing import Any, Callable, NamedTuple, Optional
 
-from clawband_connector import (
+from constellation_connector import (
     BAD_REQUEST,
     UPSTREAM_ERROR,
     ExecutionError,

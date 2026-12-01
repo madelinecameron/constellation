@@ -38,7 +38,7 @@ from typing import Any, Optional
 import requests
 import urllib3
 
-from clawband_connector import (
+from constellation_connector import (
     BAD_REQUEST,
     ExecutionError,
     HTTPClient,

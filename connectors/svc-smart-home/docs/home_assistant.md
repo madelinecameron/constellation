@@ -40,8 +40,8 @@ Talk to a user's self-hosted Home Assistant via its REST API. Operators supply t
 ## Auth setup (operator notes)
 
 1. In Home Assistant, click your username at the bottom of the left sidebar to open **Profile**.
-2. Scroll to **Long-Lived Access Tokens** → **Create Token**, give it a name (e.g. "Clawband").
-3. Copy the token (it's a JWT; the only chance to see it). Paste into the Clawband Connect form.
+2. Scroll to **Long-Lived Access Tokens** → **Create Token**, give it a name (e.g. "Constellation").
+3. Copy the token (it's a JWT; the only chance to see it). Paste into the Constellation Connect form.
 4. Provide the instance URL — the URL you yourself use to reach HA from outside your LAN. Common options: Nabu Casa Cloud (`https://<id>.ui.nabu.casa`), Tailscale/WireGuard hostname, Cloudflare Tunnel, or a public domain with TLS.
 5. The adapter sends `Authorization: Bearer <token>` on every call. Tokens do not expire automatically; revocation is dashboard-only.
 

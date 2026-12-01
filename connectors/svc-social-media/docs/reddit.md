@@ -25,7 +25,7 @@ Read the user's personalized Reddit (home feed, saved, inbox, subscribed subs) a
     // duration=permanent is required to receive a refresh_token; without it
     // Reddit hands back an access_token only and the integration breaks after
     // 1 hour. Reddit also requires the authorize request to be sent with a
-    // descriptive User-Agent header (e.g. "clawband/0.1 by /u/clawband-ops").
+    // descriptive User-Agent header (e.g. "constellation/0.1").
     AdditionalAuthParams: map[string]string{
         "duration": "permanent",
     },
@@ -35,9 +35,9 @@ Read the user's personalized Reddit (home feed, saved, inbox, subscribed subs) a
 ## Auth setup (operator notes)
 
 1. Sign in at https://www.reddit.com/prefs/apps and create a new app (type: **web app**). Reddit's "script" app type is *not* a fit — it only authenticates the owning user, defeating multi-tenant.
-2. Set the redirect URI to `https://<clawband-host>/v1/integrations/reddit/connect/callback`.
+2. Set the redirect URI to `https://<constellation-host>/v1/integrations/reddit/connect/callback`.
 3. Populate `REDDIT_CLIENT_ID` and `REDDIT_CLIENT_SECRET` from the app's credentials.
-4. The connector adapter MUST set a descriptive `User-Agent` like `clawband/0.1 by /u/<ops-account>` on every API call. Reddit aggressively rate-limits and bans default UAs.
+4. The connector adapter MUST set a descriptive `User-Agent` like `constellation/0.1 by /u/<your-account>` on every API call. Reddit aggressively rate-limits and bans default UAs.
 5. Scopes ship as Reddit's space-delimited list (default `ScopeDelim`).
 
 ## Capabilities
@@ -2503,7 +2503,7 @@ Reddit OAuth scopes are space-delimited (default).
 
 **Credentials exercised:** the OAuth2 access token in `Authorization: Bearer`. Standard `FlowGenericOAuth2` refresh runs before verify; Reddit access tokens last 1h, and refresh requires the integration to have been created with `duration=permanent`.
 
-**Required headers:** descriptive `User-Agent` (e.g. `clawband/<version> by /u/<ops-account>`). Default Go/Python UAs return 429 or 403 — the adapter sets this on every call including verify.
+**Required headers:** descriptive `User-Agent` (e.g. `constellation/<version> by /u/<ops-account>`). Default Go/Python UAs return 429 or 403 — the adapter sets this on every call including verify.
 
 **Status mapping:**
 - 200 → `verified=true`.
@@ -2516,7 +2516,7 @@ Reddit OAuth scopes are space-delimited (default).
 
 - **OAuth domain split:** authorization happens on `www.reddit.com`; all subsequent calls go to `oauth.reddit.com`. The base host is *not* the same.
 - **Refresh tokens require `duration=permanent`** on the authorize URL. Without it, the access token is one-shot and lasts 1 hour. Encoded above in `AdditionalAuthParams`.
-- **User-Agent required.** Reddit returns 429 or 403 to default UAs (`Go-http-client/1.1`, `python-requests`). Set something descriptive on every call: `clawband/<version> by /u/<ops-account>`.
+- **User-Agent required.** Reddit returns 429 or 403 to default UAs (`Go-http-client/1.1`, `python-requests`). Set something descriptive on every call: `constellation/<version> by /u/<ops-account>`.
 - **Rate limits:** 100 requests / minute / OAuth client, reported via `X-Ratelimit-Used / Remaining / Reset` headers. Per-user, not per-IP.
 - **Pagination:** `after`/`before` cursor on every listing. Stop when `after` is null.
 - **Fullnames:** Reddit identifies objects by `<kind>_<base36>` — `t1_` comment, `t3_` link/post, `t4_` message, `t5_` subreddit, `t2_` account. Vote/save/comment APIs take fullnames; comment fetch takes the bare base-36 id. Don't conflate them.

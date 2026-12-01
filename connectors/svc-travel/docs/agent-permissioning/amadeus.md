@@ -37,7 +37,7 @@ pricing.
 and may be stale; do not trust prices/availability outside of `production`.
 In `production`, every successful call is metered against the operator's
 Amadeus plan — **operators are responsible for budget caps and cost
-tracking**. ClawBand does not currently meter per-credential spend.
+tracking**. Constellation does not currently meter per-credential spend.
 
 ## Capabilities
 
@@ -179,11 +179,11 @@ destination pair (subject to the same allowlists as flight shopping).
   `hotel_offers_search`) should be operator-cappable. Without caps an
   agent can enumerate the next 365 days, burning rate-limit budget and
   (in production) operator money.
-- **Per-call cost in production is operator-tracked.** ClawBand does not
+- **Per-call cost in production is operator-tracked.** Constellation does not
   currently meter per-credential spend against Amadeus; operators must
   rely on Amadeus's own usage dashboard for budget enforcement.
 - **No booking surfaces are exposed.** `flight_offers_price` and
   `hotel_offers_search` are read-only price-confirmation calls. Actual
   booking endpoints (`POST /v1/booking/flight-orders`,
-  `POST /v2/booking/hotel-orders`) are deferred until ClawBand has a
+  `POST /v2/booking/hotel-orders`) are deferred until Constellation has a
   PCI-isolated credit-card story.

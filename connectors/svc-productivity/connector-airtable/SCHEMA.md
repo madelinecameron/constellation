@@ -1,13 +1,13 @@
 # Airtable Connector — Target Schema Spec
 
 Target `parameter_schema` for every Airtable capability, applying the conventions
-in [`clawband/docs/capability-schema-conventions.md`](../../clawband/docs/capability-schema-conventions.md).
+in [`docs/connectors.md`](../../../docs/connectors.md).
 
 ## References
 
 - Capability spec: [`../docs/airtable.md`](../docs/airtable.md)
-- Conventions: [`capability-schema-conventions.md`](../../clawband/docs/capability-schema-conventions.md)
-- Response scrubbing: [`clawband/specs/connector-response-scrubbing.md`](../../clawband/specs/connector-response-scrubbing.md)
+- Conventions: [`capability-schema-conventions.md`](../../../docs/connectors.md)
+- Response scrubbing: `constellation/specs/connector-response-scrubbing.md`
 - Provider docs: <https://airtable.com/developers/web/api/introduction>
 
 ## Design decisions (settled)

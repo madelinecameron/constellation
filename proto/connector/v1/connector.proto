@@ -1,5 +1,5 @@
 syntax = "proto3";
-package clawband.connector.v1;
+package constellation.connector.v1;
 option go_package = "github.com/madelinecameron/constellation/gen/connector/v1;connectorv1";
 
 service ConnectorService {

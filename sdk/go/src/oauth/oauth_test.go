@@ -10,8 +10,8 @@ import (
 	"testing"
 	"time"
 
-	"github.com/clawband/connector-wrappers/golang/adapter"
-	"github.com/clawband/connector-wrappers/golang/oauth"
+	"github.com/madelinecameron/constellation/sdk/go/src/adapter"
+	"github.com/madelinecameron/constellation/sdk/go/src/oauth"
 )
 
 func TestTokenIsExpired(t *testing.T) {

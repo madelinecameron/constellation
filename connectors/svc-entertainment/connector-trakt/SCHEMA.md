@@ -1,7 +1,7 @@
 # Trakt.tv Connector — Target Schema Spec
 
 Target `parameter_schema` for every Trakt capability in this connector.
-Follows the conventions in `clawband/docs/capability-schema-conventions.md`.
+Follows the conventions in `docs/connectors.md`.
 
 ## References
 
@@ -82,7 +82,7 @@ spec](../docs/trakt.md#scope-options-oauth-only).
 
 1. Sign in at <https://trakt.tv/oauth/applications> and create an app.
 2. Set redirect URI to
-   `https://<clawband-host>/v1/integrations/trakt/connect/callback`.
+   `https://<constellation-host>/v1/integrations/trakt/connect/callback`.
 3. Populate `TRAKT_CLIENT_ID` and `TRAKT_CLIENT_SECRET` in the connector
    environment.
 4. Sandbox testing uses `https://api-staging.trakt.tv` with separate

@@ -328,7 +328,7 @@ const file_proto_connector_v1_connector_proto_rawDesc = "" +
 	"\rerror_message\x18\x03 \x01(\tR\ferrorMessage2\xbd\x01\n" +
 	"\x10ConnectorService\x12a\n" +
 	"\x10ListCapabilities\x12%.connector.v1.ListCapabilitiesRequest\x1a&.connector.v1.ListCapabilitiesResponse\x12F\n" +
-	"\aExecute\x12\x1c.connector.v1.ExecuteRequest\x1a\x1d.connector.v1.ExecuteResponseB>Z<github.com/clawband/svc-email/proto/connector/v1;connectorv1b\x06proto3"
+	"\aExecute\x12\x1c.connector.v1.ExecuteRequest\x1a\x1d.connector.v1.ExecuteResponseB>Z<github.com/constellation/svc-email/proto/connector/v1;connectorv1b\x06proto3"
 
 var (
 	file_proto_connector_v1_connector_proto_rawDescOnce sync.Once

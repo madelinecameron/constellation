@@ -27,7 +27,7 @@ Read the authenticated athlete's profile, stats, zones, activities (with laps, c
 ## Auth setup (operator notes)
 
 1. Create an API application at https://www.strava.com/settings/api. Each Strava account can hold **one** API application; the same app handles all users.
-2. Set the **Authorization Callback Domain** to your Clawband host (Strava accepts only the bare domain, not the full URL — e.g. `clawband.example.com`). The full redirect URI passed at authorize time is `https://<clawband-host>/v1/integrations/strava/connect/callback`.
+2. Set the **Authorization Callback Domain** to your Constellation host (Strava accepts only the bare domain, not the full URL — e.g. `constellation.example.com`). The full redirect URI passed at authorize time is `https://<constellation-host>/v1/integrations/strava/connect/callback`.
 3. Populate `STRAVA_CLIENT_ID` and `STRAVA_CLIENT_SECRET`.
 4. Strava scopes are **comma-separated** in the authorize URL (not space-separated). The `approval_prompt=auto` parameter skips the consent screen on re-auth when the scope set is unchanged.
 5. New apps are subject to a 1-application-per-developer cap and a 100-athlete cap until Strava raises it on request.

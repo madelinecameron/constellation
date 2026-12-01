@@ -217,7 +217,7 @@ device or meter point ID requires `account_number` and checks the ID is on it.
 
 - **No OAuth scopes.** Octopus uses a static, account-scoped API key with HTTP
   Basic auth (key as username, empty password). All gating must happen at the
-  capability + parameter-allowlist layer in ClawBand — there is no upstream
+  capability + parameter-allowlist layer in Constellation — there is no upstream
   scope to fall back on.
 - **`account_number` is the keystone hinge.** Granting it (via any
   authenticated capability) exposes the full property / meter / consumption

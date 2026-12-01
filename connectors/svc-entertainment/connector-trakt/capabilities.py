@@ -14,7 +14,7 @@ Every capability that creates, changes, deletes, or sends data is marked
 ``destructive``; reads (``get_*``, ``list_*``, ``search``) are not.
 """
 
-from clawband_connector import annotations as _annotations
+from constellation_connector import annotations as _annotations
 
 from annotations import ANNOTATIONS
 

@@ -3,7 +3,7 @@
 import time
 
 import pytest
-from clawband_connector import (
+from constellation_connector import (
     BAD_REQUEST,
     ExecutionError,
     HTTPClient,
@@ -11,8 +11,8 @@ from clawband_connector import (
     OAuth2Client,
     OAuth2Token,
 )
-from clawband_connector.microsoft_graph import GRAPH_BASE, GraphClient
-from clawband_connector.testing import FakeResponse, fake_session, load_fixture
+from constellation_connector.microsoft_graph import GRAPH_BASE, GraphClient
+from constellation_connector.testing import FakeResponse, fake_session, load_fixture
 
 from adapter import OutlookCalendarAdapter
 

@@ -1,11 +1,11 @@
 # Toggl Track Connector — Target Schema Spec
 
 Target `parameter_schema` for every Toggl capability, applying the conventions
-in [`clawband/docs/capability-schema-conventions.md`](../../clawband/docs/capability-schema-conventions.md).
+in [`docs/connectors.md`](../../../docs/connectors.md).
 
 ## References
 
-- Conventions: [`capability-schema-conventions.md`](../../clawband/docs/capability-schema-conventions.md)
+- Conventions: [`capability-schema-conventions.md`](../../../docs/connectors.md)
 - Permissioning findings: [`../docs/agent-permissioning/toggl.md`](../docs/agent-permissioning/toggl.md)
 - Provider docs: <https://developers.track.toggl.com/docs/>
 
@@ -26,7 +26,7 @@ in [`clawband/docs/capability-schema-conventions.md`](../../clawband/docs/capabi
 6. **`tags[]` (names) and `tag_ids[]` are inert.** Tag listing exists
    (`toggl.list_tags`) but the body fields accept names or IDs — operators
    paste values.
-7. **`created_with` is hardcoded to `"clawband-connector"`** by the adapter on
+7. **`created_with` is hardcoded to `"constellation-connector"`** by the adapter on
    every POST to `/workspaces/{id}/time_entries` (Toggl API requirement).
    Not exposed in the parameter schema.
 8. **`duration` semantics:** `start_time_entry` always sends `duration: -1`
@@ -150,7 +150,7 @@ Source for the `project_id` binding.
 }
 ```
 
-Adapter hardcodes `duration: -1` and `created_with: "clawband-connector"`.
+Adapter hardcodes `duration: -1` and `created_with: "constellation-connector"`.
 
 ### `toggl.stop_time_entry`
 

@@ -12,7 +12,7 @@ import re
 from datetime import datetime, timezone
 from typing import Any
 
-from clawband_connector import (
+from constellation_connector import (
     BAD_REQUEST,
     ExecutionError,
     HTTPClient,
@@ -33,7 +33,7 @@ API_BASE = "https://api.track.toggl.com/api/v9"
 REPORTS_BASE = "https://api.track.toggl.com/reports/api/v3"
 WEBHOOKS_BASE = "https://api.track.toggl.com/webhooks/api/v1"
 INSIGHTS_BASE = "https://api.track.toggl.com/insights/api/v1"
-CREATED_WITH = "clawband-connector"
+CREATED_WITH = "constellation-connector"
 
 # api_token is the owner's credential; ical_url embeds the calendar-feed token.
 _WORKSPACE_SECRET_FIELDS = ["api_token", "ical_url"]

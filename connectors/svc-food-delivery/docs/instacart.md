@@ -63,7 +63,7 @@ The adapter sends `Authorization: Bearer <api_key>` to either `https://connect.i
 
 ## Scope options
 
-IDP issues a single per-partner API key with no per-call scoping. The `required_scopes` here exist for ClawBand's policy layer (so an agent can be allowed `shoppable_links` but not `retailer_lookup`), not Instacart's auth model.
+IDP issues a single per-partner API key with no per-call scoping. The `required_scopes` here exist for Constellation's policy layer (so an agent can be allowed `shoppable_links` but not `retailer_lookup`), not Instacart's auth model.
 
 The `retailer_key` picker on `create_recipe_page` does not depend on the agent's grant. The Grants UI resolver calls `list_retailers` with the operator's credentials as `platform/policy-editor`, so it works for an agent that only holds `shoppable_links`. If that lookup fails, the field falls back to free text.
 
@@ -103,5 +103,5 @@ The `retailer_key` picker on `create_recipe_page` does not depend on the agent's
 
 - **Register the provider in `providers.go`.** Connector code, tests, and Docker build are shipped; the backend provider entry is the missing piece. Follow-up.
 - **Webhooks for order status.** Available on Instacart **Connect** (partnership-gated), not IDP. Not in scope here; tracked in `specs/service-integrations-TO-BUILD.md`.
-- **Cart inspection post-link-creation.** Once the user lands on Instacart, ClawBand has no visibility — by design. Re-evaluate if Connect access opens up.
+- **Cart inspection post-link-creation.** Once the user lands on Instacart, Constellation has no visibility — by design. Re-evaluate if Connect access opens up.
 - **`environment` as a credential vs parameter.** Currently a credential field. Multi-environment users (rare for IDP) would need two connector installs. Could move to a parameter; defer unless requested.

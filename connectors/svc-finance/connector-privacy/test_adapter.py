@@ -1,14 +1,14 @@
 """Tests for the Privacy.com adapter."""
 
 import pytest
-from clawband_connector import (
+from constellation_connector import (
     BAD_REQUEST,
     INVALID_TOKEN,
     UPSTREAM_ERROR,
     ExecutionError,
     HTTPClient,
 )
-from clawband_connector.testing import FakeResponse, fake_session
+from constellation_connector.testing import FakeResponse, fake_session
 
 from adapter import API_BASE, PrivacyAdapter
 from capabilities import CAPABILITIES
@@ -212,7 +212,7 @@ class TestCapabilitySchemas:
     def test_spend_limit_marked_presence_sensitive(self, capability_id):
         cap = next(c for c in CAPABILITIES if c["capability_id"] == capability_id)
         spend_limit = cap["parameter_schema"]["properties"]["spend_limit"]
-        assert spend_limit["x-clawband-presence-sensitive"] is True
+        assert spend_limit["x-constellation-presence-sensitive"] is True
 
     def test_update_matches_create_limits(self):
         caps = {c["capability_id"]: c["parameter_schema"] for c in CAPABILITIES}

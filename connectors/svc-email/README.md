@@ -1,6 +1,6 @@
 # svc-email
 
-Email connectors for the ClawBand integration platform.
+Email connectors for Constellation.
 
 ## Connectors in this service
 

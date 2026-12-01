@@ -1,6 +1,6 @@
 """Backblaze B2 connector entry point."""
 
-from clawband_connector import serve
+from constellation_connector import serve
 
 from adapter import BackblazeB2Adapter
 from annotations import SCOPE_ROLES

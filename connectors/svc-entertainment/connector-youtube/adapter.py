@@ -20,7 +20,7 @@ import uuid
 from typing import Any, Optional
 from urllib.parse import quote
 
-from clawband_connector import (
+from constellation_connector import (
     BAD_REQUEST,
     NOT_FOUND,
     ExecutionError,
@@ -1282,7 +1282,7 @@ class YouTubeAdapter:
         if len(content) > MAX_CAPTION_BYTES:
             raise ExecutionError(BAD_REQUEST, "caption content exceeds 1,000,000 bytes")
         auth_q, headers = self._auth(credentials, require_oauth=True)
-        boundary = f"clawband-{uuid.uuid4().hex}"
+        boundary = f"constellation-{uuid.uuid4().hex}"
         data, content_type = _multipart_related(resource, content, boundary)
         query = {"uploadType": "multipart", "part": part}
         query.update(auth_q)

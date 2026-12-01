@@ -1,11 +1,11 @@
 # Postman Connector — Target Schema Spec
 
 Target `parameter_schema` for every Postman capability, applying the
-conventions in [`clawband/docs/capability-schema-conventions.md`](../../clawband/docs/capability-schema-conventions.md).
+conventions in [`docs/connectors.md`](../../../docs/connectors.md).
 
 ## References
 
-- Provider spec: [`../../clawband/specs/connectors/postman.md`](../../clawband/specs/connectors/postman.md)
+- Provider spec: `../../constellation/specs/connectors/postman.md`
 - Postman API reference: <https://learning.postman.com/docs/developer/postman-api/>
 - API auth docs: <https://learning.postman.com/docs/developer/postman-api/authentication/>
 

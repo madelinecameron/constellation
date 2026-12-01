@@ -1,4 +1,4 @@
-module github.com/clawband/connector-wrappers/golang/printcaps
+module github.com/madelinecameron/constellation/sdk/go/src/printcaps
 
 go 1.24.0
 

@@ -1,6 +1,6 @@
 """UptimeRobot capability declarations.
 
-Spec source of truth: clawband/specs/connectors/uptimerobot.md.
+Spec source of truth: constellation/specs/connectors/uptimerobot.md.
 
 Scope model: UptimeRobot's API key tiers (Main / Read-only / Monitor-specific)
 are coarse — Read-only can't mutate anything, Monitor-specific can only read
@@ -2795,6 +2795,6 @@ CAPABILITIES = [
 ]
 
 from annotations import ANNOTATIONS
-from clawband_connector import annotations as _annotations
+from constellation_connector import annotations as _annotations
 
 CAPABILITIES = _annotations.apply(CAPABILITIES, ANNOTATIONS)

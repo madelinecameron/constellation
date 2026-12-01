@@ -2,13 +2,13 @@
 
 Target `parameter_schema` for every Splitwise capability, applying the
 conventions in
-[`clawband/docs/capability-schema-conventions.md`](../../clawband/docs/capability-schema-conventions.md).
+[`docs/connectors.md`](../../../docs/connectors.md).
 
 ## References
 
 - Spec: [`../docs/splitwise.md`](../docs/splitwise.md)
-- Conventions: [`capability-schema-conventions.md`](../../clawband/docs/capability-schema-conventions.md)
-- Response scrubbing: [`clawband/specs/connector-response-scrubbing.md`](../../clawband/specs/connector-response-scrubbing.md)
+- Conventions: [`capability-schema-conventions.md`](../../../docs/connectors.md)
+- Response scrubbing: `constellation/specs/connector-response-scrubbing.md`
 - Provider docs: <https://dev.splitwise.com/>
 
 ## Design decisions (settled)
@@ -20,7 +20,7 @@ conventions in
 2. **No refresh tokens.** Splitwise tokens are long-lived. A 401 from the
    provider surfaces as `INVALID_TOKEN`, which forces re-auth — the
    adapter does **not** attempt refresh.
-3. **Currency = USD only (write path).** Per Clawband v1 platform policy.
+3. **Currency = USD only (write path).** Per Constellation v1 platform policy.
    `currency_code` on writes is an enum pinned to `["USD"]`; reads pass
    the upstream value through unchanged so existing non-USD groups are
    still browsable.

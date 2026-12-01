@@ -1,7 +1,7 @@
 # Anthropic Connector — Target Schema Spec
 
 Target `parameter_schema` for every Anthropic capability, applying the
-conventions in [`clawband/docs/capability-schema-conventions.md`](../../clawband/docs/capability-schema-conventions.md).
+conventions in [`docs/connectors.md`](../../../docs/connectors.md).
 
 ## References
 

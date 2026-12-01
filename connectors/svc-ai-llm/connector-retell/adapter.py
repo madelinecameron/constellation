@@ -13,7 +13,7 @@ Docs: https://docs.retellai.com/api-references
 
 from typing import Any
 
-from clawband_connector import (
+from constellation_connector import (
     BAD_REQUEST,
     INVALID_TOKEN,
     NOT_FOUND,

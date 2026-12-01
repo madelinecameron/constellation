@@ -2,7 +2,7 @@ syntax = "proto3";
 
 package connector.v1;
 
-option go_package = "github.com/clawband/svc-email/proto/connector/v1;connectorv1";
+option go_package = "github.com/constellation/svc-email/proto/connector/v1;connectorv1";
 
 import "google/protobuf/struct.proto";
 
