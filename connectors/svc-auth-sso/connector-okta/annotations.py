@@ -136,7 +136,7 @@ ANNOTATIONS = {
     "okta.clear_user_chrome_data": {"effect": "destructive"},
     "okta.clone_application_key": {
         "effect": "write",
-        "scopes": {"app_id": "application"},
+        "scopes": {"app_id": "application", "targetAid": "application"},
     },
     "okta.clone_identity_provider_signing_key": {"effect": "write"},
     "okta.clone_policy": {"effect": "write"},

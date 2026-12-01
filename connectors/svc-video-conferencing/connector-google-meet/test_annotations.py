@@ -45,6 +45,7 @@ def test_shared_space_name_fragment_is_not_mutated():
 def test_calendar_id_is_scoped():
     for cap_id in ("google_meet.create_meeting", "google_meet.add_meet_to_event"):
         assert _scopes(cap_id) == {"calendar_id": "calendar"}
+        assert "calendar_id" in BY_ID[cap_id]["parameter_schema"]["required"]
 
 
 def test_member_email_is_not_a_scope():

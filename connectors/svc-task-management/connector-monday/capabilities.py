@@ -805,7 +805,7 @@ CAPABILITIES = [
                 "workspace_id": _workspace_id_prop(),
                 "template_id": {"type": "string"},
             },
-            "required": ["board_name"],
+            "required": ["board_name", "workspace_id"],
         },
         "required_scopes": [],
     },
@@ -2825,7 +2825,7 @@ CAPABILITIES += [
             },
             "idempotency_key": _idempotency_prop(),
         },
-        ["template_id"],
+        ["template_id", "destination_workspace_id"],
     ),
     _cap(
         "monday.get_template_installation_status",
@@ -3293,7 +3293,7 @@ CAPABILITIES += [
             "relations": _relations_prop(),
             "idempotency_key": _idempotency_prop(),
         },
-        ["name", "object_type_unique_key", "privacy_kind"],
+        ["name", "object_type_unique_key", "privacy_kind", "workspace_id"],
     ),
     _cap(
         "monday.update_object",
@@ -3592,7 +3592,7 @@ CAPABILITIES += [
             "workspace_id": _workspace_id_prop(),
             "idempotency_key": _idempotency_prop(),
         },
-        ["name", "privacy"],
+        ["name", "privacy", "workspace_id"],
     ),
     _cap(
         "monday.create_project",
@@ -3615,7 +3615,7 @@ CAPABILITIES += [
             },
             "idempotency_key": _idempotency_prop(),
         },
-        ["name"],
+        ["name", "workspace_id"],
     ),
     _cap(
         "monday.convert_board_to_project",

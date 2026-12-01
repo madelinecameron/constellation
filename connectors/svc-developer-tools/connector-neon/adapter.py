@@ -675,8 +675,23 @@ class NeonAdapter:
 
     def _get_connection_uri(self, params: dict, credentials: dict) -> dict:
         project_id = _required(params, "project_id")
+        branch_id = _required(params, "branch_id")
         database_name = _required(params, "database_name")
         role_name = _required(params, "role_name")
+        endpoint_id = params.get("endpoint_id")
+        if endpoint_id:
+            endpoint = (
+                self._request(
+                    "GET",
+                    f"/projects/{_seg(project_id)}/endpoints/{_seg(endpoint_id)}",
+                    credentials,
+                ).get("endpoint")
+                or {}
+            )
+            if endpoint.get("branch_id") != branch_id:
+                raise ExecutionError(
+                    BAD_REQUEST, f"endpoint {endpoint_id} is not on branch {branch_id}"
+                )
         query = {
             "database_name": database_name,
             "role_name": role_name,

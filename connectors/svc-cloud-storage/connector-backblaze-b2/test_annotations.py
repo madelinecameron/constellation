@@ -39,6 +39,10 @@ def test_file_by_name_scopes_bucket_name():
     assert _scopes("backblaze_b2.download_file_by_name") == {"bucket_name": "bucket"}
 
 
+def test_copy_file_is_not_scoped():
+    assert _scopes("backblaze_b2.copy_file") == {}
+
+
 def test_new_names_and_key_restrictions_are_not_scopes():
     assert _scopes("backblaze_b2.create_bucket") == {}
     assert _scopes("backblaze_b2.create_application_key") == {}

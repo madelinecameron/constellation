@@ -51,11 +51,13 @@ def test_member_to_add_is_not_a_scope():
     assert _scopes("gitlab.add_group_member") == {"group_id": "group"}
 
 
-def test_fork_target_namespace_is_a_group():
-    assert _scopes("gitlab.fork_project") == {
-        "project_id": "project",
-        "namespace_path": "group",
-    }
+def test_fork_target_namespace_is_not_a_scope():
+    assert _scopes("gitlab.fork_project") == {"project_id": "project"}
+
+
+def test_history_rewrites_and_overwrites_are_destructive():
+    for cap_id in ("gitlab.create_commit", "gitlab.import_project_from_url"):
+        assert BY_ID[cap_id]["effect"] == "destructive", cap_id
 
 
 def test_token_owner_tools_are_unscoped():

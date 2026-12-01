@@ -3679,7 +3679,7 @@ ANNOTATIONS = {
         "scopes": {"account_id": "account"},
     },
     "cloudflare.d1.replace_database": {
-        "effect": "destructive",
+        "effect": "write",
         "scopes": {"account_id": "account"},
     },
     "cloudflare.d1.restore": {
@@ -5243,7 +5243,7 @@ ANNOTATIONS = {
         "scopes": {"account_id": "account"},
     },
     "cloudflare.email_security.create_bulk_job": {
-        "effect": "write",
+        "effect": "destructive",
         "scopes": {"account_id": "account"},
     },
     "cloudflare.email_security.create_content_policy": {
@@ -8138,7 +8138,7 @@ ANNOTATIONS = {
         "scopes": {"zone_id": "zone"},
     },
     "cloudflare.monetization.update_payment_rules": {
-        "effect": "write",
+        "effect": "destructive",
         "scopes": {"zone_id": "zone"},
     },
     "cloudflare.moq.create_relay": {
@@ -11592,7 +11592,7 @@ ANNOTATIONS = {
         "scopes": {"account_id": "account"},
     },
     "cloudflare.workers.detach_domain": {
-        "effect": "write",
+        "effect": "destructive",
         "scopes": {"account_id": "account"},
     },
     "cloudflare.workers.get_account_settings": {
@@ -11679,7 +11679,7 @@ ANNOTATIONS = {
     },
     "cloudflare.workers.list_domains": {
         "effect": "read",
-        "scopes": {"account_id": "account", "zone_id": "zone"},
+        "scopes": {"account_id": "account"},
     },
     "cloudflare.workers.list_durable_object_namespaces": {
         "effect": "read",

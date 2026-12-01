@@ -32,13 +32,19 @@ def test_scope_roles():
     assert [r["name"] for r in SCOPE_ROLES] == ["location"]
 
 
-def test_location_id_is_scoped_everywhere():
+LOCATION_NOT_SCOPED = {
+    "square.refund_payment",
+    "square.batch_get_orders",
+    "square.list_orders",
+}
+
+
+def test_location_id_is_scoped_everywhere_else():
     for cap in CAPABILITIES:
+        cap_id = cap["capability_id"]
         props = cap["parameter_schema"].get("properties", {})
-        if "location_id" in props:
-            assert props["location_id"].get("x-scope") == "location", cap[
-                "capability_id"
-            ]
+        if "location_id" in props and cap_id not in LOCATION_NOT_SCOPED:
+            assert props["location_id"].get("x-scope") == "location", cap_id
 
 
 def test_shared_location_fragment_is_not_mutated():
@@ -48,7 +54,19 @@ def test_shared_location_fragment_is_not_mutated():
 
 
 def test_customer_is_not_a_scope():
-    assert _scopes("square.refund_payment") == {"location_id": "location"}
+    assert "customer_id" not in _scopes("square.refund_payment")
+
+
+def test_optional_location_on_tools_keyed_elsewhere_is_not_a_scope():
+    for cap_id in LOCATION_NOT_SCOPED:
+        assert _scopes(cap_id) == {}, cap_id
+        assert not BY_ID[cap_id].get("unscoped"), cap_id
+
+
+def test_create_payment_requires_its_scoped_location():
+    schema = BY_ID["square.create_payment"]["parameter_schema"]
+    assert _scopes("square.create_payment") == {"location_id": "location"}
+    assert "location_id" in schema["required"]
 
 
 def test_token_status_is_unscoped():

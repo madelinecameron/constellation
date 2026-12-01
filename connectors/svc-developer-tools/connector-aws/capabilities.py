@@ -3222,6 +3222,7 @@ CAPABILITIES = [
         "capability_id": "aws.iam.detach_role_policy",
         "provider": "aws",
         "description": "Detach a managed policy from an IAM role",
+        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -3266,6 +3267,7 @@ CAPABILITIES = [
         "capability_id": "aws.iam.detach_user_policy",
         "provider": "aws",
         "description": "Detach a managed policy from an IAM user",
+        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -8195,6 +8197,7 @@ CAPABILITIES = [
         "capability_id": "aws.ssm.start_automation_execution",
         "provider": "aws",
         "description": "Start an Automation runbook",
+        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {

@@ -270,7 +270,7 @@ ANNOTATIONS = {
     "telegram.set_sticker_set_thumbnail": {"effect": "write"},
     "telegram.set_sticker_set_title": {"effect": "write"},
     "telegram.set_user_emoji_status": {"effect": "write"},
-    "telegram.set_webhook": {"effect": "write"},
+    "telegram.set_webhook": {"effect": "destructive"},
     "telegram.stop_message_live_location": {
         "effect": "write",
         "scopes": {"chat_id": "chat"},

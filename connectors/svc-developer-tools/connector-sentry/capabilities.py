@@ -1891,12 +1891,9 @@ CAPABILITIES += [
             "version": _version_prop(),
             "file_id": _RELEASE_FILE_ID_PROP,
             "name": _str("New full path or URL for the file, such as ~/app.js"),
-            "project_slug": {
-                **_project_slug_prop(),
-                "description": "Optional project slug for project-scoped files",
-            },
+            "project_slug": _project_slug_prop(),
         },
-        required=("version", "file_id", "name"),
+        required=("version", "file_id", "name", "project_slug"),
     ),
     _cap(
         "sentry.delete_release_file",
@@ -1904,12 +1901,9 @@ CAPABILITIES += [
         {
             "version": _version_prop(),
             "file_id": _RELEASE_FILE_ID_PROP,
-            "project_slug": {
-                **_project_slug_prop(),
-                "description": "Optional project slug for project-scoped files",
-            },
+            "project_slug": _project_slug_prop(),
         },
-        required=("version", "file_id"),
+        required=("version", "file_id", "project_slug"),
         destructive=True,
     ),
     _cap(

@@ -48,6 +48,7 @@ def test_deletes_replacements_and_revocations_are_destructive():
     for cap_id in (
         "newrelic.dashboards.delete",
         "newrelic.dashboards.update",
+        "newrelic.pathpoint.update_flow",
         "newrelic.entities.replace_tags",
         "newrelic.users.revoke_access",
         "newrelic.accounts.cancel",

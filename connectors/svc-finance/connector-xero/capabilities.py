@@ -4267,6 +4267,11 @@ CAPABILITIES.extend(_EXTENDED)
 CAPABILITIES.extend(_HISTORY + _SETUP + _ASSETS + _PROJECTS + _FILES)
 CAPABILITIES.extend(_PAYROLL_AU + _PAYROLL_UK + _PAYROLL_NZ)
 
+for _capability in CAPABILITIES:
+    _schema = _capability["parameter_schema"]
+    if "tenant_id" in _schema.get("properties", {}):
+        _schema["required"] = [*_schema.get("required", []), "tenant_id"]
+
 _OPTIONS_BY_SCOPE = {option["scope"]: option for option in _SCOPE_OPTIONS}
 for _capability in CAPABILITIES:
     for _scope in _capability["required_scopes"]:

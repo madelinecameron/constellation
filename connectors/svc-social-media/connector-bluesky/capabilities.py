@@ -1332,7 +1332,6 @@ CAPABILITIES = [
         "capability_id": "bluesky.delete_bookmark",
         "provider": "bluesky",
         "description": "Remove a post from the signed-in user's bookmarks.",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -2251,7 +2250,6 @@ CAPABILITIES = [
         "capability_id": "bluesky.remove_reaction",
         "provider": "bluesky",
         "description": "Remove the user's emoji reaction from a DM.",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -2513,7 +2511,6 @@ CAPABILITIES = [
         "capability_id": "bluesky.clear_status",
         "provider": "bluesky",
         "description": "Remove the live status from the signed-in user's profile.",
-        "destructive": True,
         "parameter_schema": {"type": "object", "properties": {}},
         "required_scopes": [WRITE],
         "scope_options": [],

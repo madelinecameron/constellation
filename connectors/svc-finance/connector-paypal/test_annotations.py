@@ -28,20 +28,11 @@ def test_servicer_accepts_annotations_and_roles():
     ConnectorServicer(object(), CAPABILITIES, scope_roles=SCOPE_ROLES)
 
 
-def test_scope_roles():
-    assert [r["name"] for r in SCOPE_ROLES] == ["environment"]
-    assert SCOPE_ROLES[0]["case_insensitive"] is True
-
-
-def test_every_tool_scopes_environment():
+def test_no_scope_roles_because_credentials_fix_the_environment():
+    assert SCOPE_ROLES == []
     for cap_id in BY_ID:
-        assert _scopes(cap_id) == {"environment": "environment"}, cap_id
+        assert _scopes(cap_id) == {}, cap_id
         assert not BY_ID[cap_id].get("unscoped"), cap_id
-
-
-def test_payout_recipients_and_invoice_recipients_are_not_scopes():
-    assert _scopes("paypal.create_payout") == {"environment": "environment"}
-    assert _scopes("paypal.search_invoices") == {"environment": "environment"}
 
 
 def test_money_movement_is_destructive():
@@ -54,6 +45,8 @@ def test_money_movement_is_destructive():
         "paypal.accept_dispute_claim",
         "paypal.void_authorization",
         "paypal.cancel_subscription",
+        "paypal.escalate_dispute",
+        "paypal.deny_dispute_offer",
     ):
         assert BY_ID[cap_id]["effect"] == "destructive", cap_id
 

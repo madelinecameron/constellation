@@ -8,6 +8,19 @@ BY_ID = {cap["capability_id"]: cap for cap in CAPABILITIES}
 
 SERVICE_ARGS = ("service_sid", "chat_service_sid", "messaging_service_sid", "verify_service_sid")
 
+UNPINNABLE_SERVICE_ARGS = {
+    "twilio.send_sms",
+    "twilio.send_whatsapp",
+    "twilio.send_content_message",
+    "twilio.list_verification_attempts",
+    "twilio.get_verification_attempts_summary",
+    "twilio.list_intelligence_transcripts",
+    "twilio.create_conversation",
+    "twilio.update_conversation",
+    "twilio.create_conversation_with_participants",
+    "twilio.update_flex_flow",
+}
+
 
 def _scopes(cap_id):
     props = BY_ID[cap_id]["parameter_schema"].get("properties", {})
@@ -35,14 +48,15 @@ def test_service_and_workspace_params_are_scoped():
     for cap in CAPABILITIES:
         props = cap["parameter_schema"].get("properties", {})
         for name in SERVICE_ARGS:
-            if name in props:
+            if name in props and cap["capability_id"] not in UNPINNABLE_SERVICE_ARGS:
                 assert props[name].get("x-scope") == "service", cap["capability_id"]
         if "workspace_sid" in props:
             assert props["workspace_sid"].get("x-scope") == "workspace", cap["capability_id"]
 
 
-def test_send_sms_scopes_only_messaging_service():
-    assert _scopes("twilio.send_sms") == {"messaging_service_sid": "service"}
+def test_optional_service_args_that_can_be_bypassed_are_not_scopes():
+    for cap_id in UNPINNABLE_SERVICE_ARGS:
+        assert _scopes(cap_id) == {}, cap_id
     assert BY_ID["twilio.send_sms"]["effect"] == "write"
 
 

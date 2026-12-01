@@ -28,11 +28,24 @@ def test_scope_roles():
     assert [r["name"] for r in SCOPE_ROLES] == ["product"]
 
 
-def test_product_id_is_scoped_everywhere():
+STORE_WIDE = {
+    "gumroad.create_email",
+    "gumroad.create_offer_code",
+    "gumroad.update_offer_code",
+}
+
+
+def test_product_id_is_scoped_except_on_store_wide_tools():
     for cap in CAPABILITIES:
         props = cap["parameter_schema"].get("properties", {})
-        if "product_id" in props:
+        if "product_id" in props and cap["capability_id"] not in STORE_WIDE:
             assert props["product_id"].get("x-scope") == "product", cap["capability_id"]
+
+
+def test_store_wide_tools_are_left_out_of_a_product_limit():
+    for cap_id in STORE_WIDE:
+        assert _scopes(cap_id) == {}, cap_id
+        assert not BY_ID[cap_id].get("unscoped"), cap_id
 
 
 def test_license_key_is_not_a_scope():

@@ -24,7 +24,7 @@ ANNOTATIONS = {
     "ebay.bulk_delete_ads_by_inventory_reference": {"effect": "destructive"},
     "ebay.bulk_delete_ads_by_listing_id": {"effect": "destructive"},
     "ebay.bulk_get_inventory_items": {"effect": "read"},
-    "ebay.bulk_migrate_listings": {"effect": "write"},
+    "ebay.bulk_migrate_listings": {"effect": "destructive"},
     "ebay.bulk_publish_offers": {"effect": "write"},
     "ebay.bulk_update_ads_bid_by_inventory_reference": {"effect": "write"},
     "ebay.bulk_update_ads_bid_by_listing_id": {"effect": "write"},

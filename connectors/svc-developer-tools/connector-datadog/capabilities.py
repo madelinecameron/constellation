@@ -5617,6 +5617,7 @@ CAPABILITIES = [
         "capability_id": "datadog.users.update",
         "provider": "datadog",
         "description": "Update a user",
+        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -36631,6 +36632,7 @@ CAPABILITIES = [
         "capability_id": "datadog.seats.unassign_user",
         "provider": "datadog",
         "description": "Unassign seats from users",
+        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -46174,6 +46176,7 @@ CAPABILITIES = [
         "capability_id": "datadog.users.update_user",
         "provider": "datadog",
         "description": "Update a user",
+        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {

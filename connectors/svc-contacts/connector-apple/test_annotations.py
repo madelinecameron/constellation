@@ -59,9 +59,12 @@ def test_deletes_and_overwrites_are_destructive():
         "apple_contacts.delete_group",
         "apple_contacts.set_contact_photo",
         "apple_contacts.remove_contact_photo",
-        "apple_contacts.modify_group_members",
     ):
         assert BY_ID[cap_id]["effect"] == "destructive", cap_id
+
+
+def test_group_membership_is_write():
+    assert BY_ID["apple_contacts.modify_group_members"]["effect"] == "write"
 
 
 def test_creates_and_updates_are_write():

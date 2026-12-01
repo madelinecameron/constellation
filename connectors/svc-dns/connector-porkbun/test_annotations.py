@@ -35,6 +35,11 @@ def test_dns_tools_scope_domain_only():
     assert _scopes("porkbun.list_domains") == {"domain": "domain"}
 
 
+def test_update_auto_renew_is_not_scoped_because_it_takes_a_domain_list():
+    assert _scopes("porkbun.update_auto_renew") == {}
+    assert not BY_ID["porkbun.update_auto_renew"].get("unscoped")
+
+
 def test_domains_being_bought_are_not_scopes():
     for cap_id in (
         "porkbun.register_domain",

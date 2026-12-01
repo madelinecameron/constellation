@@ -188,7 +188,11 @@ ANNOTATIONS = {
     },
     "netlify.dns_zones.transfer": {
         "effect": "destructive",
-        "scopes": {"zone_id": "dns_zone", "account_id": "team"},
+        "scopes": {
+            "zone_id": "dns_zone",
+            "account_id": "team",
+            "transfer_account_id": "team",
+        },
     },
     "netlify.env.create_vars": {
         "effect": "write",

@@ -1254,7 +1254,6 @@ CAPABILITIES = [
         },
         [SCOPE_WRITE_USERS],
         required=("contact_id", "company_id"),
-        destructive=True,
     ),
     _cap(
         "intercom.list_contact_notes",
@@ -1316,7 +1315,6 @@ CAPABILITIES = [
         },
         [SCOPE_WRITE_TAGS, SCOPE_WRITE_USERS],
         required=("contact_id", "tag_id"),
-        destructive=True,
     ),
     _cap(
         "intercom.list_subscription_types",
@@ -1360,7 +1358,6 @@ CAPABILITIES = [
         },
         [SCOPE_WRITE_USERS],
         required=("contact_id", "subscription_type_id"),
-        destructive=True,
     ),
     # -- Conversations: lifecycle --------------------------------------------
     _cap(
@@ -1562,7 +1559,6 @@ CAPABILITIES = [
         },
         [SCOPE_WRITE_TAGS, SCOPE_WRITE_TICKETS],
         required=("ticket_id", "tag_id", "admin_id"),
-        destructive=True,
     ),
     # -- Tickets: search, reply, delete, states, types -----------------------
     _cap(

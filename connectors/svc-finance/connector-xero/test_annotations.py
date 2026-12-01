@@ -28,6 +28,7 @@ def test_tenant_id_is_scoped_everywhere():
         props = cap["parameter_schema"].get("properties", {})
         if "tenant_id" in props:
             assert props["tenant_id"].get("x-scope") == "tenant", cap["capability_id"]
+            assert "tenant_id" in cap["parameter_schema"]["required"], cap["capability_id"]
 
 
 def test_shared_tenant_fragment_is_not_mutated():

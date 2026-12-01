@@ -23,15 +23,16 @@ def test_no_legacy_flags_remain():
 
 
 def test_scope_roles():
-    assert [r["name"] for r in SCOPE_ROLES] == ["environment", "sub_account"]
+    assert [r["name"] for r in SCOPE_ROLES] == ["sub_account"]
     assert all(r["case_insensitive"] for r in SCOPE_ROLES)
 
 
-def test_environment_is_scoped_everywhere():
+def test_environment_is_not_a_scope():
+    # environment is optional and falls back to the credential's endpoint.
     for cap in CAPABILITIES:
         props = cap["parameter_schema"].get("properties", {})
         if "environment" in props:
-            assert props["environment"].get("x-scope") == "environment"
+            assert "x-scope" not in props["environment"], cap["capability_id"]
 
 
 def test_sub_account_transfers_scope_both_sides():
@@ -43,7 +44,7 @@ def test_sub_account_transfers_scope_both_sides():
 
 
 def test_symbol_and_address_are_not_scopes():
-    assert _scopes("binance.create_order") == {"environment": "environment"}
+    assert _scopes("binance.create_order") == {}
     assert _scopes("binance.withdraw") == {}
 
 

@@ -57,6 +57,7 @@ def test_physical_access_and_pin_clears_are_destructive():
     for cap_id in (
         "tesla.unlock",
         "tesla.remote_start_drive",
+        "tesla.create_invitation",
         "tesla.trigger_homelink",
         "tesla.window_control",
         "tesla.erase_user_data",

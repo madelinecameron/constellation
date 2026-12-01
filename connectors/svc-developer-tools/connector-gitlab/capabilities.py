@@ -17,7 +17,7 @@ populate dropdowns.
 def _project_id_prop():
     return {
         "type": "string",
-        "description": "Project path such as 'group/project', or its numeric ID",
+        "description": "Project path such as 'group/project' (path_with_namespace). Prefer it to the numeric ID.",
         "x-enum-from": "gitlab.list_projects",
     }
 
@@ -25,7 +25,7 @@ def _project_id_prop():
 def _group_id_prop():
     return {
         "type": "string",
-        "description": "Group full path such as 'team/sub', or its numeric ID, from list_groups.",
+        "description": "Group full path such as 'team/sub' (full_path from list_groups). Prefer it to the numeric ID.",
         "x-enum-from": "gitlab.list_groups",
     }
 

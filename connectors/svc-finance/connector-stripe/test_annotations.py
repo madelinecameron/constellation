@@ -65,10 +65,29 @@ def test_irreversible_state_changes_are_destructive():
         assert BY_ID[cap_id]["effect"] == "destructive", cap_id
 
 
+def test_subscription_changes_that_can_charge_are_destructive():
+    for cap_id in (
+        "stripe.create_subscription",
+        "stripe.update_subscription",
+        "stripe.create_subscription_item",
+        "stripe.update_subscription_item",
+        "stripe.resume_subscription",
+        "stripe.update_subscription_schedule",
+    ):
+        assert BY_ID[cap_id]["effect"] == "destructive", cap_id
+
+
+def test_payout_destination_changes_are_destructive():
+    for cap_id in (
+        "stripe.create_external_account",
+        "stripe.update_external_account",
+    ):
+        assert BY_ID[cap_id]["effect"] == "destructive", cap_id
+
+
 def test_reversible_changes_are_write():
     for cap_id in (
         "stripe.create_customer",
-        "stripe.update_subscription",
         "stripe.pause_subscription",
         "stripe.send_invoice",
         "stripe.report_payment",

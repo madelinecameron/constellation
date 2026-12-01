@@ -37,6 +37,13 @@ def test_calendar_id_is_always_scoped():
             ]
 
 
+def test_calendar_id_is_required_where_scoped():
+    for cap in CAPABILITIES:
+        schema = cap["parameter_schema"]
+        if "calendar_id" in schema.get("properties", {}):
+            assert "calendar_id" in schema.get("required", []), cap["capability_id"]
+
+
 def test_move_event_scopes_both_calendars():
     assert _scopes("google_calendar.move_event") == {
         "calendar_id": "calendar",
@@ -73,6 +80,7 @@ def test_deletes_and_revocations_are_destructive():
     ):
         assert BY_ID[cap_id]["effect"] == "destructive", cap_id
     assert BY_ID["google_calendar.create_event"]["effect"] == "write"
+    assert BY_ID["google_calendar.unsubscribe_calendar"]["effect"] == "write"
 
 
 def test_servicer_accepts_annotations_and_roles():

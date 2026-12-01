@@ -2465,9 +2465,18 @@ class TestCapabilityDeclarations:
     def test_read_scoped_capabilities_are_read(self):
         from capabilities import CAPABILITIES
 
+        reads_under_write_scope = {
+            "todoist.download_backup",
+            "todoist.generate_template_description",
+        }
         for cap in CAPABILITIES:
+            cap_id = cap["capability_id"]
             if cap["required_scopes"] in (["data:read"], ["backups:read"]):
-                assert cap["effect"] == "read", cap["capability_id"]
+                assert cap["effect"] == "read", cap_id
+            elif cap_id in reads_under_write_scope:
+                assert cap["effect"] == "read", cap_id
+            else:
+                assert cap["effect"] != "read", cap_id
 
 
 class TestTemplateDiscovery:

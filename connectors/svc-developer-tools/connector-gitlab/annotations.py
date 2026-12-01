@@ -4,13 +4,13 @@ SCOPE_ROLES = [
     {
         "name": "group",
         "label": "GitLab group",
-        "description": "Group full path (or numeric ID) whose projects and settings the call acts on",
+        "description": "Group full path such as team/sub whose settings and members the call acts on. A limit matches the exact value, so add the numeric ID too if the agent may use it. Limiting only the group leaves out the project tools",
         "case_insensitive": True,
     },
     {
         "name": "project",
         "label": "GitLab project",
-        "description": "Project path such as group/project (or numeric ID) the call acts on",
+        "description": "Project path such as group/project the call acts on. A limit matches the exact value, so add the numeric ID too if the agent may use it",
         "case_insensitive": True,
     },
 ]
@@ -104,7 +104,10 @@ ANNOTATIONS = {
         "scopes": {"project_id": "project"},
     },
     "gitlab.create_branch": {"effect": "write", "scopes": {"project_id": "project"}},
-    "gitlab.create_commit": {"effect": "write", "scopes": {"project_id": "project"}},
+    "gitlab.create_commit": {
+        "effect": "destructive",
+        "scopes": {"project_id": "project"},
+    },
     "gitlab.create_commit_comment": {
         "effect": "write",
         "scopes": {"project_id": "project"},
@@ -585,10 +588,7 @@ ANNOTATIONS = {
     },
     "gitlab.erase_job": {"effect": "destructive", "scopes": {"project_id": "project"}},
     "gitlab.follow_user": {"effect": "write"},
-    "gitlab.fork_project": {
-        "effect": "write",
-        "scopes": {"project_id": "project", "namespace_path": "group"},
-    },
+    "gitlab.fork_project": {"effect": "write", "scopes": {"project_id": "project"}},
     "gitlab.generate_changelog": {
         "effect": "write",
         "scopes": {"project_id": "project"},
@@ -829,7 +829,7 @@ ANNOTATIONS = {
     "gitlab.get_wiki_page": {"effect": "read", "scopes": {"project_id": "project"}},
     "gitlab.get_work_item": {"effect": "read", "scopes": {"namespace_path": "project"}},
     "gitlab.import_project_from_url": {
-        "effect": "write",
+        "effect": "destructive",
         "scopes": {"namespace": "group"},
     },
     "gitlab.invite_to_group": {"effect": "write", "scopes": {"group_id": "group"}},

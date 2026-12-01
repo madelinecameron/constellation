@@ -38,14 +38,27 @@ def test_scope_roles():
     assert not any(r["case_insensitive"] for r in SCOPE_ROLES)
 
 
+LANDING_PAGE_SETTINGS = {
+    "mailchimp.create_landing_page",
+    "mailchimp.update_landing_page",
+}
+
+
 def test_audience_and_store_params_are_scoped():
     for cap in CAPABILITIES:
+        if cap["capability_id"] in LANDING_PAGE_SETTINGS:
+            continue
         props = cap["parameter_schema"].get("properties", {})
         for name in ("list_id", "audience_id"):
             if props.get(name, {}).get("type") == "string":
                 assert props[name].get("x-scope") == "audience", cap["capability_id"]
         if "store_id" in props:
             assert props["store_id"].get("x-scope") == "store", cap["capability_id"]
+
+
+def test_landing_page_audience_and_store_are_settings_not_scopes():
+    for cap_id in LANDING_PAGE_SETTINGS:
+        assert _scopes(cap_id) == {}, cap_id
 
 
 def test_member_email_is_a_target_not_a_scope():
@@ -76,6 +89,7 @@ def test_sends_erasures_and_list_replacements_are_destructive():
     for cap_id in (
         "mailchimp.send_campaign",
         "mailchimp.send_sms_campaign",
+        "mailchimp.add_automation_queue_member",
         "mailchimp.forget_contact",
         "mailchimp.archive_automation",
         "mailchimp.update_audience_survey",

@@ -16,7 +16,7 @@ SCOPE_ROLES = [
 ]
 
 ANNOTATIONS = {
-    "mailchimp.add_automation_queue_member": {"effect": "write"},
+    "mailchimp.add_automation_queue_member": {"effect": "destructive"},
     "mailchimp.add_campaign_feedback": {"effect": "write"},
     "mailchimp.add_cart_line": {"effect": "write", "scopes": {"store_id": "store"}},
     "mailchimp.add_member": {"effect": "write", "scopes": {"list_id": "audience"}},
@@ -77,10 +77,7 @@ ANNOTATIONS = {
         "effect": "write",
         "scopes": {"list_id": "audience"},
     },
-    "mailchimp.create_landing_page": {
-        "effect": "write",
-        "scopes": {"list_id": "audience", "store_id": "store"},
-    },
+    "mailchimp.create_landing_page": {"effect": "write"},
     "mailchimp.create_member_note": {
         "effect": "write",
         "scopes": {"list_id": "audience"},
@@ -491,10 +488,7 @@ ANNOTATIONS = {
         "effect": "write",
         "scopes": {"list_id": "audience"},
     },
-    "mailchimp.update_landing_page": {
-        "effect": "write",
-        "scopes": {"list_id": "audience", "store_id": "store"},
-    },
+    "mailchimp.update_landing_page": {"effect": "write"},
     "mailchimp.update_member": {"effect": "write", "scopes": {"list_id": "audience"}},
     "mailchimp.update_member_note": {
         "effect": "write",

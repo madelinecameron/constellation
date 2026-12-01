@@ -130,7 +130,7 @@ ANNOTATIONS = {
     "render.get_key_value_connection": {"effect": "read"},
     "render.get_log_stream_override": {"effect": "read"},
     "render.get_maintenance": {"effect": "read"},
-    "render.get_metrics": {"effect": "read", "scopes": {"service": "service"}},
+    "render.get_metrics": {"effect": "read"},
     "render.get_metrics_stream": {
         "effect": "read",
         "scopes": {"owner_id": "workspace"},
@@ -193,7 +193,7 @@ ANNOTATIONS = {
     "render.list_maintenance": {"effect": "read"},
     "render.list_metric_filter_values": {
         "effect": "read",
-        "scopes": {"service": "service"},
+        "scopes": {"resource": "service", "service": "service"},
     },
     "render.list_notification_overrides": {"effect": "read"},
     "render.list_organization_audit_logs": {"effect": "read"},

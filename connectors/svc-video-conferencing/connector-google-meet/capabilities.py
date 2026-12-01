@@ -209,14 +209,14 @@ CAPABILITIES = [
                 },
                 "calendar_id": {
                     "type": "string",
-                    "description": "Calendar ID (defaults to 'primary')",
+                    "description": "Calendar ID, or primary for your main calendar",
                 },
                 "request_id": {
                     "type": "string",
                     "description": "Unique request ID for conference creation",
                 },
             },
-            "required": ["start_time", "end_time"],
+            "required": ["calendar_id", "start_time", "end_time"],
         },
         "required_scopes": [SCOPE_CALENDAR_EVENTS],
         "scope_options": _SCOPE_OPTIONS,
@@ -628,14 +628,14 @@ CAPABILITIES = [
                 },
                 "calendar_id": {
                     "type": "string",
-                    "description": "Calendar ID that holds the event; defaults to primary",
+                    "description": "Calendar ID that holds the event, or primary for your main calendar",
                 },
                 "request_id": {
                     "type": "string",
                     "description": "Unique key so retries reuse one Meet link; generated if omitted",
                 },
             },
-            "required": ["event_id"],
+            "required": ["calendar_id", "event_id"],
         },
         "required_scopes": [SCOPE_CALENDAR_EVENTS],
         "scope_options": _SCOPE_OPTIONS,

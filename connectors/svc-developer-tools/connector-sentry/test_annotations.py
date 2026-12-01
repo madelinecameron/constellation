@@ -38,6 +38,13 @@ def test_project_slug_is_scoped_everywhere():
             assert _scopes(cap_id).get("project_slug") == "project", cap_id
 
 
+def test_release_file_changes_require_the_pinned_project():
+    for cap_id in ("sentry.update_release_file", "sentry.delete_release_file"):
+        schema = BY_ID[cap_id]["parameter_schema"]
+        assert "project_slug" in schema["required"], cap_id
+        assert schema["properties"]["project_slug"]["x-scope"] == "project", cap_id
+
+
 def test_project_filter_args_are_scoped():
     assert _scopes("sentry.list_releases") == {"project": "project"}
     assert _scopes("sentry.create_monitor") == {"project": "project"}

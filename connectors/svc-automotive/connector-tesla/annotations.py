@@ -61,7 +61,7 @@ ANNOTATIONS = {
     "tesla.climate_stop": {"effect": "write", "scopes": {"vehicle_tag": "vehicle"}},
     "tesla.close_tonneau": {"effect": "write", "scopes": {"vehicle_tag": "vehicle"}},
     "tesla.create_invitation": {
-        "effect": "write",
+        "effect": "destructive",
         "scopes": {"vehicle_tag": "vehicle"},
     },
     "tesla.delete_fleet_telemetry_config": {

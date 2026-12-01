@@ -41,6 +41,10 @@ def test_board_id_the_api_never_sees_is_not_a_scope():
         assert _scopes(cap_id) == {}, cap_id
 
 
+def test_list_cards_is_not_pinned_by_board_since_list_id_bypasses_it():
+    assert _scopes("trello.list_cards") == {}
+
+
 def test_member_to_remove_is_not_a_scope():
     assert _scopes("trello.remove_board_member") == {"board_id": "board"}
     assert _scopes("trello.remove_organization_member") == {

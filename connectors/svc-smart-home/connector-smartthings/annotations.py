@@ -137,7 +137,7 @@ ANNOTATIONS = {
         "effect": "read",
         "scopes": {"location_id": "location"},
     },
-    "smartthings.list_locations": {"effect": "read", "unscoped": True},
+    "smartthings.list_locations": {"effect": "read"},
     "smartthings.list_modes": {"effect": "read", "scopes": {"location_id": "location"}},
     "smartthings.list_namespaced_capabilities": {"effect": "read"},
     "smartthings.list_rooms": {"effect": "read", "scopes": {"location_id": "location"}},

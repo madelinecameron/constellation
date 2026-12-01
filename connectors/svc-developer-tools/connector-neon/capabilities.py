@@ -1119,16 +1119,13 @@ CAPABILITIES = [
         "description": "Compose a Postgres connection URI for a role and database on a branch.",
         "parameter_schema": {
             "type": "object",
-            "required": ["project_id", "database_name", "role_name"],
+            "required": ["project_id", "branch_id", "database_name", "role_name"],
             "properties": {
                 "project_id": _PROJECT_ID,
-                "branch_id": {
-                    **_BRANCH_ID,
-                    "description": "Branch id (defaults to the project's default branch).",
-                },
+                "branch_id": _BRANCH_ID,
                 "endpoint_id": {
                     **_ENDPOINT_ID,
-                    "description": "Specific endpoint id (defaults to the branch's primary read_write endpoint).",
+                    "description": "Endpoint id on that branch (defaults to the branch's primary read_write endpoint).",
                 },
                 "database_name": _DATABASE_NAME,
                 "role_name": _ROLE_NAME,

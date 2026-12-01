@@ -98,7 +98,7 @@ ANNOTATIONS = {
         "scopes": {"calendar_id": "calendar"},
     },
     "google_calendar.unsubscribe_calendar": {
-        "effect": "destructive",
+        "effect": "write",
         "scopes": {"calendar_id": "calendar"},
     },
     "google_calendar.update_acl_rule": {

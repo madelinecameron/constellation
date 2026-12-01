@@ -607,6 +607,7 @@ class TestConnectionURI:
             "neon.get_connection_uri",
             {
                 "project_id": "p1",
+                "branch_id": "b1",
                 "database_name": "neondb",
                 "role_name": "owner",
                 "pooled": True,
@@ -615,9 +616,62 @@ class TestConnectionURI:
         )
         assert out["uri"] == "postgres://u:p@h/d"
         params = _last_call(session).kwargs["params"]
+        assert params["branch_id"] == "b1"
         assert params["database_name"] == "neondb"
         assert params["role_name"] == "owner"
         assert params["pooled"] is True
+
+    def test_get_connection_uri_requires_branch_id(self):
+        adapter = _adapter_with(fake_session([]))
+        with pytest.raises(ExecutionError) as exc:
+            adapter.execute(
+                "neon.get_connection_uri",
+                {"project_id": "p1", "database_name": "neondb", "role_name": "owner"},
+                _credentials(),
+            )
+        assert exc.value.code == BAD_REQUEST
+
+    def test_get_connection_uri_accepts_endpoint_on_branch(self):
+        session = fake_session(
+            [
+                FakeResponse(
+                    200, json_body={"endpoint": {"id": "e1", "branch_id": "b1"}}
+                ),
+                FakeResponse(200, json_body={"uri": "postgres://u:p@h/d"}),
+            ]
+        )
+        out = _adapter_with(session).execute(
+            "neon.get_connection_uri",
+            {
+                "project_id": "p1",
+                "branch_id": "b1",
+                "endpoint_id": "e1",
+                "database_name": "neondb",
+                "role_name": "owner",
+            },
+            _credentials(),
+        )
+        assert out["uri"] == "postgres://u:p@h/d"
+        assert _last_call(session).kwargs["params"]["endpoint_id"] == "e1"
+
+    def test_get_connection_uri_rejects_endpoint_on_other_branch(self):
+        session = fake_session(
+            [FakeResponse(200, json_body={"endpoint": {"id": "e2", "branch_id": "b2"}})]
+        )
+        with pytest.raises(ExecutionError) as exc:
+            _adapter_with(session).execute(
+                "neon.get_connection_uri",
+                {
+                    "project_id": "p1",
+                    "branch_id": "b1",
+                    "endpoint_id": "e2",
+                    "database_name": "neondb",
+                    "role_name": "owner",
+                },
+                _credentials(),
+            )
+        assert exc.value.code == BAD_REQUEST
+        assert session.request.call_count == 1
 
 
 # ---- operations ------------------------------------------------------------

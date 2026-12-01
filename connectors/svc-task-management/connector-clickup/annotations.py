@@ -39,41 +39,19 @@ ANNOTATIONS = {
         "effect": "write",
         "scopes": {"team_id": "workspace"},
     },
-    "clickup.add_comment": {"effect": "write", "scopes": {"team_id": "workspace"}},
-    "clickup.add_comment_reply": {
-        "effect": "write",
-        "scopes": {"team_id": "workspace"},
-    },
+    "clickup.add_comment": {"effect": "write"},
+    "clickup.add_comment_reply": {"effect": "write"},
     "clickup.add_dependency": {"effect": "write"},
     "clickup.add_guest_to_folder": {
         "effect": "write",
-        "scopes": {"team_id": "workspace", "space_id": "space", "folder_id": "folder"},
+        "scopes": {"folder_id": "folder"},
     },
-    "clickup.add_guest_to_list": {
-        "effect": "write",
-        "scopes": {
-            "team_id": "workspace",
-            "space_id": "space",
-            "folder_id": "folder",
-            "list_id": "list",
-        },
-    },
-    "clickup.add_guest_to_task": {
-        "effect": "write",
-        "scopes": {"team_id": "workspace"},
-    },
+    "clickup.add_guest_to_list": {"effect": "write", "scopes": {"list_id": "list"}},
+    "clickup.add_guest_to_task": {"effect": "write"},
     "clickup.add_list_comment": {"effect": "write", "scopes": {"list_id": "list"}},
     "clickup.add_tag_to_task": {"effect": "write"},
     "clickup.add_task_link": {"effect": "write"},
-    "clickup.add_task_to_list": {
-        "effect": "write",
-        "scopes": {
-            "team_id": "workspace",
-            "space_id": "space",
-            "folder_id": "folder",
-            "list_id": "list",
-        },
-    },
+    "clickup.add_task_to_list": {"effect": "write", "scopes": {"list_id": "list"}},
     "clickup.add_time_entry_tags": {
         "effect": "write",
         "scopes": {"team_id": "workspace"},
@@ -96,25 +74,18 @@ ANNOTATIONS = {
     "clickup.create_folder": {"effect": "write", "scopes": {"space_id": "space"}},
     "clickup.create_folder_from_template": {
         "effect": "write",
-        "scopes": {
-            "team_id": "workspace",
-            "space_id": "space",
-            "parent_folder_id": "folder",
-        },
+        "scopes": {"space_id": "space", "parent_folder_id": "folder"},
     },
     "clickup.create_folderless_list": {
         "effect": "write",
         "scopes": {"space_id": "space"},
     },
     "clickup.create_goal": {"effect": "write", "scopes": {"team_id": "workspace"}},
-    "clickup.create_key_result": {
-        "effect": "write",
-        "scopes": {"team_id": "workspace"},
-    },
+    "clickup.create_key_result": {"effect": "write"},
     "clickup.create_list": {"effect": "write", "scopes": {"folder_id": "folder"}},
     "clickup.create_list_from_template": {
         "effect": "write",
-        "scopes": {"team_id": "workspace", "space_id": "space", "folder_id": "folder"},
+        "scopes": {"space_id": "space", "folder_id": "folder"},
     },
     "clickup.create_location_chat_channel": {
         "effect": "write",
@@ -122,23 +93,10 @@ ANNOTATIONS = {
     },
     "clickup.create_space": {"effect": "write", "scopes": {"team_id": "workspace"}},
     "clickup.create_space_tag": {"effect": "write", "scopes": {"space_id": "space"}},
-    "clickup.create_task": {
-        "effect": "write",
-        "scopes": {
-            "team_id": "workspace",
-            "space_id": "space",
-            "folder_id": "folder",
-            "list_id": "list",
-        },
-    },
+    "clickup.create_task": {"effect": "write", "scopes": {"list_id": "list"}},
     "clickup.create_task_from_template": {
         "effect": "write",
-        "scopes": {
-            "space_id": "space",
-            "folder_id": "folder",
-            "team_id": "workspace",
-            "list_id": "list",
-        },
+        "scopes": {"list_id": "list"},
     },
     "clickup.create_time_entry": {
         "effect": "write",
@@ -178,10 +136,7 @@ ANNOTATIONS = {
         "effect": "destructive",
         "scopes": {"folder_id": "folder"},
     },
-    "clickup.delete_goal": {
-        "effect": "destructive",
-        "scopes": {"team_id": "workspace"},
-    },
+    "clickup.delete_goal": {"effect": "destructive"},
     "clickup.delete_key_result": {"effect": "destructive"},
     "clickup.delete_list": {"effect": "destructive", "scopes": {"list_id": "list"}},
     "clickup.delete_space": {"effect": "destructive", "scopes": {"space_id": "space"}},
@@ -189,27 +144,18 @@ ANNOTATIONS = {
         "effect": "destructive",
         "scopes": {"space_id": "space"},
     },
-    "clickup.delete_task": {
-        "effect": "destructive",
-        "scopes": {"team_id": "workspace"},
-    },
+    "clickup.delete_task": {"effect": "destructive"},
     "clickup.delete_task_link": {"effect": "destructive"},
     "clickup.delete_time_entry": {
         "effect": "destructive",
         "scopes": {"team_id": "workspace"},
     },
-    "clickup.delete_user_group": {
-        "effect": "destructive",
-        "scopes": {"team_id": "workspace"},
-    },
+    "clickup.delete_user_group": {"effect": "destructive"},
     "clickup.delete_view": {"effect": "destructive"},
     "clickup.delete_webhook": {"effect": "destructive"},
     "clickup.edit_space_tag": {"effect": "write", "scopes": {"space_id": "space"}},
     "clickup.get_authorized_user": {"effect": "read", "unscoped": True},
-    "clickup.get_bulk_time_in_status": {
-        "effect": "read",
-        "scopes": {"team_id": "workspace"},
-    },
+    "clickup.get_bulk_time_in_status": {"effect": "read"},
     "clickup.get_chat_channel": {
         "effect": "read",
         "scopes": {"team_id": "workspace", "channel_id": "channel"},
@@ -220,21 +166,10 @@ ANNOTATIONS = {
         "effect": "read",
         "scopes": {"team_id": "workspace"},
     },
-    "clickup.get_folder": {
-        "effect": "read",
-        "scopes": {"team_id": "workspace", "space_id": "space", "folder_id": "folder"},
-    },
-    "clickup.get_goal": {"effect": "read", "scopes": {"team_id": "workspace"}},
+    "clickup.get_folder": {"effect": "read", "scopes": {"folder_id": "folder"}},
+    "clickup.get_goal": {"effect": "read"},
     "clickup.get_guest": {"effect": "read", "scopes": {"team_id": "workspace"}},
-    "clickup.get_list": {
-        "effect": "read",
-        "scopes": {
-            "team_id": "workspace",
-            "folder_id": "folder",
-            "space_id": "space",
-            "list_id": "list",
-        },
-    },
+    "clickup.get_list": {"effect": "read", "scopes": {"list_id": "list"}},
     "clickup.get_running_time_entry": {
         "effect": "read",
         "scopes": {"team_id": "workspace"},
@@ -243,15 +178,9 @@ ANNOTATIONS = {
         "effect": "read",
         "scopes": {"team_id": "workspace"},
     },
-    "clickup.get_space": {
-        "effect": "read",
-        "scopes": {"team_id": "workspace", "space_id": "space"},
-    },
-    "clickup.get_task": {"effect": "read", "scopes": {"team_id": "workspace"}},
-    "clickup.get_task_time_in_status": {
-        "effect": "read",
-        "scopes": {"team_id": "workspace"},
-    },
+    "clickup.get_space": {"effect": "read", "scopes": {"space_id": "space"}},
+    "clickup.get_task": {"effect": "read"},
+    "clickup.get_task_time_in_status": {"effect": "read"},
     "clickup.get_time_entry": {"effect": "read", "scopes": {"team_id": "workspace"}},
     "clickup.get_time_entry_history": {
         "effect": "read",
@@ -323,34 +252,23 @@ ANNOTATIONS = {
     },
     "clickup.list_folder_custom_fields": {
         "effect": "read",
-        "scopes": {"team_id": "workspace", "space_id": "space", "folder_id": "folder"},
+        "scopes": {"folder_id": "folder"},
     },
     "clickup.list_folder_templates": {
         "effect": "read",
         "scopes": {"team_id": "workspace"},
     },
-    "clickup.list_folders": {
-        "effect": "read",
-        "scopes": {"team_id": "workspace", "space_id": "space"},
-    },
+    "clickup.list_folders": {"effect": "read", "scopes": {"space_id": "space"}},
     "clickup.list_goals": {"effect": "read", "scopes": {"team_id": "workspace"}},
     "clickup.list_list_comments": {"effect": "read", "scopes": {"list_id": "list"}},
-    "clickup.list_list_members": {
-        "effect": "read",
-        "scopes": {
-            "team_id": "workspace",
-            "space_id": "space",
-            "folder_id": "folder",
-            "list_id": "list",
-        },
-    },
+    "clickup.list_list_members": {"effect": "read", "scopes": {"list_id": "list"}},
     "clickup.list_list_templates": {
         "effect": "read",
         "scopes": {"team_id": "workspace"},
     },
     "clickup.list_lists": {
         "effect": "read",
-        "scopes": {"team_id": "workspace", "space_id": "space", "folder_id": "folder"},
+        "scopes": {"space_id": "space", "folder_id": "folder"},
     },
     "clickup.list_post_subtypes": {
         "effect": "read",
@@ -358,7 +276,7 @@ ANNOTATIONS = {
     },
     "clickup.list_space_custom_fields": {
         "effect": "read",
-        "scopes": {"team_id": "workspace", "space_id": "space"},
+        "scopes": {"space_id": "space"},
     },
     "clickup.list_space_tags": {"effect": "read", "scopes": {"space_id": "space"}},
     "clickup.list_spaces": {"effect": "read", "scopes": {"team_id": "workspace"}},
@@ -367,15 +285,7 @@ ANNOTATIONS = {
         "effect": "read",
         "scopes": {"team_id": "workspace"},
     },
-    "clickup.list_tasks": {
-        "effect": "read",
-        "scopes": {
-            "team_id": "workspace",
-            "space_id": "space",
-            "folder_id": "folder",
-            "list_id": "list",
-        },
-    },
+    "clickup.list_tasks": {"effect": "read", "scopes": {"list_id": "list"}},
     "clickup.list_time_entries": {"effect": "read", "scopes": {"team_id": "workspace"}},
     "clickup.list_time_entry_tags": {
         "effect": "read",
@@ -394,12 +304,11 @@ ANNOTATIONS = {
         "effect": "read",
         "scopes": {"team_id": "workspace"},
     },
-    "clickup.list_workspaces": {"effect": "read", "unscoped": True},
+    "clickup.list_workspaces": {"effect": "read"},
     "clickup.merge_tasks": {"effect": "destructive"},
     "clickup.move_folder": {
         "effect": "write",
         "scopes": {
-            "team_id": "workspace",
             "folder_id": "folder",
             "space_id": "space",
             "parent_folder_id": "folder",
@@ -407,12 +316,7 @@ ANNOTATIONS = {
     },
     "clickup.move_task_home_list": {
         "effect": "write",
-        "scopes": {
-            "space_id": "space",
-            "folder_id": "folder",
-            "team_id": "workspace",
-            "list_id": "list",
-        },
+        "scopes": {"team_id": "workspace", "list_id": "list"},
     },
     "clickup.query_audit_logs": {"effect": "read", "scopes": {"team_id": "workspace"}},
     "clickup.remove_assignee": {"effect": "destructive"},
@@ -423,30 +327,17 @@ ANNOTATIONS = {
     },
     "clickup.remove_guest_from_folder": {
         "effect": "destructive",
-        "scopes": {"team_id": "workspace", "space_id": "space", "folder_id": "folder"},
+        "scopes": {"folder_id": "folder"},
     },
     "clickup.remove_guest_from_list": {
         "effect": "destructive",
-        "scopes": {
-            "team_id": "workspace",
-            "space_id": "space",
-            "folder_id": "folder",
-            "list_id": "list",
-        },
+        "scopes": {"list_id": "list"},
     },
-    "clickup.remove_guest_from_task": {
-        "effect": "destructive",
-        "scopes": {"team_id": "workspace"},
-    },
+    "clickup.remove_guest_from_task": {"effect": "destructive"},
     "clickup.remove_tag_from_task": {"effect": "destructive"},
     "clickup.remove_task_from_list": {
         "effect": "destructive",
-        "scopes": {
-            "team_id": "workspace",
-            "space_id": "space",
-            "folder_id": "folder",
-            "list_id": "list",
-        },
+        "scopes": {"list_id": "list"},
     },
     "clickup.remove_time_entry_tags": {
         "effect": "destructive",
@@ -490,19 +381,16 @@ ANNOTATIONS = {
         "scopes": {"team_id": "workspace"},
     },
     "clickup.update_folder": {"effect": "write", "scopes": {"folder_id": "folder"}},
-    "clickup.update_goal": {"effect": "write", "scopes": {"team_id": "workspace"}},
+    "clickup.update_goal": {"effect": "write"},
     "clickup.update_guest": {"effect": "write", "scopes": {"team_id": "workspace"}},
-    "clickup.update_key_result": {
-        "effect": "write",
-        "scopes": {"team_id": "workspace"},
-    },
+    "clickup.update_key_result": {"effect": "write"},
     "clickup.update_list": {"effect": "write", "scopes": {"list_id": "list"}},
     "clickup.update_object_access": {
         "effect": "destructive",
         "scopes": {"team_id": "workspace"},
     },
     "clickup.update_space": {"effect": "write", "scopes": {"space_id": "space"}},
-    "clickup.update_task": {"effect": "write", "scopes": {"team_id": "workspace"}},
+    "clickup.update_task": {"effect": "write"},
     "clickup.update_time_entry": {
         "effect": "write",
         "scopes": {"team_id": "workspace"},
@@ -511,12 +399,9 @@ ANNOTATIONS = {
         "effect": "write",
         "scopes": {"team_id": "workspace"},
     },
-    "clickup.update_user_group": {
-        "effect": "write",
-        "scopes": {"team_id": "workspace"},
-    },
+    "clickup.update_user_group": {"effect": "write"},
     "clickup.update_view": {"effect": "write"},
-    "clickup.update_webhook": {"effect": "write", "scopes": {"team_id": "workspace"}},
+    "clickup.update_webhook": {"effect": "write"},
     "clickup.update_workspace_user": {
         "effect": "write",
         "scopes": {"team_id": "workspace"},

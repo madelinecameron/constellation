@@ -33,15 +33,39 @@ def test_scope_roles():
     assert not any(r["case_insensitive"] for r in SCOPE_ROLES)
 
 
+WORKSPACE_NOT_SCOPED = {
+    "monday.update_folder",
+    "monday.update_dashboard",
+    "monday.update_dashboard_hierarchy",
+    "monday.create_doc",
+}
+
+
 def test_board_and_workspace_ids_are_scoped():
     for cap in CAPABILITIES:
+        cap_id = cap["capability_id"]
         props = cap["parameter_schema"].get("properties", {})
         if "board_id" in props:
-            assert props["board_id"].get("x-scope") == "board", cap["capability_id"]
-        if "workspace_id" in props:
-            assert props["workspace_id"].get("x-scope") == "workspace", cap[
-                "capability_id"
-            ]
+            assert props["board_id"].get("x-scope") == "board", cap_id
+        if "workspace_id" in props and cap_id not in WORKSPACE_NOT_SCOPED:
+            assert props["workspace_id"].get("x-scope") == "workspace", cap_id
+
+
+def test_workspace_move_targets_and_alternatives_are_not_scoped():
+    for cap_id in WORKSPACE_NOT_SCOPED:
+        assert "workspace_id" not in _scopes(cap_id), cap_id
+
+
+def test_creates_require_their_scoped_workspace():
+    for cap_id, arg in (
+        ("monday.create_board", "workspace_id"),
+        ("monday.create_object", "workspace_id"),
+        ("monday.create_project", "workspace_id"),
+        ("monday.create_portfolio", "workspace_id"),
+        ("monday.use_template", "destination_workspace_id"),
+    ):
+        assert _scopes(cap_id) == {arg: "workspace"}, cap_id
+        assert arg in BY_ID[cap_id]["parameter_schema"]["required"], cap_id
 
 
 def test_portfolio_link_scopes_both_boards():

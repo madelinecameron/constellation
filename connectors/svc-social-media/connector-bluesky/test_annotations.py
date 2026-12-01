@@ -63,6 +63,9 @@ def test_undoable_social_actions_are_write():
         "bluesky.unlike",
         "bluesky.follow",
         "bluesky.unfollow",
+        "bluesky.remove_reaction",
+        "bluesky.delete_bookmark",
+        "bluesky.clear_status",
     ):
         assert BY_ID[cap_id]["effect"] == "write", cap_id
         assert BY_ID[cap_id].get("destructive") is not True, cap_id

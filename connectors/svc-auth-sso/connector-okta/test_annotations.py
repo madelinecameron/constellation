@@ -66,6 +66,13 @@ def test_app_group_assignment_scopes_both():
     }
 
 
+def test_key_clone_scopes_source_and_target_app():
+    assert _scopes("okta.clone_application_key") == {
+        "app_id": "application",
+        "targetAid": "application",
+    }
+
+
 def test_users_and_role_targets_are_not_scoped():
     assert _scopes("okta.add_user_to_group") == {"group_id": "group"}
     assert _scopes("okta.get_user") == {}

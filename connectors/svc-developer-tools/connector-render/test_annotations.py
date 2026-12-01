@@ -48,6 +48,14 @@ def test_workspace_filter_is_scoped():
     assert _scopes("render.fetch_logs") == {"owner_id": "workspace"}
 
 
+def test_metric_resource_cannot_bypass_the_service_pin():
+    assert _scopes("render.get_metrics") == {}
+    assert _scopes("render.list_metric_filter_values") == {
+        "resource": "service",
+        "service": "service",
+    }
+
+
 def test_member_to_remove_is_not_a_scope():
     assert _scopes("render.remove_owner_member") == {"owner_id": "workspace"}
 

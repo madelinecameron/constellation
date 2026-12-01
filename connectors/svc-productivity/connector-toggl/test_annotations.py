@@ -64,6 +64,8 @@ def test_deletes_and_revocations_are_destructive():
         "toggl.remove_organization_users",
         "toggl.update_organization_group",
         "toggl.reject_organization_invitation",
+        "toggl.update_saved_report",
+        "toggl.bulk_update_saved_reports",
     ):
         assert BY_ID[cap_id]["effect"] == "destructive", cap_id
 

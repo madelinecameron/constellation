@@ -28,15 +28,24 @@ def test_scope_roles():
     assert [r["name"] for r in SCOPE_ROLES] == ["workspace", "collection"]
 
 
+NOT_WHERE_THE_CALL_ACTS = {
+    "postman.get_collection": "workspace_id",
+    "postman.update_mock": "collection_uid",
+    "postman.migrate_api_to_spec_hub": "workspace_id",
+    "postman.add_api_collection": "collection_uid",
+}
+
+
 def test_workspace_and_collection_params_are_scoped():
     for cap in CAPABILITIES:
+        cap_id = cap["capability_id"]
         props = cap["parameter_schema"].get("properties", {})
-        if "workspace_id" in props:
-            assert props["workspace_id"].get("x-scope") == "workspace", cap["capability_id"]
-        if "collection_uid" in props:
-            assert props["collection_uid"].get("x-scope") == "collection", cap[
-                "capability_id"
-            ]
+        for name, role in (
+            ("workspace_id", "workspace"),
+            ("collection_uid", "collection"),
+        ):
+            if name in props and NOT_WHERE_THE_CALL_ACTS.get(cap_id) != name:
+                assert props[name].get("x-scope") == role, cap_id
 
 
 def test_list_filters_are_scoped():
@@ -74,8 +83,19 @@ def test_full_replacements_and_role_changes_are_destructive():
         "postman.update_collection_tags",
         "postman.transfer_workspace_element",
         "postman.remove_team_members",
+        "postman.review_pull_request",
     ):
         assert BY_ID[cap_id]["effect"] == "destructive", cap_id
+
+
+def test_settings_that_are_not_where_the_call_acts_are_not_scopes():
+    assert _scopes("postman.get_collection") == {"collection_uid": "collection"}
+    for cap_id in (
+        "postman.update_mock",
+        "postman.migrate_api_to_spec_hub",
+        "postman.add_api_collection",
+    ):
+        assert _scopes(cap_id) == {}, cap_id
 
 
 def test_edits_and_comments_are_write():

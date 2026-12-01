@@ -605,7 +605,7 @@ ANNOTATIONS = {
         "effect": "read",
         "scopes": {"group_id": "project"},
     },
-    "mongodb_atlas.get_authenticated_user": {"effect": "read", "unscoped": True},
+    "mongodb_atlas.get_authenticated_user": {"effect": "read"},
     "mongodb_atlas.get_aws_custom_dns": {
         "effect": "read",
         "scopes": {"group_id": "project"},

@@ -29,13 +29,23 @@ def test_scope_roles():
     assert SCOPE_ROLES[0]["case_insensitive"] is True
 
 
+SITE_WIDE_WITH_OPTIONAL_PROJECT_FILTER = {"jira.list_boards"}
+
+
 def test_project_id_or_key_is_always_scoped():
     for cap in CAPABILITIES:
+        if cap["capability_id"] in SITE_WIDE_WITH_OPTIONAL_PROJECT_FILTER:
+            continue
         props = cap["parameter_schema"].get("properties", {})
         if "project_id_or_key" in props:
             assert props["project_id_or_key"].get("x-scope") == "project", cap[
                 "capability_id"
             ]
+
+
+def test_site_wide_searches_with_optional_project_filter_are_not_scoped():
+    assert _scopes("jira.list_boards") == {}
+    assert _scopes("jira.get_issue_picker_suggestions") == {}
 
 
 def test_create_issue_is_scoped_to_project():

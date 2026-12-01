@@ -82,3 +82,13 @@ def test_overwrites_and_arbitrary_code_are_destructive():
 
 def test_servicer_accepts_annotations_and_roles():
     ConnectorServicer(object(), CAPABILITIES, scope_roles=SCOPE_ROLES)
+
+
+def test_upserting_tools_are_destructive():
+    for cap_id in (
+        "supabase.insert_rows",
+        "supabase.upload_storage_object",
+        "supabase.create_signed_upload_url",
+    ):
+        assert "upsert" in BY_ID[cap_id]["parameter_schema"]["properties"], cap_id
+        assert BY_ID[cap_id]["effect"] == "destructive", cap_id

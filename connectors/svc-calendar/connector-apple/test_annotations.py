@@ -37,10 +37,8 @@ def test_calendar_url_is_always_scoped():
             ]
 
 
-def test_move_event_scopes_the_destination():
-    assert _scopes("apple_calendar.move_event") == {
-        "destination_calendar_url": "calendar"
-    }
+def test_move_event_is_not_scoped():
+    assert _scopes("apple_calendar.move_event") == {}
 
 
 def test_sharees_are_not_scopes():

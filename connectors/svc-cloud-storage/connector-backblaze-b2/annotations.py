@@ -4,23 +4,20 @@ SCOPE_ROLES = [
     {
         "name": "bucket",
         "label": "B2 bucket name",
-        "description": "Name of the bucket the call reads or changes",
+        "description": "Name of the bucket the call reads or changes. Give the same buckets under B2 bucket ID too: most file tools take only the ID",
         "case_insensitive": False,
     },
     {
         "name": "bucket_id",
         "label": "B2 bucket ID",
-        "description": "ID of the bucket the call reads or changes, as list_buckets returns it",
+        "description": "ID of the bucket the call reads or changes, as list_buckets returns it. Give the same buckets under B2 bucket name too: the by-name download tools take only the name",
         "case_insensitive": False,
     },
 ]
 
 ANNOTATIONS = {
     "backblaze_b2.cancel_large_file": {"effect": "destructive"},
-    "backblaze_b2.copy_file": {
-        "effect": "write",
-        "scopes": {"destination_bucket_id": "bucket_id"},
-    },
+    "backblaze_b2.copy_file": {"effect": "write"},
     "backblaze_b2.copy_part": {"effect": "write"},
     "backblaze_b2.create_application_key": {"effect": "write"},
     "backblaze_b2.create_bucket": {"effect": "write"},

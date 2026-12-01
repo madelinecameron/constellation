@@ -38,7 +38,7 @@ ANNOTATIONS = {
         "effect": "read",
         "scopes": {"addressbook_url": "addressbook"},
     },
-    "apple_contacts.modify_group_members": {"effect": "destructive"},
+    "apple_contacts.modify_group_members": {"effect": "write"},
     "apple_contacts.multiget_contacts": {
         "effect": "read",
         "scopes": {"addressbook_url": "addressbook"},

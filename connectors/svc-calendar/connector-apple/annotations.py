@@ -56,10 +56,7 @@ ANNOTATIONS = {
         "effect": "read",
         "scopes": {"calendar_url": "calendar"},
     },
-    "apple_calendar.move_event": {
-        "effect": "write",
-        "scopes": {"destination_calendar_url": "calendar"},
-    },
+    "apple_calendar.move_event": {"effect": "write"},
     "apple_calendar.multiget_events": {
         "effect": "read",
         "scopes": {"calendar_url": "calendar"},

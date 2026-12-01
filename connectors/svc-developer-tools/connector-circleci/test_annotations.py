@@ -33,7 +33,11 @@ def test_project_slug_is_scoped_where_the_call_acts():
     assert _scopes("circleci.list_pipelines") == {"project_slug": "project"}
     assert _scopes("circleci.set_project_env_var") == {"project_slug": "project"}
     assert _scopes("circleci.list_url_orb_allow_list") == {"org_slug": "organization"}
-    assert _scopes("circleci.list_contexts") == {"owner_slug": "organization"}
+    for cap_id in ("circleci.list_contexts", "circleci.create_context"):
+        assert _scopes(cap_id) == {
+            "owner_id": "organization",
+            "owner_slug": "organization",
+        }, cap_id
 
 
 def test_schedule_lookup_helper_slug_is_not_a_scope():

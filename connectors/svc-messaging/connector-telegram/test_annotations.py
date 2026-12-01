@@ -72,6 +72,8 @@ def test_deletes_and_star_movements_are_destructive():
         "telegram.transfer_business_account_stars",
         "telegram.send_gift",
         "telegram.leave_chat",
+        "telegram.set_webhook",
+        "telegram.delete_webhook",
     ):
         assert BY_ID[cap_id]["effect"] == "destructive", cap_id
 

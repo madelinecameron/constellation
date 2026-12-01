@@ -172,7 +172,7 @@ ANNOTATIONS = {
     "trello.list_card_members": {"effect": "read"},
     "trello.list_card_stickers": {"effect": "read"},
     "trello.list_card_votes": {"effect": "read"},
-    "trello.list_cards": {"effect": "read", "scopes": {"board_id": "board"}},
+    "trello.list_cards": {"effect": "read"},
     "trello.list_checklist_items": {"effect": "read"},
     "trello.list_custom_board_backgrounds": {"effect": "read"},
     "trello.list_custom_emoji": {"effect": "read"},

@@ -46,10 +46,9 @@ def test_device_ids_are_not_scopes():
     assert not BY_ID["smartthings.execute_device_command"].get("unscoped")
 
 
-def test_catalogs_and_location_list_are_unscoped():
+def test_catalogs_are_unscoped():
     unscoped = {cap_id for cap_id, cap in BY_ID.items() if cap.get("unscoped")}
     assert unscoped == {
-        "smartthings.list_locations",
         "smartthings.list_capabilities",
         "smartthings.list_default_drivers",
     }

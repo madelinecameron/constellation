@@ -1114,7 +1114,7 @@ CAPABILITIES += [
                 },
                 idempotency_key=_IDEMPOTENCY_KEY,
             ),
-            "required": ["source_id", "amount_money"],
+            "required": ["source_id", "amount_money", "location_id"],
         },
         "required_scopes": [SCOPE_PAYMENTS_WRITE],
         "scope_options": _SCOPE_OPTIONS,

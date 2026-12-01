@@ -137,7 +137,6 @@ _CONFIRM = {
 
 _CALENDAR_ID_RESOLVED = {
     "type": "string",
-    "default": "primary",
     "x-enum-from": "google_calendar.list_calendars",
 }
 
@@ -444,6 +443,7 @@ CAPABILITIES = [
                 "timezone": {"type": "string"},
                 **_EVENT_FILTERS,
             },
+            "required": ["calendar_id"],
         },
         "required_scopes": _READ,
         "scope_options": _SCOPE_OPTIONS,
@@ -462,7 +462,7 @@ CAPABILITIES = [
                     "description": "IANA time zone for the returned times. Defaults to the calendar's.",
                 },
             },
-            "required": ["event_id"],
+            "required": ["calendar_id", "event_id"],
         },
         "required_scopes": _READ,
         "scope_options": _SCOPE_OPTIONS,
@@ -525,7 +525,7 @@ CAPABILITIES = [
                 },
                 **_EVENT_EXTRAS,
             },
-            "required": ["summary"],
+            "required": ["calendar_id", "summary"],
         },
         "required_scopes": _RW,
         "scope_options": _SCOPE_OPTIONS,
@@ -588,7 +588,7 @@ CAPABILITIES = [
                 },
                 **_event_extras("event_type", "birthday_properties"),
             },
-            "required": ["event_id"],
+            "required": ["calendar_id", "event_id"],
         },
         "required_scopes": _RW,
         "scope_options": _SCOPE_OPTIONS,
@@ -605,7 +605,7 @@ CAPABILITIES = [
                 "calendar_id": _CALENDAR_ID_RESOLVED,
                 "send_updates": _send_updates(),
             },
-            "required": ["event_id"],
+            "required": ["calendar_id", "event_id"],
         },
         "required_scopes": _RW,
         "scope_options": _SCOPE_OPTIONS,
@@ -625,7 +625,7 @@ CAPABILITIES = [
                 },
                 "send_updates": _send_updates(),
             },
-            "required": ["event_id", "destination_calendar_id"],
+            "required": ["calendar_id", "event_id", "destination_calendar_id"],
         },
         "required_scopes": _RW,
         "scope_options": _SCOPE_OPTIONS,
@@ -650,7 +650,7 @@ CAPABILITIES = [
                 "comment": {"type": "string"},
                 "send_updates": _send_updates(),
             },
-            "required": ["event_id", "response"],
+            "required": ["calendar_id", "event_id", "response"],
         },
         "required_scopes": _RW,
         "scope_options": _SCOPE_OPTIONS,
@@ -708,6 +708,7 @@ CAPABILITIES = [
                 },
                 "page_token": {"type": "string"},
             },
+            "required": ["calendar_id"],
         },
         "required_scopes": _READ,
         "scope_options": _SCOPE_OPTIONS,
@@ -740,7 +741,7 @@ CAPABILITIES = [
                     "description": "IANA time zone for the returned times. Defaults to the calendar's.",
                 },
             },
-            "required": ["event_id"],
+            "required": ["calendar_id", "event_id"],
         },
         "required_scopes": _READ,
         "scope_options": _SCOPE_OPTIONS,
@@ -756,7 +757,7 @@ CAPABILITIES = [
                 "calendar_id": _CALENDAR_ID_RESOLVED,
                 "send_updates": _send_updates(),
             },
-            "required": ["text"],
+            "required": ["calendar_id", "text"],
         },
         "required_scopes": _RW,
         "scope_options": _SCOPE_OPTIONS,
@@ -779,6 +780,7 @@ CAPABILITIES = [
                 "show_deleted": {"type": "boolean"},
                 "sync_token": _SYNC_TOKEN,
             },
+            "required": ["calendar_id"],
         },
         "required_scopes": ["https://www.googleapis.com/auth/calendar.acls.readonly"],
         "scope_options": _SCOPE_OPTIONS,
@@ -823,9 +825,10 @@ CAPABILITIES = [
             "properties": {
                 "calendar_id": {
                     **_CALENDAR_ID_RESOLVED,
-                    "description": "Calendar ID from list_calendars. Defaults to primary.",
+                    "description": "Calendar ID from list_calendars, or primary.",
                 },
             },
+            "required": ["calendar_id"],
         },
         "required_scopes": _READ,
         "scope_options": _SCOPE_OPTIONS,
@@ -899,6 +902,7 @@ CAPABILITIES = [
                     "description": "Google only supports clearing the primary calendar.",
                 },
             },
+            "required": ["calendar_id"],
         },
         "required_scopes": _CALENDARS,
         "scope_options": _SCOPE_OPTIONS,
@@ -986,7 +990,6 @@ CAPABILITIES = [
         "capability_id": "google_calendar.unsubscribe_calendar",
         "provider": "google_calendar",
         "description": "Remove a calendar from the user's calendar list without deleting it",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {
@@ -1034,7 +1037,7 @@ CAPABILITIES = [
             "properties": {
                 "calendar_id": {
                     **_CALENDAR_ID_RESOLVED,
-                    "description": "Calendar ID from list_calendars. Defaults to primary.",
+                    "description": "Calendar ID from list_calendars, or primary.",
                 },
                 "ical_uid": {
                     "type": "string",
@@ -1083,7 +1086,7 @@ CAPABILITIES = [
                     "working_location_properties",
                 ),
             },
-            "required": ["ical_uid"],
+            "required": ["calendar_id", "ical_uid"],
         },
         "required_scopes": _RW,
         "scope_options": _SCOPE_OPTIONS,
@@ -1097,7 +1100,7 @@ CAPABILITIES = [
             "properties": {
                 "calendar_id": {
                     **_CALENDAR_ID_RESOLVED,
-                    "description": "Calendar ID from list_calendars. Defaults to primary.",
+                    "description": "Calendar ID from list_calendars, or primary.",
                 },
                 **_CHANNEL,
                 "single_events": {
@@ -1110,7 +1113,7 @@ CAPABILITIES = [
                 },
                 **_EVENT_FILTERS,
             },
-            "required": ["channel_id", "address"],
+            "required": ["calendar_id", "channel_id", "address"],
         },
         "required_scopes": _READ,
         "scope_options": _SCOPE_OPTIONS,
@@ -1125,11 +1128,11 @@ CAPABILITIES = [
             "properties": {
                 "calendar_id": {
                     **_CALENDAR_ID_RESOLVED,
-                    "description": "Calendar ID from list_calendars. Defaults to primary.",
+                    "description": "Calendar ID from list_calendars, or primary.",
                 },
                 "rule_id": _RULE_ID_RESOLVED,
             },
-            "required": ["rule_id"],
+            "required": ["calendar_id", "rule_id"],
         },
         "required_scopes": _ACLS_RO,
         "scope_options": _SCOPE_OPTIONS,
@@ -1143,7 +1146,7 @@ CAPABILITIES = [
             "properties": {
                 "calendar_id": {
                     **_CALENDAR_ID_RESOLVED,
-                    "description": "Calendar ID from list_calendars. Defaults to primary.",
+                    "description": "Calendar ID from list_calendars, or primary.",
                 },
                 "role": _ACL_ROLE,
                 "scope_type": {
@@ -1157,7 +1160,7 @@ CAPABILITIES = [
                 },
                 "send_notifications": _SEND_NOTIFICATIONS,
             },
-            "required": ["role", "scope_type"],
+            "required": ["calendar_id", "role", "scope_type"],
         },
         "required_scopes": _ACLS,
         "scope_options": _SCOPE_OPTIONS,
@@ -1171,13 +1174,13 @@ CAPABILITIES = [
             "properties": {
                 "calendar_id": {
                     **_CALENDAR_ID_RESOLVED,
-                    "description": "Calendar ID from list_calendars. Defaults to primary.",
+                    "description": "Calendar ID from list_calendars, or primary.",
                 },
                 "rule_id": _RULE_ID_RESOLVED,
                 "role": _ACL_ROLE,
                 "send_notifications": _SEND_NOTIFICATIONS,
             },
-            "required": ["rule_id", "role"],
+            "required": ["calendar_id", "rule_id", "role"],
         },
         "required_scopes": _ACLS,
         "scope_options": _SCOPE_OPTIONS,
@@ -1192,11 +1195,11 @@ CAPABILITIES = [
             "properties": {
                 "calendar_id": {
                     **_CALENDAR_ID_RESOLVED,
-                    "description": "Calendar ID from list_calendars. Defaults to primary.",
+                    "description": "Calendar ID from list_calendars, or primary.",
                 },
                 "rule_id": _RULE_ID_RESOLVED,
             },
-            "required": ["rule_id"],
+            "required": ["calendar_id", "rule_id"],
         },
         "required_scopes": _ACLS,
         "scope_options": _SCOPE_OPTIONS,
@@ -1210,7 +1213,7 @@ CAPABILITIES = [
             "properties": {
                 "calendar_id": {
                     **_CALENDAR_ID_RESOLVED,
-                    "description": "Calendar ID from list_calendars. Defaults to primary.",
+                    "description": "Calendar ID from list_calendars, or primary.",
                 },
                 **_CHANNEL,
                 "show_deleted": {
@@ -1218,7 +1221,7 @@ CAPABILITIES = [
                     "description": "Also report deleted rules.",
                 },
             },
-            "required": ["channel_id", "address"],
+            "required": ["calendar_id", "channel_id", "address"],
         },
         "required_scopes": _ACLS_RO,
         "scope_options": _SCOPE_OPTIONS,

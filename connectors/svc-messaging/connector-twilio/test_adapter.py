@@ -684,14 +684,26 @@ def _sample_params(cap: dict) -> dict:
     return out
 
 
+_READ_POSTS = {
+    "twilio.bulk_lookup_numbers",
+    "twilio.create_insights_query_results",
+    "twilio.create_taskrouter_task_queue_bulk_real_time_statistics",
+    "twilio.lookup_memory_profiles",
+    "twilio.recall_memory_profile",
+    "twilio.search_knowledge_base",
+    "twilio.validate_studio_flow",
+}
+
+
 class TestSpecAudit:
-    def test_destructive_flag_matches_spec(self):
+    def test_spec_mutations_are_not_read(self):
+        by_id = {cap["capability_id"]: cap for cap in CAPABILITIES}
+        for cap_id in _TWILIO_DESTRUCTIVE - _READ_POSTS:
+            assert by_id[cap_id]["effect"] != "read", cap_id
+
+    def test_destructive_flag_matches_effect(self):
         for cap in CAPABILITIES:
-            expected = (
-                cap["capability_id"] in _TWILIO_DESTRUCTIVE
-                and cap["effect"] == "destructive"
-            )
-            assert bool(cap.get("destructive")) is expected, (
+            assert cap.get("destructive", False) == (cap["effect"] == "destructive"), (
                 f"{cap['capability_id']}: destructive mismatch"
             )
 

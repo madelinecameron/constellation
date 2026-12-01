@@ -117,7 +117,7 @@ ANNOTATIONS = {
         "scopes": {"account_id": "account"},
     },
     "docusign.create_envelope": {
-        "effect": "write",
+        "effect": "destructive",
         "scopes": {"account_id": "account"},
     },
     "docusign.create_envelope_custom_fields": {
@@ -1079,10 +1079,13 @@ ANNOTATIONS = {
         "scopes": {"account_id": "account"},
     },
     "docusign.send_bulk_send_list": {
-        "effect": "write",
+        "effect": "destructive",
         "scopes": {"account_id": "account"},
     },
-    "docusign.send_envelope": {"effect": "write", "scopes": {"account_id": "account"}},
+    "docusign.send_envelope": {
+        "effect": "destructive",
+        "scopes": {"account_id": "account"},
+    },
     "docusign.share_template_with_groups": {
         "effect": "write",
         "scopes": {"account_id": "account"},
@@ -1092,7 +1095,7 @@ ANNOTATIONS = {
         "scopes": {"account_id": "account"},
     },
     "docusign.unshare_template_from_groups": {
-        "effect": "write",
+        "effect": "destructive",
         "scopes": {"account_id": "account"},
     },
     "docusign.update_account_custom_field": {

@@ -25,11 +25,11 @@ def test_legacy_destructive_stays_destructive():
 
 
 def test_scope_roles():
-    assert [r["name"] for r in SCOPE_ROLES] == ["tenant", "group", "org"]
+    assert [r["name"] for r in SCOPE_ROLES] == ["tenant", "group", "organization"]
 
 
 def test_org_group_and_tenant_ids_are_scoped():
-    roles = {"org_id": "org", "group_id": "group", "tenant_id": "tenant"}
+    roles = {"org_id": "organization", "group_id": "group", "tenant_id": "tenant"}
     for cap in CAPABILITIES:
         props = cap["parameter_schema"].get("properties", {})
         for param, role in roles.items():
@@ -38,13 +38,13 @@ def test_org_group_and_tenant_ids_are_scoped():
 
 
 def test_move_project_scopes_both_orgs():
-    assert _scopes("snyk.move_project") == {"org_id": "org", "target_org_id": "org"}
+    assert _scopes("snyk.move_project") == {"org_id": "organization", "target_org_id": "organization"}
     assert BY_ID["snyk.move_project"]["effect"] == "destructive"
 
 
 def test_member_and_owner_are_targets_not_scopes():
-    assert _scopes("snyk.create_org_membership") == {"org_id": "org"}
-    assert _scopes("snyk.update_project") == {"org_id": "org"}
+    assert _scopes("snyk.create_org_membership") == {"org_id": "organization"}
+    assert _scopes("snyk.update_project") == {"org_id": "organization"}
 
 
 def test_only_the_caller_identity_is_unscoped():

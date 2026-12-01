@@ -24,19 +24,12 @@ def test_legacy_destructive_stays_destructive():
             assert cap["effect"] == "destructive", cap["capability_id"]
 
 
-def test_on_behalf_of_is_the_subuser_scope():
-    assert [r["name"] for r in SCOPE_ROLES] == ["subuser"]
+def test_no_scope_roles():
+    # on_behalf_of is optional, and leaving it out acts on the parent account,
+    # so a subuser limit could not be enforced.
+    assert SCOPE_ROLES == []
     for cap in CAPABILITIES:
-        props = cap["parameter_schema"].get("properties", {})
-        if "on_behalf_of" in props:
-            assert _scopes(cap["capability_id"]) == {"on_behalf_of": "subuser"}
-        else:
-            assert _scopes(cap["capability_id"]) == {}, cap["capability_id"]
-
-
-def test_teammate_and_associated_subuser_are_not_scopes():
-    assert _scopes("sendgrid.delete_teammate") == {"on_behalf_of": "subuser"}
-    assert _scopes("sendgrid.associate_authenticated_domain_subuser") == {}
+        assert _scopes(cap["capability_id"]) == {}, cap["capability_id"]
 
 
 def test_prebuilt_designs_are_unscoped():

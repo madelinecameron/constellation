@@ -237,7 +237,7 @@ ANNOTATIONS = {
         "scopes": {"course_id": "course"},
     },
     "canvas.delete_planner_note": {"effect": "destructive"},
-    "canvas.delete_planner_override": {"effect": "destructive"},
+    "canvas.delete_planner_override": {"effect": "write"},
     "canvas.delete_quiz": {"effect": "destructive", "scopes": {"course_id": "course"}},
     "canvas.delete_quiz_group": {
         "effect": "destructive",
@@ -678,10 +678,10 @@ ANNOTATIONS = {
         "scopes": {"course_id": "course"},
     },
     "canvas.remove_favorite_course": {
-        "effect": "destructive",
+        "effect": "write",
         "scopes": {"course_id": "course"},
     },
-    "canvas.remove_favorite_group": {"effect": "destructive"},
+    "canvas.remove_favorite_group": {"effect": "write"},
     "canvas.remove_group_member": {"effect": "destructive"},
     "canvas.remove_observee": {"effect": "destructive"},
     "canvas.remove_outcome_link": {
@@ -797,7 +797,7 @@ ANNOTATIONS = {
     },
     "canvas.update_file": {"effect": "destructive", "scopes": {"course_id": "course"}},
     "canvas.update_folder": {"effect": "write", "scopes": {"course_id": "course"}},
-    "canvas.update_group": {"effect": "write"},
+    "canvas.update_group": {"effect": "destructive"},
     "canvas.update_group_category": {
         "effect": "write",
         "scopes": {"course_id": "course"},

@@ -153,7 +153,7 @@ ANNOTATIONS = {
     "newrelic.pathpoint.create_flow": {"effect": "write"},
     "newrelic.pathpoint.delete_flow": {"effect": "destructive"},
     "newrelic.pathpoint.get_flow": {"effect": "read"},
-    "newrelic.pathpoint.update_flow": {"effect": "write"},
+    "newrelic.pathpoint.update_flow": {"effect": "destructive"},
     "newrelic.scorecards.create": {"effect": "write"},
     "newrelic.scorecards.create_rule": {"effect": "write"},
     "newrelic.scorecards.delete": {"effect": "destructive"},

@@ -37,6 +37,13 @@ def test_place_params_are_scoped():
                 assert props[arg].get("x-scope") == role, (cap["capability_id"], arg)
 
 
+def test_calendar_id_is_required_where_scoped():
+    for cap in CAPABILITIES:
+        schema = cap["parameter_schema"]
+        if "calendar_id" in schema.get("properties", {}):
+            assert "calendar_id" in schema.get("required", []), cap["capability_id"]
+
+
 def test_shared_event_scopes_owner_and_calendar():
     assert _scopes("outlook_calendar.create_shared_event") == {
         "user_id": "owner",

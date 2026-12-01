@@ -12,7 +12,7 @@ ANNOTATIONS = {
     "toggl.bulk_delete_saved_reports": {"effect": "destructive"},
     "toggl.bulk_update_organization_group": {"effect": "destructive"},
     "toggl.bulk_update_projects": {"effect": "write"},
-    "toggl.bulk_update_saved_reports": {"effect": "write"},
+    "toggl.bulk_update_saved_reports": {"effect": "destructive"},
     "toggl.bulk_update_tasks": {"effect": "write"},
     "toggl.bulk_update_time_entries": {"effect": "write"},
     "toggl.bulk_update_timesheets": {"effect": "write"},

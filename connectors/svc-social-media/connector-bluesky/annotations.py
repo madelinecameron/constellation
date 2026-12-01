@@ -24,7 +24,7 @@ ANNOTATIONS = {
     "bluesky.block": {"effect": "write"},
     "bluesky.block_list": {"effect": "write"},
     "bluesky.check_account_status": {"effect": "read"},
-    "bluesky.clear_status": {"effect": "destructive"},
+    "bluesky.clear_status": {"effect": "write"},
     "bluesky.create_bookmark": {"effect": "write"},
     "bluesky.create_draft": {"effect": "write"},
     "bluesky.create_group_chat": {"effect": "write"},
@@ -37,7 +37,7 @@ ANNOTATIONS = {
     "bluesky.create_profile_link": {"effect": "write"},
     "bluesky.create_report": {"effect": "write"},
     "bluesky.create_starter_pack": {"effect": "write"},
-    "bluesky.delete_bookmark": {"effect": "destructive"},
+    "bluesky.delete_bookmark": {"effect": "write"},
     "bluesky.delete_draft": {"effect": "destructive"},
     "bluesky.delete_list": {"effect": "destructive"},
     "bluesky.delete_message_for_self": {
@@ -173,7 +173,7 @@ ANNOTATIONS = {
     },
     "bluesky.remove_list_member": {"effect": "destructive"},
     "bluesky.remove_reaction": {
-        "effect": "destructive",
+        "effect": "write",
         "scopes": {"convoId": "conversation"},
     },
     "bluesky.repost": {"effect": "write"},

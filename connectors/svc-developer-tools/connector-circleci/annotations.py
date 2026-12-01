@@ -4,7 +4,10 @@ SCOPE_ROLES = [
     {
         "name": "organization",
         "label": "CircleCI organization",
-        "description": "Organization slug such as gh/acme whose resources the call acts on",
+        "description": (
+            "Organization slug such as gh/acme whose resources the call acts "
+            "on; context tools also take the org UUID, so allow both"
+        ),
         "case_insensitive": True,
     },
     {
@@ -26,7 +29,7 @@ ANNOTATIONS = {
     },
     "circleci.create_context": {
         "effect": "write",
-        "scopes": {"owner_slug": "organization"},
+        "scopes": {"owner_id": "organization", "owner_slug": "organization"},
     },
     "circleci.create_context_restriction": {"effect": "write"},
     "circleci.create_group": {"effect": "write"},
@@ -167,7 +170,7 @@ ANNOTATIONS = {
     "circleci.list_context_restrictions": {"effect": "read"},
     "circleci.list_contexts": {
         "effect": "read",
-        "scopes": {"owner_slug": "organization"},
+        "scopes": {"owner_id": "organization", "owner_slug": "organization"},
     },
     "circleci.list_deploy_component_versions": {"effect": "read"},
     "circleci.list_deploy_components": {"effect": "read"},

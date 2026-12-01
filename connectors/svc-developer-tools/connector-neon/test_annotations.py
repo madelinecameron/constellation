@@ -38,6 +38,12 @@ def test_project_branch_and_org_params_are_scoped():
                 assert props[name].get("x-scope") == role, (cap["capability_id"], name)
 
 
+def test_connection_uri_requires_the_pinned_branch():
+    schema = BY_ID["neon.get_connection_uri"]["parameter_schema"]
+    assert "branch_id" in schema["required"]
+    assert schema["properties"]["branch_id"]["x-scope"] == "branch"
+
+
 def test_shared_property_fragments_are_not_mutated():
     import capabilities
 

@@ -96,7 +96,7 @@ ANNOTATIONS = {
         "scopes": {"workspace_id": "workspace"},
     },
     "monday.create_department": {"effect": "write"},
-    "monday.create_doc": {"effect": "write", "scopes": {"workspace_id": "workspace"}},
+    "monday.create_doc": {"effect": "write"},
     "monday.create_doc_block": {"effect": "write"},
     "monday.create_doc_blocks": {"effect": "write"},
     "monday.create_dropdown_column": {
@@ -359,14 +359,8 @@ ANNOTATIONS = {
         "scopes": {"board_id": "board"},
     },
     "monday.update_column": {"effect": "write", "scopes": {"board_id": "board"}},
-    "monday.update_dashboard": {
-        "effect": "write",
-        "scopes": {"workspace_id": "workspace"},
-    },
-    "monday.update_dashboard_hierarchy": {
-        "effect": "write",
-        "scopes": {"workspace_id": "workspace"},
-    },
+    "monday.update_dashboard": {"effect": "write"},
+    "monday.update_dashboard_hierarchy": {"effect": "write"},
     "monday.update_department": {"effect": "write"},
     "monday.update_directory_resource_attributes": {"effect": "write"},
     "monday.update_doc_block": {"effect": "write"},
@@ -377,10 +371,7 @@ ANNOTATIONS = {
     },
     "monday.update_dropdown_managed_column": {"effect": "write"},
     "monday.update_favorite_position": {"effect": "write"},
-    "monday.update_folder": {
-        "effect": "write",
-        "scopes": {"workspace_id": "workspace"},
-    },
+    "monday.update_folder": {"effect": "write"},
     "monday.update_form": {"effect": "write"},
     "monday.update_form_question": {"effect": "write"},
     "monday.update_form_settings": {"effect": "write"},

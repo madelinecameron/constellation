@@ -52,7 +52,6 @@ def test_deletes_merges_and_redactions_are_destructive():
         "intercom.merge_contacts",
         "intercom.block_contact",
         "intercom.redact_conversation_part",
-        "intercom.untag_contact",
     ):
         assert BY_ID[cap_id]["effect"] == "destructive", cap_id
 
@@ -63,6 +62,10 @@ def test_replies_and_archives_are_write():
         "intercom.send_outbound_message",
         "intercom.archive_contact",
         "intercom.unarchive_contact",
+        "intercom.untag_contact",
+        "intercom.untag_ticket",
+        "intercom.detach_contact_company",
+        "intercom.remove_contact_subscription",
     ):
         assert BY_ID[cap_id]["effect"] == "write", cap_id
         assert "destructive" not in BY_ID[cap_id], cap_id

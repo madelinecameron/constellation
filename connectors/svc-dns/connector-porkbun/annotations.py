@@ -187,7 +187,7 @@ ANNOTATIONS = {
     "porkbun.test_webhook": {"effect": "write"},
     "porkbun.topup_account": {"effect": "destructive"},
     "porkbun.transfer_domain": {"effect": "destructive"},
-    "porkbun.update_auto_renew": {"effect": "write", "scopes": {"domain": "domain"}},
+    "porkbun.update_auto_renew": {"effect": "write"},
     "porkbun.update_auto_topup": {"effect": "write"},
     "porkbun.update_dns_record": {"effect": "write", "scopes": {"domain": "domain"}},
     "porkbun.update_dns_records_by_type": {

@@ -24,19 +24,10 @@ def test_legacy_destructive_stays_destructive():
             assert cap["effect"] == "destructive", cap["capability_id"]
 
 
-def test_environment_is_the_only_role():
-    assert [r["name"] for r in SCOPE_ROLES] == ["environment"]
-    for cap in CAPABILITIES:
-        props = cap["parameter_schema"].get("properties", {})
-        if "environment" in props:
-            assert _scopes(cap["capability_id"]) == {"environment": "environment"}
-        else:
-            assert cap.get("unscoped") is True, cap["capability_id"]
-
-
-def test_symbol_is_not_a_scope():
-    assert _scopes("alpaca.place_order") == {"environment": "environment"}
-    assert _scopes("alpaca.add_watchlist_symbol") == {"environment": "environment"}
+def test_no_scope_roles_because_api_keys_fix_the_environment():
+    assert SCOPE_ROLES == []
+    for cap_id in BY_ID:
+        assert _scopes(cap_id) == {}, cap_id
 
 
 def test_market_data_is_unscoped():

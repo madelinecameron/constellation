@@ -287,7 +287,7 @@ ANNOTATIONS = {
     "heroku.list_user_apps": {"effect": "read"},
     "heroku.list_vpn_connections": {"effect": "read", "scopes": {"space": "space"}},
     "heroku.lock_team_app": {"effect": "write", "scopes": {"app": "app"}},
-    "heroku.provision_addon": {"effect": "write", "scopes": {"app": "app"}},
+    "heroku.provision_addon": {"effect": "destructive", "scopes": {"app": "app"}},
     "heroku.refresh_acm": {"effect": "write", "scopes": {"app": "app"}},
     "heroku.remove_collaborator": {"effect": "destructive", "scopes": {"app": "app"}},
     "heroku.remove_enterprise_member": {"effect": "destructive"},

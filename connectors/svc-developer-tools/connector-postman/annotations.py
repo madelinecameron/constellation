@@ -16,10 +16,7 @@ SCOPE_ROLES = [
 ]
 
 ANNOTATIONS = {
-    "postman.add_api_collection": {
-        "effect": "write",
-        "scopes": {"collection_uid": "collection"},
-    },
+    "postman.add_api_collection": {"effect": "write"},
     "postman.add_discovered_services": {"effect": "write"},
     "postman.add_private_network_workspace": {
         "effect": "write",
@@ -198,7 +195,7 @@ ANNOTATIONS = {
     "postman.get_catalog_service": {"effect": "read"},
     "postman.get_collection": {
         "effect": "read",
-        "scopes": {"collection_uid": "collection", "workspace_id": "workspace"},
+        "scopes": {"collection_uid": "collection"},
     },
     "postman.get_collection_duplicate_task": {"effect": "read"},
     "postman.get_collection_folder": {
@@ -394,10 +391,7 @@ ANNOTATIONS = {
         },
     },
     "postman.merge_environment_fork": {"effect": "destructive"},
-    "postman.migrate_api_to_spec_hub": {
-        "effect": "destructive",
-        "scopes": {"workspace_id": "workspace"},
-    },
+    "postman.migrate_api_to_spec_hub": {"effect": "destructive"},
     "postman.patch_collection": {
         "effect": "write",
         "scopes": {"collection_uid": "collection"},
@@ -423,7 +417,7 @@ ANNOTATIONS = {
     "postman.resolve_comment_thread": {"effect": "write"},
     "postman.respond_private_network_request": {"effect": "write"},
     "postman.respond_team_access_request": {"effect": "write"},
-    "postman.review_pull_request": {"effect": "write"},
+    "postman.review_pull_request": {"effect": "destructive"},
     "postman.run_monitor": {"effect": "write"},
     "postman.search_detected_secrets": {"effect": "read"},
     "postman.search_resources": {"effect": "read"},
@@ -500,10 +494,7 @@ ANNOTATIONS = {
     },
     "postman.update_governance_group": {"effect": "write"},
     "postman.update_governance_group_workspaces": {"effect": "write"},
-    "postman.update_mock": {
-        "effect": "write",
-        "scopes": {"collection_uid": "collection"},
-    },
+    "postman.update_mock": {"effect": "write"},
     "postman.update_mock_server_response": {"effect": "write"},
     "postman.update_monitor": {"effect": "write"},
     "postman.update_package": {"effect": "write"},

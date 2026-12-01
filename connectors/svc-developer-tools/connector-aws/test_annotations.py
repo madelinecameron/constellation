@@ -96,6 +96,9 @@ def test_overwrites_and_deletes_are_destructive():
         "aws.route53.change_resource_record_sets",
         "aws.lambda.update_function_code",
         "aws.ssm.send_command",
+        "aws.ssm.start_automation_execution",
+        "aws.iam.detach_role_policy",
+        "aws.iam.detach_user_policy",
         "aws.kms.schedule_key_deletion",
         "aws.ec2.terminate_instance",
     ):

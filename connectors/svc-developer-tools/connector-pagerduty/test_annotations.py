@@ -38,13 +38,27 @@ def test_scope_roles():
     assert not any(r["case_insensitive"] for r in SCOPE_ROLES)
 
 
+NEW_OWNER_TEAM = {
+    "pagerduty.business_services.update",
+    "pagerduty.incident_workflows.update",
+    "pagerduty.event_orchestrations.update",
+    "pagerduty.event_enrichments.update",
+}
+
+
 def test_service_and_team_params_are_scoped():
     for cap_id, cap in BY_ID.items():
         props = cap["parameter_schema"].get("properties", {})
         if "service_id" in props and cap_id != "pagerduty.status_pages.get_service":
             assert props["service_id"].get("x-scope") == "service", cap_id
-        if "team_id" in props:
+        if "team_id" in props and cap_id not in NEW_OWNER_TEAM:
             assert props["team_id"].get("x-scope") == "team", cap_id
+
+
+def test_new_owner_team_on_update_is_not_a_scope():
+    for cap_id in NEW_OWNER_TEAM:
+        assert _scopes(cap_id) == {}, cap_id
+    assert _scopes("pagerduty.business_services.create") == {"team_id": "team"}
 
 
 def test_status_page_service_is_not_a_technical_service():

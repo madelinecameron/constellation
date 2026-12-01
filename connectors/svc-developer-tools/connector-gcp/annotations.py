@@ -1575,7 +1575,7 @@ ANNOTATIONS = {
         "scopes": {"project_id": "project"},
     },
     "gcp.sql.update_instance": {"effect": "write", "scopes": {"project_id": "project"}},
-    "gcp.sql.update_user": {"effect": "write", "scopes": {"project_id": "project"}},
+    "gcp.sql.update_user": {"effect": "destructive", "scopes": {"project_id": "project"}},
     "gcp.storage.compose_object": {
         "effect": "destructive",
         "scopes": {"bucket": "bucket"},

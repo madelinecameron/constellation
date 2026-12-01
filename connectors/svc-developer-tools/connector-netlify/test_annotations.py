@@ -43,10 +43,11 @@ def test_member_to_add_or_remove_is_not_a_scope():
     assert _scopes("netlify.members.remove") == {"account_slug": "team"}
 
 
-def test_zone_transfer_destination_is_not_a_scope():
+def test_zone_transfer_pins_both_teams_but_not_the_recipient():
     assert _scopes("netlify.dns_zones.transfer") == {
         "zone_id": "dns_zone",
         "account_id": "team",
+        "transfer_account_id": "team",
     }
 
 

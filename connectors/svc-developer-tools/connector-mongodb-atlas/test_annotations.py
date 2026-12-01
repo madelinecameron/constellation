@@ -70,10 +70,10 @@ def test_users_are_targets_not_scopes():
 
 
 def test_unscoped_tools():
-    assert BY_ID["mongodb_atlas.get_authenticated_user"].get("unscoped") is True
     assert BY_ID["mongodb_atlas.get_system_status"].get("unscoped") is True
     assert not BY_ID["mongodb_atlas.list_all_clusters"].get("unscoped")
     assert not BY_ID["mongodb_atlas.list_organizations"].get("unscoped")
+    assert not BY_ID["mongodb_atlas.get_authenticated_user"].get("unscoped")
 
 
 def test_data_loss_and_access_changes_are_destructive():

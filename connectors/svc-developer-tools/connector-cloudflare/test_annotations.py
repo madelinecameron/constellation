@@ -28,13 +28,20 @@ def test_scope_roles():
     assert [r["name"] for r in SCOPE_ROLES] == ["account", "zone"]
 
 
+ACCOUNT_WIDE_ZONE_FILTERS = {"cloudflare.workers.list_domains"}
+
+
 def test_account_and_zone_ids_are_scoped():
     for cap in CAPABILITIES:
         props = cap["parameter_schema"].get("properties", {})
         if "account_id" in props:
             assert props["account_id"].get("x-scope") == "account", cap["capability_id"]
-        if "zone_id" in props:
+        if "zone_id" in props and cap["capability_id"] not in ACCOUNT_WIDE_ZONE_FILTERS:
             assert props["zone_id"].get("x-scope") == "zone", cap["capability_id"]
+
+
+def test_optional_zone_filter_on_account_listing_is_not_a_scope():
+    assert _scopes("cloudflare.workers.list_domains") == {"account_id": "account"}
 
 
 def test_dns_record_scopes_only_the_zone():

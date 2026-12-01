@@ -1768,10 +1768,15 @@ RELEASE_CASES = [
     },
     {
         "cap": "sentry.update_release_file",
-        "params": {"version": "web@2.3.4", "file_id": "f1", "name": "~/main.js"},
+        "params": {
+            "version": "web@2.3.4",
+            "file_id": "f1",
+            "name": "~/main.js",
+            "project_slug": "web",
+        },
         "response": {"id": "f1", "name": "~/main.js"},
         "method": "PUT",
-        "path": f"{R}/files/f1/",
+        "path": f"{P}/releases/web%402.3.4/files/f1/",
         "body": {"name": "~/main.js"},
         "result": {"file": {"id": "f1", "name": "~/main.js"}},
     },

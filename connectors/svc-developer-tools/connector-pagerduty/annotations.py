@@ -118,10 +118,7 @@ ANNOTATIONS = {
     "pagerduty.business_services.set_priority_threshold": {"effect": "write"},
     "pagerduty.business_services.subscribe_account": {"effect": "write"},
     "pagerduty.business_services.unsubscribe_account": {"effect": "write"},
-    "pagerduty.business_services.update": {
-        "effect": "write",
-        "scopes": {"team_id": "team"},
-    },
+    "pagerduty.business_services.update": {"effect": "write"},
     "pagerduty.change_events.create": {"effect": "write"},
     "pagerduty.change_events.get": {"effect": "read"},
     "pagerduty.change_events.list": {"effect": "read"},
@@ -167,10 +164,7 @@ ANNOTATIONS = {
     "pagerduty.event_enrichments.list_associations": {"effect": "read"},
     "pagerduty.event_enrichments.remove_associations": {"effect": "destructive"},
     "pagerduty.event_enrichments.set_default": {"effect": "write"},
-    "pagerduty.event_enrichments.update": {
-        "effect": "write",
-        "scopes": {"team_id": "team"},
-    },
+    "pagerduty.event_enrichments.update": {"effect": "write"},
     "pagerduty.event_enrichments.update_rules": {"effect": "destructive"},
     "pagerduty.event_orchestrations.create": {
         "effect": "write",
@@ -237,10 +231,7 @@ ANNOTATIONS = {
         "effect": "write",
         "scopes": {"service_id": "service"},
     },
-    "pagerduty.event_orchestrations.update": {
-        "effect": "write",
-        "scopes": {"team_id": "team"},
-    },
+    "pagerduty.event_orchestrations.update": {"effect": "write"},
     "pagerduty.event_orchestrations.update_cache_variable": {"effect": "write"},
     "pagerduty.event_orchestrations.update_enablement": {"effect": "write"},
     "pagerduty.event_orchestrations.update_global_rules": {"effect": "destructive"},
@@ -310,10 +301,7 @@ ANNOTATIONS = {
         "scopes": {"service_id": "service"},
     },
     "pagerduty.incident_workflows.start": {"effect": "write"},
-    "pagerduty.incident_workflows.update": {
-        "effect": "destructive",
-        "scopes": {"team_id": "team"},
-    },
+    "pagerduty.incident_workflows.update": {"effect": "destructive"},
     "pagerduty.incident_workflows.update_trigger": {"effect": "write"},
     "pagerduty.incidents.add_note": {"effect": "write"},
     "pagerduty.incidents.add_status_update_subscribers": {"effect": "write"},

@@ -80,6 +80,9 @@ def test_deletes_overwrites_and_git_pushes_are_destructive():
         "n8n.push_source_control",
         "n8n.install_community_package",
         "n8n.update_ldap_config",
+        "n8n.update_saml_config",
+        "n8n.update_oidc_config",
+        "n8n.update_credential",
         "n8n.replace_node_type_policy_attachments",
     ):
         assert BY_ID[cap_id]["effect"] == "destructive", cap_id

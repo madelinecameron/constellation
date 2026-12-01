@@ -550,7 +550,6 @@ CAPABILITIES = [
         "capability_id": "apple_contacts.modify_group_members",
         "provider": "apple_contacts",
         "description": "Add and remove member UIDs on a group card; no write when nothing changes",
-        "destructive": True,
         "parameter_schema": {
             "type": "object",
             "properties": {

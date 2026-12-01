@@ -41,7 +41,7 @@ ANNOTATIONS = {
     },
     "supabase.create_oauth_client": {"effect": "write"},
     "supabase.create_signed_upload_url": {
-        "effect": "write",
+        "effect": "destructive",
         "scopes": {"bucket": "bucket"},
     },
     "supabase.create_sso_provider": {"effect": "write"},
@@ -121,7 +121,7 @@ ANNOTATIONS = {
     "supabase.get_vector_bucket": {"effect": "read", "scopes": {"bucket": "bucket"}},
     "supabase.get_vector_index": {"effect": "read", "scopes": {"bucket": "bucket"}},
     "supabase.get_vectors": {"effect": "read", "scopes": {"bucket": "bucket"}},
-    "supabase.insert_rows": {"effect": "write", "scopes": {"table": "table"}},
+    "supabase.insert_rows": {"effect": "destructive", "scopes": {"table": "table"}},
     "supabase.invite_user_by_email": {"effect": "write"},
     "supabase.invoke_edge_function": {"effect": "destructive"},
     "supabase.list_analytics_buckets": {"effect": "read"},
@@ -184,7 +184,7 @@ ANNOTATIONS = {
         "scopes": {"bucket": "bucket"},
     },
     "supabase.upload_storage_object": {
-        "effect": "write",
+        "effect": "destructive",
         "scopes": {"bucket": "bucket"},
     },
 }

@@ -59,15 +59,22 @@ def test_voids_purges_and_replacements_are_destructive():
         "docusign.apply_bulk_send_batch_action",
         "docusign.close_users",
         "docusign.delete_user_authorization",
+        "docusign.unshare_template_from_groups",
     ):
         assert BY_ID[cap_id]["effect"] == "destructive", cap_id
 
 
-def test_sending_and_locks_are_write():
+def test_sending_to_recipients_is_destructive():
     for cap_id in (
         "docusign.send_envelope",
         "docusign.create_envelope",
         "docusign.send_bulk_send_list",
+    ):
+        assert BY_ID[cap_id]["effect"] == "destructive", cap_id
+
+
+def test_locks_and_signatures_are_write():
+    for cap_id in (
         "docusign.delete_envelope_lock",
         "docusign.update_user_signature",
     ):

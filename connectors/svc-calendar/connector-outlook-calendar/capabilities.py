@@ -183,6 +183,7 @@ _DATETIME_PROPERTY = {
 
 _CALENDAR_ID = {
     "type": "string",
+    "description": "Calendar ID from list_calendars.",
     "x-enum-from": "outlook_calendar.list_calendars",
 }
 
@@ -218,11 +219,6 @@ _CATEGORY_ID = {
 _TIMEZONE = {
     "type": "string",
     "description": "IANA or Windows time zone name for datetimes, e.g. Europe/Copenhagen.",
-}
-
-_OPTIONAL_CALENDAR_ID = {
-    **_CALENDAR_ID,
-    "description": "Calendar ID from list_calendars. Omit to use the default calendar.",
 }
 
 _TOP = {
@@ -315,7 +311,7 @@ _SHARED_USER_ID = {
 
 _SHARED_CALENDAR_ID = {
     "type": "string",
-    "description": "Calendar ID from list_shared_calendars. Omit to use the owner's default calendar.",
+    "description": "Calendar ID from list_shared_calendars.",
     "x-enum-from": "outlook_calendar.list_shared_calendars",
 }
 
@@ -482,6 +478,7 @@ CAPABILITIES = [
                 "select": {"type": "string"},
                 "timezone": {"type": "string"},
             },
+            "required": ["calendar_id"],
         },
         "required_scopes": _READ,
         "scope_options": _SCOPE_OPTIONS,
@@ -505,7 +502,7 @@ CAPABILITIES = [
                 "select": {"type": "string"},
                 "timezone": {"type": "string"},
             },
-            "required": ["start_datetime", "end_datetime"],
+            "required": ["calendar_id", "start_datetime", "end_datetime"],
         },
         "required_scopes": _READ,
         "scope_options": _SCOPE_OPTIONS,
@@ -590,7 +587,7 @@ CAPABILITIES = [
                     "description": "Client-chosen unique key so a retried create does not duplicate the event.",
                 },
             },
-            "required": ["subject", "start_datetime", "end_datetime"],
+            "required": ["calendar_id", "subject", "start_datetime", "end_datetime"],
         },
         "required_scopes": _RW,
         "scope_options": _SCOPE_OPTIONS,
@@ -888,8 +885,9 @@ CAPABILITIES = [
         "parameter_schema": {
             "type": "object",
             "properties": {
-                "calendar_id": _OPTIONAL_CALENDAR_ID,
+                "calendar_id": _CALENDAR_ID,
             },
+            "required": ["calendar_id"],
         },
         "required_scopes": _READ,
         "scope_options": _SCOPE_OPTIONS,
@@ -1093,8 +1091,9 @@ CAPABILITIES = [
         "parameter_schema": {
             "type": "object",
             "properties": {
-                "calendar_id": _OPTIONAL_CALENDAR_ID,
+                "calendar_id": _CALENDAR_ID,
             },
+            "required": ["calendar_id"],
         },
         "required_scopes": _READ,
         "scope_options": _SCOPE_OPTIONS,
@@ -1106,10 +1105,10 @@ CAPABILITIES = [
         "parameter_schema": {
             "type": "object",
             "properties": {
-                "calendar_id": _OPTIONAL_CALENDAR_ID,
+                "calendar_id": _CALENDAR_ID,
                 "permission_id": _PERMISSION_ID,
             },
-            "required": ["permission_id"],
+            "required": ["calendar_id", "permission_id"],
         },
         "required_scopes": _READ,
         "scope_options": _SCOPE_OPTIONS,
@@ -1121,7 +1120,7 @@ CAPABILITIES = [
         "parameter_schema": {
             "type": "object",
             "properties": {
-                "calendar_id": _OPTIONAL_CALENDAR_ID,
+                "calendar_id": _CALENDAR_ID,
                 "email": {
                     "type": "string",
                     "description": "Email address of the person to share with.",
@@ -1140,7 +1139,7 @@ CAPABILITIES = [
                     "description": "Whether the share can later be removed.",
                 },
             },
-            "required": ["email", "role"],
+            "required": ["calendar_id", "email", "role"],
         },
         "required_scopes": _RW,
         "scope_options": _SCOPE_OPTIONS,
@@ -1152,11 +1151,11 @@ CAPABILITIES = [
         "parameter_schema": {
             "type": "object",
             "properties": {
-                "calendar_id": _OPTIONAL_CALENDAR_ID,
+                "calendar_id": _CALENDAR_ID,
                 "permission_id": _PERMISSION_ID,
                 "role": _CALENDAR_ROLE,
             },
-            "required": ["permission_id", "role"],
+            "required": ["calendar_id", "permission_id", "role"],
         },
         "required_scopes": _RW,
         "scope_options": _SCOPE_OPTIONS,
@@ -1169,10 +1168,10 @@ CAPABILITIES = [
         "parameter_schema": {
             "type": "object",
             "properties": {
-                "calendar_id": _OPTIONAL_CALENDAR_ID,
+                "calendar_id": _CALENDAR_ID,
                 "permission_id": _PERMISSION_ID,
             },
-            "required": ["permission_id"],
+            "required": ["calendar_id", "permission_id"],
         },
         "required_scopes": _RW,
         "scope_options": _SCOPE_OPTIONS,
@@ -1552,7 +1551,7 @@ CAPABILITIES = [
                 "user_id": _SHARED_USER_ID,
                 "calendar_id": _SHARED_CALENDAR_ID,
             },
-            "required": ["user_id"],
+            "required": ["calendar_id", "user_id"],
         },
         "required_scopes": _SHARED_READ,
         "scope_options": _SCOPE_OPTIONS,
@@ -1568,7 +1567,7 @@ CAPABILITIES = [
                 "calendar_id": _SHARED_CALENDAR_ID,
                 **_EVENT_LIST_PROPERTIES,
             },
-            "required": ["user_id"],
+            "required": ["calendar_id", "user_id"],
         },
         "required_scopes": _SHARED_READ,
         "scope_options": _SCOPE_OPTIONS,
@@ -1587,7 +1586,7 @@ CAPABILITIES = [
                 "top": _VIEW_TOP,
                 "timezone": _TIMEZONE,
             },
-            "required": ["user_id", "start_datetime", "end_datetime"],
+            "required": ["calendar_id", "user_id", "start_datetime", "end_datetime"],
         },
         "required_scopes": _SHARED_READ,
         "scope_options": _SCOPE_OPTIONS,
@@ -1643,7 +1642,13 @@ CAPABILITIES = [
                 **_EVENT_FIELDS,
                 "transaction_id": _TRANSACTION_ID,
             },
-            "required": ["user_id", "subject", "start_datetime", "end_datetime"],
+            "required": [
+                "calendar_id",
+                "user_id",
+                "subject",
+                "start_datetime",
+                "end_datetime",
+            ],
         },
         "required_scopes": _SHARED_RW,
         "scope_options": _SCOPE_OPTIONS,

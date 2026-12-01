@@ -1,4 +1,4 @@
-"""Tests for the Linear effect annotations."""
+"""Tests for the Linear effect and scope annotations."""
 
 from annotations import ANNOTATIONS, SCOPE_ROLES
 from capabilities import CAPABILITIES
@@ -19,17 +19,38 @@ def test_legacy_destructive_stays_destructive():
             assert cap["effect"] == "destructive", cap["capability_id"]
 
 
-def test_no_scope_roles_or_scoped_params():
-    assert SCOPE_ROLES == []
-    for cap in CAPABILITIES:
-        props = cap["parameter_schema"].get("properties", {})
-        assert not any("x-scope" in p for p in props.values()), cap["capability_id"]
+def _scopes(cap_id):
+    props = BY_ID[cap_id]["parameter_schema"].get("properties", {})
+    return {name: p["x-scope"] for name, p in props.items() if "x-scope" in p}
 
 
-def test_team_id_is_not_a_scope():
-    props = BY_ID["linear.create_issue"]["parameter_schema"]["properties"]
-    assert "team_id" in props
-    assert "x-scope" not in props["team_id"]
+def test_scope_roles():
+    assert [r["name"] for r in SCOPE_ROLES] == ["team"]
+    assert not any(r["case_insensitive"] for r in SCOPE_ROLES)
+
+
+def test_team_the_call_acts_in_is_scoped():
+    for cap_id in (
+        "linear.create_issue",
+        "linear.list_issues",
+        "linear.search_issues",
+        "linear.list_workflow_states",
+        "linear.get_team",
+        "linear.add_team_member",
+    ):
+        assert _scopes(cap_id) == {"team_id": "team"}, cap_id
+
+
+def test_new_team_value_and_other_targets_are_not_scopes():
+    for cap_id in (
+        "linear.update_issue",
+        "linear.update_custom_view",
+        "linear.update_agent_skill",
+        "linear.create_webhook",
+        "linear.create_notification_subscription",
+        "linear.create_integration_settings",
+    ):
+        assert _scopes(cap_id) == {}, cap_id
 
 
 def test_rate_limit_and_viewer_are_unscoped():

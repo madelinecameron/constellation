@@ -4126,7 +4126,6 @@ _D1X_CAPABILITIES = [
         },
         ["account_id", "database_id", "read_replication_mode"],
         _D1_EDIT,
-        destructive=True,
     ),
     _cap(
         "cloudflare.d1.export",
