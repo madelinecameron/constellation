@@ -16,7 +16,7 @@ accounting categories, labels, tax rates, and webhooks.
 ## Provider config
 
 **No entry in `src/backend/internal/integrations/providers.go`.** The
-connector service exists at `/Users/mads/code/nullfern/clawband/svc-finance/connector-revolut/`
+connector service exists at `connectors/svc-finance/connector-revolut/`
 with full capabilities, but the backend provider registry doesn't list
 `revolut` yet — connecting it from the integrations UI is currently
 impossible without adding the entry.
