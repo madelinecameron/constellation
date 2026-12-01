@@ -1,6 +1,6 @@
 """Fastmail (JMAP) connector entry point."""
 
-from clawband_connector import serve
+from constellation_connector import serve
 
 from adapter import FastmailAdapter
 from annotations import SCOPE_ROLES

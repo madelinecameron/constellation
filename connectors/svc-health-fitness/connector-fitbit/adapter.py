@@ -9,7 +9,7 @@ Docs: https://dev.fitbit.com/build/reference/web-api/
 from typing import Any
 from urllib.parse import parse_qsl, urlsplit
 
-from clawband_connector import (
+from constellation_connector import (
     BAD_REQUEST,
     ExecutionError,
     HTTPClient,

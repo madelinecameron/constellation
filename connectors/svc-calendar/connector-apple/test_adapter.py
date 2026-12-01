@@ -1,14 +1,14 @@
 """Tests for the Apple Calendar (CalDAV) adapter."""
 
 import pytest
-from clawband_connector import (
+from constellation_connector import (
     BAD_REQUEST,
     ExecutionError,
     HTTPClient,
     INVALID_TOKEN,
     NOT_FOUND,
 )
-from clawband_connector.testing import FakeResponse, fake_session
+from constellation_connector.testing import FakeResponse, fake_session
 
 from adapter import (
     AppleCalendarAdapter,
@@ -86,7 +86,7 @@ CALENDAR_QUERY_XML = """<?xml version="1.0" encoding="utf-8"?>
         <c:calendar-data>BEGIN:VCALENDAR
 VERSION:2.0
 BEGIN:VEVENT
-UID:evt-1@clawband
+UID:evt-1@constellation
 SUMMARY:Standup
 DTSTART:20260519T140000Z
 DTEND:20260519T143000Z
@@ -170,7 +170,7 @@ class TestListEvents:
         assert len(result["events"]) == 1
         evt = result["events"][0]
         assert evt["summary"] == "Standup"
-        assert evt["uid"] == "evt-1@clawband"
+        assert evt["uid"] == "evt-1@constellation"
         assert evt["etag"] == '"etag-1"'
         assert evt["dtstart"] == "20260519T140000Z"
         # REPORT method was sent with calendar-query XML body.
@@ -194,7 +194,7 @@ class TestGetEvent:
     def test_get(self):
         ics = (
             "BEGIN:VCALENDAR\r\nVERSION:2.0\r\nBEGIN:VEVENT\r\n"
-            "UID:evt-x@clawband\r\nSUMMARY:Lunch\r\n"
+            "UID:evt-x@constellation\r\nSUMMARY:Lunch\r\n"
             "DTSTART:20260519T120000Z\r\nDTEND:20260519T130000Z\r\n"
             "END:VEVENT\r\nEND:VCALENDAR\r\n"
         )
@@ -327,7 +327,7 @@ class TestUpdateEvent:
     def test_get_then_put_with_if_match(self):
         existing_ics = (
             "BEGIN:VCALENDAR\r\nVERSION:2.0\r\nBEGIN:VEVENT\r\n"
-            "UID:evt-1@clawband\r\nSUMMARY:Old\r\n"
+            "UID:evt-1@constellation\r\nSUMMARY:Old\r\n"
             "DTSTART:20260519T140000Z\r\nDTEND:20260519T143000Z\r\n"
             "END:VEVENT\r\nEND:VCALENDAR\r\n"
         )
@@ -852,7 +852,7 @@ RECURRING_EXPANDED_XML = """<?xml version="1.0" encoding="utf-8"?>
         <c:calendar-data>BEGIN:VCALENDAR
 VERSION:2.0
 BEGIN:VEVENT
-UID:weekly@clawband
+UID:weekly@constellation
 RECURRENCE-ID:20260519T140000Z
 SUMMARY:Weekly sync
 DTSTART:20260519T140000Z
@@ -863,7 +863,7 @@ ACTION:DISPLAY
 END:VALARM
 END:VEVENT
 BEGIN:VEVENT
-UID:weekly@clawband
+UID:weekly@constellation
 RECURRENCE-ID:20260526T140000Z
 SUMMARY:Weekly sync
 DTSTART:20260526T140000Z
@@ -1061,7 +1061,7 @@ TODOS_XML = """<?xml version="1.0" encoding="utf-8"?>
         <c:calendar-data>BEGIN:VCALENDAR
 VERSION:2.0
 BEGIN:VTODO
-UID:t1@clawband
+UID:t1@constellation
 SUMMARY:Buy milk\\, eggs
 DUE;VALUE=DATE:20260601
 PRIORITY:1
@@ -1080,7 +1080,7 @@ END:VCALENDAR</c:calendar-data>
         <c:calendar-data>BEGIN:VCALENDAR
 VERSION:2.0
 BEGIN:VTODO
-UID:t2@clawband
+UID:t2@constellation
 SUMMARY:File taxes
 STATUS:COMPLETED
 COMPLETED:20260401T100000Z
@@ -1179,7 +1179,7 @@ class TestCreateTodo:
 
 
 EXISTING_TODO = (
-    "BEGIN:VCALENDAR\r\nVERSION:2.0\r\nBEGIN:VTODO\r\nUID:t1@clawband\r\n"
+    "BEGIN:VCALENDAR\r\nVERSION:2.0\r\nBEGIN:VTODO\r\nUID:t1@constellation\r\n"
     "SUMMARY:Buy milk\r\nX-APPLE-SORT-ORDER:12\r\nDUE;VALUE=DATE:20260601\r\n"
     "STATUS:NEEDS-ACTION\r\nBEGIN:VALARM\r\nTRIGGER:-PT15M\r\nACTION:DISPLAY\r\n"
     "STATUS:IGNORED-BY-TEST\r\nEND:VALARM\r\nEND:VTODO\r\nEND:VCALENDAR\r\n"

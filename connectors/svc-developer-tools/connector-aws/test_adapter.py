@@ -7,7 +7,7 @@ import pytest
 from botocore.exceptions import ClientError
 
 from adapter import AWSAdapter
-from clawband_connector import (
+from constellation_connector import (
     BAD_REQUEST,
     INVALID_TOKEN,
     NOT_FOUND,
@@ -147,7 +147,7 @@ class TestCapabilityDeclarations:
 
     def test_enum_from_targets_exist(self):
         from capabilities import CAPABILITIES
-        from clawband_connector.servicer import _validate_enum_from_references
+        from constellation_connector.servicer import _validate_enum_from_references
 
         _validate_enum_from_references(CAPABILITIES)
 

@@ -4,7 +4,7 @@ import base64
 import json
 
 import pytest
-from clawband_connector import (
+from constellation_connector import (
     BAD_REQUEST,
     ExecutionError,
     INVALID_TOKEN,
@@ -12,7 +12,7 @@ from clawband_connector import (
     RATE_LIMITED,
     UPSTREAM_ERROR,
 )
-from clawband_connector.testing import FakeResponse, fake_session
+from constellation_connector.testing import FakeResponse, fake_session
 
 from adapter import API_BASE, CONTENT_BASE, DropboxAdapter, _DropboxHTTPClient
 
@@ -2033,7 +2033,7 @@ class TestSharingErrors:
 
 def test_every_capability_has_a_handler_and_scope_option():
     from capabilities import CAPABILITIES
-    from clawband_connector.servicer import _validate_enum_from_references
+    from constellation_connector.servicer import _validate_enum_from_references
 
     _validate_enum_from_references(CAPABILITIES)
     adapter = DropboxAdapter()

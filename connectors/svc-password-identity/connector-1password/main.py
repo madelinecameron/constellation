@@ -1,6 +1,6 @@
 """1Password Connect connector entry point."""
 
-from clawband_connector import serve
+from constellation_connector import serve
 
 from adapter import OnePasswordAdapter
 from annotations import SCOPE_ROLES

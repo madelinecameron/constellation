@@ -73,4 +73,4 @@ Only `requests` (2.34.2). XML parsing uses `xml.etree.ElementTree` from stdlib. 
 
 ## Shared WebDAV transport
 
-The `WebDAVClient` helper class (`adapter.py`) is intentionally near-identical to the one in `svc-calendar/connector-apple` — same `propfind` / `report` / `put_resource` / `delete` / `get` / `parse_response` API. Future refactors should consider promoting it to the shared `clawband_connector` SDK.
+The `WebDAVClient` helper class (`adapter.py`) is intentionally near-identical to the one in `svc-calendar/connector-apple` — same `propfind` / `report` / `put_resource` / `delete` / `get` / `parse_response` API. Future refactors should consider promoting it to the shared `constellation_connector` SDK.

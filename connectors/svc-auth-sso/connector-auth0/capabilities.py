@@ -1,6 +1,6 @@
 """Auth0 connector capability declarations."""
 
-from clawband_connector import annotations as _annotations
+from constellation_connector import annotations as _annotations
 
 from annotations import ANNOTATIONS
 

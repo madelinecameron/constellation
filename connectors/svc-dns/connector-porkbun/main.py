@@ -3,7 +3,7 @@
 from adapter import PorkbunAdapter
 from annotations import SCOPE_ROLES
 from capabilities import CAPABILITIES
-from clawband_connector import serve
+from constellation_connector import serve
 
 serve(
     adapter=PorkbunAdapter(),

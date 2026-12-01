@@ -33,7 +33,7 @@ Read the user's Twitch follows, live status, chat, and channel info; write chat 
 ## Auth setup (operator notes)
 
 1. Register an app at https://dev.twitch.tv/console/apps. Set category "Application Integration".
-2. Add `https://<clawband-host>/v1/integrations/twitch/connect/callback` to OAuth Redirect URLs.
+2. Add `https://<constellation-host>/v1/integrations/twitch/connect/callback` to OAuth Redirect URLs.
 3. Populate `TWITCH_CLIENT_ID` and `TWITCH_CLIENT_SECRET`.
 4. Twitch requires `Client-Id: <client_id>` header on every Helix API call in addition to the bearer token. The adapter MUST read the client ID from env at startup and inject it on every request.
 5. Scope delimiter: space (default).

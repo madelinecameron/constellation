@@ -24,7 +24,7 @@ from typing import Optional
 
 import requests
 
-from clawband_connector import (
+from constellation_connector import (
     BAD_REQUEST,
     ExecutionError,
     HTTPClient,
@@ -4621,7 +4621,7 @@ class GCPAdapter:
                 params.get("restrictions") or ["resourcemanager.projects.delete"]
             ),
             "reason": params["reason"],
-            "origin": params.get("origin") or "clawband",
+            "origin": params.get("origin") or "constellation",
         }
         data = self._request("POST", "crm", "/liens", credentials, json=body)
         return {"lien": _crm_lien(data)}
@@ -4850,7 +4850,7 @@ class GCPAdapter:
     def _bq_insert_job(self, params: dict, credentials: dict, config: dict) -> dict:
         project = self._project(credentials, params)
         job_ref = {"projectId": urllib.parse.unquote(project)}
-        job_ref["jobId"] = params.get("job_id") or f"clawband_{uuid.uuid4().hex}"
+        job_ref["jobId"] = params.get("job_id") or f"constellation_{uuid.uuid4().hex}"
         if params.get("location"):
             job_ref["location"] = params["location"]
         data = self._request(

@@ -393,7 +393,7 @@ N/A — `FlowAPIKey`. `required_scopes` and `scope_options` are empty everywhere
 - **IDs are integers.** Workspace, project, client, task, time_entry, tag IDs are all integers — distinct from most providers' UUIDs/strings. The schema declares them as `integer`.
 - **Workspace-scoped writes.** Every write capability requires `workspace_id` in the URL path (`/workspaces/{id}/time_entries`).
 - **Running-timer negative duration convention.** Toggl uses `duration = -start_time_unix` as the in-progress marker. The adapter handles this when constructing/parsing entries.
-- **`created_with` field is set to `clawband-connector`** on create/start — Toggl requires a non-empty `created_with` string on time-entry mutations.
+- **`created_with` field is set to `constellation-connector`** on create/start — Toggl requires a non-empty `created_with` string on time-entry mutations.
 - **`stop_time_entry` requires both workspace_id and time_entry_id.** PATCH `/workspaces/{wid}/time_entries/{tid}/stop`.
 - **`create_time_entry` historical mode** needs either `stop` (ISO) or `duration` (seconds). Schema can't express XOR; the adapter enforces.
 - **Pagination on `list_projects` is 1-indexed `page`** with `per_page` 1-200. No offset cursor.

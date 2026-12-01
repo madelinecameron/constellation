@@ -1,7 +1,7 @@
-module github.com/clawband/connector-wrappers/golang/oauth
+module github.com/madelinecameron/constellation/sdk/go/src/oauth
 
 go 1.24.0
 
-require github.com/clawband/connector-wrappers/golang/adapter v0.0.0
+require github.com/madelinecameron/constellation/sdk/go/src/adapter v0.0.0
 
-replace github.com/clawband/connector-wrappers/golang/adapter => ../adapter
+replace github.com/madelinecameron/constellation/sdk/go/src/adapter => ../adapter

@@ -52,7 +52,7 @@ import uuid
 from typing import Any, Optional
 from urllib.parse import parse_qsl, quote
 
-from clawband_connector import (
+from constellation_connector import (
     BAD_REQUEST,
     INVALID_TOKEN,
     NOT_FOUND,

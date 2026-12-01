@@ -22,7 +22,7 @@ Docs: https://airtable.com/developers/web/api/introduction
 from typing import Any
 from urllib.parse import quote, urlencode
 
-from clawband_connector import (
+from constellation_connector import (
     BAD_REQUEST,
     ExecutionError,
     HTTPClient,

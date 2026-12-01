@@ -28,7 +28,7 @@ Read the user's watch history, watchlist, lists, and ratings; check in to curren
 ## Auth setup (operator notes)
 
 1. Sign in at https://trakt.tv/oauth/applications and create a new application.
-2. Set the redirect URI to `https://<clawband-host>/v1/integrations/trakt/connect/callback`.
+2. Set the redirect URI to `https://<constellation-host>/v1/integrations/trakt/connect/callback`.
 3. Populate `TRAKT_CLIENT_ID` and `TRAKT_CLIENT_SECRET`.
 4. Every Trakt API call requires two extra headers in addition to the bearer token: `trakt-api-version: 2` and `trakt-api-key: <client_id>`. The adapter MUST read the client ID from env at startup and inject both headers on every request.
 5. Scopes: Trakt has no per-grant scopes. The OAuth flow always returns the full surface; capability gating is done at the policy layer.

@@ -1,7 +1,7 @@
 """Tests for the Patreon adapter."""
 
 import pytest
-from clawband_connector import (
+from constellation_connector import (
     BAD_REQUEST,
     ExecutionError,
     HTTPClient,
@@ -9,7 +9,7 @@ from clawband_connector import (
     NOT_FOUND,
     RATE_LIMITED,
 )
-from clawband_connector.testing import FakeResponse, fake_session
+from constellation_connector.testing import FakeResponse, fake_session
 
 from adapter import API_BASE, PatreonAdapter
 
@@ -857,7 +857,7 @@ class TestLives:
 class TestCapabilityDeclarations:
     def test_every_capability_dispatches_and_has_scope_option(self):
         from capabilities import CAPABILITIES, _SCOPE_OPTIONS
-        from clawband_connector.servicer import _validate_enum_from_references
+        from constellation_connector.servicer import _validate_enum_from_references
 
         _validate_enum_from_references(CAPABILITIES)
         in_options = {c for opt in _SCOPE_OPTIONS for c in opt["capabilities"]}

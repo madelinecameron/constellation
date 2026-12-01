@@ -8,7 +8,7 @@ from unittest.mock import patch
 import pytest
 
 from adapter import UptimeRobotAdapter
-from clawband_connector import (
+from constellation_connector import (
     BAD_REQUEST,
     INVALID_TOKEN,
     NOT_FOUND,

@@ -4,7 +4,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/clawband/connector-wrappers/golang/adapter"
+	"github.com/madelinecameron/constellation/sdk/go/src/adapter"
 )
 
 // Destructive capabilities are NOT runtime-gated. The marker is purely

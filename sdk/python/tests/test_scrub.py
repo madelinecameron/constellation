@@ -1,4 +1,4 @@
-from clawband_connector import scrub
+from constellation_connector import scrub
 
 
 def test_drop_removes_named_keys():

@@ -3,13 +3,13 @@
 import uuid
 
 import pytest
-from clawband_connector import (
+from constellation_connector import (
     BAD_REQUEST,
     ExecutionError,
     HTTPClient,
     INVALID_TOKEN,
 )
-from clawband_connector.testing import FakeResponse, fake_session
+from constellation_connector.testing import FakeResponse, fake_session
 
 from adapter import (
     API_VERSION,
@@ -1736,7 +1736,7 @@ class TestPathSegments:
         assert session.request.call_count == 0
 
     def test_upstream_not_found_maps_to_not_found(self):
-        from clawband_connector import NOT_FOUND
+        from constellation_connector import NOT_FOUND
 
         session = fake_session([FakeResponse(404, text="not found")])
         adapter = _adapter_with(session)
@@ -2937,7 +2937,7 @@ class TestGarnishmentWrites:
         assert session.request.call_args.kwargs["headers"][IDEMPOTENCY_HEADER]
 
     def test_create_is_not_auto_retried(self):
-        from clawband_connector import UPSTREAM_ERROR
+        from constellation_connector import UPSTREAM_ERROR
 
         session = fake_session(
             [FakeResponse(503, text="busy"), FakeResponse(201, json_body={})]

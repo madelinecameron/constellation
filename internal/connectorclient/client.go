@@ -1,4 +1,4 @@
-// Package connectorclient calls a Clawband connector over its gRPC contract
+// Package connectorclient calls a Constellation connector over its gRPC contract
 // on localhost.
 package connectorclient
 

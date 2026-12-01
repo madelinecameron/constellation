@@ -6,7 +6,7 @@ integrations, KMS, microfrontends, networking, observability, organizations,
 rolling releases, firewall, Web Analytics, storage, Vercel CI, sandboxes and
 container registry."""
 
-from clawband_connector import annotations as _annotations
+from constellation_connector import annotations as _annotations
 
 from annotations import ANNOTATIONS
 

@@ -28,7 +28,7 @@ Read the user's Splitwise groups, friends, and shared expenses; create, edit, se
 ## Auth setup (operator notes)
 
 1. Register an app at https://secure.splitwise.com/apps. Choose "OAuth 2 client".
-2. Set callback URL to `https://<clawband-host>/v1/integrations/splitwise/connect/callback`.
+2. Set callback URL to `https://<constellation-host>/v1/integrations/splitwise/connect/callback`.
 3. Populate `SPLITWISE_CLIENT_ID` and `SPLITWISE_CLIENT_SECRET`.
 4. Splitwise OAuth 2 has no fine-grained scopes — the token grants full access to the user's data. Personal "API key" tokens also exist (https://secure.splitwise.com/apps), bypass OAuth, and are useful for single-user testing — but defer that flow.
 5. Splitwise tokens don't expire and there is no refresh token. The adapter should treat 401 as `INVALID_TOKEN` and prompt re-auth.
@@ -37,7 +37,7 @@ Read the user's Splitwise groups, friends, and shared expenses; create, edit, se
 
 Base URL: `https://secure.splitwise.com/api/v3.0`. JSON responses, simple shapes (no JSON:API).
 
-**USD-only assumption** per platform convention — Splitwise is multi-currency but Clawband is single-currency for v1. Adapter should pass through whatever currency code the user's group uses but document the policy gap.
+**USD-only assumption** per platform convention — Splitwise is multi-currency but Constellation is single-currency for v1. Adapter should pass through whatever currency code the user's group uses but document the policy gap.
 
 ### `splitwise.get_current_user`
 - **Description:** Signed-in user identity + default currency.
@@ -347,7 +347,7 @@ Splitwise OAuth has no scopes. Declare a single virtual:
 ## Provider notes
 
 - **Two custodian APIs.** `secure.splitwise.com/api/v3.0` is the modern v3. Older v1/v2 endpoints exist but are deprecated; do not use.
-- **Currency:** strings, ISO 4217. Per platform convention USD-only is the policy v1 stance, but the API itself supports multi-currency. Document the gap; the agent may surface "your group is in EUR; clawband is configured for USD" in messages.
+- **Currency:** strings, ISO 4217. Per platform convention USD-only is the policy v1 stance, but the API itself supports multi-currency. Document the gap; the agent may surface "your group is in EUR; constellation is configured for USD" in messages.
 - **Cost / share decimal format:** strings, not numbers. `"23.45"` not `23.45`. The schema uses `decimal-string` per conventions.
 - **Split sums.** When `split_equally: false`, the sum of `users[].paid_share` and the sum of `users[].owed_share` MUST each equal `cost` exactly (string compare). Splitwise validates server-side; the adapter should NOT auto-balance.
 - **`group_id: 0`** is the magic value for "non-group friend expense". The resolver UX above surfaces it as an extra value.

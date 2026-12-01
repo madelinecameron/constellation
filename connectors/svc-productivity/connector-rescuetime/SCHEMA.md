@@ -2,7 +2,7 @@
 
 Target `parameter_schema` for every RescueTime capability, applying the
 conventions in
-[`clawband/docs/capability-schema-conventions.md`](../../clawband/docs/capability-schema-conventions.md).
+[`docs/connectors.md`](../../../docs/connectors.md).
 
 ## References
 
@@ -43,7 +43,7 @@ conventions in
    distracting sites for up to 8h. `end_focustime` cancels a running
    session. None takes a `confirm` parameter.
 8. **`created_with` / `source`.** Highlight posts default `source` to
-   `"clawband"` so the entry is attributed in the RescueTime UI. Callers
+   `"constellation"` so the entry is attributed in the RescueTime UI. Callers
    may override.
 9. **Date / time semantics.** All `restrict_begin` / `restrict_end` and
    `begin` / `end` are interpreted in the user's RescueTime account

@@ -2,13 +2,13 @@
 
 Implementation of [`../docs/resend.md`](../docs/resend.md)
 applying the conventions in
-[`clawband/docs/capability-schema-conventions.md`](../../clawband/docs/capability-schema-conventions.md)
-and [`specs/connector-response-scrubbing.md`](../../clawband/specs/connector-response-scrubbing.md).
+[`docs/connectors.md`](../../../docs/connectors.md)
+and `specs/connector-response-scrubbing.md`.
 
 ## References
 
 - Connector spec: [`resend.md`](../docs/resend.md)
-- Scrubbing rule: [`connector-response-scrubbing.md`](../../clawband/specs/connector-response-scrubbing.md)
+- Scrubbing rule: `connector-response-scrubbing.md`
 - Provider docs: <https://resend.com/docs/api-reference/introduction>
 
 ## Design decisions

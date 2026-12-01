@@ -1,7 +1,7 @@
 {
-  "name": "@clawband/connector",
+  "name": "@constellation/connector",
   "version": "0.1.0",
-  "description": "JavaScript connector SDK for ClawBand — gRPC shell, error types, registration, and proto stubs",
+  "description": "JavaScript connector SDK for Constellation — gRPC shell, error types, registration, and proto stubs",
   "main": "index.js",
   "files": [
     "index.js",

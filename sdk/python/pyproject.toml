@@ -3,9 +3,9 @@ requires = ["setuptools>=68.0", "wheel"]
 build-backend = "setuptools.build_meta"
 
 [project]
-name = "clawband-connector"
+name = "constellation-connector"
 version = "0.1.0"
-description = "Python SDK for building ClawBand connectors"
+description = "Python SDK for building Constellation connectors"
 requires-python = ">=3.10"
 dependencies = [
     # protobuf >=5.26 is required because the generated proto code uses
@@ -25,15 +25,15 @@ dev = [
 
 [tool.setuptools.packages.find]
 where = ["."]
-include = ["clawband_connector*"]
+include = ["constellation_connector*"]
 
 [tool.ruff]
 line-length = 88
 target-version = "py310"
-exclude = ["clawband_connector/generated"]
+exclude = ["constellation_connector/generated"]
 
 [tool.ruff.lint]
 select = ["E4", "E7", "E9", "F"]
 
 [tool.ruff.lint.per-file-ignores]
-"clawband_connector/__init__.py" = ["E402"]
+"constellation_connector/__init__.py" = ["E402"]

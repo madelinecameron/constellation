@@ -1701,6 +1701,6 @@ def _assign_scope_options(capabilities):
 _assign_scope_options(CAPABILITIES)
 
 from annotations import ANNOTATIONS
-from clawband_connector import annotations as _annotations
+from constellation_connector import annotations as _annotations
 
 CAPABILITIES = _annotations.apply(CAPABILITIES, ANNOTATIONS)

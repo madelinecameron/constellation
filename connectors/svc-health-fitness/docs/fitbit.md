@@ -33,7 +33,7 @@ Read the user's Fitbit profile, daily activity summaries, exercise logs, sleep l
 ## Auth setup (operator notes)
 
 1. Register an application at https://dev.fitbit.com/apps/new. Choose **Server** application type and **Read & Write** access (Read-only is fine if `nutrition` scope isn't used).
-2. Set the OAuth 2.0 redirect URI to `https://<clawband-host>/v1/integrations/fitbit/connect/callback`.
+2. Set the OAuth 2.0 redirect URI to `https://<constellation-host>/v1/integrations/fitbit/connect/callback`.
 3. Populate `FITBIT_CLIENT_ID` and `FITBIT_CLIENT_SECRET`.
 4. Fitbit uses PKCE-capable Authorization Code grant. Scopes are space-delimited; tokens last 8 hours and refresh tokens are single-use (consumed on refresh — backend must persist the rotated refresh_token).
 5. Intraday heart-rate data for the app owner's own account is available to **Personal** app types without a request. Client/Server apps reading other users' intraday data must apply through Fitbit's intraday access form.

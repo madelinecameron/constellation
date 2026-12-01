@@ -25,7 +25,7 @@ Browse and manage files in the user's Google Drive: list/filter via Drive's quer
 
 ## Auth setup (operator notes)
 
-1. In Google Cloud Console, create (or reuse) an OAuth 2.0 Client of type **Web application** under the project that hosts Clawband's Google integrations. The same client backs all Google providers (`google_drive`, `google_docs`, `gmail`, `google_calendar`, etc.) — env `GOOGLE_CLIENT_ID` / `GOOGLE_CLIENT_SECRET`.
+1. In Google Cloud Console, create (or reuse) an OAuth 2.0 Client of type **Web application** under the project that hosts Constellation's Google integrations. The same client backs all Google providers (`google_drive`, `google_docs`, `gmail`, `google_calendar`, etc.) — env `GOOGLE_CLIENT_ID` / `GOOGLE_CLIENT_SECRET`.
 2. Enable the **Google Drive API** for the project.
 3. Add the OAuth redirect URI: `{host}/v1/integrations/google_drive/connect/callback`.
 4. On the OAuth consent screen, declare the Drive scopes the connector requests (see [Scope options](#scope-options)). `drive` and `drive.file` are restricted scopes — Google requires verification (CASA + brand review) before unrestricted users can grant them in production.

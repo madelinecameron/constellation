@@ -3,9 +3,9 @@
 import grpc
 import warnings
 
-from clawband.connector.v1 import connector_pb2 as clawband_dot_connector_dot_v1_dot_connector__pb2
+from constellation.connector.v1 import connector_pb2 as constellation_dot_connector_dot_v1_dot_connector__pb2
 
-GRPC_GENERATED_VERSION = '1.80.0'
+GRPC_GENERATED_VERSION = '1.74.0'
 GRPC_VERSION = grpc.__version__
 _version_not_supported = False
 
@@ -18,7 +18,7 @@ except ImportError:
 if _version_not_supported:
     raise RuntimeError(
         f'The grpc package installed is at version {GRPC_VERSION},'
-        + ' but the generated code in clawband/connector/v1/connector_pb2_grpc.py depends on'
+        + f' but the generated code in constellation/connector/v1/connector_pb2_grpc.py depends on'
         + f' grpcio>={GRPC_GENERATED_VERSION}.'
         + f' Please upgrade your grpc module to grpcio>={GRPC_GENERATED_VERSION}'
         + f' or downgrade your generated code using grpcio-tools<={GRPC_VERSION}.'
@@ -35,19 +35,19 @@ class ConnectorServiceStub(object):
             channel: A grpc.Channel.
         """
         self.GetCapabilities = channel.unary_unary(
-                '/clawband.connector.v1.ConnectorService/GetCapabilities',
-                request_serializer=clawband_dot_connector_dot_v1_dot_connector__pb2.GetCapabilitiesRequest.SerializeToString,
-                response_deserializer=clawband_dot_connector_dot_v1_dot_connector__pb2.GetCapabilitiesResponse.FromString,
+                '/constellation.connector.v1.ConnectorService/GetCapabilities',
+                request_serializer=constellation_dot_connector_dot_v1_dot_connector__pb2.GetCapabilitiesRequest.SerializeToString,
+                response_deserializer=constellation_dot_connector_dot_v1_dot_connector__pb2.GetCapabilitiesResponse.FromString,
                 _registered_method=True)
         self.Execute = channel.unary_unary(
-                '/clawband.connector.v1.ConnectorService/Execute',
-                request_serializer=clawband_dot_connector_dot_v1_dot_connector__pb2.ExecuteRequest.SerializeToString,
-                response_deserializer=clawband_dot_connector_dot_v1_dot_connector__pb2.ExecuteResponse.FromString,
+                '/constellation.connector.v1.ConnectorService/Execute',
+                request_serializer=constellation_dot_connector_dot_v1_dot_connector__pb2.ExecuteRequest.SerializeToString,
+                response_deserializer=constellation_dot_connector_dot_v1_dot_connector__pb2.ExecuteResponse.FromString,
                 _registered_method=True)
         self.Verify = channel.unary_unary(
-                '/clawband.connector.v1.ConnectorService/Verify',
-                request_serializer=clawband_dot_connector_dot_v1_dot_connector__pb2.VerifyRequest.SerializeToString,
-                response_deserializer=clawband_dot_connector_dot_v1_dot_connector__pb2.VerifyResponse.FromString,
+                '/constellation.connector.v1.ConnectorService/Verify',
+                request_serializer=constellation_dot_connector_dot_v1_dot_connector__pb2.VerifyRequest.SerializeToString,
+                response_deserializer=constellation_dot_connector_dot_v1_dot_connector__pb2.VerifyResponse.FromString,
                 _registered_method=True)
 
 
@@ -81,24 +81,24 @@ def add_ConnectorServiceServicer_to_server(servicer, server):
     rpc_method_handlers = {
             'GetCapabilities': grpc.unary_unary_rpc_method_handler(
                     servicer.GetCapabilities,
-                    request_deserializer=clawband_dot_connector_dot_v1_dot_connector__pb2.GetCapabilitiesRequest.FromString,
-                    response_serializer=clawband_dot_connector_dot_v1_dot_connector__pb2.GetCapabilitiesResponse.SerializeToString,
+                    request_deserializer=constellation_dot_connector_dot_v1_dot_connector__pb2.GetCapabilitiesRequest.FromString,
+                    response_serializer=constellation_dot_connector_dot_v1_dot_connector__pb2.GetCapabilitiesResponse.SerializeToString,
             ),
             'Execute': grpc.unary_unary_rpc_method_handler(
                     servicer.Execute,
-                    request_deserializer=clawband_dot_connector_dot_v1_dot_connector__pb2.ExecuteRequest.FromString,
-                    response_serializer=clawband_dot_connector_dot_v1_dot_connector__pb2.ExecuteResponse.SerializeToString,
+                    request_deserializer=constellation_dot_connector_dot_v1_dot_connector__pb2.ExecuteRequest.FromString,
+                    response_serializer=constellation_dot_connector_dot_v1_dot_connector__pb2.ExecuteResponse.SerializeToString,
             ),
             'Verify': grpc.unary_unary_rpc_method_handler(
                     servicer.Verify,
-                    request_deserializer=clawband_dot_connector_dot_v1_dot_connector__pb2.VerifyRequest.FromString,
-                    response_serializer=clawband_dot_connector_dot_v1_dot_connector__pb2.VerifyResponse.SerializeToString,
+                    request_deserializer=constellation_dot_connector_dot_v1_dot_connector__pb2.VerifyRequest.FromString,
+                    response_serializer=constellation_dot_connector_dot_v1_dot_connector__pb2.VerifyResponse.SerializeToString,
             ),
     }
     generic_handler = grpc.method_handlers_generic_handler(
-            'clawband.connector.v1.ConnectorService', rpc_method_handlers)
+            'constellation.connector.v1.ConnectorService', rpc_method_handlers)
     server.add_generic_rpc_handlers((generic_handler,))
-    server.add_registered_method_handlers('clawband.connector.v1.ConnectorService', rpc_method_handlers)
+    server.add_registered_method_handlers('constellation.connector.v1.ConnectorService', rpc_method_handlers)
 
 
  # This class is part of an EXPERIMENTAL API.
@@ -119,9 +119,9 @@ class ConnectorService(object):
         return grpc.experimental.unary_unary(
             request,
             target,
-            '/clawband.connector.v1.ConnectorService/GetCapabilities',
-            clawband_dot_connector_dot_v1_dot_connector__pb2.GetCapabilitiesRequest.SerializeToString,
-            clawband_dot_connector_dot_v1_dot_connector__pb2.GetCapabilitiesResponse.FromString,
+            '/constellation.connector.v1.ConnectorService/GetCapabilities',
+            constellation_dot_connector_dot_v1_dot_connector__pb2.GetCapabilitiesRequest.SerializeToString,
+            constellation_dot_connector_dot_v1_dot_connector__pb2.GetCapabilitiesResponse.FromString,
             options,
             channel_credentials,
             insecure,
@@ -146,9 +146,9 @@ class ConnectorService(object):
         return grpc.experimental.unary_unary(
             request,
             target,
-            '/clawband.connector.v1.ConnectorService/Execute',
-            clawband_dot_connector_dot_v1_dot_connector__pb2.ExecuteRequest.SerializeToString,
-            clawband_dot_connector_dot_v1_dot_connector__pb2.ExecuteResponse.FromString,
+            '/constellation.connector.v1.ConnectorService/Execute',
+            constellation_dot_connector_dot_v1_dot_connector__pb2.ExecuteRequest.SerializeToString,
+            constellation_dot_connector_dot_v1_dot_connector__pb2.ExecuteResponse.FromString,
             options,
             channel_credentials,
             insecure,
@@ -173,9 +173,9 @@ class ConnectorService(object):
         return grpc.experimental.unary_unary(
             request,
             target,
-            '/clawband.connector.v1.ConnectorService/Verify',
-            clawband_dot_connector_dot_v1_dot_connector__pb2.VerifyRequest.SerializeToString,
-            clawband_dot_connector_dot_v1_dot_connector__pb2.VerifyResponse.FromString,
+            '/constellation.connector.v1.ConnectorService/Verify',
+            constellation_dot_connector_dot_v1_dot_connector__pb2.VerifyRequest.SerializeToString,
+            constellation_dot_connector_dot_v1_dot_connector__pb2.VerifyResponse.FromString,
             options,
             channel_credentials,
             insecure,

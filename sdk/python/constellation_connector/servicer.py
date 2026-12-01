@@ -3,7 +3,7 @@ import grpc
 from . import annotations
 from .adapter import no_verify_method_result, unsafe_probe_ids
 from .errors import ExecutionError
-from .generated.clawband.connector.v1 import connector_pb2, connector_pb2_grpc
+from .generated.constellation.connector.v1 import connector_pb2, connector_pb2_grpc
 
 
 # Prefix added to a destructive capability's description so the agent — which

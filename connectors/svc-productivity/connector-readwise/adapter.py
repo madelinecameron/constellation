@@ -29,7 +29,7 @@ Docs: https://readwise.io/api_deets  /  https://readwise.io/reader_api
 from typing import Any
 from urllib.parse import quote
 
-from clawband_connector import (
+from constellation_connector import (
     BAD_REQUEST,
     ExecutionError,
     HTTPClient,
@@ -38,7 +38,7 @@ from clawband_connector import (
 
 API_BASE_V2 = "https://readwise.io/api/v2"
 API_BASE_V3 = "https://readwise.io/api/v3"
-SAVED_USING = "clawband"
+SAVED_USING = "constellation"
 
 
 class ReadwiseAdapter:

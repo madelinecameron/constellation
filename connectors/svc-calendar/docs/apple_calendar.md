@@ -29,7 +29,7 @@ Read and edit iCloud calendar events via CalDAV (RFC 4791) against `caldav.iclou
 No platform setup. Credentials are user-issued. The user must:
 
 1. Sign in at https://appleid.apple.com → **Sign-In and Security** → **App-Specific Passwords** → **Generate Password**.
-2. Label it (e.g. "Clawband") and copy the `xxxx-xxxx-xxxx-xxxx` password.
+2. Label it (e.g. "Constellation") and copy the `xxxx-xxxx-xxxx-xxxx` password.
 3. Paste their Apple ID + the app-specific password into the Connect modal.
 
 iCloud accounts with two-factor authentication (effectively all modern accounts) **require** an app-specific password — the regular Apple ID password is rejected on CalDAV. `APPLE_CALDAV_HOST` env var can override the upstream host for testing (default `https://caldav.icloud.com`).
@@ -304,5 +304,5 @@ N/A — `FlowAPIKey`. CalDAV uses HTTP Basic auth with no OAuth scope dimension.
 - **`free-busy-query` REPORT.** The same probes saw iCloud answer the RFC 4791 `free-busy-query` with `400 Bad Request`.
 - **Tasks are legacy-only.** iCloud Reminders that were upgraded (iOS 13 and later) live in CloudKit and are not visible over CalDAV. The task capabilities work on VTODO calendars that still exist on the account or that `create_calendar` makes. iCloud also refuses tasks in a calendar that holds events.
 - **Sharing is the CalendarServer extension.** iCloud does not accept WebDAV `ACL`; sharing, publishing and share invitations go through the `cs:share`, `cs:publish-calendar` and `cs:invite-reply` POST bodies that Apple Calendar uses. Not yet confirmed against a live iCloud account from this connector; a `403` (mapped to `INVALID_TOKEN` by the SDK) usually means the calendar is not shareable, for example a calendar shared with you.
-- **Shared WebDAVClient.** The `WebDAVClient` helper is duplicated near-verbatim with `svc-contacts/connector-apple` (CardDAV). A future refactor should promote it to the shared `clawband_connector` SDK.
+- **Shared WebDAVClient.** The `WebDAVClient` helper is duplicated near-verbatim with `svc-contacts/connector-apple` (CardDAV). A future refactor should promote it to the shared `constellation_connector` SDK.
 

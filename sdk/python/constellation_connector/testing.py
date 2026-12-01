@@ -18,7 +18,7 @@ Convention:
 
 In ``test_adapter.py``::
 
-    from clawband_connector.testing import load_fixture, FakeResponse, fake_session
+    from constellation_connector.testing import load_fixture, FakeResponse, fake_session
 
     def test_list_things():
         body = load_fixture(__file__, "list_things.json")

@@ -7,7 +7,7 @@ import (
 	"path/filepath"
 	"testing"
 
-	"github.com/clawband/connector-wrappers/golang/connectortest"
+	"github.com/madelinecameron/constellation/sdk/go/src/connectortest"
 )
 
 func TestLoadFixture(t *testing.T) {

@@ -10,7 +10,7 @@
 
 ## Summary
 
-Philips Hue exposes the **CLIP v2** REST API. The supported Clawband
+Philips Hue exposes the **CLIP v2** REST API. The supported Constellation
 transport is the **Hue Remote API**: requests are routed via
 `https://api.meethue.com/route/clip/v2/resource/...` with both
 `Authorization: Bearer <access_token>` AND the `hue-application-key`
@@ -19,7 +19,7 @@ bridges (handled inside the user's Hue account, not surfaced on capabilities).
 
 Local-bridge transport (direct HTTPS to `https://<bridge_ip>/clip/v2/...` over
 the LAN with `verify=False` for the bridge's self-signed certificate) is
-**not supported** — SaaS Clawband cannot reach a user's LAN. Self-hosted
+**not supported** — SaaS Constellation cannot reach a user's LAN. Self-hosted
 operators who need LAN-direct control should fork the adapter.
 
 The permissioning hinges are:

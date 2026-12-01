@@ -170,7 +170,7 @@ Base URL: `https://www.rescuetime.com/anapi`. All responses JSON (request `forma
 - **Destructive:** yes
 - **Parameter schema:**
   ```json
-  {"type": "object", "properties": {"description": {"type": "string", "maxLength": 255}, "date": {"type": "string", "format": "date", "description": "Defaults to today in UTC"}, "source": {"type": "string", "default": "clawband"}}, "required": ["description"]}
+  {"type": "object", "properties": {"description": {"type": "string", "maxLength": 255}, "date": {"type": "string", "format": "date", "description": "Defaults to today in UTC"}, "source": {"type": "string", "default": "constellation"}}, "required": ["description"]}
   ```
 - When `date` is omitted the adapter sends today's UTC date, which can be the wrong day for the user's account timezone. Agents should pass the user's local date.
 - **Returns:** `{ ok: true, highlight: {...} }`

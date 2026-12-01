@@ -15,7 +15,7 @@ implementation diverges (intentionally) from the upstream spec.
   - `INTERCOM_CLIENT_ID`
   - `INTERCOM_CLIENT_SECRET`
 - **Redirect URI registered in Intercom Developer Hub:**
-  `https://api.clawband.com/oauth/callback/intercom`
+  `https://api.constellation.com/oauth/callback/intercom`
 - **API version pin:** `Intercom-Version: 2.13` on every request.
 
 ## Credentials shape

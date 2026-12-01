@@ -2,7 +2,7 @@ import os
 import sys
 
 # Add the generated directory to sys.path so that protobuf imports
-# (e.g. "from clawband.connector.v1 import connector_pb2") resolve correctly.
+# (e.g. "from constellation.connector.v1 import connector_pb2") resolve correctly.
 _generated_dir = os.path.join(os.path.dirname(__file__), "generated")
 if _generated_dir not in sys.path:
     sys.path.insert(0, _generated_dir)

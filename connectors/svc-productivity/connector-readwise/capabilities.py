@@ -5,7 +5,7 @@ One token (FlowAPIKey) spans both surfaces — no scopes. ``required_scopes`` an
 permissioning lever.
 """
 
-from clawband_connector import annotations as _annotations
+from constellation_connector import annotations as _annotations
 
 from annotations import ANNOTATIONS
 
@@ -332,7 +332,7 @@ CAPABILITIES = [
                             "source_url": {"type": "string", "format": "uri"},
                             "source_type": {
                                 "type": "string",
-                                "description": "Source-app slug shown in the UI; defaults to 'clawband'",
+                                "description": "Source-app slug shown in the UI; defaults to 'constellation'",
                             },
                             "category": {
                                 "type": "string",

@@ -114,7 +114,7 @@ guide; the response's `funding` object shows which source is now set.
   / Pro tiers can't mint a key. Surface a friendly error if the user pastes
   a key from a free account.
 - **`spend_limit` is in cents** (USD only). Marked
-  `x-clawband-presence-sensitive` — including the field in an update is
+  `x-constellation-presence-sensitive` — including the field in an update is
   itself meaningful; the connector should preserve whether the caller
   passed it.
 - **Card states.** Create accepts `OPEN`/`PAUSED`; update accepts

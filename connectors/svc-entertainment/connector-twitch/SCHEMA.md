@@ -1,7 +1,7 @@
 # Twitch Connector — Target Schema Spec
 
 Target `parameter_schema` for every Twitch Helix capability in this connector.
-Follows the conventions in `clawband/docs/capability-schema-conventions.md`.
+Follows the conventions in `docs/connectors.md`.
 
 ## References
 

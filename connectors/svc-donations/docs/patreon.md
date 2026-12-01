@@ -28,7 +28,7 @@ For patrons: read pledged campaigns, member tiers, and unlocked posts. For creat
 ## Auth setup (operator notes)
 
 1. Register a client at https://www.patreon.com/portal/registration/register-clients (Patreon Creator account required to register; users without one can't issue API clients).
-2. Set redirect URI to `https://<clawband-host>/v1/integrations/patreon/connect/callback`.
+2. Set redirect URI to `https://<constellation-host>/v1/integrations/patreon/connect/callback`.
 3. Populate `PATREON_CLIENT_ID` and `PATREON_CLIENT_SECRET`.
 4. Patreon's API is v2 (`/api/oauth2/v2`) — the older v1 endpoints still exist but are deprecated; use v2 exclusively.
 5. Scopes are space-delimited (default). Note that several scopes require an `[creator]` variant when acting on the user's own campaign vs reading patron data.

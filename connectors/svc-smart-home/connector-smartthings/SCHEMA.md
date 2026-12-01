@@ -2,13 +2,13 @@
 
 Target `parameter_schema` for every SmartThings capability, applying the
 conventions in
-[`clawband/docs/capability-schema-conventions.md`](../../clawband/docs/capability-schema-conventions.md)
+[`docs/connectors.md`](../../../docs/connectors.md)
 and the connector-level rules from
 [`../docs/smartthings.md`](../docs/smartthings.md).
 
 ## References
 
-- Conventions: [`capability-schema-conventions.md`](../../clawband/docs/capability-schema-conventions.md)
+- Conventions: [`capability-schema-conventions.md`](../../../docs/connectors.md)
 - Connector spec: [`smartthings.md`](../docs/smartthings.md)
 - Provider docs: <https://developers.smartthings.com/docs/api/public/>
 

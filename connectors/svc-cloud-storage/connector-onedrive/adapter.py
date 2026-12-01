@@ -73,13 +73,13 @@ import re
 from typing import Any, Optional
 from urllib.parse import quote, unquote, urlsplit
 
-from clawband_connector import (
+from constellation_connector import (
     BAD_REQUEST,
     ExecutionError,
     UPSTREAM_ERROR,
     probe_verify,
 )
-from clawband_connector.microsoft_graph import (
+from constellation_connector.microsoft_graph import (
     TENANT_COMMON,
     graph_client_from_credentials,
 )

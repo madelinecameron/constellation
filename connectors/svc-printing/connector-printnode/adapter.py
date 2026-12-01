@@ -12,7 +12,7 @@ import uuid
 from typing import Any, Optional
 from urllib.parse import quote
 
-from clawband_connector import (
+from constellation_connector import (
     BAD_REQUEST,
     ExecutionError,
     HTTPClient,
@@ -191,7 +191,7 @@ class PrintNodeAdapter:
                 f"content_type must be one of {sorted(_CONTENT_TYPES)}",
             )
         content = _required(params, "content")
-        source = params.get("source", "clawband")
+        source = params.get("source", "constellation")
 
         body: dict[str, Any] = {
             "printerId": int(printer_id) if str(printer_id).isdigit() else printer_id,

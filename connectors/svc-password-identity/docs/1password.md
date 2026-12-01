@@ -6,7 +6,7 @@
 **Status:** Spec draft — 2026-05-29
 
 ## Summary
-Read and modify items inside the operator's 1Password vaults via a self-hosted 1Password Connect Server. Capabilities cover vault discovery, item listing/search, single-item fetch (with full field values), and item create/update/delete across the standard 1Password categories (LOGIN, PASSWORD, SECURE_NOTE, API_CREDENTIAL, SSH_KEY, etc.). The Connect Server is the trust boundary — 1Password's SaaS never sees the ClawBand backend, and the bearer token is scoped to a subset of vaults at issue time.
+Read and modify items inside the operator's 1Password vaults via a self-hosted 1Password Connect Server. Capabilities cover vault discovery, item listing/search, single-item fetch (with full field values), and item create/update/delete across the standard 1Password categories (LOGIN, PASSWORD, SECURE_NOTE, API_CREDENTIAL, SSH_KEY, etc.). The Connect Server is the trust boundary — 1Password's SaaS never sees the Constellation backend, and the bearer token is scoped to a subset of vaults at issue time.
 
 ## Provider config
 
@@ -26,16 +26,16 @@ Read and modify items inside the operator's 1Password vaults via a self-hosted 1
 
 ## Auth setup (operator notes)
 
-1Password Connect is a self-hosted pair of containers (`op-connect-api` + `op-connect-sync`) the operator runs in their own infrastructure. ClawBand never talks to 1Password.com directly.
+1Password Connect is a self-hosted pair of containers (`op-connect-api` + `op-connect-sync`) the operator runs in their own infrastructure. Constellation never talks to 1Password.com directly.
 
 User steps:
 
 1. Sign in to 1Password and provision a Secrets Automation workflow at **https://my.1password.com/integrations/secrets-automation**.
-2. Generate a **1Password Connect credentials file** (`1password-credentials.json`); deploy the two Connect containers somewhere the ClawBand backend can reach (Docker Compose, Kubernetes, ECS — see the upstream Helm chart and `docker-compose` examples).
+2. Generate a **1Password Connect credentials file** (`1password-credentials.json`); deploy the two Connect containers somewhere the Constellation backend can reach (Docker Compose, Kubernetes, ECS — see the upstream Helm chart and `docker-compose` examples).
 3. With the 1Password CLI, run `op connect token create <token-name> --vault <vault-id> [--vault <vault-id>...]` against the deployed Connect Server. The CLI prints a long-lived JWT — **the token cannot be retrieved again, only re-issued**. Each token is scoped to a subset of vaults at creation time.
 4. Paste the token (`access_token`) and the Connect Server base URL (`connect_url`, e.g. `https://connect.example.com`) into the Connect modal.
 
-There is **no OAuth redirect**. The Connect Server URL must be reachable from the ClawBand backend's network egress; for self-hosted deployments behind a VPN, operators are responsible for routing.
+There is **no OAuth redirect**. The Connect Server URL must be reachable from the Constellation backend's network egress; for self-hosted deployments behind a VPN, operators are responsible for routing.
 
 ## Capabilities
 
@@ -63,7 +63,7 @@ Adapter file: [`svc-password-identity/connector-1password/adapter.py`](../../../
 
 ## Scope options
 
-`FlowConnectServer` — the Connect Server token is the authorization (it's a static JWT, not OAuth scopes). ClawBand layers three scope buckets for UI parity:
+`FlowConnectServer` — the Connect Server token is the authorization (it's a static JWT, not OAuth scopes). Constellation layers three scope buckets for UI parity:
 
 | Scope | Capabilities | Default |
 |---|---|---|
@@ -71,7 +71,7 @@ Adapter file: [`svc-password-identity/connector-1password/adapter.py`](../../../
 | `vault_write` | `create_item`, `update_item`, `delete_item`, `patch_item` | no |
 | `server_monitoring` | `get_server_health`, `get_metrics`, `list_activity` | no |
 
-The true vault scope is set when the operator runs `op connect token create --vault <id>` — ClawBand cannot widen it. Granting `vault_write` here means "if the token can write to it, allow the agent to write to it"; revoke at the 1Password side by reissuing a narrower token.
+The true vault scope is set when the operator runs `op connect token create --vault <id>` — Constellation cannot widen it. Granting `vault_write` here means "if the token can write to it, allow the agent to write to it"; revoke at the 1Password side by reissuing a narrower token.
 
 ## Verify method
 
@@ -91,7 +91,7 @@ The true vault scope is set when the operator runs `op connect token create --va
 - **Heavy scrubbing expected.** Connect Server tokens are long-lived JWTs with full read/write access to the vault subset they cover. Persist encrypted; never log; never include in responses. Item field values (especially `type: CONCEALED` and `type: OTP`) are equivalent to live credentials — the adapter returns them verbatim by design; downstream layers MUST treat `get_item` / `create_item` / `update_item` responses as toxic and apply the connector ecosystem's "sensitive-payload" handling.
 - **Connect Server URL is per-deployment.** Two operators with the same `connect_url` are not the same tenant — they are different containers. Treat `connect_url` as configuration metadata and don't dedupe across customers.
 - **Token gotcha #1: no retrieval.** `op connect token create` prints the JWT once. Operators losing the token must reissue, which means re-onboarding the connector.
-- **Token gotcha #2: vault scope is set at creation, not at grant.** If the operator's token covers vaults A/B/C but they only want the agent to touch vault A, they must either reissue a narrower token or rely on ClawBand-side per-`vault_id` allowlists at the policy layer.
+- **Token gotcha #2: vault scope is set at creation, not at grant.** If the operator's token covers vaults A/B/C but they only want the agent to touch vault A, they must either reissue a narrower token or rely on Constellation-side per-`vault_id` allowlists at the policy layer.
 - **No native pagination on `/v1/vaults` or `/v1/vaults/{id}/items`.** Connect returns the entire list. `max_results` caps client-side; the response carries `truncated: bool` and `total_available` so callers know they've been clipped.
 - **`update_item` is PUT, not PATCH.** The adapter fetches the existing item, merges caller-supplied `title` / `category` / `tags` / `urls` / `fields`, and replaces. A `fields` payload **completely replaces** the existing field array — partial-field updates require sending the full intended array.
 - **Optimistic concurrency.** The adapter forwards the existing `version` on PUT; concurrent edits surface as a Connect-Server 409.

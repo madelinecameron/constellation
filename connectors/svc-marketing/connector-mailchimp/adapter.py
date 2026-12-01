@@ -5,7 +5,7 @@ import string
 from dataclasses import dataclass
 from urllib.parse import quote
 
-from clawband_connector import (
+from constellation_connector import (
     BAD_REQUEST,
     ExecutionError,
     HTTPClient,

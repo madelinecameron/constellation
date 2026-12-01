@@ -7,13 +7,13 @@ import jwt
 from cryptography.hazmat.primitives import serialization
 from cryptography.hazmat.primitives.asymmetric import ec, ed25519
 
-from clawband_connector import (
+from constellation_connector import (
     BAD_REQUEST,
     ExecutionError,
     HTTPClient,
     INVALID_TOKEN,
 )
-from clawband_connector.testing import FakeResponse, fake_session
+from constellation_connector.testing import FakeResponse, fake_session
 
 from adapter import API_BASE, API_HOST, CoinbaseAdapter
 from capabilities import CAPABILITIES
@@ -1030,7 +1030,7 @@ class TestCapabilities:
                 assert len(desc) <= 100, (cap["capability_id"], name)
 
     def test_enum_from_targets_exist(self):
-        from clawband_connector.servicer import _validate_enum_from_references
+        from constellation_connector.servicer import _validate_enum_from_references
 
         _validate_enum_from_references(CAPABILITIES)
 

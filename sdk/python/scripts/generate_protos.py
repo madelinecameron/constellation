@@ -1,68 +1,56 @@
 #!/usr/bin/env python3
-"""Regenerate Python protobuf bindings from the sibling clawband proto tree.
+"""Regenerate the Python protobuf bindings in constellation_connector/generated/.
 
 Usage:
     python scripts/generate_protos.py
 
-Expects the clawband repo to be checked out as a sibling directory:
-    <parent>/clawband/proto/clawband/<service>/v1/*.proto
-    <parent>/connector-python/  (this repo)
-
-Writes to clawband_connector/generated/.
+Reads connector.proto from the repository's proto/ directory and
+discovery.proto from sdk/python/proto/. Needs grpcio-tools.
 """
 
-import os
+import shutil
 import subprocess
 import sys
+import tempfile
 from pathlib import Path
 
 PKG_ROOT = Path(__file__).resolve().parent.parent
-REPO_PARENT = PKG_ROOT.parent
-DEFAULT_PROTO_ROOT = REPO_PARENT / "clawband" / "proto"
-PROTO_ROOT = Path(os.environ.get("CLAWBAND_PROTO_ROOT", DEFAULT_PROTO_ROOT))
-OUT_DIR = PKG_ROOT / "clawband_connector" / "generated"
+REPO_ROOT = PKG_ROOT.parent.parent
+OUT_DIR = PKG_ROOT / "constellation_connector" / "generated"
 
-PROTOS = [
-    "clawband/connector/v1/connector.proto",
-    "clawband/discovery/v1/discovery.proto",
-]
+SOURCES = {
+    "constellation/connector/v1/connector.proto": REPO_ROOT / "proto" / "connector" / "v1" / "connector.proto",
+    "constellation/discovery/v1/discovery.proto": PKG_ROOT / "proto" / "constellation" / "discovery" / "v1" / "discovery.proto",
+}
 
 
 def main() -> int:
-    if not PROTO_ROOT.exists():
-        print(f"error: proto root not found: {PROTO_ROOT}", file=sys.stderr)
-        return 1
+    with tempfile.TemporaryDirectory() as tmp:
+        include = Path(tmp)
+        for name, source in SOURCES.items():
+            (include / name).parent.mkdir(parents=True, exist_ok=True)
+            shutil.copyfile(source, include / name)
 
-    OUT_DIR.mkdir(parents=True, exist_ok=True)
+        cmd = [
+            sys.executable,
+            "-m",
+            "grpc_tools.protoc",
+            f"-I{include}",
+            f"--python_out={OUT_DIR}",
+            f"--grpc_python_out={OUT_DIR}",
+        ] + [str(include / name) for name in SOURCES]
+        print(" ".join(cmd))
+        result = subprocess.run(cmd)
+        if result.returncode != 0:
+            return result.returncode
 
-    cmd = [
-        sys.executable,
-        "-m",
-        "grpc_tools.protoc",
-        f"-I{PROTO_ROOT}",
-        f"--python_out={OUT_DIR}",
-        f"--grpc_python_out={OUT_DIR}",
-    ] + [str(PROTO_ROOT / p) for p in PROTOS]
-
-    print(" ".join(cmd))
-    result = subprocess.run(cmd)
-    if result.returncode != 0:
-        return result.returncode
-
-    # Ensure __init__.py files exist on every package path.
-    for proto in PROTOS:
-        parts = Path(proto).parts[:-1]
+    for name in SOURCES:
         path = OUT_DIR
-        for part in parts:
+        for part in Path(name).parts[:-1]:
             path = path / part
             init = path / "__init__.py"
             if not init.exists():
                 init.write_text("")
-    root_init = OUT_DIR / "__init__.py"
-    if not root_init.exists():
-        root_init.write_text("")
-
-    print("Proto generation complete.")
     return 0
 
 

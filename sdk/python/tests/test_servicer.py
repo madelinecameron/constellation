@@ -2,21 +2,21 @@ import json
 import pytest
 import grpc
 
-from clawband_connector.adapter import (
+from constellation_connector.adapter import (
     DESTRUCTIVE_PROBE,
     NO_VERIFY_METHOD,
     probe_verify,
 )
-from clawband_connector.errors import (
+from constellation_connector.errors import (
     ExecutionError,
     INVALID_TOKEN,
 )
-from clawband_connector.servicer import (
+from constellation_connector.servicer import (
     ConnectorServicer,
     _to_proto_capabilities,
     _DESTRUCTIVE_PREFIX,
 )
-from clawband_connector.generated.clawband.connector.v1 import connector_pb2
+from constellation_connector.generated.constellation.connector.v1 import connector_pb2
 
 
 SAMPLE_CAPABILITIES = [

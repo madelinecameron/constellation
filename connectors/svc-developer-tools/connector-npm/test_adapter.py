@@ -1,14 +1,14 @@
 """Tests for the npm Registry adapter."""
 
 import pytest
-from clawband_connector import (
+from constellation_connector import (
     BAD_REQUEST,
     INVALID_TOKEN,
     UPSTREAM_ERROR,
     ExecutionError,
     HTTPClient,
 )
-from clawband_connector.testing import FakeResponse, fake_session
+from constellation_connector.testing import FakeResponse, fake_session
 
 from adapter import API_BASE, REGISTRY_BASE, NpmAdapter
 from capabilities import CAPABILITIES

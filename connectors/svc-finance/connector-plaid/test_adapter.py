@@ -3,14 +3,14 @@
 import uuid
 
 import pytest
-from clawband_connector import (
+from constellation_connector import (
     BAD_REQUEST,
     ExecutionError,
     INVALID_TOKEN,
     RATE_LIMITED,
     UPSTREAM_ERROR,
 )
-from clawband_connector.testing import FakeResponse, fake_session
+from constellation_connector.testing import FakeResponse, fake_session
 
 from adapter import (
     IDEMPOTENCY_KEY_MAX,

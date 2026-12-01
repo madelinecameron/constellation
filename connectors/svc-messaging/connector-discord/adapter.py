@@ -189,7 +189,7 @@ Capability map:
 Notes:
     - Auth: ``Authorization: Bot <token>`` header. ``access_token`` in
       credentials is the user's own bot token (each user creates their own
-      Discord application and bot; Clawband does not share one).
+      Discord application and bot; Constellation does not share one).
     - User-token (delegated OAuth) auth uses ``Authorization: Bearer ...`` —
       pass ``token_type: "Bearer"`` in credentials to switch.
     - Discord answers "bot not in this server" and "missing permission" with
@@ -205,7 +205,7 @@ import json
 from typing import Any
 from urllib.parse import quote
 
-from clawband_connector import (
+from constellation_connector import (
     BAD_REQUEST,
     INVALID_TOKEN,
     UPSTREAM_ERROR,

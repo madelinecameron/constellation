@@ -1,11 +1,11 @@
 # Buffer Connector — Target Schema Spec
 
 Target `parameter_schema` for every Buffer capability, applying the
-conventions in [`clawband/docs/capability-schema-conventions.md`](../../clawband/docs/capability-schema-conventions.md).
+conventions in [`docs/connectors.md`](../../../docs/connectors.md).
 
 ## References
 
-- Conventions: [`capability-schema-conventions.md`](../../clawband/docs/capability-schema-conventions.md)
+- Conventions: [`capability-schema-conventions.md`](../../../docs/connectors.md)
 - Connector spec: [`../docs/buffer.md`](../docs/buffer.md)
 - Provider docs: <https://developers.buffer.com>
 

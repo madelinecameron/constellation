@@ -48,7 +48,7 @@ Upload, transform, organize, and search assets in the operator's Cloudinary acco
 
 1. Sign in at https://console.cloudinary.com → **Settings → API Keys**.
 2. Either use the master key pair, or click **Generate New Key** to create a scoped one (paid plans only). Scoped keys can restrict to specific permissions.
-3. Copy `Cloud name`, `API Key`, and `API Secret` into the Clawband connect modal.
+3. Copy `Cloud name`, `API Key`, and `API Secret` when `sat auth` asks for them.
 4. **Signing model.** Cloudinary's API uses request signing rather than bearer tokens: for each call the adapter sorts the params alphabetically, concatenates them as `k1=v1&k2=v2`, appends the `api_secret`, and computes the SHA-1 hex digest as `signature`. The `api_key`, `timestamp`, and computed `signature` go on every signed request. (Read-only Admin API calls use HTTP Basic with `api_key:api_secret` instead — simpler, but only works for Admin endpoints, not Upload.)
 5. **Free-tier limits.** 25 GB storage and 25 credits/month. Heavy use blows past quickly; surface usage via `get_usage`.
 

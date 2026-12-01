@@ -2,7 +2,7 @@
 
 Target `parameter_schema` for every Tailscale capability, applying the
 conventions in
-[`clawband/docs/capability-schema-conventions.md`](../../clawband/docs/capability-schema-conventions.md)
+[`docs/connectors.md`](../../../docs/connectors.md)
 and the connector spec at
 [`../docs/tailscale.md`](../docs/tailscale.md).
 
@@ -189,7 +189,7 @@ See `capabilities.py` for the concrete declarations. Summary:
 
 ## Response scrubbing
 
-Per [`connector-response-scrubbing.md`](../../clawband/specs/connector-response-scrubbing.md):
+Per `connector-response-scrubbing.md`:
 
 - **`get_key`** — defensively `scrub.drop(..., ["key"])`. Tailscale's
   metadata endpoint shouldn't return the secret, but if a future API version

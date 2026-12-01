@@ -2,7 +2,7 @@ import copy
 
 import pytest
 
-from clawband_connector import annotations
+from constellation_connector import annotations
 
 _OWNER = {"type": "string", "description": "Account login"}
 _REPO = {"type": "string"}

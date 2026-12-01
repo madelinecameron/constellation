@@ -3,7 +3,7 @@
 import pytest
 
 from adapter import GitLabAdapter
-from clawband_connector import (
+from constellation_connector import (
     BAD_REQUEST,
     INVALID_TOKEN,
     NOT_FOUND,
@@ -11,7 +11,7 @@ from clawband_connector import (
     UPSTREAM_ERROR,
     ExecutionError,
 )
-from clawband_connector.testing import FakeResponse, fake_session
+from constellation_connector.testing import FakeResponse, fake_session
 
 
 CREDS = {"access_token": "glpat-test"}
@@ -1071,7 +1071,7 @@ class TestCapabilityDeclarations:
 
     def test_enum_from_targets_exist(self):
         from capabilities import CAPABILITIES
-        from clawband_connector.servicer import _validate_enum_from_references
+        from constellation_connector.servicer import _validate_enum_from_references
 
         _validate_enum_from_references(CAPABILITIES)
 

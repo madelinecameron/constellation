@@ -25,7 +25,7 @@ Read and manage surface over YouTube Data API v3. Reads: search; list/get videos
 ## Auth setup (operator notes)
 
 1. In Google Cloud Console, enable the **YouTube Data API v3** on a project. The 10,000 quota-units/day budget is per Google Cloud project, shared across all YouTube connector tenants on that project — operators serving many users should plan to request a quota increase (form linked from the YouTube API quota page) or to provision multiple Cloud projects.
-2. Use the shared `GOOGLE_CLIENT_ID` / `GOOGLE_CLIENT_SECRET` (this connector reuses the same Google OAuth client as Gmail / Drive / Calendar). Add `https://<clawband-host>/v1/integrations/youtube/connect/callback` to the OAuth client's authorised redirect URIs.
+2. Use the shared `GOOGLE_CLIENT_ID` / `GOOGLE_CLIENT_SECRET` (this connector reuses the same Google OAuth client as Gmail / Drive / Calendar). Add `https://<constellation-host>/v1/integrations/youtube/connect/callback` to the OAuth client's authorised redirect URIs.
 3. If the operator wants the read-only public surface without OAuth (no `mine=true` capabilities), they can ship API-key credentials instead — the connector accepts `credentials.api_key` and passes it as `?key=`. OAuth takes precedence when both are present.
 4. Add the `youtube.readonly` scope to the OAuth consent screen. Add `youtube` and `youtube.force-ssl` only if operators will grant the write buckets (manage account; comments and captions); both are sensitive scopes that need Google verification. Google's consent screen lumps this with other YouTube scopes — review carefully before submitting for verification.
 

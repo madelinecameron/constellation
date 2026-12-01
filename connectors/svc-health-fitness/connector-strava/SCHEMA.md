@@ -1,11 +1,11 @@
 # Strava Connector — Target Schema Spec
 
 Target `parameter_schema` for every Strava capability, applying the conventions
-in [`clawband/docs/capability-schema-conventions.md`](../../clawband/docs/capability-schema-conventions.md).
+in [`docs/connectors.md`](../../../docs/connectors.md).
 
 ## References
 
-- Conventions: [`capability-schema-conventions.md`](../../clawband/docs/capability-schema-conventions.md)
+- Conventions: [`capability-schema-conventions.md`](../../../docs/connectors.md)
 - Audit findings: [`../docs/agent-permissioning/strava.md`](../docs/agent-permissioning/strava.md)
 - Provider docs: <https://developers.strava.com/docs/reference/>
 

@@ -9,9 +9,9 @@ import (
 	"testing"
 	"time"
 
-	"github.com/clawband/connector-wrappers/golang/httpclient"
-	"github.com/clawband/connector-wrappers/golang/msgraph"
-	"github.com/clawband/connector-wrappers/golang/oauth"
+	"github.com/madelinecameron/constellation/sdk/go/src/httpclient"
+	"github.com/madelinecameron/constellation/sdk/go/src/msgraph"
+	"github.com/madelinecameron/constellation/sdk/go/src/oauth"
 )
 
 func newClientForServer(t *testing.T, server *httptest.Server) *msgraph.Client {

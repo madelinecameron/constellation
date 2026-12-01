@@ -3,7 +3,7 @@
 A connector keeps its generated CAPABILITIES list unchanged and applies a
 separate annotations table to it::
 
-    from clawband_connector import annotations
+    from constellation_connector import annotations
 
     CAPABILITIES = annotations.apply(_CAPABILITIES, {
         "github.get_repo": {

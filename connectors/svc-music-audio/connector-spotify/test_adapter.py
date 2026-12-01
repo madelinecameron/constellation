@@ -1,8 +1,8 @@
 """Tests for SpotifyAdapter — only tests adapter logic with mocked HTTP."""
 
 import pytest
-from clawband_connector import BAD_REQUEST, ExecutionError, HTTPClient
-from clawband_connector.testing import FakeResponse, fake_session
+from constellation_connector import BAD_REQUEST, ExecutionError, HTTPClient
+from constellation_connector.testing import FakeResponse, fake_session
 
 from adapter import API_BASE, SpotifyAdapter
 from capabilities import CAPABILITIES
@@ -624,7 +624,7 @@ class TestListDevices:
 
 class TestAddToQueue:
     def test_requires_uri(self):
-        from clawband_connector import BAD_REQUEST, ExecutionError
+        from constellation_connector import BAD_REQUEST, ExecutionError
 
         adapter = _adapter_with(fake_session([]))
         with pytest.raises(ExecutionError) as exc:
@@ -632,7 +632,7 @@ class TestAddToQueue:
         assert exc.value.code == BAD_REQUEST
 
     def test_requires_confirm(self):
-        from clawband_connector import BAD_REQUEST, ExecutionError
+        from constellation_connector import BAD_REQUEST, ExecutionError
 
         adapter = _adapter_with(fake_session([]))
         with pytest.raises(ExecutionError) as exc:
@@ -689,7 +689,7 @@ class TestGetSavedAlbums:
 
 class TestGetTopItems:
     def test_invalid_type(self):
-        from clawband_connector import BAD_REQUEST, ExecutionError
+        from constellation_connector import BAD_REQUEST, ExecutionError
 
         adapter = _adapter_with(fake_session([]))
         with pytest.raises(ExecutionError) as exc:
@@ -697,7 +697,7 @@ class TestGetTopItems:
         assert exc.value.code == BAD_REQUEST
 
     def test_invalid_time_range(self):
-        from clawband_connector import BAD_REQUEST, ExecutionError
+        from constellation_connector import BAD_REQUEST, ExecutionError
 
         adapter = _adapter_with(fake_session([]))
         with pytest.raises(ExecutionError) as exc:

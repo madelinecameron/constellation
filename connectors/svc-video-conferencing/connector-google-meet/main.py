@@ -1,6 +1,6 @@
 """Entry point for the Google Meet connector service."""
 
-from clawband_connector import serve
+from constellation_connector import serve
 from adapter import GoogleMeetAdapter
 from annotations import SCOPE_ROLES
 from capabilities import CAPABILITIES

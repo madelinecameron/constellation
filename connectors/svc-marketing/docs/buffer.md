@@ -34,7 +34,7 @@ Earlier versions declared a virtual `buffer:full` scope on every capability. Cap
 ## Auth setup (operator notes)
 
 1. Register an app client at https://publish.buffer.com/settings/api (App Clients tab).
-2. Set redirect URI to `https://<clawband-host>/v1/integrations/buffer/connect/callback`.
+2. Set redirect URI to `https://<constellation-host>/v1/integrations/buffer/connect/callback`.
 3. Populate `BUFFER_CLIENT_ID` and `BUFFER_CLIENT_SECRET`.
 4. Buffer's public API is a single GraphQL endpoint, `POST https://api.buffer.com`. It replaced the legacy REST API at `api.bufferapp.com/1`.
 5. OAuth uses the Authorization Code flow with PKCE (S256). PKCE is required for every Buffer OAuth client.

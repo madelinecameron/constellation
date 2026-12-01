@@ -1,6 +1,6 @@
 const grpc = require('@grpc/grpc-js');
-const messages = require('../generated/clawband/connector/v1/connector_pb');
-const services = require('../generated/clawband/connector/v1/connector_grpc_pb');
+const messages = require('../generated/constellation/connector/v1/connector_pb');
+const services = require('../generated/constellation/connector/v1/connector_grpc_pb');
 
 // createServer binds a full gRPC server. We test it end-to-end.
 const { createServer } = require('../create-server');

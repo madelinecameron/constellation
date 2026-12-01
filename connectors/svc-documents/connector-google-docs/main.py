@@ -1,6 +1,6 @@
 """Google Docs connector entry point."""
 
-from clawband_connector import serve
+from constellation_connector import serve
 
 from adapter import GoogleDocsAdapter
 from annotations import SCOPE_ROLES

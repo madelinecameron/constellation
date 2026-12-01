@@ -6,7 +6,7 @@
 **Status:** Spec draft — 2026-05-29
 
 ## Summary
-Control Philips Hue lights, groups (rooms / zones grouped_lights), and scenes via the Hue CLIP v2 REST API, routed through the Hue Remote API at `api.meethue.com`. SaaS Clawband runs in the public cloud and cannot reach a user's LAN, so the local-bridge transport (`https://<bridge_ip>/clip/v2/` with disabled TLS verification for the bridge's self-signed cert) was dropped. Self-hosted operators who want LAN-direct control must fork the adapter.
+Control Philips Hue lights, groups (rooms / zones grouped_lights), and scenes via the Hue CLIP v2 REST API, routed through the Hue Remote API at `api.meethue.com`. SaaS Constellation runs in the public cloud and cannot reach a user's LAN, so the local-bridge transport (`https://<bridge_ip>/clip/v2/` with disabled TLS verification for the bridge's self-signed cert) was dropped. Self-hosted operators who want LAN-direct control must fork the adapter.
 
 ## Provider config
 

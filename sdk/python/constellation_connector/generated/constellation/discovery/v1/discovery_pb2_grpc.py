@@ -3,9 +3,9 @@
 import grpc
 import warnings
 
-from clawband.discovery.v1 import discovery_pb2 as clawband_dot_discovery_dot_v1_dot_discovery__pb2
+from constellation.discovery.v1 import discovery_pb2 as constellation_dot_discovery_dot_v1_dot_discovery__pb2
 
-GRPC_GENERATED_VERSION = '1.80.0'
+GRPC_GENERATED_VERSION = '1.74.0'
 GRPC_VERSION = grpc.__version__
 _version_not_supported = False
 
@@ -18,7 +18,7 @@ except ImportError:
 if _version_not_supported:
     raise RuntimeError(
         f'The grpc package installed is at version {GRPC_VERSION},'
-        + ' but the generated code in clawband/discovery/v1/discovery_pb2_grpc.py depends on'
+        + f' but the generated code in constellation/discovery/v1/discovery_pb2_grpc.py depends on'
         + f' grpcio>={GRPC_GENERATED_VERSION}.'
         + f' Please upgrade your grpc module to grpcio>={GRPC_GENERATED_VERSION}'
         + f' or downgrade your generated code using grpcio-tools<={GRPC_VERSION}.'
@@ -35,34 +35,34 @@ class DiscoveryServiceStub(object):
             channel: A grpc.Channel.
         """
         self.Register = channel.unary_unary(
-                '/clawband.discovery.v1.DiscoveryService/Register',
-                request_serializer=clawband_dot_discovery_dot_v1_dot_discovery__pb2.RegisterRequest.SerializeToString,
-                response_deserializer=clawband_dot_discovery_dot_v1_dot_discovery__pb2.RegisterResponse.FromString,
+                '/constellation.discovery.v1.DiscoveryService/Register',
+                request_serializer=constellation_dot_discovery_dot_v1_dot_discovery__pb2.RegisterRequest.SerializeToString,
+                response_deserializer=constellation_dot_discovery_dot_v1_dot_discovery__pb2.RegisterResponse.FromString,
                 _registered_method=True)
         self.Heartbeat = channel.unary_unary(
-                '/clawband.discovery.v1.DiscoveryService/Heartbeat',
-                request_serializer=clawband_dot_discovery_dot_v1_dot_discovery__pb2.HeartbeatRequest.SerializeToString,
-                response_deserializer=clawband_dot_discovery_dot_v1_dot_discovery__pb2.HeartbeatResponse.FromString,
+                '/constellation.discovery.v1.DiscoveryService/Heartbeat',
+                request_serializer=constellation_dot_discovery_dot_v1_dot_discovery__pb2.HeartbeatRequest.SerializeToString,
+                response_deserializer=constellation_dot_discovery_dot_v1_dot_discovery__pb2.HeartbeatResponse.FromString,
                 _registered_method=True)
         self.Deregister = channel.unary_unary(
-                '/clawband.discovery.v1.DiscoveryService/Deregister',
-                request_serializer=clawband_dot_discovery_dot_v1_dot_discovery__pb2.DeregisterRequest.SerializeToString,
-                response_deserializer=clawband_dot_discovery_dot_v1_dot_discovery__pb2.DeregisterResponse.FromString,
+                '/constellation.discovery.v1.DiscoveryService/Deregister',
+                request_serializer=constellation_dot_discovery_dot_v1_dot_discovery__pb2.DeregisterRequest.SerializeToString,
+                response_deserializer=constellation_dot_discovery_dot_v1_dot_discovery__pb2.DeregisterResponse.FromString,
                 _registered_method=True)
         self.ListServices = channel.unary_unary(
-                '/clawband.discovery.v1.DiscoveryService/ListServices',
-                request_serializer=clawband_dot_discovery_dot_v1_dot_discovery__pb2.ListServicesRequest.SerializeToString,
-                response_deserializer=clawband_dot_discovery_dot_v1_dot_discovery__pb2.ListServicesResponse.FromString,
+                '/constellation.discovery.v1.DiscoveryService/ListServices',
+                request_serializer=constellation_dot_discovery_dot_v1_dot_discovery__pb2.ListServicesRequest.SerializeToString,
+                response_deserializer=constellation_dot_discovery_dot_v1_dot_discovery__pb2.ListServicesResponse.FromString,
                 _registered_method=True)
         self.GetService = channel.unary_unary(
-                '/clawband.discovery.v1.DiscoveryService/GetService',
-                request_serializer=clawband_dot_discovery_dot_v1_dot_discovery__pb2.GetServiceRequest.SerializeToString,
-                response_deserializer=clawband_dot_discovery_dot_v1_dot_discovery__pb2.GetServiceResponse.FromString,
+                '/constellation.discovery.v1.DiscoveryService/GetService',
+                request_serializer=constellation_dot_discovery_dot_v1_dot_discovery__pb2.GetServiceRequest.SerializeToString,
+                response_deserializer=constellation_dot_discovery_dot_v1_dot_discovery__pb2.GetServiceResponse.FromString,
                 _registered_method=True)
         self.Watch = channel.unary_stream(
-                '/clawband.discovery.v1.DiscoveryService/Watch',
-                request_serializer=clawband_dot_discovery_dot_v1_dot_discovery__pb2.WatchRequest.SerializeToString,
-                response_deserializer=clawband_dot_discovery_dot_v1_dot_discovery__pb2.WatchResponse.FromString,
+                '/constellation.discovery.v1.DiscoveryService/Watch',
+                request_serializer=constellation_dot_discovery_dot_v1_dot_discovery__pb2.WatchRequest.SerializeToString,
+                response_deserializer=constellation_dot_discovery_dot_v1_dot_discovery__pb2.WatchResponse.FromString,
                 _registered_method=True)
 
 
@@ -116,39 +116,39 @@ def add_DiscoveryServiceServicer_to_server(servicer, server):
     rpc_method_handlers = {
             'Register': grpc.unary_unary_rpc_method_handler(
                     servicer.Register,
-                    request_deserializer=clawband_dot_discovery_dot_v1_dot_discovery__pb2.RegisterRequest.FromString,
-                    response_serializer=clawband_dot_discovery_dot_v1_dot_discovery__pb2.RegisterResponse.SerializeToString,
+                    request_deserializer=constellation_dot_discovery_dot_v1_dot_discovery__pb2.RegisterRequest.FromString,
+                    response_serializer=constellation_dot_discovery_dot_v1_dot_discovery__pb2.RegisterResponse.SerializeToString,
             ),
             'Heartbeat': grpc.unary_unary_rpc_method_handler(
                     servicer.Heartbeat,
-                    request_deserializer=clawband_dot_discovery_dot_v1_dot_discovery__pb2.HeartbeatRequest.FromString,
-                    response_serializer=clawband_dot_discovery_dot_v1_dot_discovery__pb2.HeartbeatResponse.SerializeToString,
+                    request_deserializer=constellation_dot_discovery_dot_v1_dot_discovery__pb2.HeartbeatRequest.FromString,
+                    response_serializer=constellation_dot_discovery_dot_v1_dot_discovery__pb2.HeartbeatResponse.SerializeToString,
             ),
             'Deregister': grpc.unary_unary_rpc_method_handler(
                     servicer.Deregister,
-                    request_deserializer=clawband_dot_discovery_dot_v1_dot_discovery__pb2.DeregisterRequest.FromString,
-                    response_serializer=clawband_dot_discovery_dot_v1_dot_discovery__pb2.DeregisterResponse.SerializeToString,
+                    request_deserializer=constellation_dot_discovery_dot_v1_dot_discovery__pb2.DeregisterRequest.FromString,
+                    response_serializer=constellation_dot_discovery_dot_v1_dot_discovery__pb2.DeregisterResponse.SerializeToString,
             ),
             'ListServices': grpc.unary_unary_rpc_method_handler(
                     servicer.ListServices,
-                    request_deserializer=clawband_dot_discovery_dot_v1_dot_discovery__pb2.ListServicesRequest.FromString,
-                    response_serializer=clawband_dot_discovery_dot_v1_dot_discovery__pb2.ListServicesResponse.SerializeToString,
+                    request_deserializer=constellation_dot_discovery_dot_v1_dot_discovery__pb2.ListServicesRequest.FromString,
+                    response_serializer=constellation_dot_discovery_dot_v1_dot_discovery__pb2.ListServicesResponse.SerializeToString,
             ),
             'GetService': grpc.unary_unary_rpc_method_handler(
                     servicer.GetService,
-                    request_deserializer=clawband_dot_discovery_dot_v1_dot_discovery__pb2.GetServiceRequest.FromString,
-                    response_serializer=clawband_dot_discovery_dot_v1_dot_discovery__pb2.GetServiceResponse.SerializeToString,
+                    request_deserializer=constellation_dot_discovery_dot_v1_dot_discovery__pb2.GetServiceRequest.FromString,
+                    response_serializer=constellation_dot_discovery_dot_v1_dot_discovery__pb2.GetServiceResponse.SerializeToString,
             ),
             'Watch': grpc.unary_stream_rpc_method_handler(
                     servicer.Watch,
-                    request_deserializer=clawband_dot_discovery_dot_v1_dot_discovery__pb2.WatchRequest.FromString,
-                    response_serializer=clawband_dot_discovery_dot_v1_dot_discovery__pb2.WatchResponse.SerializeToString,
+                    request_deserializer=constellation_dot_discovery_dot_v1_dot_discovery__pb2.WatchRequest.FromString,
+                    response_serializer=constellation_dot_discovery_dot_v1_dot_discovery__pb2.WatchResponse.SerializeToString,
             ),
     }
     generic_handler = grpc.method_handlers_generic_handler(
-            'clawband.discovery.v1.DiscoveryService', rpc_method_handlers)
+            'constellation.discovery.v1.DiscoveryService', rpc_method_handlers)
     server.add_generic_rpc_handlers((generic_handler,))
-    server.add_registered_method_handlers('clawband.discovery.v1.DiscoveryService', rpc_method_handlers)
+    server.add_registered_method_handlers('constellation.discovery.v1.DiscoveryService', rpc_method_handlers)
 
 
  # This class is part of an EXPERIMENTAL API.
@@ -169,9 +169,9 @@ class DiscoveryService(object):
         return grpc.experimental.unary_unary(
             request,
             target,
-            '/clawband.discovery.v1.DiscoveryService/Register',
-            clawband_dot_discovery_dot_v1_dot_discovery__pb2.RegisterRequest.SerializeToString,
-            clawband_dot_discovery_dot_v1_dot_discovery__pb2.RegisterResponse.FromString,
+            '/constellation.discovery.v1.DiscoveryService/Register',
+            constellation_dot_discovery_dot_v1_dot_discovery__pb2.RegisterRequest.SerializeToString,
+            constellation_dot_discovery_dot_v1_dot_discovery__pb2.RegisterResponse.FromString,
             options,
             channel_credentials,
             insecure,
@@ -196,9 +196,9 @@ class DiscoveryService(object):
         return grpc.experimental.unary_unary(
             request,
             target,
-            '/clawband.discovery.v1.DiscoveryService/Heartbeat',
-            clawband_dot_discovery_dot_v1_dot_discovery__pb2.HeartbeatRequest.SerializeToString,
-            clawband_dot_discovery_dot_v1_dot_discovery__pb2.HeartbeatResponse.FromString,
+            '/constellation.discovery.v1.DiscoveryService/Heartbeat',
+            constellation_dot_discovery_dot_v1_dot_discovery__pb2.HeartbeatRequest.SerializeToString,
+            constellation_dot_discovery_dot_v1_dot_discovery__pb2.HeartbeatResponse.FromString,
             options,
             channel_credentials,
             insecure,
@@ -223,9 +223,9 @@ class DiscoveryService(object):
         return grpc.experimental.unary_unary(
             request,
             target,
-            '/clawband.discovery.v1.DiscoveryService/Deregister',
-            clawband_dot_discovery_dot_v1_dot_discovery__pb2.DeregisterRequest.SerializeToString,
-            clawband_dot_discovery_dot_v1_dot_discovery__pb2.DeregisterResponse.FromString,
+            '/constellation.discovery.v1.DiscoveryService/Deregister',
+            constellation_dot_discovery_dot_v1_dot_discovery__pb2.DeregisterRequest.SerializeToString,
+            constellation_dot_discovery_dot_v1_dot_discovery__pb2.DeregisterResponse.FromString,
             options,
             channel_credentials,
             insecure,
@@ -250,9 +250,9 @@ class DiscoveryService(object):
         return grpc.experimental.unary_unary(
             request,
             target,
-            '/clawband.discovery.v1.DiscoveryService/ListServices',
-            clawband_dot_discovery_dot_v1_dot_discovery__pb2.ListServicesRequest.SerializeToString,
-            clawband_dot_discovery_dot_v1_dot_discovery__pb2.ListServicesResponse.FromString,
+            '/constellation.discovery.v1.DiscoveryService/ListServices',
+            constellation_dot_discovery_dot_v1_dot_discovery__pb2.ListServicesRequest.SerializeToString,
+            constellation_dot_discovery_dot_v1_dot_discovery__pb2.ListServicesResponse.FromString,
             options,
             channel_credentials,
             insecure,
@@ -277,9 +277,9 @@ class DiscoveryService(object):
         return grpc.experimental.unary_unary(
             request,
             target,
-            '/clawband.discovery.v1.DiscoveryService/GetService',
-            clawband_dot_discovery_dot_v1_dot_discovery__pb2.GetServiceRequest.SerializeToString,
-            clawband_dot_discovery_dot_v1_dot_discovery__pb2.GetServiceResponse.FromString,
+            '/constellation.discovery.v1.DiscoveryService/GetService',
+            constellation_dot_discovery_dot_v1_dot_discovery__pb2.GetServiceRequest.SerializeToString,
+            constellation_dot_discovery_dot_v1_dot_discovery__pb2.GetServiceResponse.FromString,
             options,
             channel_credentials,
             insecure,
@@ -304,9 +304,9 @@ class DiscoveryService(object):
         return grpc.experimental.unary_stream(
             request,
             target,
-            '/clawband.discovery.v1.DiscoveryService/Watch',
-            clawband_dot_discovery_dot_v1_dot_discovery__pb2.WatchRequest.SerializeToString,
-            clawband_dot_discovery_dot_v1_dot_discovery__pb2.WatchResponse.FromString,
+            '/constellation.discovery.v1.DiscoveryService/Watch',
+            constellation_dot_discovery_dot_v1_dot_discovery__pb2.WatchRequest.SerializeToString,
+            constellation_dot_discovery_dot_v1_dot_discovery__pb2.WatchResponse.FromString,
             options,
             channel_credentials,
             insecure,

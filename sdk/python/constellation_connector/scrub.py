@@ -11,7 +11,7 @@ spelling so reviewers can grep ``scrub.`` to find every redaction site.
 
 Usage:
 
-    from clawband_connector import scrub
+    from constellation_connector import scrub
 
     payload = http.get_json("/me", ...)
     return {"user": scrub.drop(payload, ["api_token"])}

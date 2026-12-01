@@ -44,7 +44,7 @@ There is no token refresh. Instacart returns `401` if the key is revoked;
 1. **No order-placement capability.** IDP's contract is *cart handoff*: we
    produce a `products_link_url`, the shopper completes checkout on Instacart.
    That is the integration shape Instacart supports for non-retailer partners,
-   and it sidesteps PCI scope and fraud liability on the ClawBand side.
+   and it sidesteps PCI scope and fraud liability on the Constellation side.
 2. **Two link types, two capabilities.** `create_recipe_page` carries recipe
    metadata (title, image, servings, instructions, ingredients). `create_products_link_page`
    is a flat shopping list — use it for weekly groceries with no recipe context.
@@ -62,7 +62,7 @@ There is no token refresh. Instacart returns `401` if the key is revoked;
 6. **`landing_page_configuration` is a flat allowlist.** Unknown keys are
    dropped server-side. The adapter filters to a documented allowlist so policy
    review has a finite surface to reason about.
-7. **`required_scopes` is an internal ClawBand allowlist.** IDP issues a single
+7. **`required_scopes` is an internal Constellation allowlist.** IDP issues a single
    per-partner API key with no per-call scoping. Scope strings here exist for
    the policy layer (so an agent can be allowed `shoppable_links` but not
    `retailer_lookup`, for example), not Instacart's auth model.
@@ -157,7 +157,7 @@ Returns:
 - **Order placement / checkout.** Not offered on IDP. The handoff URL is the
   contract.
 - **Cart inspection / mutation post-link-creation.** Once the user is on
-  Instacart, ClawBand has no visibility — by design.
+  Instacart, Constellation has no visibility — by design.
 - **Product search.** IDP exposes link-creation, not a generic product-search
   endpoint. Instacart's product matcher runs server-side from the
   ingredient/line-item names and UPC hints we pass in.

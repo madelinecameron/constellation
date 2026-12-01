@@ -1,11 +1,11 @@
 # Amadeus Connector — Target Schema Spec
 
 Target `parameter_schema` for every Amadeus capability, applying the conventions
-in [`clawband/docs/capability-schema-conventions.md`](../../clawband/docs/capability-schema-conventions.md).
+in [`docs/connectors.md`](../../../docs/connectors.md).
 
 ## References
 
-- Conventions: [`capability-schema-conventions.md`](../../clawband/docs/capability-schema-conventions.md)
+- Conventions: [`capability-schema-conventions.md`](../../../docs/connectors.md)
 - Audit findings: [`../docs/agent-permissioning/amadeus.md`](../docs/agent-permissioning/amadeus.md)
 - Provider docs: <https://developers.amadeus.com/self-service>
 
@@ -13,7 +13,7 @@ in [`clawband/docs/capability-schema-conventions.md`](../../clawband/docs/capabi
 
 1. **OAuth 2.0 Client Credentials grant.** Machine-to-machine — there is no
    per-user authorization. Operator provisions an API key/secret pair on
-   developers.amadeus.com and ClawBand stores both as credentials.
+   developers.amadeus.com and Constellation stores both as credentials.
 2. **`environment` is a credential, not a parameter.** Operators pick `test`
    (free, sandbox data, lower rate limits) or `production` (billed per call,
    real inventory). Default `test`. The two pools have different data quality
@@ -274,7 +274,7 @@ Source for `hotelIds` consumed by `hotel_offers_search`.
 ## Known follow-ups
 
 1. **Flight booking** (`POST /v1/booking/flight-orders`) — write-surface; deferred
-   until ClawBand has a credit-card / PCI-isolation story.
+   until Constellation has a credit-card / PCI-isolation story.
 2. **Hotel booking** (`POST /v2/booking/hotel-orders`) — same gating as above.
 3. **Seat maps** (`GET /v1/shopping/seatmaps`) — read-only, easy add later.
 4. **Flight delay / on-time prediction endpoints** — read-only, deferred until

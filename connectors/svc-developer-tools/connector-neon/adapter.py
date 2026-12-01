@@ -92,7 +92,7 @@ import json
 from typing import Any
 from urllib.parse import quote
 
-from clawband_connector import (
+from constellation_connector import (
     BAD_REQUEST,
     INVALID_TOKEN,
     UPSTREAM_ERROR,

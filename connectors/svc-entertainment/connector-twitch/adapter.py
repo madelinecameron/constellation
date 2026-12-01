@@ -17,7 +17,7 @@ Docs: https://dev.twitch.tv/docs/api/reference
 import os
 from typing import Any, Optional
 
-from clawband_connector import (
+from constellation_connector import (
     BAD_REQUEST,
     ExecutionError,
     HTTPClient,

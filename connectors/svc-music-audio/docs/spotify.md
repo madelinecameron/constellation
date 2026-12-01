@@ -27,7 +27,7 @@ Read the current playback state; control playback (play, pause, skip) on the use
 ## Auth setup (operator notes)
 
 1. Create an application at https://developer.spotify.com/dashboard. New apps default to **Development Mode**, which caps installs to 25 explicitly-allowlisted user accounts. Submit for Extended Quota Mode when ready to onboard arbitrary users.
-2. Add `https://<clawband-host>/v1/integrations/spotify/connect/callback` to the app's Redirect URIs (Spotify requires exact match including scheme and trailing-slash behaviour).
+2. Add `https://<constellation-host>/v1/integrations/spotify/connect/callback` to the app's Redirect URIs (Spotify requires exact match including scheme and trailing-slash behaviour).
 3. Populate `SPOTIFY_CLIENT_ID` and `SPOTIFY_CLIENT_SECRET`.
 4. Spotify scopes are **space-delimited**. Authorization Code with PKCE is preferred; the backend's generic OAuth2 flow handles it.
 5. Playback control (`user-modify-playback-state`) **only works if the user has Spotify Premium** AND has an active Spotify Connect device. Free-tier users will receive 403 on play/pause/skip even with the scope granted.

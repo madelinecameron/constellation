@@ -1,14 +1,14 @@
 # Patreon Connector — Target Schema Spec
 
 Target `parameter_schema` for every Patreon capability, applying the conventions
-in `clawband/docs/capability-schema-conventions.md` and the provider spec at
+in `docs/connectors.md` and the provider spec at
 `../docs/patreon.md`.
 
 ## References
 
 - Provider spec: `../docs/patreon.md`
 - Build guide: `specs/connector-microservice-build-guide.md`
-- Response scrubbing: `clawband/specs/connector-response-scrubbing.md`
+- Response scrubbing: `constellation/specs/connector-response-scrubbing.md`
 - Provider docs: <https://docs.patreon.com/>
 
 ## Design decisions (settled)

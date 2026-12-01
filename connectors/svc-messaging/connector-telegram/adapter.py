@@ -7,7 +7,7 @@ Every Bot API response is wrapped ``{ok, result, description}``; we surface
 
 from typing import Any, NamedTuple, Optional
 
-from clawband_connector import (
+from constellation_connector import (
     BAD_REQUEST,
     ExecutionError,
     HTTPClient,

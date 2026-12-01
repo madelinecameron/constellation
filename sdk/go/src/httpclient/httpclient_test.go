@@ -12,8 +12,8 @@ import (
 	"testing"
 	"time"
 
-	"github.com/clawband/connector-wrappers/golang/adapter"
-	"github.com/clawband/connector-wrappers/golang/httpclient"
+	"github.com/madelinecameron/constellation/sdk/go/src/adapter"
+	"github.com/madelinecameron/constellation/sdk/go/src/httpclient"
 )
 
 func newClient(server *httptest.Server) *httpclient.Client {

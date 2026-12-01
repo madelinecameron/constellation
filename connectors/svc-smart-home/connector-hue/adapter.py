@@ -8,7 +8,7 @@ through the Hue Remote API at
 ``Authorization: Bearer <token>`` and the ``hue-application-key`` header.
 
 Local-bridge transport (direct LAN access to ``https://<bridge_ip>/clip/v2/``)
-is intentionally **not** supported — SaaS Clawband cannot reach a user's LAN.
+is intentionally **not** supported — SaaS Constellation cannot reach a user's LAN.
 Operators who need local control should run a self-hosted connector instance
 on the same network.
 
@@ -22,7 +22,7 @@ Docs: https://developers.meethue.com/develop/hue-api-v2/
 import re
 from typing import Any
 
-from clawband_connector import (
+from constellation_connector import (
     BAD_REQUEST,
     ExecutionError,
     HTTPClient,

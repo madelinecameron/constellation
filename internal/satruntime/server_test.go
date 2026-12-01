@@ -51,7 +51,7 @@ func connectMCP(t *testing.T, url, bearer string) (*mcp.ClientSession, error) {
 }
 
 func TestDestructivePrefixMatchesPythonSDK(t *testing.T) {
-	src, err := os.ReadFile("../../sdk/python/clawband_connector/servicer.py")
+	src, err := os.ReadFile("../../sdk/python/constellation_connector/servicer.py")
 	if err != nil {
 		t.Fatal(err)
 	}

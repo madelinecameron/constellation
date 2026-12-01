@@ -43,7 +43,7 @@ All capabilities return the Calendly `resource` under a named key, or a `collect
 
 ### Capability table
 
-The "Calendly scope" column is the scope Calendly documents for the endpoint. The token must carry it; ClawBand declares `required_scopes: []` because the PAT flow does not report scopes back (see Scope options).
+The "Calendly scope" column is the scope Calendly documents for the endpoint. The token must carry it; Constellation declares `required_scopes: []` because the PAT flow does not report scopes back (see Scope options).
 
 | Capability | HTTP | Calendly scope | Required params | Destructive |
 |---|---|---|---|---|
@@ -166,7 +166,7 @@ The "Calendly scope" column is the scope Calendly documents for the endpoint. Th
 
 ## Scope options
 
-API-key shape. Calendly now documents a scope per endpoint (table above) for OAuth apps and scoped PATs, but ClawBand only stores the token, so `required_scopes` stays empty and a missing scope surfaces as a 403 `Insufficient scope` (`INVALID_TOKEN`). Permissioning lever is capability-level deny. Capabilities to review first: `cancel_event`, `create_event_invitee`, `remove_organization_membership`, `delete_invitee_data`, `delete_scheduled_event_data`, `delete_meeting_recap`, `delete_contact`.
+API-key shape. Calendly now documents a scope per endpoint (table above) for OAuth apps and scoped PATs, but Constellation only stores the token, so `required_scopes` stays empty and a missing scope surfaces as a 403 `Insufficient scope` (`INVALID_TOKEN`). Permissioning lever is capability-level deny. Capabilities to review first: `cancel_event`, `create_event_invitee`, `remove_organization_membership`, `delete_invitee_data`, `delete_scheduled_event_data`, `delete_meeting_recap`, `delete_contact`.
 
 ## Verify method
 

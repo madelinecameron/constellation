@@ -1,13 +1,13 @@
 # n8n Connector — Schema Spec
 
 Target `parameter_schema` for every n8n capability, applying the conventions
-in [`clawband/docs/capability-schema-conventions.md`](../../clawband/docs/capability-schema-conventions.md).
+in [`docs/connectors.md`](../../../docs/connectors.md).
 
 ## References
 
 - Spec: [`../docs/n8n.md`](../docs/n8n.md)
 - Provider docs: <https://docs.n8n.io/api/>
-- Platform SSRF rule: [`_platform-changes.md` §4](../../clawband/specs/connectors/_platform-changes.md)
+- Platform SSRF rule: [`_platform-changes.md` §4](../../constellation/specs/connectors/_platform-changes.md)
 
 ## Design decisions (settled)
 

@@ -4,7 +4,7 @@ import json
 
 import pytest
 
-from clawband_connector.testing import FakeResponse, fake_session, load_fixture
+from constellation_connector.testing import FakeResponse, fake_session, load_fixture
 
 
 class TestLoadFixture:

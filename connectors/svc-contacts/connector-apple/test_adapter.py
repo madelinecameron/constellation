@@ -3,14 +3,14 @@
 import base64
 
 import pytest
-from clawband_connector import (
+from constellation_connector import (
     BAD_REQUEST,
     ExecutionError,
     HTTPClient,
     INVALID_TOKEN,
     NOT_FOUND,
 )
-from clawband_connector.testing import FakeResponse, fake_session
+from constellation_connector.testing import FakeResponse, fake_session
 
 from adapter import (
     AppleContactsAdapter,
@@ -77,7 +77,7 @@ ADDRESSBOOK_PROPFIND_XML = """<?xml version="1.0" encoding="utf-8"?>
 VCARD_3 = (
     "BEGIN:VCARD\r\n"
     "VERSION:3.0\r\n"
-    "UID:c1@clawband\r\n"
+    "UID:c1@constellation\r\n"
     "FN:Alice Roberts\r\n"
     "N:Roberts;Alice;Q;;\r\n"
     "EMAIL;TYPE=HOME:alice@example.com\r\n"
@@ -840,7 +840,7 @@ PHOTO_B64 = base64.b64encode(b"\xff\xd8\xff\xe0fakejpeg" * 10).decode()
 VCARD_WITH_PHOTO = (
     "BEGIN:VCARD\r\n"
     "VERSION:3.0\r\n"
-    "UID:c1@clawband\r\n"
+    "UID:c1@constellation\r\n"
     "FN:Alice Roberts\r\n"
     "N:Roberts;Alice;;;\r\n"
     f"PHOTO;ENCODING=b;TYPE=JPEG:{PHOTO_B64[:40]}\r\n"
@@ -938,7 +938,7 @@ class TestContactPhoto:
         )
         assert result == {
             "url": f"{BOOK_URL}c1.vcf",
-            "uid": "c1@clawband",
+            "uid": "c1@constellation",
             "etag": '"new"',
         }
         put = session.request.call_args_list[1]
@@ -1028,7 +1028,7 @@ GROUP_VCARD = (
     "FN:Family\r\n"
     "N:Family;;;;\r\n"
     "X-ADDRESSBOOKSERVER-KIND:group\r\n"
-    "X-ADDRESSBOOKSERVER-MEMBER:urn:uuid:c1@clawband\r\n"
+    "X-ADDRESSBOOKSERVER-MEMBER:urn:uuid:c1@constellation\r\n"
     "X-ADDRESSBOOKSERVER-MEMBER:urn:uuid:c2\r\n"
     "END:VCARD\r\n"
 )
@@ -1074,7 +1074,7 @@ class TestGroups:
                     "etag": '"etag-1"',
                     "uid": "g1",
                     "name": "Family",
-                    "member_uids": ["c1@clawband", "c2"],
+                    "member_uids": ["c1@constellation", "c2"],
                 }
             ]
         }
@@ -1123,7 +1123,7 @@ class TestGroups:
         )
         assert result["etag"] == '"G"'
         assert result["group"]["name"] == "Family"
-        assert result["group"]["member_uids"] == ["c1@clawband", "c2"]
+        assert result["group"]["member_uids"] == ["c1@constellation", "c2"]
         assert session.request.call_args.args[:2] == ("GET", GROUP_URL)
 
     def test_get_group_rejects_plain_contact(self):
@@ -1143,12 +1143,12 @@ class TestGroups:
             {
                 "addressbook_url": BOOK_URL,
                 "name": "Book Club",
-                "member_uids": ["c1@clawband", "c1@clawband", "c2"],
+                "member_uids": ["c1@constellation", "c1@constellation", "c2"],
             },
             _credentials(),
         )
         assert result["url"] == f"{BOOK_URL}{result['uid']}.vcf"
-        assert result["member_uids"] == ["c1@clawband", "c2"]
+        assert result["member_uids"] == ["c1@constellation", "c2"]
         assert result["etag"] == '"new"'
         assert result["created"] is True
         call = session.request.call_args
@@ -1157,7 +1157,7 @@ class TestGroups:
         body = call.kwargs["data"].decode("utf-8")
         assert "FN:Book Club" in body
         assert "X-ADDRESSBOOKSERVER-KIND:group" in body
-        assert "X-ADDRESSBOOKSERVER-MEMBER:urn:uuid:c1@clawband" in body
+        assert "X-ADDRESSBOOKSERVER-MEMBER:urn:uuid:c1@constellation" in body
         assert body.count("X-ADDRESSBOOKSERVER-MEMBER") == 2
 
     def test_create_group_uid_is_stable_for_retries(self):
@@ -1194,7 +1194,7 @@ class TestGroups:
         )
         assert result["name"] == "Kin; close"
         assert result["etag"] == '"new"'
-        assert result["member_uids"] == ["c1@clawband", "c2"]
+        assert result["member_uids"] == ["c1@constellation", "c2"]
         put = session.request.call_args_list[1]
         assert put.kwargs["headers"]["If-Match"] == '"old"'
         body = put.kwargs["data"].decode("utf-8")
@@ -1213,13 +1213,13 @@ class TestGroups:
             "apple_contacts.modify_group_members",
             {
                 "group_url": GROUP_URL,
-                "add_member_uids": ["c3", "c1@clawband"],
+                "add_member_uids": ["c3", "c1@constellation"],
                 "remove_member_uids": ["c2"],
                 "etag": '"pinned"',
             },
             _credentials(),
         )
-        assert result["member_uids"] == ["c1@clawband", "c3"]
+        assert result["member_uids"] == ["c1@constellation", "c3"]
         put = session.request.call_args_list[1]
         assert put.args[:2] == ("PUT", GROUP_URL)
         assert put.kwargs["headers"]["If-Match"] == '"pinned"'
@@ -1303,7 +1303,7 @@ class TestGroups:
         )
         assert result["created"] is False
         assert result["etag"] == '"G"'
-        assert result["member_uids"] == ["c1@clawband", "c2"]
+        assert result["member_uids"] == ["c1@constellation", "c2"]
         put, get = session.request.call_args_list
         assert put.args[0] == "PUT"
         assert get.args[:2] == ("GET", put.args[1])
@@ -1357,7 +1357,7 @@ class TestGroups:
             },
             _credentials(),
         )
-        assert result["member_uids"] == ["c1@clawband", "c3"]
+        assert result["member_uids"] == ["c1@constellation", "c3"]
         body = session.request.call_args.kwargs["data"].decode("utf-8")
         assert "urn:uuid:c2" not in body
         assert body.count("X-ADDRESSBOOKSERVER-MEMBER:urn:uuid:c3") == 1
@@ -1375,7 +1375,7 @@ class TestGroups:
             },
             _credentials(),
         )
-        assert result["member_uids"] == ["c1@clawband", "c2"]
+        assert result["member_uids"] == ["c1@constellation", "c2"]
         assert result["etag"] == '"old"'
         assert session.request.call_count == 1
 

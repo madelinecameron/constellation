@@ -488,7 +488,7 @@ Start a new running timer in a workspace. Destructive: mutates the user's tracke
 | `start` | Timestamp or paging cursor. | `regex` (date-time) on writes |  |
 | `task_id` | Per-project task. | none |  |
 
-`duration` is fixed to -1 and `created_with` to `clawband-connector`. Neither is exposed.
+`duration` is fixed to -1 and `created_with` to `constellation-connector`. Neither is exposed.
 
 #### `toggl.stop_time_entry` (destructive)
 
@@ -513,7 +513,7 @@ Log a finished time entry with a stop time or duration. Destructive: writes trac
 | `duration` | Seconds tracked. | `max` |  |
 | `task_id` | Per-project task. | none |  |
 
-`created_with` is fixed to `clawband-connector`. Needs `stop` or `duration`; the adapter enforces it.
+`created_with` is fixed to `constellation-connector`. Needs `stop` or `duration`; the adapter enforces it.
 
 #### `toggl.get_time_entry` (read-only)
 

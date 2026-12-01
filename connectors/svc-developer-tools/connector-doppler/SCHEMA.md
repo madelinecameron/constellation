@@ -1,15 +1,15 @@
 # Doppler Connector — Schema & Design Notes
 
-Companion to [`specs/connectors/doppler.md`](../../clawband/specs/connectors/doppler.md).
+Companion to `specs/connectors/doppler.md`.
 Captures resolver bindings, auth shape, scrubbing decisions, and conventions
 the adapter applies on top of the published spec.
 
 ## References
 
-- Spec: [`doppler.md`](../../clawband/specs/connectors/doppler.md)
+- Spec: `doppler.md`
 - Provider docs: <https://docs.doppler.com/reference/api>
-- Scrubbing rules: [`connector-response-scrubbing.md`](../../clawband/specs/connector-response-scrubbing.md)
-- Platform conventions: [`_platform-changes.md`](../../clawband/specs/connectors/_platform-changes.md)
+- Scrubbing rules: `connector-response-scrubbing.md`
+- Platform conventions: `_platform-changes.md`
 
 ## Design decisions (settled)
 

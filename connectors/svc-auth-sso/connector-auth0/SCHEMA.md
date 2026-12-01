@@ -1,11 +1,11 @@
 # Auth0 Connector — Target Schema Spec
 
 Target `parameter_schema` for every Auth0 capability, applying the conventions
-in [`clawband/docs/capability-schema-conventions.md`](../../clawband/docs/capability-schema-conventions.md).
+in [`docs/connectors.md`](../../../docs/connectors.md).
 
 ## References
 
-- Conventions: [`capability-schema-conventions.md`](../../clawband/docs/capability-schema-conventions.md)
+- Conventions: [`capability-schema-conventions.md`](../../../docs/connectors.md)
 - Audit findings: [`../docs/agent-permissioning/auth0.md`](../docs/agent-permissioning/auth0.md)
 - Provider docs: <https://auth0.com/docs/api/management/v2>
 
@@ -13,7 +13,7 @@ in [`clawband/docs/capability-schema-conventions.md`](../../clawband/docs/capabi
 
 1. **OAuth 2.0 Client Credentials grant.** Machine-to-machine (M2M). The
    operator provisions an Auth0 application of type `non_interactive` and
-   authorizes it against the Management API; ClawBand stores `client_id` and
+   authorizes it against the Management API; Constellation stores `client_id` and
    `client_secret`.
 2. **`tenant_domain` is a credential, not a parameter.** It is the keystone
    fence — every API call is scoped to that tenant. Format is the bare

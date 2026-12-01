@@ -11,7 +11,7 @@
 
 ## Summary
 
-Calendly v2 is REST-driven and identifies every resource by a fully-qualified URI (e.g. `https://api.calendly.com/users/AAAA...`) rather than an opaque ID. Authentication is OAuth 2.0 or a Personal Access Token; both flow as a bearer token. Calendly documents a granular scope per endpoint (e.g. `users:read`, `scheduled_events:write`). ClawBand stores a PAT without its scope list, so it declares no `required_scopes` and permissioning falls to the capability layer.
+Calendly v2 is REST-driven and identifies every resource by a fully-qualified URI (e.g. `https://api.calendly.com/users/AAAA...`) rather than an opaque ID. Authentication is OAuth 2.0 or a Personal Access Token; both flow as a bearer token. Calendly documents a granular scope per endpoint (e.g. `users:read`, `scheduled_events:write`). Constellation stores a PAT without its scope list, so it declares no `required_scopes` and permissioning falls to the capability layer.
 
 The permissioning hinges are the **`organization`** and **`user`** URIs. An operator account typically belongs to exactly one current organization (visible via `get_current_user.current_organization`), and the user URI identifies the seat whose event types and scheduled events the agent can see. Most resource URIs (`scheduled_event`, invitee, scheduling link) are runtime — the agent receives them from prior list calls.
 

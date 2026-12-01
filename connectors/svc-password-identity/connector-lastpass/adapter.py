@@ -7,7 +7,7 @@ and a command name. This is an admin-only integration — no vault contents acce
 
 from datetime import datetime, timezone
 
-from clawband_connector import (
+from constellation_connector import (
     ExecutionError,
     HTTPClient,
     UPSTREAM_ERROR,

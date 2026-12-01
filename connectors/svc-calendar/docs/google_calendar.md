@@ -279,7 +279,7 @@ Base URL: `https://www.googleapis.com/calendar/v3`. All payloads are JSON; datet
 - **Description:** Stop a channel opened by any `watch_*` capability.
 - **HTTP:** `POST /channels/stop`
 - **Parameter schema:** `channel_id*`, `resource_id*` (both from the watch response).
-- **Scope:** needs `calendar.readonly`, also for channels opened by `watch_acl` or `watch_settings`. Google accepts any Calendar scope here, but ClawBand checks every scope in `required_scopes`, so a capability cannot declare alternatives. Keep the read-only toggle on if you use those watches.
+- **Scope:** needs `calendar.readonly`, also for channels opened by `watch_acl` or `watch_settings`. Google accepts any Calendar scope here, but Constellation checks every scope in `required_scopes`, so a capability cannot declare alternatives. Keep the read-only toggle on if you use those watches.
 - **Returns:** `{ stopped: true, channel_id }`
 
 ### Push notification channels

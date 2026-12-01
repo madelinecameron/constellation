@@ -29,7 +29,7 @@ Read and edit iCloud contacts via CardDAV (RFC 6352) against `contacts.icloud.co
 No platform setup. Credentials are user-issued. Same flow as the Apple Calendar connector:
 
 1. Sign in at https://appleid.apple.com → **Sign-In and Security** → **App-Specific Passwords** → **Generate Password**.
-2. Label it (e.g. "Clawband") and copy the `xxxx-xxxx-xxxx-xxxx` password.
+2. Label it (e.g. "Constellation") and copy the `xxxx-xxxx-xxxx-xxxx` password.
 3. Paste their Apple ID + the app-specific password into the Connect modal.
 
 Modern iCloud accounts have 2FA on; CardDAV refuses the regular Apple ID password. `APPLE_CARDDAV_HOST` env var can override the upstream host for testing (default `https://contacts.icloud.com`).

@@ -29,7 +29,7 @@ import os
 import re
 from typing import Any, Optional
 
-from clawband_connector import (
+from constellation_connector import (
     BAD_REQUEST,
     ExecutionError,
     HTTPClient,
@@ -37,7 +37,7 @@ from clawband_connector import (
     NOT_FOUND,
     probe_verify,
 )
-from clawband_connector.google import build_oauth_client
+from constellation_connector.google import build_oauth_client
 
 DOCS_BASE = "https://docs.googleapis.com/v1"
 TOKENINFO_URL = "https://oauth2.googleapis.com/tokeninfo"

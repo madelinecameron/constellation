@@ -36,7 +36,7 @@ Notes:
       surfaces as INVALID_TOKEN to force a re-auth.
     - Cost / share fields are decimal strings ("23.45"), not numbers.
     - Multi-currency: Splitwise itself supports many currencies. Per
-      Clawband v1 policy, USD is the only blessed currency but the
+      Constellation v1 policy, USD is the only blessed currency but the
       adapter passes the user's currency_code through unmodified so
       reads of existing non-USD groups still work.
     - Writes and deletes are marked `destructive` in the capability
@@ -47,7 +47,7 @@ Notes:
 
 from typing import Any
 
-from clawband_connector import (
+from constellation_connector import (
     BAD_REQUEST,
     ExecutionError,
     HTTPClient,

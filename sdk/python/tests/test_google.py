@@ -1,5 +1,5 @@
-from clawband_connector import OAuth2Client
-from clawband_connector.google import (
+from constellation_connector import OAuth2Client
+from constellation_connector.google import (
     AUTHORIZE_ENDPOINT,
     SCOPE_DRIVE_READONLY,
     SCOPE_OPENID,

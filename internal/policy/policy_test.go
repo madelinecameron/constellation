@@ -19,7 +19,7 @@ connector:
   svc: svc-email
   name: connector-gmail
   provider: gmail
-  image: ghcr.io/clawband/connector-gmail:v1
+  image: ghcr.io/constellation/connector-gmail:v1
 capabilities:
   - name: gmail.list_messages
     effect: read

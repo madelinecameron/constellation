@@ -8,7 +8,7 @@ the adapter applies on top of the published spec.
 
 - Spec: [`backblaze_b2.md`](../docs/backblaze_b2.md)
 - Provider docs: <https://www.backblaze.com/apidocs/>
-- Scrubbing rules: [`connector-response-scrubbing.md`](../../clawband/specs/connector-response-scrubbing.md)
+- Scrubbing rules: `connector-response-scrubbing.md`
 
 ## Design decisions (settled)
 
@@ -71,7 +71,7 @@ the adapter applies on top of the published spec.
 ## Scrubbed fields
 
 Reviewed every capability for credential-echo risk per
-[`connector-response-scrubbing.md`](../../clawband/specs/connector-response-scrubbing.md):
+`connector-response-scrubbing.md`:
 
 | Capability | Field | Action | Why |
 |---|---|---|---|

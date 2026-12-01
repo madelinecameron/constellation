@@ -37,7 +37,7 @@ Nothing — user-supplied URL + token. Adapter prepends `/api/v1/` to all paths 
 ## Capabilities
 
 n8n API keys can be limited to a set of scopes in **Settings → API**. The
-"Key scope" column names the n8n scope each call needs. ClawBand does not
+"Key scope" column names the n8n scope each call needs. Constellation does not
 see the key's scopes, so `required_scopes` stays empty; a key without the
 scope gets a 403, which surfaces as `INVALID_TOKEN`. Endpoints marked
 "license" need a paid n8n plan and return 403 on Community Edition.

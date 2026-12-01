@@ -3,7 +3,7 @@
 from string import Formatter
 
 import pytest
-from clawband_connector import (
+from constellation_connector import (
     BAD_REQUEST,
     INVALID_TOKEN,
     RATE_LIMITED,
@@ -11,7 +11,7 @@ from clawband_connector import (
     ExecutionError,
     HTTPClient,
 )
-from clawband_connector.testing import FakeResponse, fake_session
+from constellation_connector.testing import FakeResponse, fake_session
 
 from adapter import _ROUTES, ACCEPT_HEADER, API_BASE, HerokuAdapter
 from capabilities import CAPABILITIES

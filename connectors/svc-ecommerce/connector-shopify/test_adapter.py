@@ -4,7 +4,7 @@ from unittest.mock import MagicMock
 
 import pytest
 import requests
-from clawband_connector import (
+from constellation_connector import (
     BAD_REQUEST,
     ExecutionError,
     INVALID_TOKEN,
@@ -12,9 +12,9 @@ from clawband_connector import (
     RATE_LIMITED,
     UPSTREAM_ERROR,
 )
-from clawband_connector.testing import FakeResponse, fake_session
+from constellation_connector.testing import FakeResponse, fake_session
 
-from clawband_connector.servicer import _validate_enum_from_references
+from constellation_connector.servicer import _validate_enum_from_references
 
 from adapter import (
     GQL_ROUTES,
@@ -674,7 +674,7 @@ class TestCapabilityDeclarations:
         ]
         assert unscoped == []
 
-    def test_unscoped_shopify_calls_use_clawband_shop_scopes(self):
+    def test_unscoped_shopify_calls_use_constellation_shop_scopes(self):
         caps = {c["capability_id"]: c for c in CAPABILITIES}
         assert caps["shopify.get_shop"]["required_scopes"] == ["shop_settings"]
         assert caps["shopify.list_webhooks"]["required_scopes"] == ["shop_settings"]

@@ -4,7 +4,7 @@ import pytest
 
 from adapter import GitHubAdapter
 from capabilities import CAPABILITIES
-from clawband_connector import (
+from constellation_connector import (
     BAD_REQUEST,
     INVALID_TOKEN,
     NOT_FOUND,
@@ -12,7 +12,7 @@ from clawband_connector import (
     UPSTREAM_ERROR,
     ExecutionError,
 )
-from clawband_connector.testing import FakeResponse, fake_session
+from constellation_connector.testing import FakeResponse, fake_session
 
 
 CREDS = {"access_token": "ghp_test"}

@@ -1,6 +1,6 @@
 """PagerDuty capability declarations for the REST API v2 and Events API v2."""
 
-from clawband_connector import annotations as _annotations
+from constellation_connector import annotations as _annotations
 
 from annotations import ANNOTATIONS
 

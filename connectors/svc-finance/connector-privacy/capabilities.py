@@ -158,7 +158,7 @@ CAPABILITIES = [
                     "type": "integer",
                     "minimum": 0,
                     "description": "Spend limit in cents (2500 = $25.00). Larger authorizations are declined.",
-                    "x-clawband-presence-sensitive": True,
+                    "x-constellation-presence-sensitive": True,
                 },
                 "spend_limit_duration": {
                     "type": "string",
@@ -207,7 +207,7 @@ CAPABILITIES = [
                     "type": "integer",
                     "minimum": 0,
                     "description": "New spend limit in cents (2500 = $25.00).",
-                    "x-clawband-presence-sensitive": True,
+                    "x-constellation-presence-sensitive": True,
                 },
                 "spend_limit_duration": {
                     "type": "string",
@@ -379,6 +379,6 @@ CAPABILITIES = [
 ]
 
 from annotations import ANNOTATIONS
-from clawband_connector import annotations as _annotations
+from constellation_connector import annotations as _annotations
 
 CAPABILITIES = _annotations.apply(CAPABILITIES, ANNOTATIONS)

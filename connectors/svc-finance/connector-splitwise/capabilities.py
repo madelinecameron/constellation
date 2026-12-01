@@ -5,7 +5,7 @@ access to the user's data. We expose a single virtual scope
 ``splitwise:full`` so the consent / permissioning UX still has a knob.
 """
 
-from clawband_connector import annotations as _annotations
+from constellation_connector import annotations as _annotations
 
 from annotations import ANNOTATIONS
 
@@ -92,7 +92,7 @@ _CURRENCY_PROP = {
     "type": "string",
     "enum": ["USD"],
     "default": "USD",
-    "description": "Currency code — Clawband v1 is USD-only.",
+    "description": "Currency code — Constellation v1 is USD-only.",
 }
 
 
@@ -167,7 +167,7 @@ CAPABILITIES = [
                 "default_currency": {
                     "type": "string",
                     "enum": ["USD"],
-                    "description": "Default currency for new expenses; Clawband v1 is USD-only",
+                    "description": "Default currency for new expenses; Constellation v1 is USD-only",
                 },
             },
             "required": ["user_id"],

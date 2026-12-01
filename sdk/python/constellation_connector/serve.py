@@ -11,7 +11,7 @@ from grpc_health.v1 import health_pb2, health_pb2_grpc
 
 from .servicer import ConnectorServicer
 from .registration import start_registration
-from .generated.clawband.connector.v1 import connector_pb2, connector_pb2_grpc
+from .generated.constellation.connector.v1 import connector_pb2, connector_pb2_grpc
 
 log = logging.getLogger(__name__)
 

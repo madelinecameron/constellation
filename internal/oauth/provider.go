@@ -1,5 +1,5 @@
 // Package oauth runs OAuth 2.0 authorization-code flows and token refreshes
-// against the providers Clawband connectors support.
+// against the providers Constellation connectors support.
 //
 // Client IDs and secrets are never part of the registry. Callers supply them
 // in a Config, from flags or configuration, or register a per-instance app

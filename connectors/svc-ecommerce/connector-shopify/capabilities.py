@@ -124,7 +124,7 @@ def _location_id_prop(description="Shopify location ID from list_locations"):
     return _id_prop(description, "shopify.list_locations", "locations")
 
 
-# Shopify needs no access scope for these calls; ClawBand-side scopes let the
+# Shopify needs no access scope for these calls; Constellation-side scopes let the
 # grant UI offer or withhold them.
 _SHOP_READ = ["shop_settings"]
 _SHOP_WRITE = ["shop_admin"]
@@ -5739,6 +5739,6 @@ def _attach_scope_options(capabilities, options):
 _attach_scope_options(CAPABILITIES, _SCOPE_OPTIONS)
 
 from annotations import ANNOTATIONS
-from clawband_connector import annotations as _annotations
+from constellation_connector import annotations as _annotations
 
 CAPABILITIES = _annotations.apply(CAPABILITIES, ANNOTATIONS)

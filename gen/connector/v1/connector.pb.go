@@ -243,7 +243,7 @@ type CapabilityDeclaration struct {
 	TimeoutOverrideMs   int32                  `protobuf:"varint,6,opt,name=timeout_override_ms,json=timeoutOverrideMs,proto3" json:"timeout_override_ms,omitempty"`
 	RequiredScopes      []string               `protobuf:"bytes,7,rep,name=required_scopes,json=requiredScopes,proto3" json:"required_scopes,omitempty"` // OAuth scopes this capability requires
 	ScopeOptions        []*ScopeOption         `protobuf:"bytes,8,rep,name=scope_options,json=scopeOptions,proto3" json:"scope_options,omitempty"`       // Scope-to-capability mapping for OAuth UI
-	Effect              Effect                 `protobuf:"varint,9,opt,name=effect,proto3,enum=clawband.connector.v1.Effect" json:"effect,omitempty"`
+	Effect              Effect                 `protobuf:"varint,9,opt,name=effect,proto3,enum=constellation.connector.v1.Effect" json:"effect,omitempty"`
 	Unscoped            bool                   `protobuf:"varint,10,opt,name=unscoped,proto3" json:"unscoped,omitempty"` // Touches nothing a sat can be scoped to
 	unknownFields       protoimpl.UnknownFields
 	sizeCache           protoimpl.SizeCache
@@ -783,42 +783,42 @@ var File_connector_v1_connector_proto protoreflect.FileDescriptor
 
 const file_connector_v1_connector_proto_rawDesc = "" +
 	"\n" +
-	"\x1cconnector/v1/connector.proto\x12\x15clawband.connector.v1\"\x18\n" +
-	"\x16GetCapabilitiesRequest\"\xae\x01\n" +
-	"\x17GetCapabilitiesResponse\x12P\n" +
-	"\fcapabilities\x18\x01 \x03(\v2,.clawband.connector.v1.CapabilityDeclarationR\fcapabilities\x12A\n" +
-	"\vscope_roles\x18\x02 \x03(\v2 .clawband.connector.v1.ScopeRoleR\n" +
+	"\x1cconnector/v1/connector.proto\x12\x1aconstellation.connector.v1\"\x18\n" +
+	"\x16GetCapabilitiesRequest\"\xb8\x01\n" +
+	"\x17GetCapabilitiesResponse\x12U\n" +
+	"\fcapabilities\x18\x01 \x03(\v21.constellation.connector.v1.CapabilityDeclarationR\fcapabilities\x12F\n" +
+	"\vscope_roles\x18\x02 \x03(\v2%.constellation.connector.v1.ScopeRoleR\n" +
 	"scopeRoles\"\x82\x01\n" +
 	"\tScopeRole\x12\x12\n" +
 	"\x04name\x18\x01 \x01(\tR\x04name\x12\x14\n" +
 	"\x05label\x18\x02 \x01(\tR\x05label\x12 \n" +
 	"\vdescription\x18\x03 \x01(\tR\vdescription\x12)\n" +
-	"\x10case_insensitive\x18\x04 \x01(\bR\x0fcaseInsensitive\"\xbf\x03\n" +
+	"\x10case_insensitive\x18\x04 \x01(\bR\x0fcaseInsensitive\"\xc9\x03\n" +
 	"\x15CapabilityDeclaration\x12#\n" +
 	"\rcapability_id\x18\x01 \x01(\tR\fcapabilityId\x12\x1a\n" +
 	"\bprovider\x18\x02 \x01(\tR\bprovider\x12 \n" +
 	"\vdescription\x18\x03 \x01(\tR\vdescription\x122\n" +
 	"\x15parameter_schema_json\x18\x04 \x01(\tR\x13parameterSchemaJson\x12.\n" +
 	"\x13timeout_override_ms\x18\x06 \x01(\x05R\x11timeoutOverrideMs\x12'\n" +
-	"\x0frequired_scopes\x18\a \x03(\tR\x0erequiredScopes\x12G\n" +
-	"\rscope_options\x18\b \x03(\v2\".clawband.connector.v1.ScopeOptionR\fscopeOptions\x125\n" +
-	"\x06effect\x18\t \x01(\x0e2\x1d.clawband.connector.v1.EffectR\x06effect\x12\x1a\n" +
+	"\x0frequired_scopes\x18\a \x03(\tR\x0erequiredScopes\x12L\n" +
+	"\rscope_options\x18\b \x03(\v2'.constellation.connector.v1.ScopeOptionR\fscopeOptions\x12:\n" +
+	"\x06effect\x18\t \x01(\x0e2\".constellation.connector.v1.EffectR\x06effect\x12\x1a\n" +
 	"\bunscoped\x18\n" +
 	" \x01(\bR\bunscopedJ\x04\b\x05\x10\x06R\x14redaction_rules_json\"w\n" +
 	"\vScopeOption\x12\x14\n" +
 	"\x05scope\x18\x01 \x01(\tR\x05scope\x12\x14\n" +
 	"\x05label\x18\x02 \x01(\tR\x05label\x12\"\n" +
 	"\fcapabilities\x18\x03 \x03(\tR\fcapabilities\x12\x18\n" +
-	"\adefault\x18\x04 \x01(\bR\adefault\"\xcb\x02\n" +
+	"\adefault\x18\x04 \x01(\bR\adefault\"\xd5\x02\n" +
 	"\x0eExecuteRequest\x12\x1e\n" +
 	"\n" +
 	"capability\x18\x01 \x01(\tR\n" +
 	"capability\x12'\n" +
-	"\x0fparameters_json\x18\x02 \x01(\tR\x0eparametersJson\x127\n" +
-	"\x05token\x18\x03 \x01(\v2!.clawband.connector.v1.OAuthTokenR\x05token\x12\x1d\n" +
+	"\x0fparameters_json\x18\x02 \x01(\tR\x0eparametersJson\x12<\n" +
+	"\x05token\x18\x03 \x01(\v2&.constellation.connector.v1.OAuthTokenR\x05token\x12\x1d\n" +
 	"\n" +
-	"request_id\x18\x04 \x01(\tR\trequestId\x12X\n" +
-	"\vcredentials\x18\x05 \x03(\v26.clawband.connector.v1.ExecuteRequest.CredentialsEntryR\vcredentials\x1a>\n" +
+	"request_id\x18\x04 \x01(\tR\trequestId\x12]\n" +
+	"\vcredentials\x18\x05 \x03(\v2;.constellation.connector.v1.ExecuteRequest.CredentialsEntryR\vcredentials\x1a>\n" +
 	"\x10CredentialsEntry\x12\x10\n" +
 	"\x03key\x18\x01 \x01(\tR\x03key\x12\x14\n" +
 	"\x05value\x18\x02 \x01(\tR\x05value:\x028\x01\"N\n" +
@@ -826,17 +826,17 @@ const file_connector_v1_connector_proto_rawDesc = "" +
 	"OAuthToken\x12!\n" +
 	"\faccess_token\x18\x01 \x01(\tR\vaccessToken\x12\x1d\n" +
 	"\n" +
-	"token_type\x18\x02 \x01(\tR\ttokenType\"m\n" +
+	"token_type\x18\x02 \x01(\tR\ttokenType\"r\n" +
 	"\x0fExecuteResponse\x12\x1f\n" +
 	"\vresult_json\x18\x01 \x01(\tR\n" +
-	"resultJson\x129\n" +
-	"\x05error\x18\x02 \x01(\v2#.clawband.connector.v1.ExecuteErrorR\x05error\"Z\n" +
+	"resultJson\x12>\n" +
+	"\x05error\x18\x02 \x01(\v2(.constellation.connector.v1.ExecuteErrorR\x05error\"Z\n" +
 	"\fExecuteError\x12\x12\n" +
 	"\x04code\x18\x01 \x01(\tR\x04code\x12\x18\n" +
 	"\amessage\x18\x02 \x01(\tR\amessage\x12\x1c\n" +
-	"\tretryable\x18\x03 \x01(\bR\tretryable\"\xc9\x01\n" +
-	"\rVerifyRequest\x12W\n" +
-	"\vcredentials\x18\x01 \x03(\v25.clawband.connector.v1.VerifyRequest.CredentialsEntryR\vcredentials\x12\x1f\n" +
+	"\tretryable\x18\x03 \x01(\bR\tretryable\"\xce\x01\n" +
+	"\rVerifyRequest\x12\\\n" +
+	"\vcredentials\x18\x01 \x03(\v2:.constellation.connector.v1.VerifyRequest.CredentialsEntryR\vcredentials\x12\x1f\n" +
 	"\vprovider_id\x18\x02 \x01(\tR\n" +
 	"providerId\x1a>\n" +
 	"\x10CredentialsEntry\x12\x10\n" +
@@ -852,11 +852,11 @@ const file_connector_v1_connector_proto_rawDesc = "" +
 	"\x12EFFECT_UNSPECIFIED\x10\x00\x12\x0f\n" +
 	"\vEFFECT_READ\x10\x01\x12\x10\n" +
 	"\fEFFECT_WRITE\x10\x02\x12\x16\n" +
-	"\x12EFFECT_DESTRUCTIVE\x10\x032\xb5\x02\n" +
-	"\x10ConnectorService\x12p\n" +
-	"\x0fGetCapabilities\x12-.clawband.connector.v1.GetCapabilitiesRequest\x1a..clawband.connector.v1.GetCapabilitiesResponse\x12X\n" +
-	"\aExecute\x12%.clawband.connector.v1.ExecuteRequest\x1a&.clawband.connector.v1.ExecuteResponse\x12U\n" +
-	"\x06Verify\x12$.clawband.connector.v1.VerifyRequest\x1a%.clawband.connector.v1.VerifyResponseBGZEgithub.com/madelinecameron/constellation/gen/connector/v1;connectorv1b\x06proto3"
+	"\x12EFFECT_DESTRUCTIVE\x10\x032\xd3\x02\n" +
+	"\x10ConnectorService\x12z\n" +
+	"\x0fGetCapabilities\x122.constellation.connector.v1.GetCapabilitiesRequest\x1a3.constellation.connector.v1.GetCapabilitiesResponse\x12b\n" +
+	"\aExecute\x12*.constellation.connector.v1.ExecuteRequest\x1a+.constellation.connector.v1.ExecuteResponse\x12_\n" +
+	"\x06Verify\x12).constellation.connector.v1.VerifyRequest\x1a*.constellation.connector.v1.VerifyResponseBGZEgithub.com/madelinecameron/constellation/gen/connector/v1;connectorv1b\x06proto3"
 
 var (
 	file_connector_v1_connector_proto_rawDescOnce sync.Once
@@ -873,36 +873,36 @@ func file_connector_v1_connector_proto_rawDescGZIP() []byte {
 var file_connector_v1_connector_proto_enumTypes = make([]protoimpl.EnumInfo, 1)
 var file_connector_v1_connector_proto_msgTypes = make([]protoimpl.MessageInfo, 13)
 var file_connector_v1_connector_proto_goTypes = []any{
-	(Effect)(0),                     // 0: clawband.connector.v1.Effect
-	(*GetCapabilitiesRequest)(nil),  // 1: clawband.connector.v1.GetCapabilitiesRequest
-	(*GetCapabilitiesResponse)(nil), // 2: clawband.connector.v1.GetCapabilitiesResponse
-	(*ScopeRole)(nil),               // 3: clawband.connector.v1.ScopeRole
-	(*CapabilityDeclaration)(nil),   // 4: clawband.connector.v1.CapabilityDeclaration
-	(*ScopeOption)(nil),             // 5: clawband.connector.v1.ScopeOption
-	(*ExecuteRequest)(nil),          // 6: clawband.connector.v1.ExecuteRequest
-	(*OAuthToken)(nil),              // 7: clawband.connector.v1.OAuthToken
-	(*ExecuteResponse)(nil),         // 8: clawband.connector.v1.ExecuteResponse
-	(*ExecuteError)(nil),            // 9: clawband.connector.v1.ExecuteError
-	(*VerifyRequest)(nil),           // 10: clawband.connector.v1.VerifyRequest
-	(*VerifyResponse)(nil),          // 11: clawband.connector.v1.VerifyResponse
-	nil,                             // 12: clawband.connector.v1.ExecuteRequest.CredentialsEntry
-	nil,                             // 13: clawband.connector.v1.VerifyRequest.CredentialsEntry
+	(Effect)(0),                     // 0: constellation.connector.v1.Effect
+	(*GetCapabilitiesRequest)(nil),  // 1: constellation.connector.v1.GetCapabilitiesRequest
+	(*GetCapabilitiesResponse)(nil), // 2: constellation.connector.v1.GetCapabilitiesResponse
+	(*ScopeRole)(nil),               // 3: constellation.connector.v1.ScopeRole
+	(*CapabilityDeclaration)(nil),   // 4: constellation.connector.v1.CapabilityDeclaration
+	(*ScopeOption)(nil),             // 5: constellation.connector.v1.ScopeOption
+	(*ExecuteRequest)(nil),          // 6: constellation.connector.v1.ExecuteRequest
+	(*OAuthToken)(nil),              // 7: constellation.connector.v1.OAuthToken
+	(*ExecuteResponse)(nil),         // 8: constellation.connector.v1.ExecuteResponse
+	(*ExecuteError)(nil),            // 9: constellation.connector.v1.ExecuteError
+	(*VerifyRequest)(nil),           // 10: constellation.connector.v1.VerifyRequest
+	(*VerifyResponse)(nil),          // 11: constellation.connector.v1.VerifyResponse
+	nil,                             // 12: constellation.connector.v1.ExecuteRequest.CredentialsEntry
+	nil,                             // 13: constellation.connector.v1.VerifyRequest.CredentialsEntry
 }
 var file_connector_v1_connector_proto_depIdxs = []int32{
-	4,  // 0: clawband.connector.v1.GetCapabilitiesResponse.capabilities:type_name -> clawband.connector.v1.CapabilityDeclaration
-	3,  // 1: clawband.connector.v1.GetCapabilitiesResponse.scope_roles:type_name -> clawband.connector.v1.ScopeRole
-	5,  // 2: clawband.connector.v1.CapabilityDeclaration.scope_options:type_name -> clawband.connector.v1.ScopeOption
-	0,  // 3: clawband.connector.v1.CapabilityDeclaration.effect:type_name -> clawband.connector.v1.Effect
-	7,  // 4: clawband.connector.v1.ExecuteRequest.token:type_name -> clawband.connector.v1.OAuthToken
-	12, // 5: clawband.connector.v1.ExecuteRequest.credentials:type_name -> clawband.connector.v1.ExecuteRequest.CredentialsEntry
-	9,  // 6: clawband.connector.v1.ExecuteResponse.error:type_name -> clawband.connector.v1.ExecuteError
-	13, // 7: clawband.connector.v1.VerifyRequest.credentials:type_name -> clawband.connector.v1.VerifyRequest.CredentialsEntry
-	1,  // 8: clawband.connector.v1.ConnectorService.GetCapabilities:input_type -> clawband.connector.v1.GetCapabilitiesRequest
-	6,  // 9: clawband.connector.v1.ConnectorService.Execute:input_type -> clawband.connector.v1.ExecuteRequest
-	10, // 10: clawband.connector.v1.ConnectorService.Verify:input_type -> clawband.connector.v1.VerifyRequest
-	2,  // 11: clawband.connector.v1.ConnectorService.GetCapabilities:output_type -> clawband.connector.v1.GetCapabilitiesResponse
-	8,  // 12: clawband.connector.v1.ConnectorService.Execute:output_type -> clawband.connector.v1.ExecuteResponse
-	11, // 13: clawband.connector.v1.ConnectorService.Verify:output_type -> clawband.connector.v1.VerifyResponse
+	4,  // 0: constellation.connector.v1.GetCapabilitiesResponse.capabilities:type_name -> constellation.connector.v1.CapabilityDeclaration
+	3,  // 1: constellation.connector.v1.GetCapabilitiesResponse.scope_roles:type_name -> constellation.connector.v1.ScopeRole
+	5,  // 2: constellation.connector.v1.CapabilityDeclaration.scope_options:type_name -> constellation.connector.v1.ScopeOption
+	0,  // 3: constellation.connector.v1.CapabilityDeclaration.effect:type_name -> constellation.connector.v1.Effect
+	7,  // 4: constellation.connector.v1.ExecuteRequest.token:type_name -> constellation.connector.v1.OAuthToken
+	12, // 5: constellation.connector.v1.ExecuteRequest.credentials:type_name -> constellation.connector.v1.ExecuteRequest.CredentialsEntry
+	9,  // 6: constellation.connector.v1.ExecuteResponse.error:type_name -> constellation.connector.v1.ExecuteError
+	13, // 7: constellation.connector.v1.VerifyRequest.credentials:type_name -> constellation.connector.v1.VerifyRequest.CredentialsEntry
+	1,  // 8: constellation.connector.v1.ConnectorService.GetCapabilities:input_type -> constellation.connector.v1.GetCapabilitiesRequest
+	6,  // 9: constellation.connector.v1.ConnectorService.Execute:input_type -> constellation.connector.v1.ExecuteRequest
+	10, // 10: constellation.connector.v1.ConnectorService.Verify:input_type -> constellation.connector.v1.VerifyRequest
+	2,  // 11: constellation.connector.v1.ConnectorService.GetCapabilities:output_type -> constellation.connector.v1.GetCapabilitiesResponse
+	8,  // 12: constellation.connector.v1.ConnectorService.Execute:output_type -> constellation.connector.v1.ExecuteResponse
+	11, // 13: constellation.connector.v1.ConnectorService.Verify:output_type -> constellation.connector.v1.VerifyResponse
 	11, // [11:14] is the sub-list for method output_type
 	8,  // [8:11] is the sub-list for method input_type
 	8,  // [8:8] is the sub-list for extension type_name

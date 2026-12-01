@@ -4,7 +4,7 @@ import base64
 import re
 import uuid
 
-from clawband_connector import (
+from constellation_connector import (
     BAD_REQUEST,
     ExecutionError,
     HTTPClient,

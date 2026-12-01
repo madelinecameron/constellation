@@ -18,7 +18,7 @@ connector:
   svc: svc-email
   name: connector-gmail
   provider: gmail
-  image: ghcr.io/clawband/connector-gmail:v1
+  image: ghcr.io/constellation/connector-gmail:v1
 capabilities:
   - name: gmail.list_messages
     effect: read
@@ -88,7 +88,7 @@ func TestValidate(t *testing.T) {
 		{"dashed provider", func(m *Manifest) { m.Connector.Provider = "one-password" }, "connector.provider"},
 		{"missing image", func(m *Manifest) { m.Connector.Image = "" }, "connector.image"},
 		{"image that is a flag", func(m *Manifest) { m.Connector.Image = "--privileged" }, "connector.image"},
-		{"uppercase image", func(m *Manifest) { m.Connector.Image = "ghcr.io/Clawband/x:1" }, "connector.image"},
+		{"uppercase image", func(m *Manifest) { m.Connector.Image = "ghcr.io/Constellation/x:1" }, "connector.image"},
 		{"image with bad digest", func(m *Manifest) { m.Connector.Image = "ghcr.io/x/y@sha256:abc" }, "connector.image"},
 		{"no capabilities", func(m *Manifest) { m.Capabilities = nil }, "capabilities"},
 		{"bad capability name", func(m *Manifest) { m.Capabilities[0].Name = "list_messages" }, "capabilities[0].name"},
@@ -173,7 +173,7 @@ func TestManifestSHA256IgnoresFormatting(t *testing.T) {
 }
 
 func TestCanonicalJSON(t *testing.T) {
-	// parameter_schema_json of gmail.modify_labels in Clawband's catalog,
+	// parameter_schema_json of gmail.modify_labels in Constellation's catalog,
 	// which is already canonical.
 	catalog := `{"properties":{"add_labels":{"items":{"type":"string","x-enum-from":"gmail.list_labels","x-enum-label-path":"$.labels[*].name","x-enum-value-path":"$.labels[*].id"},"type":"array"},"message_id":{"type":"string"},"remove_labels":{"items":{"type":"string","x-enum-from":"gmail.list_labels","x-enum-label-path":"$.labels[*].name","x-enum-value-path":"$.labels[*].id"},"type":"array"}},"required":["message_id"],"type":"object"}`
 	properties := catalog[len(`{"properties":`):strings.LastIndex(catalog, `,"required"`)]

@@ -71,14 +71,14 @@ from urllib.parse import quote
 from email.message import EmailMessage
 from typing import Any, Optional
 
-from clawband_connector import (
+from constellation_connector import (
     BAD_REQUEST,
     ExecutionError,
     HTTPClient,
     probe_verify,
     scrub,
 )
-from clawband_connector.google import build_oauth_client
+from constellation_connector.google import build_oauth_client
 
 GMAIL_BASE = "https://gmail.googleapis.com/gmail/v1"
 

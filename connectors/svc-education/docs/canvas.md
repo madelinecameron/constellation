@@ -30,7 +30,7 @@ No platform setup required. Each user:
 
 1. Sign in to your institution's Canvas.
 2. Account → Settings → Approved Integrations → **+ New Access Token**.
-3. Give it a label (e.g. "Clawband"). Copy the token immediately — Canvas shows it once.
+3. Give it a label (e.g. "Constellation"). Copy the token immediately — Canvas shows it once.
 4. Paste the token plus the Canvas hostname (`canvas.school.edu`, no scheme, no path) into the Connect modal.
 
 The adapter sends `Authorization: Bearer <token>` and `Accept: application/json+canvas-string-ids` (avoids the float-precision issue on the default integer IDs). Base URL is `https://{canvas_domain}/api/v1`.

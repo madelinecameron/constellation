@@ -69,7 +69,7 @@ Only `list_computers`, `list_printers`, `get_printer`, `list_print_jobs`, `get_p
 
 ### `printnode.create_print_job`
 - **HTTP:** `POST /printjobs`
-- **Schema:** `{printer_id*, title*, content_type*: enum[pdf_uri, pdf_base64, raw_uri, raw_base64], content*, source default 'clawband', qty, expire_after (seconds), options, idempotency_key, content_authentication: {type: enum[BasicAuth, DigestAuth], user, password}}`
+- **Schema:** `{printer_id*, title*, content_type*: enum[pdf_uri, pdf_base64, raw_uri, raw_base64], content*, source default 'constellation', qty, expire_after (seconds), options, idempotency_key, content_authentication: {type: enum[BasicAuth, DigestAuth], user, password}}`
 - **Idempotency:** every call sends `X-Idempotency-Key`. The caller's `idempotency_key` is used when given, otherwise a UUID is generated so HTTP retries cannot print twice. PrintNode answers a reused key (within 24 hours) with 409. That also happens when `HTTPClient` retries after a 5xx or timeout and the first attempt was in fact accepted. The adapter returns a 409 as success with `already_submitted: true` and `job_id: null`: the job is already queued, so do not resubmit it; find it with `list_print_jobs`. The key used is returned as `idempotency_key`.
 - **`content_authentication`** is sent as the job's `authentication` object and dropped from the echoed `request`.
 - **Note:** Every job is metered and billed against the account. `content_type` selects PDF vs printer-raw language; `_uri` fetches the body, `_base64` carries it inline.

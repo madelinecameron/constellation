@@ -15,7 +15,7 @@ from typing import Optional
 from urllib.parse import quote
 
 import requests
-from clawband_connector import (
+from constellation_connector import (
     BAD_REQUEST,
     ExecutionError,
     HTTPClient,

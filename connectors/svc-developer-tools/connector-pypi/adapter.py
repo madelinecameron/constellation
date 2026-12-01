@@ -41,7 +41,7 @@ from urllib.parse import quote, urljoin, urlsplit, urlunsplit
 import requests
 from requests.adapters import HTTPAdapter
 
-from clawband_connector import (
+from constellation_connector import (
     BAD_REQUEST,
     INVALID_TOKEN,
     NO_VERIFY_METHOD,

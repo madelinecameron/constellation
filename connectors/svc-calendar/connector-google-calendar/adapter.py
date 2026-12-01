@@ -56,14 +56,14 @@ from typing import Any, Optional
 from urllib.parse import quote
 
 
-from clawband_connector import (
+from constellation_connector import (
     BAD_REQUEST,
     ExecutionError,
     HTTPClient,
     probe_verify,
     scrub,
 )
-from clawband_connector.google import build_oauth_client
+from constellation_connector.google import build_oauth_client
 
 API_BASE = "https://www.googleapis.com/calendar/v3"
 

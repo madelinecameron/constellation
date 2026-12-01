@@ -27,7 +27,7 @@ from functools import partial
 from typing import Any
 from urllib.parse import quote, urlparse
 
-from clawband_connector import (
+from constellation_connector import (
     BAD_REQUEST,
     ExecutionError,
     HTTPClient,

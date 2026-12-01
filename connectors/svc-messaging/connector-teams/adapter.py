@@ -91,12 +91,12 @@ import uuid
 from urllib.parse import parse_qs, parse_qsl, quote, urlparse
 from typing import Any, Optional
 
-from clawband_connector import (
+from constellation_connector import (
     BAD_REQUEST,
     ExecutionError,
     probe_verify,
 )
-from clawband_connector.microsoft_graph import (
+from constellation_connector.microsoft_graph import (
     GRAPH_BASE,
     TENANT_COMMON,
     graph_client_from_credentials,

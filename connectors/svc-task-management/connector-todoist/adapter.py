@@ -7,7 +7,7 @@ from typing import Optional
 from urllib.parse import quote
 from uuid import uuid4
 
-from clawband_connector import (
+from constellation_connector import (
     BAD_REQUEST,
     INVALID_TOKEN,
     NOT_FOUND,

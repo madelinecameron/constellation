@@ -25,7 +25,7 @@ import re
 from typing import Any, Optional
 from urllib.parse import quote
 
-from clawband_connector import (
+from constellation_connector import (
     BAD_REQUEST,
     ExecutionError,
     HTTPClient,

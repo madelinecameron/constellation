@@ -1,7 +1,7 @@
 import threading
 import logging
 import grpc
-from .generated.clawband.discovery.v1 import discovery_pb2, discovery_pb2_grpc
+from .generated.constellation.discovery.v1 import discovery_pb2, discovery_pb2_grpc
 
 log = logging.getLogger(__name__)
 

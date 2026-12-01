@@ -4,7 +4,7 @@ import pytest
 from unittest.mock import patch
 
 from adapter import PostmanAdapter
-from clawband_connector import (
+from constellation_connector import (
     BAD_REQUEST,
     ExecutionError,
     INVALID_TOKEN,

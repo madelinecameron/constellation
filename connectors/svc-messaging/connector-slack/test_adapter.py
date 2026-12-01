@@ -5,7 +5,7 @@ import json
 
 import pytest
 import requests
-from clawband_connector import (
+from constellation_connector import (
     BAD_REQUEST,
     INVALID_TOKEN,
     NETWORK_ERROR,
@@ -14,7 +14,7 @@ from clawband_connector import (
     UPSTREAM_ERROR,
     ExecutionError,
 )
-from clawband_connector.testing import FakeResponse, fake_session
+from constellation_connector.testing import FakeResponse, fake_session
 
 from adapter import API_BASE, SlackAdapter
 from capabilities import CAPABILITIES
@@ -271,7 +271,7 @@ class TestGetMe:
                 _ok(
                     url="https://acme.slack.com/",
                     team="Acme",
-                    user="clawband",
+                    user="constellation",
                     team_id="T123",
                     user_id="U123",
                     bot_id="B123",
@@ -287,7 +287,7 @@ class TestGetMe:
             "team": "Acme",
             "url": "https://acme.slack.com/",
             "user_id": "U123",
-            "user": "clawband",
+            "user": "constellation",
             "bot_id": "B123",
             "is_enterprise_install": False,
         }

@@ -3,7 +3,7 @@
 import pytest
 from unittest.mock import patch
 from adapter import OpsGenieAdapter
-from clawband_connector import (
+from constellation_connector import (
     ExecutionError,
     INVALID_TOKEN,
     RATE_LIMITED,

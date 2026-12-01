@@ -1,0 +1,114 @@
+syntax = "proto3";
+package constellation.discovery.v1;
+option go_package = "github.com/madelinecameron/constellation/gen/discovery/v1;discoveryv1";
+
+service DiscoveryService {
+  // Register a service instance. Returns a lease for heartbeating.
+  rpc Register(RegisterRequest) returns (RegisterResponse);
+
+  // Renew a lease. Must be called before TTL expires.
+  rpc Heartbeat(HeartbeatRequest) returns (HeartbeatResponse);
+
+  // Gracefully remove a service instance.
+  rpc Deregister(DeregisterRequest) returns (DeregisterResponse);
+
+  // Query registered services with optional filters.
+  rpc ListServices(ListServicesRequest) returns (ListServicesResponse);
+
+  // Get a specific service instance by ID.
+  rpc GetService(GetServiceRequest) returns (GetServiceResponse);
+
+  // Stream real-time changes (new registrations, status changes, removals).
+  rpc Watch(WatchRequest) returns (stream WatchResponse);
+}
+
+// --- Registration ---
+
+message RegisterRequest {
+  string name = 1;                    // Service name
+  string address = 2;                 // host:port
+  map<string, string> tags = 3;       // Metadata key-value pairs
+  int32 ttl_seconds = 4;             // Requested lease TTL (server may override minimum)
+}
+
+message RegisterResponse {
+  string id = 1;                      // Assigned instance ID
+  string lease_id = 2;               // Opaque token for heartbeat/deregister
+  int32 ttl_seconds = 3;             // Actual TTL granted
+}
+
+// --- Heartbeat ---
+
+message HeartbeatRequest {
+  string lease_id = 1;
+}
+
+message HeartbeatResponse {
+  bool renewed = 1;
+  int32 ttl_seconds = 2;             // TTL for next interval
+}
+
+// --- Deregister ---
+
+message DeregisterRequest {
+  string lease_id = 1;
+}
+
+message DeregisterResponse {}
+
+// --- Query ---
+
+message ListServicesRequest {
+  // Filter by name (exact match). Empty = all.
+  string name = 1;
+
+  // Filter by tag key-value pairs. All must match (AND).
+  map<string, string> tags = 2;
+
+  // Filter by status. Empty = all statuses.
+  repeated string status = 3;
+}
+
+message ListServicesResponse {
+  repeated ServiceInfo services = 1;
+}
+
+message GetServiceRequest {
+  string id = 1;
+}
+
+message GetServiceResponse {
+  ServiceInfo service = 1;
+}
+
+message ServiceInfo {
+  string id = 1;
+  string name = 2;
+  string address = 3;
+  map<string, string> tags = 4;
+  string status = 5;                  // HEALTHY, UNHEALTHY, OFFLINE
+  string source = 6;                  // SELF_REGISTERED, MDNS
+  string last_seen = 7;              // RFC3339
+  string created_at = 8;             // RFC3339
+}
+
+// --- Watch ---
+
+message WatchRequest {
+  // Optional filters (same semantics as ListServicesRequest)
+  string name = 1;
+  map<string, string> tags = 2;
+}
+
+message WatchResponse {
+  EventType type = 1;
+  ServiceInfo service = 2;
+}
+
+enum EventType {
+  EVENT_TYPE_UNSPECIFIED = 0;
+  EVENT_TYPE_REGISTERED = 1;
+  EVENT_TYPE_UPDATED = 2;             // Tags or address changed
+  EVENT_TYPE_STATUS_CHANGED = 3;      // HEALTHY -> UNHEALTHY, etc.
+  EVENT_TYPE_DEREGISTERED = 4;
+}

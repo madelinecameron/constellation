@@ -13,14 +13,14 @@ import json
 from urllib.parse import parse_qs, urlparse
 
 import pytest
-from clawband_connector import (
+from constellation_connector import (
     BAD_REQUEST,
     ExecutionError,
     INVALID_TOKEN,
     NOT_FOUND,
     RATE_LIMITED,
 )
-from clawband_connector.testing import FakeResponse, fake_session
+from constellation_connector.testing import FakeResponse, fake_session
 
 from adapter import API_BASE, API_V2_BASE, DELIVERY_BASE, CloudinaryAdapter
 
@@ -2110,7 +2110,7 @@ def test_capabilities_module_loads():
 
 def test_every_capability_has_a_handler_and_valid_enum_refs():
     from capabilities import CAPABILITIES
-    from clawband_connector.servicer import _validate_enum_from_references
+    from constellation_connector.servicer import _validate_enum_from_references
 
     _validate_enum_from_references(CAPABILITIES)
     adapter = _adapter(fake_session([]))

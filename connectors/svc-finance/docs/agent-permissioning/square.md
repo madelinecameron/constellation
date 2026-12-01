@@ -1,6 +1,6 @@
 # Square — Agent Permissioning
 
-Notes for grant authors and policy authors integrating Square with ClawBand.
+Notes for grant authors and policy authors integrating Square with Constellation.
 
 ## Surface
 

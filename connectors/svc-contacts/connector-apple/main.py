@@ -1,6 +1,6 @@
 """Apple Contacts (iCloud CardDAV) connector entry point."""
 
-from clawband_connector import serve
+from constellation_connector import serve
 
 from adapter import AppleContactsAdapter
 from annotations import SCOPE_ROLES
