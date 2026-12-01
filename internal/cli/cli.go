@@ -68,6 +68,7 @@ type command struct {
 
 func commands() []command {
 	return []command{
+		{"connectors", "list the connectors a sat can be created on", (*App).connectors},
 		{"init", "create a sat on a connector by picking its capabilities", (*App).initSat},
 		{"edit", "change a sat's capabilities, pins, credentials or egress", (*App).edit},
 		{"auth", "obtain, verify and save a sat's credentials", (*App).auth},
@@ -128,10 +129,10 @@ func (a *App) usage() {
 	a.logln()
 	a.logln("Commands:")
 	for _, c := range commands() {
-		a.logf("  %-8s %s\n", c.name, c.summary)
+		a.logf("  %-11s %s\n", c.name, c.summary)
 	}
 	a.logln()
-	a.logln("Run 'sat <command> -h' for a command's flags.")
+	a.logln("Run 'sat <command> --help' for a command's flags.")
 }
 
 func (a *App) printf(format string, args ...any) { _, _ = fmt.Fprintf(a.Stdout, format, args...) }
@@ -146,10 +147,28 @@ func (a *App) flagSet(name, usage string) *flag.FlagSet {
 	fs := flag.NewFlagSet("sat "+name, flag.ContinueOnError)
 	fs.SetOutput(a.Stderr)
 	fs.Usage = func() {
-		a.logf("Usage: sat %s %s\n\nFlags:\n", name, usage)
-		fs.PrintDefaults()
+		a.logf("Usage: sat %s %s\n", name, usage)
+		printFlags(fs)
 	}
 	return fs
+}
+
+// printFlags lists fs's flags with two dashes, the way sat's usage and docs
+// spell them.
+func printFlags(fs *flag.FlagSet) {
+	first := true
+	fs.VisitAll(func(f *flag.Flag) {
+		if first {
+			_, _ = fmt.Fprint(fs.Output(), "\nFlags:\n")
+			first = false
+		}
+		arg, usage := flag.UnquoteUsage(f)
+		line := "  --" + f.Name
+		if arg != "" {
+			line += " " + arg
+		}
+		_, _ = fmt.Fprintf(fs.Output(), "%s\n        %s\n", line, usage)
+	})
 }
 
 // parse parses flags that may appear before, between or after positional

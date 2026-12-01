@@ -23,10 +23,20 @@ one above the current directory. Images are built only when missing:
 
 Exit codes: 0 success, 2 any error.
 
-## `sat init <connector> [--name <name>] [--advanced] [--rebuild]`
+## `sat connectors [<search>]`
+
+List the connectors a sat can be created on, with their category. With a
+search term, list only those whose name or category contains it, ignoring
+case: `sat connectors calendar`.
+
+## `sat init [<connector>] [--name <name>] [--advanced] [--rebuild]`
 
 Create a sat on a connector, named with or without its `connector-` prefix
-(`github` or `connector-github`). The sat is named after the connector
+(`github` or `connector-github`). Without a connector, `sat init` asks which
+one, with a list you can filter by typing. A name that matches no connector
+fails and suggests the connectors whose names contain it. Two connectors share
+the name `apple`; name them with their category: `calendar/apple` or
+`contacts/apple`. The sat is named after the connector
 unless `--name` is given; `sat init` fails if a sat of that name exists.
 
 It builds the images if they are missing, asks for the sat's access level

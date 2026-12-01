@@ -125,7 +125,8 @@ moves them back. See
 
 | Command | What it does |
 | --- | --- |
-| `sat init <connector>` | Create a sat on a connector |
+| `sat connectors [search]` | List the connectors, or those matching a search |
+| `sat init [connector]` | Create a sat on a connector, asking which if none given |
 | `sat edit <name>` | Change a sat |
 | `sat auth <name>` | Get, check and save a sat's credentials |
 | `sat up [name...]` | Start every sat, or the named ones |
@@ -137,7 +138,7 @@ moves them back. See
 | `sat rm <name>` | Delete a sat's credentials, then stop and delete the sat |
 | `sat version` | Print the version |
 
-Run `sat <command> -h` for flags.
+Run `sat <command> --help` for flags.
 
 ## More docs
 

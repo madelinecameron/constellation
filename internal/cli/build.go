@@ -1,6 +1,7 @@
 package cli
 
 import (
+	"cmp"
 	"context"
 	"fmt"
 	"os"
@@ -90,20 +91,45 @@ func listConnectors(repo string) ([]connectorRef, error) {
 		dir := filepath.Dir(m)
 		refs = append(refs, connectorRef{Svc: filepath.Base(filepath.Dir(dir)), Name: filepath.Base(dir)})
 	}
-	slices.SortFunc(refs, func(a, b connectorRef) int { return strings.Compare(a.Name, b.Name) })
+	slices.SortFunc(refs, func(a, b connectorRef) int {
+		return cmp.Or(strings.Compare(a.Name, b.Name), strings.Compare(a.Svc, b.Svc))
+	})
 	return refs, nil
 }
 
 // findConnector resolves a connector name, with or without its
-// "connector-" prefix.
+// "connector-" prefix, and optionally preceded by its category, as in
+// calendar/apple. A name that several categories share needs the category.
 func findConnector(refs []connectorRef, name string) (connectorRef, error) {
-	want := "connector-" + strings.TrimPrefix(name, "connector-")
+	category, short, qualified := strings.Cut(name, "/")
+	if !qualified {
+		short, category = category, ""
+	}
+	want := "connector-" + strings.TrimPrefix(short, "connector-")
+	var found []connectorRef
 	for _, r := range refs {
-		if r.Name == want {
-			return r, nil
+		if r.Name == want && (category == "" || r.category() == strings.TrimPrefix(category, "svc-")) {
+			found = append(found, r)
 		}
 	}
-	return connectorRef{}, fmt.Errorf("no connector named %s under connectors/", want)
+	switch {
+	case len(found) == 1:
+		return found[0], nil
+	case len(found) > 1:
+		names := make([]string, len(found))
+		for i, r := range found {
+			names[i] = r.qualifiedName()
+		}
+		return connectorRef{}, fmt.Errorf("%s is in more than one category; name one of %s", short, strings.Join(names, ", "))
+	}
+	if similar := matchConnectors(refs, strings.TrimPrefix(short, "connector-")); len(similar) > 0 {
+		names := make([]string, len(similar))
+		for i, r := range similar {
+			names[i] = r.displayName(refs)
+		}
+		return connectorRef{}, fmt.Errorf("no connector named %s; did you mean %s?", name, strings.Join(names, ", "))
+	}
+	return connectorRef{}, fmt.Errorf("no connector named %s; run sat connectors to list them", name)
 }
 
 // baseImage is the runtime and Python SDK every connector image builds on.
