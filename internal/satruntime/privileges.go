@@ -12,12 +12,14 @@ import (
 	"unsafe"
 
 	"golang.org/x/sys/unix"
+
+	"github.com/madelinecameron/constellation/internal/credentials"
 )
 
 // Users a runtime started as root runs itself and the connector as. Each
 // user's group has the same ID.
 const (
-	RuntimeUID   = 10001
+	RuntimeUID   = credentials.RuntimeUID
 	ConnectorUID = 10002
 )
 

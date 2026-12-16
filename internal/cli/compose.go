@@ -12,7 +12,6 @@ import (
 	"github.com/madelinecameron/constellation/internal/credentials"
 	"github.com/madelinecameron/constellation/internal/home"
 	"github.com/madelinecameron/constellation/internal/manifest"
-	"github.com/madelinecameron/constellation/internal/satruntime"
 )
 
 // satUser is the user sat containers start as. The runtime needs root only
@@ -153,7 +152,7 @@ func Compose(sats []*manifest.Manifest, opts ComposeOptions) ([]byte, error) {
 
 // secretsTmpfs mounts the directory of credentials.DefaultPath as a small
 // tmpfs owned by the runtime's user with mode 0700.
-var secretsTmpfs = fmt.Sprintf("%s:mode=0700,uid=%d,gid=%d,size=1m", path.Dir(credentials.DefaultPath), satruntime.RuntimeUID, satruntime.RuntimeUID)
+var secretsTmpfs = fmt.Sprintf("%s:mode=0700,uid=%d,gid=%d,size=1m", path.Dir(credentials.DefaultPath), credentials.RuntimeUID, credentials.RuntimeUID)
 
 func restartPolicy(m *manifest.Manifest) string {
 	if len(m.Credentials) > 0 {

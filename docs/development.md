@@ -7,7 +7,7 @@ optionally `golangci-lint` and `gitleaks`.
 
 | Target | What it does |
 | --- | --- |
-| `make install` | Install `sat` and `sat-runtime` into `BINDIR` (default `~/go/bin`), stamped with the version and the checkout's path |
+| `make install` | Install `sat` into `BINDIR` (default `~/go/bin`), stamped with the version and the checkout's path |
 | `make build` | `go build ./...` |
 | `make test` | `go test ./...` |
 | `make lint` | `go vet`, and `golangci-lint` if installed |

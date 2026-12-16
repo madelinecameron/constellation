@@ -1,7 +1,7 @@
 # The `sat` command
 
 ```sh
-make install    # sat and sat-runtime into ~/go/bin; set BINDIR to change
+make install    # sat into ~/go/bin; set BINDIR to change
 ```
 
 `sat` keeps every sat in the sat home: `$CONSTELLATION_HOME`, else

@@ -8,7 +8,7 @@ Go 1.26 and Docker.
 From the repository root:
 
 ```sh
-make install    # sat and sat-runtime into ~/go/bin; set BINDIR to change
+make install    # sat into ~/go/bin; set BINDIR to change
 ```
 
 ## Create the sat

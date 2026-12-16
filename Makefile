@@ -11,10 +11,10 @@ build:
 
 CLI_PKG := github.com/madelinecameron/constellation/internal/cli
 
-# Installs sat and sat-runtime into BINDIR, stamped with the checkout's commit
+# Installs sat into BINDIR, stamped with the checkout's commit
 # and path so sat can build connector images from anywhere.
 install:
-	GOBIN=$(BINDIR) $(GO) install -ldflags "-X $(CLI_PKG).Version=$(VERSION) -X $(CLI_PKG).RepoDir=$(CURDIR)" ./cmd/sat ./cmd/sat-runtime
+	GOBIN=$(BINDIR) $(GO) install -ldflags "-X $(CLI_PKG).Version=$(VERSION) -X $(CLI_PKG).RepoDir=$(CURDIR)" ./cmd/sat
 
 test:
 	$(GO) test ./...
