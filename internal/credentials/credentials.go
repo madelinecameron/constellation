@@ -26,6 +26,9 @@ const (
 	DefaultPath = "/run/secrets/" + SecretName
 	// PathEnv overrides DefaultPath.
 	PathEnv = "SAT_CREDENTIALS_FILE"
+	// RuntimeUID is the user, and group, that sat-runtime runs as. It owns
+	// the credentials file.
+	RuntimeUID = 10001
 )
 
 // File is the credentials file.

@@ -14,10 +14,10 @@ import (
 
 	"go.yaml.in/yaml/v3"
 
+	"github.com/madelinecameron/constellation/internal/credentials"
 	"github.com/madelinecameron/constellation/internal/credstore"
 	"github.com/madelinecameron/constellation/internal/home"
 	"github.com/madelinecameron/constellation/internal/manifest"
-	"github.com/madelinecameron/constellation/internal/satruntime"
 )
 
 // defaultProject is the Compose project the sats of the default home run
@@ -315,7 +315,7 @@ func (a *App) writeCredentials(ctx context.Context, h home.Home, sat string, dat
 	if container == "" || strings.ContainsAny(container, "\n-") {
 		return fmt.Errorf("docker compose ps printed %q, not one container ID", container)
 	}
-	user := fmt.Sprintf("%d:%d", satruntime.RuntimeUID, satruntime.RuntimeUID)
+	user := fmt.Sprintf("%d:%d", credentials.RuntimeUID, credentials.RuntimeUID)
 	_, err = a.Runner.RunInput(ctx, bytes.NewReader(data), "", "docker", "exec", "--interactive", "--user", user, container, "/usr/local/bin/sat-runtime", "write-credentials")
 	if err != nil && strings.Contains(err.Error(), "usage: sat-runtime") {
 		return fmt.Errorf("%w; the connector image is older than sat; rebuild it with: sat edit %s --rebuild", err, sat)
